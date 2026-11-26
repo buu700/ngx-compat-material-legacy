@@ -14,7 +14,10 @@ import {
   CALENDAR_COMPARISON_LABELS_SHA,
   CALENDAR_FOCUS_STYLE_SHA,
   CALENDAR_HEADER_LIVE_SHA,
+  CALENDAR_RANGE_TIMING_SHA,
   CALENDAR_VISIBLE_LABELS_SHA,
+  DATEPICKER_INVALID_VALUE_SHA,
+  DATEPICKER_SAME_VALUE_SHA,
   DATEPICKER_SHAS,
   DATEPICKER_TOGGLE_EXPANDED_SHA,
   TOUCH_LAYOUT_SHA,
@@ -164,6 +167,36 @@ function visibleNavigationLabelCase(labels, common) {
   };
 }
 
+function rangeNavigationTimingCase(row, common) {
+  return {
+    baseline: Boolean(common && row?.initial === 'FEB 2024' && row.selecting === true &&
+      row.earlier === 'JAN 2024' && row.returned === row.initial &&
+      eq(row.validEvents, [19]) && eq(row.preview, ['19']) &&
+      eq(row.staleEvents, []) && eq(row.previewAfterStale, row.preview)),
+    negative: row?.originalLookupError === 'TypeError',
+  };
+}
+
+function formsWriteCase(sha, row, common) {
+  const shortDate = (text) => ({text, sameObject:true, parseError:false});
+  const initial = shortDate('2/7/2024');
+  const different = shortDate('3/8/2024');
+  if (sha === DATEPICKER_SAME_VALUE_SHA) {
+    return {
+      baseline: Boolean(common && eq(row?.initial, initial) &&
+        eq(row?.same, {...initial, text:'partially typed date'})),
+      negative: eq(row?.replaced, different),
+    };
+  }
+  const invalidText = 'unparseable date';
+  return {
+    baseline: Boolean(common && eq(row?.invalid, {text:invalidText, modelNull:true, parseError:true}) &&
+      row.sameNull?.text === invalidText && row.sameNull.sameObject === true &&
+      eq(row.recovered, initial)),
+    negative: row?.forceFormattedNull === '',
+  };
+}
+
 export function evaluateDatepickerRows(sha,rows,nonce){
  // These are checks of raw observations, not proof of execution or origin.
  if(!DATEPICKER_SHAS.includes(sha)||!rows||!/^[a-f0-9]{32,64}$/.test(nonce)||rows.nonce!==nonce)return {baseline:false,negative:false};
@@ -173,5 +206,7 @@ export function evaluateDatepickerRows(sha,rows,nonce){
      sha === DATEPICKER_TOGGLE_EXPANDED_SHA) return accessibilityCase(sha, rows.accessibility, common);
  if (sha === CALENDAR_CACHED_LABELS_SHA) return stableHeaderAndInputCase(rows.headerLabels, rows.rangeInputPresentation, common);
  if (sha === CALENDAR_VISIBLE_LABELS_SHA) return visibleNavigationLabelCase(rows.headerLabels, common);
+ if (sha === CALENDAR_RANGE_TIMING_SHA) return rangeNavigationTimingCase(rows.rangeTiming, common);
+ if (sha === DATEPICKER_SAME_VALUE_SHA || sha === DATEPICKER_INVALID_VALUE_SHA) return formsWriteCase(sha, rows.sameValue, common);
  return {baseline:Boolean(common&&baseline(sha,rows)),negative:Boolean(controlRejected(sha,rows.faults))};
 }

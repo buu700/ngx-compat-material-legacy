@@ -1,0 +1,32 @@
+diff --git a/src/material/datepicker/calendar-body.ts b/src/material/datepicker/calendar-body.ts
+index 34af64d8f..18a163974 100644
+--- a/src/material/datepicker/calendar-body.ts
++++ b/src/material/datepicker/calendar-body.ts
+@@ -615,7 +615,9 @@ export class MatCalendarBody<D = any> implements OnChanges, OnDestroy, AfterView
+       const col = cell.getAttribute('data-mat-col');
+ 
+       if (row && col) {
+-        return this.rows[parseInt(row)][parseInt(col)];
++        // We need the optional read here, because this can
++        // fire too late when the user is navigating quickly.
++        return this.rows[parseInt(row)]?.[parseInt(col)] || null;
+       }
+     }
+ 
+diff --git a/src/material/datepicker/month-view.ts b/src/material/datepicker/month-view.ts
+index c9067801d..ca219804f 100644
+--- a/src/material/datepicker/month-view.ts
++++ b/src/material/datepicker/month-view.ts
+@@ -462,12 +462,6 @@ export class MatMonthView<D> implements AfterContentInit, OnChanges, OnDestroy {
+           this._previewEnd = this._getCellCompareValue(dragRange.end);
+         }
+       }
+-
+-      // Note that here we need to use `detectChanges`, rather than `markForCheck`, because
+-      // the way `_focusActiveCell` is set up at the moment makes it fire at the wrong time
+-      // when navigating one month back using the keyboard which will cause this handler
+-      // to throw a "changed after checked" error when updating the preview state.
+-      this._changeDetectorRef.detectChanges();
+     }
+   }
+ 

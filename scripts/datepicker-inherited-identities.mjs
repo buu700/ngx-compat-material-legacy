@@ -16,6 +16,9 @@ export const CALENDAR_FOCUS_STYLE_SHA='9a247a8da23f2c9d5ed03c68d21659f814ae29c6'
 export const CALENDAR_HEADER_LIVE_SHA='b9fedfe9f900111d749262b2e25cc2fff8aac01f';
 export const CALENDAR_COMPARISON_LABELS_SHA='e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5';
 export const DATEPICKER_TOGGLE_EXPANDED_SHA='f15a9395a89b00b74a973f65f3c323d56462879a';
+export const DATEPICKER_INVALID_VALUE_SHA='29a8a2fddcc67ac82fbc9c6d744959945f5ae139';
+export const DATEPICKER_SAME_VALUE_SHA='4cc5880d42eacf4d0793e2f84d925f4b7cabd29e';
+export const CALENDAR_RANGE_TIMING_SHA='3665b433ea3c30c0ad612ee717cde67d5b73e103';
 export const CALENDAR_VISIBLE_LABELS_SHA='8010c7cde8e05661a978023dfd3c8c01a2861f97';
 export const CALENDAR_CACHED_LABELS_SHA='9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926';
 const originalSubjects=Object.freeze({
@@ -26,6 +29,12 @@ const originalSubjects=Object.freeze({
 });
 const subjects=Object.freeze({
  ...originalSubjects,
+ [DATEPICKER_INVALID_VALUE_SHA]:Object.freeze({parent:'b7b4baab0fd3bf9affb2a424b6622a08bea8d6d0',
+  patch:'501bcf2919dfd2151bc5230a3915f7fd21b16c4778b6c52f2ce67239f6b542ff',bytes:4253,case_id:'same-null-form-value-preserves-invalid-text'}),
+ [DATEPICKER_SAME_VALUE_SHA]:Object.freeze({parent:'8e8314c6fa2a401c793370a8cc1aac0301b50ccf',
+  patch:'3f5073cd0e098dfa4fa60353395a83f1d668567105bcf9cb7cf6f430e4904f96',bytes:2653,case_id:'same-date-form-value-preserves-text'}),
+ [CALENDAR_RANGE_TIMING_SHA]:Object.freeze({parent:'3cbe5a0202dba5a6203bb339c05288651bb6472d',
+  patch:'3e797cc44642b12dd578e7e23fa59b1092923ba5b82478c68e5e7a84c1a12341',bytes:1504,case_id:'calendar-range-preview-navigation'}),
  [CALENDAR_VISIBLE_LABELS_SHA]:Object.freeze({parent:'46e189569ed30b63ae8817ff4390bb1274a5a8b9',
   patch:'8daee72ffa7518805262d5c41cb87cc421de192b481239e7dbb6db6fa892e64b',bytes:2577,case_id:'calendar-visible-navigation-labels'}),
  [CALENDAR_CACHED_LABELS_SHA]:Object.freeze({parent:'baa519109cf33575540d6136b8517020dda1e81a',

@@ -189,6 +189,9 @@ DATEPICKER_RANGE_FILTER_SUBJECT = '2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b'
 DATEPICKER_RANGE_END_POLICY = 'compatibility/rc/datepicker-range-end-main-rc0-exception.json'
 
 DATEPICKER_SHAS = frozenset({
+    "29a8a2fddcc67ac82fbc9c6d744959945f5ae139",
+    "4cc5880d42eacf4d0793e2f84d925f4b7cabd29e",
+    "3665b433ea3c30c0ad612ee717cde67d5b73e103",
     "8010c7cde8e05661a978023dfd3c8c01a2861f97",
     "9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926",
     "0d36e863ba6752596b6cee5810b5d953d536a9a9", "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
@@ -208,6 +211,7 @@ DATEPICKER_LOADED_FILES = frozenset({
     "compatibility/f10/disposition-ledger/evidence/main-datepicker-touch-styles-current-v1.json",
     "compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json",
     "compatibility/f10/disposition-ledger/evidence/main-datepicker-header-labels-current-v1.json",
+    "compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json",
     "projects/ngx-material-legacy/package.json",
     "scripts/datepicker-inherited-peers.mjs", "scripts/datepicker-inherited-sass-toolchain.mjs",
     "scripts/inherited-native-profiles.mjs", "scripts/overlay-inherited-toolchain.mjs",

@@ -168024,19 +168024,55 @@
         "src/material/datepicker/calendar-body.ts",
         "src/material/datepicker/month-view.ts"
       ],
-      "diff_sha256": "5dda99d3775b9bcc2e2102bae8801be6054c086c7a48b391b69b9de896ec3562",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3665b433ea3c30c0ad612ee717cde67d5b73e103.json",
+      "diff_sha256": "3e797cc44642b12dd578e7e23fa59b1092923ba5b82478c68e5e7a84c1a12341",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar-body.ts changes `return this.rows[parseInt(row)][parseInt(col)];`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer ignores late range cell events whose row is no longer present and avoids synchronous preview change detection. The packed fixture navigates between adjacent months with the keyboard while a range is open, confirms normal preview selection, and verifies that a stale row emits no event. The original unchecked array lookup fails for that same row.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "3e797cc44642b12dd578e7e23fa59b1092923ba5b82478c68e5e7a84c1a12341",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer ignores late range cell events whose row is no longer present and avoids synchronous preview change detection. The packed fixture navigates between adjacent months with the keyboard while a range is open, confirms normal preview selection, and verifies that a stale row emits no event. The original unchecked array lookup fails for that same row.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/3665b433ea3c30c0ad612ee717cde67d5b73e103"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "3665b433ea3c30c0ad612ee717cde67d5b73e103",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): error due to synchronous change detection",
+        "files": [
+          "src/material/datepicker/calendar-body.ts",
+          "src/material/datepicker/month-view.ts"
+        ],
+        "diff_sha256": "5dda99d3775b9bcc2e2102bae8801be6054c086c7a48b391b69b9de896ec3562",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3665b433ea3c30c0ad612ee717cde67d5b73e103.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar-body.ts changes `return this.rows[parseInt(row)][parseInt(col)];`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
@@ -175564,19 +175600,55 @@
         "src/material/datepicker/datepicker-input-base.ts",
         "src/material/datepicker/datepicker.spec.ts"
       ],
-      "diff_sha256": "a9596b49b83705dce35f3398cca996c3c4b17123148085a4a2ca0eb26b132c8e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4cc5880d42eacf4d0793e2f84d925f4b7cabd29e.json",
+      "diff_sha256": "3f5073cd0e098dfa4fa60353395a83f1d668567105bcf9cb7cf6f430e4904f96",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/datepicker-input-base.ts changes `this._assignValueProgrammatically(value);`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer accepts a repeated Date object from Forms without reformatting the native Datepicker input. The packed fixture replays the original repeated object case and observes that a distinct FormControl value still reformats the field.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "3f5073cd0e098dfa4fa60353395a83f1d668567105bcf9cb7cf6f430e4904f96",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer accepts a repeated Date object from Forms without reformatting the native Datepicker input. The packed fixture replays the original repeated object case and observes that a distinct FormControl value still reformats the field.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/4cc5880d42eacf4d0793e2f84d925f4b7cabd29e"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "4cc5880d42eacf4d0793e2f84d925f4b7cabd29e",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): do not re-assign the same forms value (#32447)",
+        "files": [
+          "src/material/datepicker/datepicker-input-base.ts",
+          "src/material/datepicker/datepicker.spec.ts"
+        ],
+        "diff_sha256": "a9596b49b83705dce35f3398cca996c3c4b17123148085a4a2ca0eb26b132c8e",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4cc5880d42eacf4d0793e2f84d925f4b7cabd29e.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/datepicker-input-base.ts changes `this._assignValueProgrammatically(value);`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
@@ -175783,19 +175855,56 @@
         "src/material/datepicker/datepicker-input-base.ts",
         "src/material/datepicker/datepicker.spec.ts"
       ],
-      "diff_sha256": "38e80bd337987f4efeb8bbab20a8ccdafd29745f308429d11fd29e4b331828fc",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/29a8a2fddcc67ac82fbc9c6d744959945f5ae139.json",
+      "diff_sha256": "501bcf2919dfd2151bc5230a3915f7fd21b16c4778b6c52f2ce67239f6b542ff",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/date-range-input-parts.ts changes `protected override _assignValueProgrammatically(value: D | null) {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The current peer also preserves invalid native input text when Forms reassigns the same null value. The packed fixture dispatches a native input event, observes the null form model and parse error, and then reassigns null. Forcing native formatting through the public Datepicker value input clears the text as a control. A valid form value recovers the field.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "501bcf2919dfd2151bc5230a3915f7fd21b16c4778b6c52f2ce67239f6b542ff",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current peer also preserves invalid native input text when Forms reassigns the same null value. The packed fixture dispatches a native input event, observes the null form model and parse error, and then reassigns null. Forcing native formatting through the public Datepicker value input clears the text as a control. A valid form value recovers the field.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/29a8a2fddcc67ac82fbc9c6d744959945f5ae139"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "29a8a2fddcc67ac82fbc9c6d744959945f5ae139",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): value reset when invalid value is entered using signal forms (#32485)",
+        "files": [
+          "src/material/datepicker/date-range-input-parts.ts",
+          "src/material/datepicker/datepicker-input-base.ts",
+          "src/material/datepicker/datepicker.spec.ts"
+        ],
+        "diff_sha256": "38e80bd337987f4efeb8bbab20a8ccdafd29745f308429d11fd29e4b331828fc",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/29a8a2fddcc67ac82fbc9c6d744959945f5ae139.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/date-range-input-parts.ts changes `protected override _assignValueProgrammatically(value: D | null) {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
