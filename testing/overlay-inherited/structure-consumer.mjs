@@ -8,7 +8,7 @@
 import 'zone.js';
 import '@angular/compiler';
 import {
-  Component, ViewChild, inject, provideZoneChangeDetection, provideZonelessChangeDetection,
+  Component, ViewChild, inject, provideZoneChangeDetection, provideZonelessChangeDetection, signal,
 } from '@angular/core';
 import {getTestBed, TestBed} from '@angular/core/testing';
 import {CdkConnectedOverlay, CdkOverlayOrigin, Overlay} from '@angular/cdk/overlay';
@@ -22,7 +22,7 @@ Component({selector: 'overlay-content', template: 'CDK Overlay'})(OverlayContent
 
 class Host {
   overlay = inject(Overlay);
-  showPlacement = false;
+  showPlacement = signal(false);
   useGlobalPlacement = fault === 'placement-parent';
 }
 ViewChild(MatLegacySelect)(Host.prototype, 'select');
@@ -34,7 +34,7 @@ Component({
       style="position:fixed;left:120px;top:140px;width:80px;height:25px">Placement origin</button>
     <section #parent id="placement-parent" style="position:fixed;left:24px;top:28px"></section>
     <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin"
-      [cdkConnectedOverlayOpen]="showPlacement"
+      [cdkConnectedOverlayOpen]="showPlacement()"
       [cdkConnectedOverlayUsePopover]="useGlobalPlacement ? 'global' : {type:'parent', element:parent}">
       <span id="declarative-placement">Declarative placement</span>
     </ng-template>
@@ -141,7 +141,7 @@ async function observePlacement(fixture) {
     }
   }
 
-  host.showPlacement = true;
+  host.showPlacement.set(true);
   fixture.detectChanges();
   await fixture.whenStable();
   await paint();
@@ -152,7 +152,7 @@ async function observePlacement(fixture) {
     inParent: declarativeHost?.parentElement === parent,
     inContainer: Boolean(declarativeHost?.closest(containerSelector)),
   };
-  host.showPlacement = false;
+  host.showPlacement.set(false);
   fixture.detectChanges();
   await fixture.whenStable();
   return {
