@@ -52,6 +52,8 @@ const V20 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v2
 const V20PIN = '6e66191c1df38e512a33ebbeaf856896f95270d80467bf85fc6f10b429182d33';
 const V21 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v21.json';
 const V21PIN = '3040402fa5e5c458f08cf52bb892f9d2cfbbcf039b03a384f31dd45ee1a78330';
+const V22 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v22.json';
+const V22PIN = 'cebb2b8eb8471873577d97e746ab0296cd8745b40be09b739236bfc69d3dbcff';
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex'),equals=Buffer.prototype.equals;
 const equal=(a,b)=>Buffer.isBuffer(b)&&Reflect.apply(equals,a,[b]);
 function git(root,...args){const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};for(const k of Object.keys(env))if(k.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(k))delete env[k];return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:2*1024*1024});}
@@ -69,7 +71,7 @@ export function inventoryRcAcceptanceSourceSuccessor({root,read}){
  const continuationRefs = [];
  const transitions = [];
  let prior = {path: V2, sha256: V2PIN, bytes: nextRaw.length};
- for (const [path, sha256, version, count] of [[V3, V3PIN, 3, 13], [V4, V4PIN, 4, 1], [V5, V5PIN, 5, 1], [V6, V6PIN, 6, 1], [V7, V7PIN, 7, 1], [V8, V8PIN, 8, 1], [V9, V9PIN, 9, 1], [V10, V10PIN, 10, 1], [V11, V11PIN, 11, 1], [V12, V12PIN, 12, 1], [V13, V13PIN, 13, 1], [V14, V14PIN, 14, 1], [V15, V15PIN, 15, 1], [V16, V16PIN, 16, 1], [V17, V17PIN, 17, 1], [V18, V18PIN, 18, 1], [V19, V19PIN, 19, 1], [V20, V20PIN, 20, 1], [V21, V21PIN, 21, 1]]) {
+ for (const [path, sha256, version, count] of [[V3, V3PIN, 3, 13], [V4, V4PIN, 4, 1], [V5, V5PIN, 5, 1], [V6, V6PIN, 6, 1], [V7, V7PIN, 7, 1], [V8, V8PIN, 8, 1], [V9, V9PIN, 9, 1], [V10, V10PIN, 10, 1], [V11, V11PIN, 11, 1], [V12, V12PIN, 12, 1], [V13, V13PIN, 13, 1], [V14, V14PIN, 14, 1], [V15, V15PIN, 15, 1], [V16, V16PIN, 16, 1], [V17, V17PIN, 17, 1], [V18, V18PIN, 18, 1], [V19, V19PIN, 19, 1], [V20, V20PIN, 20, 1], [V21, V21PIN, 21, 1], [V22, V22PIN, 22, 1]]) {
   const data = physical(path);
   assert.equal(hash(data), sha256);
   const descriptor = JSON.parse(data);
