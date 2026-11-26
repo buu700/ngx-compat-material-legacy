@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current peer overlay placement and superseded source changes",
+  "status": "reviewed",
+  "source_checkpoint": "1f0d0c1af240a42d247c082d01339bac905c33f8",
+  "review_count": 3,
+  "reviews": [
+    {
+      "sha": "839c2e67443f126658d646345e8637362a8d2e97",
+      "subject": "refactor(cdk/overlay): account for popovers in the global position strategy",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original briefly made the global strategy resolve DOCUMENT and place popovers at the end of body. The peer later returned globals to the OverlayContainer in 8e1890ba3. Legacy Dialog and SnackBar use the peer public global strategy. The current packed native fixture checks the container on attach and reattach, with an explicit body-placement control.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "851cb08085d16979f8f3d6a6f74df44ec5118f63fd4025e78dc2ae66f0ee7162",
+      "diff": "diff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex 00d8ee7e066c9578acd7d794d125a4ffde86a3b5..1b556164f5ede3f3cdc63b8a6c645988e24ea8b1 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -270,7 +270,7 @@ export class FullscreenOverlayContainer extends OverlayContainer implements OnDe\n \n // @public\n export class GlobalPositionStrategy implements PositionStrategy {\n-    constructor(injector: Injector);\n+    constructor(injector?: Injector);\n     apply(): void;\n     // (undocumented)\n     attach(overlayRef: OverlayRef): void;\ndiff --git a/src/cdk/overlay/position/global-position-strategy.spec.ts b/src/cdk/overlay/position/global-position-strategy.spec.ts\nindex 7897d619beb29565ad682913c0f0b789002ab936..550b12c271f5b05f9a6e49d267abaa8464287e72 100644\n--- a/src/cdk/overlay/position/global-position-strategy.spec.ts\n+++ b/src/cdk/overlay/position/global-position-strategy.spec.ts\n@@ -7,11 +7,14 @@ import {\n   OverlayRef,\n   createOverlayRef,\n   createGlobalPositionStrategy,\n+  GlobalPositionStrategy,\n+  OverlayContainer,\n } from '../index';\n \n describe('GlobalPositonStrategy', () => {\n   let overlayRef: OverlayRef;\n   let injector: Injector;\n+  let portal: ComponentPortal<BlankPortal>;\n \n   beforeEach(() => {\n     injector = TestBed.inject(Injector);\n@@ -25,7 +28,7 @@ describe('GlobalPositonStrategy', () => {\n   });\n \n   function attachOverlay(config: OverlayConfig): OverlayRef {\n-    const portal = new ComponentPortal(BlankPortal);\n+    portal = new ComponentPortal(BlankPortal);\n     overlayRef = createOverlayRef(injector, config);\n     overlayRef.attach(portal);\n     TestBed.inject(ApplicationRef).tick();\n@@ -469,6 +472,50 @@ describe('GlobalPositonStrategy', () => {\n     expect(elementStyle.marginRight).toBe('');\n     expect(parentStyle.justifyContent).toBe('flex-end');\n   });\n+\n+  describe('DOM location', () => {\n+    let positionStrategy: GlobalPositionStrategy;\n+    let containerElement: HTMLElement;\n+\n+    beforeEach(() => {\n+      containerElement = TestBed.inject(OverlayContainer).getContainerElement();\n+      positionStrategy = createGlobalPositionStrategy(injector);\n+    });\n+\n+    it('should place the overlay inside the overlay container by default', () => {\n+      attachOverlay({positionStrategy, usePopover: false});\n+      expect(containerElement.contains(overlayRef.hostElement)).toBe(true);\n+      expect(overlayRef.hostElement.getAttribute('popover')).toBeFalsy();\n+    });\n+\n+    it('should be able to opt into placing the overlay inside a popover element', () => {\n+      if (!('showPopover' in document.body)) {\n+        return;\n+      }\n+\n+      attachOverlay({positionStrategy, usePopover: true});\n+\n+      expect(containerElement.contains(overlayRef.hostElement)).toBe(false);\n+      expect(document.body.lastChild).toBe(overlayRef.hostElement);\n+      expect(overlayRef.hostElement.getAttribute('popover')).toBe('manual');\n+    });\n+\n+    it('should re-attach the popover at the end of the body', () => {\n+      if (!('showPopover' in document.body)) {\n+        return;\n+      }\n+\n+      attachOverlay({positionStrategy, usePopover: true});\n+      expect(document.body.lastChild).toBe(overlayRef.hostElement);\n+\n+      overlayRef.detach();\n+      TestBed.inject(ApplicationRef).tick();\n+      expect(overlayRef.hostElement.parentNode).toBeFalsy();\n+\n+      overlayRef.attach(portal);\n+      expect(document.body.lastChild).toBe(overlayRef.hostElement);\n+    });\n+  });\n });\n \n @Component({\ndiff --git a/src/cdk/overlay/position/global-position-strategy.ts b/src/cdk/overlay/position/global-position-strategy.ts\nindex c174079b2b4a0edaa58c34467d6c4ca7104cc504..a29af9b31651210c86450bcb6d001fb5bee06318 100644\n--- a/src/cdk/overlay/position/global-position-strategy.ts\n+++ b/src/cdk/overlay/position/global-position-strategy.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injector} from '@angular/core';\n+import {DOCUMENT, Injector} from '@angular/core';\n import {OverlayRef} from '../overlay-ref';\n import {PositionStrategy} from './position-strategy';\n \n@@ -17,10 +17,8 @@ const wrapperClass = 'cdk-global-overlay-wrapper';\n  * Creates a global position strategy.\n  * @param injector Injector used to resolve dependencies for the strategy.\n  */\n-export function createGlobalPositionStrategy(_injector: Injector): GlobalPositionStrategy {\n-  // Note: `injector` is unused, but we may need it in\n-  // the future which would introduce a breaking change.\n-  return new GlobalPositionStrategy();\n+export function createGlobalPositionStrategy(injector: Injector): GlobalPositionStrategy {\n+  return new GlobalPositionStrategy(injector);\n }\n \n /**\n@@ -41,6 +39,13 @@ export class GlobalPositionStrategy implements PositionStrategy {\n   private _width = '';\n   private _height = '';\n   private _isDisposed = false;\n+  private _document: Document;\n+\n+  constructor(injector?: Injector) {\n+    // TODO(crisbeto): injector should be required, but some internal apps\n+    // don't go through `createGlobalPositionStrategy` so they don't provide it.\n+    this._document = injector?.get(DOCUMENT) || document;\n+  }\n \n   attach(overlayRef: OverlayRef): void {\n     const config = overlayRef.getConfig();\n@@ -269,4 +274,9 @@ export class GlobalPositionStrategy implements PositionStrategy {\n     this._overlayRef = null!;\n     this._isDisposed = true;\n   }\n+\n+  /** @docs-private */\n+  getPopoverInsertionPoint(): Element {\n+    return this._document.body.lastChild as Element;\n+  }\n }\n",
+      "complete_original_paths": [
+        "goldens/cdk/overlay/index.api.md",
+        "src/cdk/overlay/position/global-position-strategy.spec.ts",
+        "src/cdk/overlay/position/global-position-strategy.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
+            "sha256": "5ae948327b76bef5356215b12878ccd3536dc54b1182ea2cafab00396f3431ac",
+            "bytes": 165137
+          }
+        ],
+        "diff_sha256": "851cb08085d16979f8f3d6a6f74df44ec5118f63fd4025e78dc2ae66f0ee7162",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original briefly made the global strategy resolve DOCUMENT and place popovers at the end of body. The peer later returned globals to the OverlayContainer in 8e1890ba3. Legacy Dialog and SnackBar use the peer public global strategy. The current packed native fixture checks the container on attach and reattach, with an explicit body-placement control."
+      },
+      "previous_ledger_entry": {
+        "sha": "839c2e67443f126658d646345e8637362a8d2e97",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): account for popovers in the global position strategy",
+        "files": [
+          "goldens/cdk/overlay/index.api.md",
+          "src/cdk/overlay/position/global-position-strategy.spec.ts",
+          "src/cdk/overlay/position/global-position-strategy.ts"
+        ],
+        "diff_sha256": "7fc75f2b05064e1215b441f3284c38962b418270a34570333c233be26f4a6940",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/839c2e67443f126658d646345e8637362a8d2e97.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/position/global-position-strategy.spec.ts changes `GlobalPositionStrategy,`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "6c4ce6171dceac3235a38b38ee848ea0d45539e2",
+      "subject": "refactor(cdk/overlay): address internal issue (#32349)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original temporarily routed the host through the OverlayContainer before sibling insertion to accommodate an upstream internal client. The installed CDK uses direct sibling and parent insertion and appends to the container only on fallback. The legacy consumers call the public overlay factory or declarative directive and do not attach the host to the container themselves.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "4c6643106e2c93b53307964121040674a728b0654d210b6865cc0aed2f65de50",
+      "diff": "diff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 6d0176fdc25cfcb86b7ff3dcd75f2d6434c7f3dc..a52742866812ff791388292d151fe7a82107d6e8 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -89,10 +89,13 @@ export function createOverlayRef(injector: Injector, config?: OverlayConfig): Ov\n     ? overlayConfig.positionStrategy?.getPopoverInsertionPoint?.()\n     : null;\n \n+  overlayContainer.getContainerElement().appendChild(host);\n+\n+  // Note: it's redundant to pass the `host` through the container element above if\n+  // it's going to end up at the custom insertion point anyways. We need to do it,\n+  // because some internal clients depend on the host passing through the container first.\n   if (customInsertionPoint) {\n     customInsertionPoint.after(host);\n-  } else {\n-    overlayContainer.getContainerElement().appendChild(host);\n   }\n \n   return new OverlayRef(\n",
+      "complete_original_paths": [
+        "src/cdk/overlay/overlay.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "4c6643106e2c93b53307964121040674a728b0654d210b6865cc0aed2f65de50",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original temporarily routed the host through the OverlayContainer before sibling insertion to accommodate an upstream internal client. The installed CDK uses direct sibling and parent insertion and appends to the container only on fallback. The legacy consumers call the public overlay factory or declarative directive and do not attach the host to the container themselves."
+      },
+      "previous_ledger_entry": {
+        "sha": "6c4ce6171dceac3235a38b38ee848ea0d45539e2",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): address internal issue (#32349)",
+        "files": [
+          "src/cdk/overlay/overlay.ts"
+        ],
+        "diff_sha256": "d904c04789ca08a30e6f1109819b8e291e855600d9c667f8df9f223f64266c8c",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6c4ce6171dceac3235a38b38ee848ea0d45539e2.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/overlay.ts changes `overlayContainer.getContainerElement().appendChild(host);`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "21cc21ea3b280c3f82a19f5ec1b679eb1eee1358",
+      "subject": "refactor(cdk/overlay): re-add internal workaround (#32395)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The restored temporary upstream workaround moved a host through the default container even when a sibling or custom parent was selected. The final upstream revert in 02542de3b restores direct insertion. Preserve that peer-owned order while the legacy consumers continue to use the public CDK overlay configuration.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "95365018aebe31fb865bda840684fa1ba0c4faefbf0688ca9c31db9d0aecab7f",
+      "diff": "diff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 0f9f0c7a4fe16952e508aa28320baf8895ccc590..18c016236c2ad10820b12efb3b9422bf61903b2b 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -89,14 +89,15 @@ export function createOverlayRef(injector: Injector, config?: OverlayConfig): Ov\n     ? overlayConfig.positionStrategy?.getPopoverInsertionPoint?.()\n     : null;\n \n+  // Note: this is redundant since the host will be moved into its final location immediately\n+  // after. We're keeping it as a temporary workaround, because an internal team depends on\n+  // this behavior. We can roll this back after January 5th 2026.\n+  overlayContainer.getContainerElement().appendChild(host);\n+\n   if (isElement(customInsertionPoint)) {\n     customInsertionPoint.after(host);\n   } else if (customInsertionPoint?.type === 'parent') {\n     customInsertionPoint.element.appendChild(host);\n-  } else {\n-    // Note: leave the container for last so that we fall\n-    // back to it for unsupported/newly-added values.\n-    overlayContainer.getContainerElement().appendChild(host);\n   }\n \n   return new OverlayRef(\n",
+      "complete_original_paths": [
+        "src/cdk/overlay/overlay.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "95365018aebe31fb865bda840684fa1ba0c4faefbf0688ca9c31db9d0aecab7f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The restored temporary upstream workaround moved a host through the default container even when a sibling or custom parent was selected. The final upstream revert in 02542de3b restores direct insertion. Preserve that peer-owned order while the legacy consumers continue to use the public CDK overlay configuration."
+      },
+      "previous_ledger_entry": {
+        "sha": "21cc21ea3b280c3f82a19f5ec1b679eb1eee1358",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): re-add internal workaround (#32395)",
+        "files": [
+          "src/cdk/overlay/overlay.ts"
+        ],
+        "diff_sha256": "218db285d99b651a903b19a02c24c2658b4fb03e985fbf7ce35e4a9b7ed84f9a",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/21cc21ea3b280c3f82a19f5ec1b679eb1eee1358.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/overlay.ts changes `overlayContainer.getContainerElement().appendChild(host);`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

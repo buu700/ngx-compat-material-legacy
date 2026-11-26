@@ -172257,18 +172257,52 @@
         "src/cdk/overlay/position/global-position-strategy.ts"
       ],
       "diff_sha256": "7fc75f2b05064e1215b441f3284c38962b418270a34570333c233be26f4a6940",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/839c2e67443f126658d646345e8637362a8d2e97.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json",
+      "batch_id": "main-current-superseded-overlay-placement-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/position/global-position-strategy.spec.ts changes `GlobalPositionStrategy,`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original briefly made the global strategy resolve DOCUMENT and place popovers at the end of body. The peer later returned globals to the OverlayContainer in 8e1890ba3. Legacy Dialog and SnackBar use the peer public global strategy. The current packed native fixture checks the container on attach and reattach, with an explicit body-placement control.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
+            "sha256": "5ae948327b76bef5356215b12878ccd3536dc54b1182ea2cafab00396f3431ac",
+            "bytes": 165137
+          }
+        ],
+        "diff_sha256": "851cb08085d16979f8f3d6a6f74df44ec5118f63fd4025e78dc2ae66f0ee7162",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original briefly made the global strategy resolve DOCUMENT and place popovers at the end of body. The peer later returned globals to the OverlayContainer in 8e1890ba3. Legacy Dialog and SnackBar use the peer public global strategy. The current packed native fixture checks the container on attach and reattach, with an explicit body-placement control."
       }
     },
     {
@@ -173121,18 +173155,52 @@
         "src/cdk/overlay/overlay.ts"
       ],
       "diff_sha256": "d904c04789ca08a30e6f1109819b8e291e855600d9c667f8df9f223f64266c8c",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6c4ce6171dceac3235a38b38ee848ea0d45539e2.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json",
+      "batch_id": "main-current-superseded-overlay-placement-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay.ts changes `overlayContainer.getContainerElement().appendChild(host);`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original temporarily routed the host through the OverlayContainer before sibling insertion to accommodate an upstream internal client. The installed CDK uses direct sibling and parent insertion and appends to the container only on fallback. The legacy consumers call the public overlay factory or declarative directive and do not attach the host to the container themselves.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "4c6643106e2c93b53307964121040674a728b0654d210b6865cc0aed2f65de50",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original temporarily routed the host through the OverlayContainer before sibling insertion to accommodate an upstream internal client. The installed CDK uses direct sibling and parent insertion and appends to the container only on fallback. The legacy consumers call the public overlay factory or declarative directive and do not attach the host to the container themselves."
       }
     },
     {
@@ -173255,18 +173323,52 @@
         "src/cdk/overlay/overlay.ts"
       ],
       "diff_sha256": "218db285d99b651a903b19a02c24c2658b4fb03e985fbf7ce35e4a9b7ed84f9a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/21cc21ea3b280c3f82a19f5ec1b679eb1eee1358.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json",
+      "batch_id": "main-current-superseded-overlay-placement-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay.ts changes `overlayContainer.getContainerElement().appendChild(host);`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The restored temporary upstream workaround moved a host through the default container even when a sibling or custom parent was selected. The final upstream revert in 02542de3b restores direct insertion. Preserve that peer-owned order while the legacy consumers continue to use the public CDK overlay configuration.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "95365018aebe31fb865bda840684fa1ba0c4faefbf0688ca9c31db9d0aecab7f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The restored temporary upstream workaround moved a host through the default container even when a sibling or custom parent was selected. The final upstream revert in 02542de3b restores direct insertion. Preserve that peer-owned order while the legacy consumers continue to use the public CDK overlay configuration."
       }
     },
     {
