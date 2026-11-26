@@ -59744,30 +59744,52 @@
       "sha": "8078efc21403d5fc83a0cb40a17df43b64a28c67",
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): breaking changes for v20",
-      "final_disposition": "inherited",
-      "reason": "The patch deletes the deprecated CDK sticky mixin and its constructor type. This package does not define that mixin. That mixin was not removed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "final_disposition": "already-adapted",
+      "reason": "The peer removes the deprecated sticky-input mixin. Legacy column, header and footer definitions implement their historical coercion using the current public CDK classes and preserve one-read sticky change tracking. The packed consumer includes the legacy string, Boolean, null and undefined input sequences for these definitions.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/table/can-stick.ts"
+        "src/cdk/table/can-stick.ts",
+        "tools/public_api_guard/cdk/table.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "table"
-        ],
-        "owned_import_intersection": [
-          "table"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json",
+      "batch_id": "main-current-table-virtual-assembly-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+            "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+            "bytes": 6510
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "scripts/packed-consumer-aot-smoke.mjs",
+            "sha256": "e298cc09a4cdf9899449a54bf2a9fe0e169ed8735fa3d872b978be38f6d93ea0",
+            "bytes": 133599
+          }
+        ],
+        "diff_sha256": "be50330fbdb8fe8df0e50a8ed14a5012b64e0d05860c11cf32bedaaed5e22fa4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer removes the deprecated sticky-input mixin. Legacy column, header and footer definitions implement their historical coercion using the current public CDK classes and preserve one-read sticky change tracking. The packed consumer includes the legacy string, Boolean, null and undefined input sequences for these definitions."
+      }
     },
     {
       "sha": "d0d5de489750f396c63a92402623cf3b7abea523",
@@ -118770,17 +118792,50 @@
       "sha": "21171f3663d432bdbaf382b5c9ad8f022e409566",
       "bucket": "needs-triage",
       "subject": "refactor(cdk/table): implement range size measurement",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=bfb036a20de7e0eed5430eda5812bb41186da09db6b8f05d548fa48675712188, bytes=6573). Changed paths: goldens/cdk/table/index.api.md, src/cdk/table/table.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "not-applicable",
+      "reason": "The peer adds measurement of rendered row ranges in the virtual repeater and drives sticky offsets with the viewport stream. Legacy Table deliberately avoids registering as the repeater when it is placed within a consumer viewport, so those internal measurement and offset paths belong to the peer. Both peers ran the independent range and measurement checks.",
+      "batch_id": "main-current-table-virtual-assembly-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json",
+      "files": [
+        "goldens/cdk/table/index.api.md",
+        "src/cdk/table/table.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          }
+        ],
+        "diff_sha256": "f5baa96b84ba6e7440328f3c14cfd384e9fa9bf7dd343ae8893d40197073ea72",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer adds measurement of rendered row ranges in the virtual repeater and drives sticky offsets with the viewport stream. Legacy Table deliberately avoids registering as the repeater when it is placed within a consumer viewport, so those internal measurement and offset paths belong to the peer. Both peers ran the independent range and measurement checks."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/21171f3663d432bdbaf382b5c9ad8f022e409566.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "1c580d220881437367825033279a2f4e3e16b92e",
@@ -134745,33 +134800,121 @@
       "sha": "439d1f92a81246dc77be1e19c0296a1740511fc6",
       "bucket": "needs-triage",
       "subject": "feat(cdk/table): add virtual scrolling support",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=acf1b1cd07fdf323cc6e158b472cd77181bb681e978bba1b1bd88a789dedf0fe, bytes=32807). Changed paths: src/cdk/scrolling/virtual-scroll-viewport.ts, src/cdk/table/public-api.ts, src/cdk/table/table-module.ts, src/cdk/table/table-virtual-scroll.ts, src/cdk/table/table.ts, src/components-examples/cdk/table/BUILD.bazel, src/components-examples/cdk/table/cdk-virtual-flex-table/cdk-virtual-flex-table-example.css, src/components-examples/cdk/table/cdk-virtual-flex-table/cdk-virtual-flex-table-example.html.... CDK-only runtime change (specs elsewhere may mention Material). Legacy consumes peer @angular/cdk@22.1.7 (floor ^22.1.7). Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream feature introduces cdkTableVirtualScroll and augments the viewport and CDK Table range protocol. Exposing that behavior on a legacy table would change the Material 16 full-collection behavior. The packed comparison confirms that the peer windows and scrolls over its range while the legacy native and flex cases render all rows.",
+      "batch_id": "main-current-table-virtual-assembly-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json",
+      "files": [
+        "src/cdk/scrolling/virtual-scroll-viewport.ts",
+        "src/cdk/table/public-api.ts",
+        "src/cdk/table/table-module.ts",
+        "src/cdk/table/table-virtual-scroll.ts",
+        "src/cdk/table/table.ts",
+        "src/components-examples/cdk/table/BUILD.bazel",
+        "src/components-examples/cdk/table/cdk-virtual-flex-table/cdk-virtual-flex-table-example.css",
+        "src/components-examples/cdk/table/cdk-virtual-flex-table/cdk-virtual-flex-table-example.html",
+        "src/components-examples/cdk/table/cdk-virtual-flex-table/cdk-virtual-flex-table-example.ts",
+        "src/components-examples/cdk/table/cdk-virtual-table/cdk-virtual-table-example.css",
+        "src/components-examples/cdk/table/cdk-virtual-table/cdk-virtual-table-example.html",
+        "src/components-examples/cdk/table/cdk-virtual-table/cdk-virtual-table-example.ts",
+        "src/components-examples/cdk/table/index.ts",
+        "src/dev-app/table/table-demo.html",
+        "src/dev-app/table/table-demo.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          }
+        ],
+        "diff_sha256": "2f4718c9cfc7c8638454708b3cade4ba297cb71819797100929983674b44df38",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream feature introduces cdkTableVirtualScroll and augments the viewport and CDK Table range protocol. Exposing that behavior on a legacy table would change the Material 16 full-collection behavior. The packed comparison confirms that the peer windows and scrolls over its range while the legacy native and flex cases render all rows."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/439d1f92a81246dc77be1e19c0296a1740511fc6.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "4090b2bee55bcb00546ebe0031e881c93f7d28bb",
       "bucket": "needs-triage",
       "subject": "refactor(cdk/table): move virtual scrolling logic into the table",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=63075addf19a3d208c3b42c3ecff9c3ceb158b2e16c4003202884b40f034b3f3, bytes=24665). Changed paths: src/cdk/table/public-api.ts, src/cdk/table/table-module.ts, src/cdk/table/table-virtual-scroll.ts, src/cdk/table/table.ts, src/components-examples/cdk/table/cdk-virtual-flex-table/cdk-virtual-flex-table-example.html, src/components-examples/cdk/table/cdk-virtual-table/cdk-virtual-table-example.html. CDK-only runtime change (specs elsewhere may mention Material). Legacy consumes peer @angular/cdk@22.1.7 (floor ^22.1.7). Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "do-not-adopt",
+      "reason": "Moving the virtual behavior into the CDK parent automatically registers a table under a consumer viewport. Legacy Table masks the public viewport token during the parent constructor only. Templates and consumer subclasses retain normal injector access. The packed native sample verifies full legacy rows and access to the real viewport through consumer cell injection.",
+      "batch_id": "main-current-table-virtual-assembly-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json",
+      "files": [
+        "src/cdk/table/public-api.ts",
+        "src/cdk/table/table-module.ts",
+        "src/cdk/table/table-virtual-scroll.ts",
+        "src/cdk/table/table.ts",
+        "src/components-examples/cdk/table/cdk-virtual-flex-table/cdk-virtual-flex-table-example.html",
+        "src/components-examples/cdk/table/cdk-virtual-table/cdk-virtual-table-example.html"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          }
+        ],
+        "diff_sha256": "7748810d695e9a90fe72e402c63b06fd97a9116c7ae016cf61784cf8af937d4d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Moving the virtual behavior into the CDK parent automatically registers a table under a consumer viewport. Legacy Table masks the public viewport token during the parent constructor only. Templates and consumer subclasses retain normal injector access. The packed native sample verifies full legacy rows and access to the real viewport through consumer cell injection."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4090b2bee55bcb00546ebe0031e881c93f7d28bb.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "67191681921550b7e4e0c587880e4db25686c589",
@@ -187617,18 +187760,41 @@
         "src/material/table/cell.ts"
       ],
       "diff_sha256": "b0266b6b311dafbfc230d698efee8e32287a203821de13c4d9ff617a109936e9",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e397ecbcfad4e85fde8d116faf5caa80dcddca45.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json",
+      "batch_id": "main-current-table-virtual-assembly-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/table/cell.ts changes `@Directive({`. That line is not in the legacy sources. @angular/cdk/table is exercised by projects/ngx-material-legacy/legacy-table/table.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "Modern SortHeader resolves CdkColumnDef directly and modern Table removes the old string provider. Legacy ColumnDef offers the public CDK class and the historical string alias so current SortHeader and brownfield consumers can both resolve the same definition.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+            "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+            "bytes": 6510
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sort/_sort-theme.scss",
+            "sha256": "e94e25372f4e17bfa41069cfdb59176da580f1ee92dc6e825b2559d264fd9bd7",
+            "bytes": 2982
+          }
+        ],
+        "diff_sha256": "7fdc11ecab94d89c844b4a62e517dbcdb332d141953be1a7058faeab44d109eb",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern SortHeader resolves CdkColumnDef directly and modern Table removes the old string provider. Legacy ColumnDef offers the public CDK class and the historical string alias so current SortHeader and brownfield consumers can both resolve the same definition."
       }
     },
     {
@@ -187642,18 +187808,51 @@
         "src/material/table/table.md"
       ],
       "diff_sha256": "be525a9a77bd8fab4099ef1517adb340381ac264267c10b17bd949df2bbc5309",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e78587f2bfc87abf06a78cc95da201700b14a962.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json",
+      "batch_id": "main-current-table-virtual-assembly-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/table/table.spec.ts changes `let fixture: ComponentFixture<TableWithVirtualScroll>;`. That line is not in the legacy sources. @angular/cdk/table is exercised by projects/ngx-material-legacy/legacy-table/table.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The peer rejects conditional row definitions only in virtual mode. The legacy table stays in full-collection mode even inside a viewport and preserves conditional rows. Browser checks observe the peer diagnostic alongside visible matching legacy conditional rows for both framework scheduling modes.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          }
+        ],
+        "diff_sha256": "490797d14a2f90ffcfee6ec0b5cb8c2f765c7c859db1f0f5d5bc2b980f6823e7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer rejects conditional row definitions only in virtual mode. The legacy table stays in full-collection mode even inside a viewport and preserves conditional rows. Browser checks observe the peer diagnostic alongside visible matching legacy conditional rows for both framework scheduling modes."
       }
     },
     {
