@@ -315,8 +315,10 @@ async function observeDatepickerRangeTiming() {
   tableCell.setAttribute('data-mat-row', actualRow);
   sub.unsubscribe();
 
-  lab.ariaRangePicker.close();
-  await waitFor(() => !popup.isConnected, 'Datepicker range popup did not detach');
+  await waitFor(() => {
+    if (lab.ariaRangePicker.opened) lab.ariaRangePicker.close();
+    return !popup.isConnected;
+  }, 'Datepicker range popup did not detach');
   lab.zone.run(() => {
     lab.rangeStart.setValue(previous[0]);
     lab.rangeEnd.setValue(previous[1]);
