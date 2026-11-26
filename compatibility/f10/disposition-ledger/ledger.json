@@ -60244,30 +60244,63 @@
       "sha": "590971359f053f93e891d84d8544c6295d6d321e",
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): remove backwards-compatibility code (#30747)",
-      "final_disposition": "inherited",
-      "reason": "The patch deletes the CDK _bindEventWithOptions helper and calls Renderer2.listen with listener options directly. This package does not define that helper. Owned menu and tabs do not call it. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "final_disposition": "already-adapted",
+      "reason": "The peer replaces its retired event-options helper with the public renderer listener interface across event, overlay and widget code. Legacy Menu and Tooltip keep their native listener options with owned teardown, and legacy Tabs and Ripple use their existing scheduling and public peer boundaries.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/platform/features/backwards-compatibility.ts"
+        "goldens/cdk/platform/index.api.md",
+        "src/cdk-experimental/popover-edit/table-directives.ts",
+        "src/cdk/a11y/input-modality/input-modality-detector.ts",
+        "src/cdk/drag-drop/drag-drop-registry.ts",
+        "src/cdk/drag-drop/drag-ref.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+        "src/cdk/platform/features/backwards-compatibility.ts",
+        "src/cdk/platform/public-api.ts",
+        "src/cdk/text-field/autofill.ts",
+        "src/material/core/private/ripple-loader.ts",
+        "src/material/datepicker/calendar-body.ts",
+        "src/material/menu/menu-trigger.ts",
+        "src/material/tabs/paginated-tab-header.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "platform"
-        ],
-        "owned_import_intersection": [
-          "platform"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-event-manager.ts",
+            "sha256": "2cb38621b0481e8745d306422dca5eba1ad4dce31f3e86931680feaf4f2fe0be",
+            "bytes": 2270
+          }
+        ],
+        "diff_sha256": "6cbde07cf52cd2f916f4bbcb12105eabd5974fdbc42ef4c65ff090e2407c38cb",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer replaces its retired event-options helper with the public renderer listener interface across event, overlay and widget code. Legacy Menu and Tooltip keep their native listener options with owned teardown, and legacy Tabs and Ripple use their existing scheduling and public peer boundaries."
+      }
     },
     {
       "sha": "b1cc0501e969362d8c051568eee98767442cc3fd",
@@ -60374,30 +60407,68 @@
       "sha": "08f4acfefd57bcc213e34ac399f04c3923c53e26",
       "bucket": "behavior-semantic",
       "subject": "perf(cdk/overlay): add tree-shakeable alternatives for overlay APIs (#30904)",
-      "final_disposition": "inherited",
-      "reason": "The patch adds tree-shakeable CDK overlay factory functions, including createOverlayRef. This package does not define the CDK overlay. Owned dialog still imports Overlay from @angular/cdk/overlay (legacy-dialog/dialog.ts). Those factories were not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "do-not-adopt",
+      "reason": "The original adds public functional creation for the overlay, position and scroll strategies. The legacy components retain their public Overlay constructor dependencies and client calls. The current CDK implementations and the packed lifecycle fixture also exercise the functional route and verify that it shares ID allocation with service-created overlays.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/cdk/overlay/overlay.ts"
+        "goldens/cdk/overlay/index.api.md",
+        "src/cdk/overlay/fullscreen-overlay-container.spec.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+        "src/cdk/overlay/position/global-position-strategy.ts",
+        "src/cdk/overlay/position/overlay-position-builder.ts",
+        "src/cdk/overlay/public-api.ts",
+        "src/cdk/overlay/scroll/block-scroll-strategy.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.ts",
+        "src/cdk/overlay/scroll/index.ts",
+        "src/cdk/overlay/scroll/noop-scroll-strategy.ts",
+        "src/cdk/overlay/scroll/reposition-scroll-strategy.ts",
+        "src/cdk/overlay/scroll/scroll-strategy-options.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "overlay"
-        ],
-        "owned_import_intersection": [
-          "overlay"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
+            "sha256": "5d7d6bbc271d3f993dd9d3d917d475cd38e523893d75202999b56126081a2b83",
+            "bytes": 93691
+          }
+        ],
+        "diff_sha256": "52a4e1d7c4b3226390f4aeb347a0093af826d16d1cc3de7a5a8c1397c01caaca",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds public functional creation for the overlay, position and scroll strategies. The legacy components retain their public Overlay constructor dependencies and client calls. The current CDK implementations and the packed lifecycle fixture also exercise the functional route and verify that it shares ID allocation with service-created overlays."
+      }
     },
     {
       "sha": "1dd643e20880a5116809416b5d3efa942ed11dc6",
@@ -60432,30 +60503,63 @@
       "sha": "2a70c989e52f93a95f8191b310ec9f9aa71f77b3",
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/overlay): switch to tree shakeable overlay APIs",
-      "final_disposition": "inherited",
-      "reason": "The patch switches CDK overlay tests and directives to createOverlayRef and the other tree-shakeable factories. This package does not define the CDK overlay. Owned dialog still imports Overlay from @angular/cdk/overlay (legacy-dialog/dialog.ts). Those calls were not switched. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The peer switches its own connected directive, optional strategies and upstream tests to the tree-shakeable factories. Legacy Select consumes that directive via its public module and supplies its named options. The owned service callers retain the public Overlay injection contract.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/cdk/overlay/overlay-directives.ts"
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts",
+        "src/cdk/overlay/fullscreen-overlay-container.spec.ts",
+        "src/cdk/overlay/overlay-container.spec.ts",
+        "src/cdk/overlay/overlay-directives.spec.ts",
+        "src/cdk/overlay/overlay-directives.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+        "src/cdk/overlay/position/global-position-strategy.spec.ts",
+        "src/cdk/overlay/scroll/block-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.zone.spec.ts",
+        "src/cdk/overlay/scroll/reposition-scroll-strategy.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "overlay"
-        ],
-        "owned_import_intersection": [
-          "overlay"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "37d7d70fe72d346c614858fef418c4f74a67018d080c0b610bdafd34f35f5cb1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer switches its own connected directive, optional strategies and upstream tests to the tree-shakeable factories. Legacy Select consumes that directive via its public module and supplies its named options. The owned service callers retain the public Overlay injection contract."
+      }
     },
     {
       "sha": "6ffe9c748ef85cea8c7af1018962d5807a78a8ee",
@@ -161515,18 +161619,46 @@
         "src/cdk/overlay/overlay-module.ts"
       ],
       "diff_sha256": "7fac9d5b6fab7554a89d518347d67b0bcbe2553356279565414b08a3328d903f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1b5f33404c9c53f3b95b00ceeb124c2adec50c23.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-directives.ts changes `createRepositionScrollStrategy,`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original removes the obsolete CDK provider factory and keeps the current default reposition implementation under the peer public directive. Legacy Select supplies its explicit scroll strategy and the legacy Overlay clients resolve the current public service, with no frozen provider alias in the package.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "84271fce8e52a2a18cbd6c972e70972c77f9a2d514a83d4a3ba1d65c96b16462",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes the obsolete CDK provider factory and keeps the current default reposition implementation under the peer public directive. Legacy Select supplies its explicit scroll strategy and the legacy Overlay clients resolve the current public service, with no frozen provider alias in the package."
       }
     },
     {
@@ -174310,18 +174442,46 @@
         "src/cdk/overlay/public-api.ts"
       ],
       "diff_sha256": "a7d56a1c7a1280a66045f420a431c4bf7eef5bcfd3b6fcd933cfa52ab89a717f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fab9dd315ebb4016302be5f2fedc4050d64d11ae.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-directives.ts changes `export interface CdkConnectedOverlayConfig {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The peer adds an object shorthand to the connected directive, while the current named inputs remain available. Legacy Select binds its individual placement, width and event settings through the public directive. The current CDK owns shorthand merging and backdrop configuration.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
+            "sha256": "5d7d6bbc271d3f993dd9d3d917d475cd38e523893d75202999b56126081a2b83",
+            "bytes": 93691
+          }
+        ],
+        "diff_sha256": "b9ba4c0a6d9b524800670488dcf6e4b771ad52c7975a0dacb9e2efd4f16b102c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer adds an object shorthand to the connected directive, while the current named inputs remain available. Legacy Select binds its individual placement, width and event settings through the public directive. The current CDK owns shorthand merging and backdrop configuration."
       }
     },
     {
@@ -174334,18 +174494,41 @@
         "src/cdk/overlay/overlay-directives.ts"
       ],
       "diff_sha256": "6b1abe3c3db662d1c666710f5bc9c1990305b0e1dd9facce40b0c9bf1e829ace",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9332207e893e2f07b9876bfab13557169907d8d7.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-directives.spec.ts changes `it('should match the trigger width', () => {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The peer adds an optional exact trigger width and preserves explicit pane widths. Legacy Select retains its minimum width calculation from the historical form field and trigger geometry, and Legacy Autocomplete retains its explicit panel sizing. Exact matchWidth would change their wider-content behavior.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          }
+        ],
+        "diff_sha256": "a7d89ded862c8955f5f53c60d04083ab2e9404abf62a035409a2ef7f1ec019b2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer adds an optional exact trigger width and preserves explicit pane widths. Legacy Select retains its minimum width calculation from the historical form field and trigger geometry, and Legacy Autocomplete retains its explicit panel sizing. Exact matchWidth would change their wider-content behavior."
       }
     },
     {
@@ -174399,18 +174582,46 @@
         "src/cdk/overlay/public-api.ts"
       ],
       "diff_sha256": "7e174e247064b5662e3814be6fcfb974137ba0c9719e8e14011432b807cfc9d7",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/41719c3f4cda45f26d37ddef24196350922a2d58.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-directives.ts changes `export const CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG = new InjectionToken<CdkConnectedOverlayConfig>(`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The CDK adds an injector default configuration for its connected directive. Legacy Select continues to provide the properties it owns through the public named bindings, and the peer handles other defaults according to the consumer injector. Legacy imperative clients use the public Overlay configuration.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "c1a57de33bf99da4a2301812b4b96c29b9372ac09a5ce5ace0ae2e7821213c3d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The CDK adds an injector default configuration for its connected directive. Legacy Select continues to provide the properties it owns through the public named bindings, and the peer handles other defaults according to the consumer injector. Legacy imperative clients use the public Overlay configuration."
       }
     },
     {
@@ -192527,18 +192738,51 @@
         "src/cdk/overlay/overlay-container.ts"
       ],
       "diff_sha256": "8ba9ddda03665002c1fd98e74e3b41f021c71e6f6dfb11fc4633b15f32d047d7",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8fada4bd06d30057a7c47f3fcd838bc9b572ce03.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-configuration-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-container.ts changes `Service,`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original removes an explicit change-detection annotation from the peer private overlay style loader component. The packed overlay structural and lifecycle fixtures use the peer loader and observe the styling and attach behavior of the published entry. The package retains the historical styles of its own components.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+            "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+            "bytes": 1075
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
+            "sha256": "bab11c53e4efbce16850080f9c343cbedb0e3534684c980eb28025a7eeb8fc97",
+            "bytes": 207240
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
+            "sha256": "5d7d6bbc271d3f993dd9d3d917d475cd38e523893d75202999b56126081a2b83",
+            "bytes": 93691
+          }
+        ],
+        "diff_sha256": "2937003005a1c7377e734afabe1d775fc08b6a3e4205c228f40cc09d3078fb23",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes an explicit change-detection annotation from the peer private overlay style loader component. The packed overlay structural and lifecycle fixtures use the peer loader and observe the styling and attach behavior of the published entry. The package retains the historical styles of its own components."
       }
     },
     {
