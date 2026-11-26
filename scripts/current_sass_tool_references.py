@@ -535,6 +535,8 @@ class CurrentSassToolReferences:
                 sha256='14e8456f53035da6dbcfa15aef9d37feb5abb3e05f09d0404982e87d30cb0efa', bytes=2990)
             current_sort_coordinator_ref = dict(path='compatibility/rc/main-sort-focused-disable-coordinator-source-v1.json',
                 sha256='ffafd2f8abfc3bbcf666dbdc2fe6a2d6419f4e16177a92e5b7617c437985cd41', bytes=6439)
+            current_sort_inventory_ref = dict(path='compatibility/rc/main-sort-focused-disable-inventory-owner-v1.json',
+                sha256='b4596e43a2a20054c5690b36e2476604ec8022b3b611f77521c82a377a6ca881', bytes=1230)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1450,6 +1452,7 @@ class CurrentSassToolReferences:
                 (current_viewport_packet_split_ref,'main current viewport evidence packet size correction',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json','compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_sort_exception_ref,'main Sort focused-disable exception source review',[['README.md','compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/sort-focused-disable-main-rc0-exception.json','scripts/sort-focused-disable-release-exception.mjs','tests/sort-focused-disable-release-exception.test.mjs']]),
                 (current_sort_coordinator_ref,'main Sort focused-disable coordinated browser source review',[['compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json','compatibility/f10/disposition-ledger/ledger.json','scripts/check-upstream-audit-disposition.mjs','scripts/rc_acceptance.py','scripts/sort-focused-disable-native-run.mjs','scripts/upstream-individual-evidence-scope.mjs','scripts/upstream-inherited-execution-evidence.mjs','scripts/upstream-sort-focused-disable-evidence.mjs','testing/sort-focused-disable/consumer.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v14.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
+                (current_sort_inventory_ref,'main Sort focused-disable current inventory owner',[['scripts/current-inventory-source-subject.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
