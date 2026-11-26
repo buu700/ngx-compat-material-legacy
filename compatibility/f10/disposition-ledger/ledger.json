@@ -173387,18 +173387,47 @@
         "src/material/autocomplete/autocomplete.spec.ts"
       ],
       "diff_sha256": "236fefd1a45fc9d9b07562bf2ffd4ae3ea1562c9b4b085b50dbdb30b378fba13",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b33af6beb785f461396a99d66a24ddc706af74d8.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json",
+      "batch_id": "main-current-combobox-modal-and-dialog-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `.withPush(false);`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "Modern Autocomplete configures its connected popover for inline placement. Legacy Autocomplete preserves its global panel and the historical connected geometry at its form field or user-supplied origin. The packed comparison shows the two insertion locations and checks the legacy modal ownership link.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete-trigger.ts",
+            "sha256": "6b9c00dbf365e6b6ea9b2b65eb7e67911775322c78848b996d3590f8fded3d58",
+            "bytes": 1975
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          }
+        ],
+        "diff_sha256": "b43ab43b6135c99d0488935caa7956bad3e8a01de1323d456e2ecfaf476824c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Autocomplete configures its connected popover for inline placement. Legacy Autocomplete preserves its global panel and the historical connected geometry at its form field or user-supplied origin. The packed comparison shows the two insertion locations and checks the legacy modal ownership link."
       }
     },
     {
@@ -173787,18 +173816,52 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "57eadd5828f47718924ba8162427403470724843654371b276242370aaab8bba",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/72de755f3b6c03c385ebd0c65db3c64b26ff0763.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json",
+      "batch_id": "main-current-combobox-modal-and-dialog-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/select/select.spec.ts changes `let overlayContainerElement: HTMLElement;`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "Modern Select uses inline popover placement and filters option, backdrop and panel clicks that can bubble through the form field. Legacy Select keeps its global CDK panel, original trigger behavior and option selection close path. The packed comparison directly checked the differing panel locations and verified inner option clicks and closure.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ],
+        "diff_sha256": "78f1d181cdfc2eff1e03b5d060b4fa30327a473fb7252d48236d9bd7e8903704",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Select uses inline popover placement and filters option, backdrop and panel clicks that can bubble through the form field. Legacy Select keeps its global CDK panel, original trigger behavior and option selection close path. The packed comparison directly checked the differing panel locations and verified inner option clicks and closure."
       }
     },
     {
@@ -173859,18 +173922,52 @@
         "src/material/autocomplete/autocomplete-trigger.ts"
       ],
       "diff_sha256": "d6ed1dda978e761a6190e122c8b116a7608dc3ac5d25b52baf34334ddb50a999",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/17c685270da67ca68f1e4f13356965285898397c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json",
+      "batch_id": "main-current-combobox-modal-and-dialog-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `if (!this.autocomplete && (typeof ngDevMode === 'undefined' || ngDevMode)) {`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream production-only early return addressed a missing Autocomplete instance in an internal caller. The legacy trigger preserves the Material 16 development error for an unattached panel and keeps its existing input use contract. This review compares the source guard and development fixture without qualifying production misuse.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/owned-errors.ts",
+            "sha256": "b6c6e226b4d5a6e8a5a307b108d74656f38eb7cd8dabbe08cb20befe21e28d09",
+            "bytes": 677
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          },
+          {
+            "path": "reference/material-16.2.14/component-behavior-sources/autocomplete/autocomplete-trigger.ts",
+            "sha256": "b69decaf81ef29dd665a0b267f3a121837212157b31ddd02c3b617fa958844f2",
+            "bytes": 39222
+          }
+        ],
+        "diff_sha256": "de3f711f587e99b8c11fc8f234cfdc700e078f45d863e03068e2145d69c98eb0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream production-only early return addressed a missing Autocomplete instance in an internal caller. The legacy trigger preserves the Material 16 development error for an unattached panel and keeps its existing input use contract. This review compares the source guard and development fixture without qualifying production misuse."
       }
     },
     {
@@ -188763,18 +188860,57 @@
         "src/material/dialog/dialog-config.ts"
       ],
       "diff_sha256": "937c0bfe32cc3fb7023e5aaa9c34e9a69ab7e8819a171e58911325db791557e6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/f6b77394d088b471bceca639eb28cd6cd00e6c59.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json",
+      "batch_id": "main-current-combobox-modal-and-dialog-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/dialog/dialog-config.ts changes `export type RestoreFocusValue = boolean | string | HTMLElement;`. That line is not in the legacy sources. @angular/cdk/dialog is exercised by projects/ngx-material-legacy/legacy-dialog/dialog-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The modern change gives Boolean, selector and HTMLElement focus-restoration values a shared public CDK type and widens Material Dialog and Bottom Sheet configuration to it. Legacy Dialog inherits the current public restoreFocus type and its owned focus implementation already handles all three input forms. Bottom Sheet uses the peer and has no legacy runtime.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/dialog imported by projects/ngx-material-legacy/legacy-dialog/dialog-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+            "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+            "bytes": 1780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bottom-sheet/_bottom-sheet-theme.scss",
+            "sha256": "aeb42e3336cc18305160180a602c5ce50e92135d42d08444fc133b9c4647255b",
+            "bytes": 2662
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-dialog.d.ts",
+            "sha256": "8dd71a94aa0b86f248133bbc5855fea745edc5531dd616758824f9914a01e3d0",
+            "bytes": 19947
+          }
+        ],
+        "diff_sha256": "4bbc49da9a1ae7df56b45297e4604086b8ec8c95ca486feba6af580a161e15db",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change gives Boolean, selector and HTMLElement focus-restoration values a shared public CDK type and widens Material Dialog and Bottom Sheet configuration to it. Legacy Dialog inherits the current public restoreFocus type and its owned focus implementation already handles all three input forms. Bottom Sheet uses the peer and has no legacy runtime."
       }
     },
     {
@@ -189510,18 +189646,47 @@
         "src/material/autocomplete/autocomplete.spec.ts"
       ],
       "diff_sha256": "36680ce055856af311c25d840690703b1f0de9fcbb1d1aa1b1a9f8eb4654a09c",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/440cb16064a4daf50437e806057403cf80c52bd6.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json",
+      "batch_id": "main-current-combobox-modal-and-dialog-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `this._clearFromModal();`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "Modern inline placement allows removing the modal aria-owns fallback. The legacy Autocomplete panel remains global and still sets and clears its panel ID on the closest CDK modal while preserving pre-existing references. The packed fixture directly observes the legacy DOM relationship and cleanup.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete-trigger.ts",
+            "sha256": "6b9c00dbf365e6b6ea9b2b65eb7e67911775322c78848b996d3590f8fded3d58",
+            "bytes": 1975
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          }
+        ],
+        "diff_sha256": "7c3641a79d18658a840564fe244948fbbdb81c70760a4ea6af62dc7546d77186",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern inline placement allows removing the modal aria-owns fallback. The legacy Autocomplete panel remains global and still sets and clears its panel ID on the closest CDK modal while preserving pre-existing references. The packed fixture directly observes the legacy DOM relationship and cleanup."
       }
     },
     {
@@ -189533,18 +189698,47 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "c148b068a3a7e97b0040bdde7d29d8247bac80069298aa49f01a22514bd95368",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/348c3c89d511ab5f74fda95ef0f0ae7a332527fb.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json",
+      "batch_id": "main-current-combobox-modal-and-dialog-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/select/select.spec.ts changes `ElementRef,`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "Removing the modal association relies on the modern panel being inline. Legacy Select still links the out-of-tree listbox to its owning modal, updates the ID, preserves the association through an interrupted exit and clears it after detaching. Both peer versions ran the packed comparison, with the independent historical spec covering interrupted exits.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ],
+        "diff_sha256": "98ff69498352f271133d84e4965d53b7298e7e8d91d6f95f0534cc3995ca1689",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Removing the modal association relies on the modern panel being inline. Legacy Select still links the out-of-tree listbox to its owning modal, updates the ID, preserves the association through an interrupted exit and clears it after detaching. Both peer versions ran the packed comparison, with the independent historical spec covering interrupted exits."
       }
     },
     {
