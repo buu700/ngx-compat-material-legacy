@@ -4,7 +4,7 @@
  * Use of this source code is governed by the MIT license in LICENSE.
  */
 import 'zone.js';
-import {Component, ErrorHandler, provideZoneChangeDetection, provideZonelessChangeDetection} from '@angular/core';
+import {Component, ErrorHandler, provideZoneChangeDetection, provideZonelessChangeDetection, signal} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
@@ -12,10 +12,13 @@ import {MatListModule} from '@angular/material/list';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {MatSortModule} from '@angular/material/sort';
+import {MatLegacyInputModule} from '@ngx-compat/material-legacy/legacy-input';
 import {MatLegacyRadioModule} from '@ngx-compat/material-legacy/legacy-radio';
 import {MatLegacySlideToggleModule} from '@ngx-compat/material-legacy/legacy-slide-toggle';
 
 const errors: string[] = [];
+const wheelType = signal<'number' | 'text'>('number');
+const wheelInputsVisible = signal(true);
 class Capture implements ErrorHandler {
   handleError(error: unknown) { errors.push(String(error)); }
 }
@@ -36,6 +39,9 @@ class Capture implements ErrorHandler {
       <mat-form-field appearance="outline" id="current-field">
         <mat-label>Search phrase</mat-label><input matInput type="search" value="filled">
       </mat-form-field>
+      @if (wheelInputsVisible()) {
+        <input id="wheel-peer" matInput [type]="wheelType()" value="10" aria-label="Peer number">
+      }
       @for (group of sortGroups; track group) {
         <section [id]="'sort-' + group" matSort>
           <button type="button">Before sort header</button>
@@ -46,29 +52,45 @@ class Capture implements ErrorHandler {
   `,
 })
 class CurrentProbes {
+  readonly wheelInputsVisible = wheelInputsVisible;
+  readonly wheelType = wheelType;
   readonly sortGroups = ['plain', 'legacy-strong', 'peer-strong', 'mixed-strong'];
 }
 
 @Component({
   selector: 'legacy-probes',
-  imports: [MatLegacyRadioModule, MatLegacySlideToggleModule],
+  imports: [MatLegacyInputModule, MatLegacyRadioModule, MatLegacySlideToggleModule],
   template: `
     <section id="legacy">
       <mat-radio-button id="legacy-radio">Named radio</mat-radio-button>
       <mat-radio-button id="legacy-radio-empty" aria-label="Legacy radio without label text"></mat-radio-button>
       <mat-slide-toggle id="legacy-toggle">Named switch</mat-slide-toggle>
       <mat-slide-toggle id="legacy-toggle-empty" aria-label="Legacy switch without label text"></mat-slide-toggle>
+      @if (wheelInputsVisible()) {
+        <input id="wheel-legacy" matInput [type]="wheelType()" value="10" aria-label="Legacy number">
+      }
     </section>
   `,
 })
-class LegacyProbes {}
+class LegacyProbes {
+  readonly wheelInputsVisible = wheelInputsVisible;
+  readonly wheelType = wheelType;
+}
 
 @Component({
   selector: 'style-probes',
   imports: [CurrentProbes, LegacyProbes],
-  template: '<label id="outside-label" aria-hidden="true"></label><lab-root></lab-root><legacy-probes></legacy-probes>',
+  template: `
+    <label id="outside-label" aria-hidden="true"></label><lab-root></lab-root><legacy-probes></legacy-probes>
+    @if (wheelInputsVisible()) {
+      <input id="wheel-plain" [type]="wheelType()" value="10" aria-label="Native number">
+    }
+  `,
 })
-class ProbeApp {}
+class ProbeApp {
+  readonly wheelInputsVisible = wheelInputsVisible;
+  readonly wheelType = wheelType;
+}
 
 const mode = new URL(location.href).searchParams.get('mode') ??
   document.documentElement.dataset['mode'];
@@ -76,5 +98,10 @@ bootstrapApplication(ProbeApp, {providers: [
   mode === 'zoneful' ? provideZoneChangeDetection() : provideZonelessChangeDetection(),
   {provide: ErrorHandler, useClass: Capture},
 ]}).then(app => {
-  Object.assign(window, {styleFixture: {mode, errors, destroy: () => app.destroy()}});
+  Object.assign(window, {styleFixture: {
+    mode, errors,
+    wheelType: (type: 'number' | 'text') => wheelType.set(type),
+    removeWheelInputs: () => wheelInputsVisible.set(false),
+    destroy: () => app.destroy(),
+  }});
 }).catch(error => Object.assign(window, {styleFixture: {mode, errors:[String(error)]}}));

@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import {setTimeout as pause} from 'node:timers/promises';
+import {observeNumberInputWheel} from './input-wheel.mjs';
 
 const mutations = {
   'radio-label-pointer': '#current-radio label {cursor:auto !important}',
@@ -174,6 +175,9 @@ export async function observePeerInteractiveStyles({evaluate,send,browser}, mode
   }
   await evaluate('window.fixtureMutation.remove(); true');
   assert.deepEqual({...await measure(), sort:await measureSortFocus()}, baseline);
+  const numberInput = await observeNumberInputWheel({evaluate,send});
+  baseline.numberInput = numberInput.baseline;
+  negatives['number-input-native-wheel'] = {numberInput:numberInput.negative};
   await evaluate('window.styleFixture.destroy(); true');
   assert.equal(await evaluate('document.querySelector("#current") === null'), true);
   return {browser, mode, baseline, negatives, ax, switchTarget, touchResult};

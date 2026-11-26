@@ -29,6 +29,13 @@ const rules = Object.freeze({
     sort.plain.underline === 'solid' && sort.plain.underlineWidth === '1px' &&
     sort.plain.outlineDisplay === 'none' &&
     ['legacy-strong', 'peer-strong', 'mixed-strong'].every(id => strongSortFocus(sort[id])),
+  'number-input-native-wheel': ({numberInput}) => numberInput.removed === true &&
+    ['legacy', 'peer', 'plain'].every(id => {
+      const counts = numberInput.listenerCounts[id];
+      const {value, event} = numberInput.wheels[id];
+      return counts.length === 3 && counts.every(count => count === 0) &&
+        value === 11 && event.trusted === true && event.defaultPrevented === false;
+    }),
 });
 
 export const peerStyleIds = Object.freeze(Object.keys(rules));
@@ -59,6 +66,10 @@ export function evaluatePeerStyleModes(modes) {
       const mutated = negatives[id].sort['legacy-strong'];
       negativePassed &&= visibleSortOutline(mutated) && mutated.fallback === 'solid' &&
         mutated.underline === 'solid' && mutated.underlineWidth === '1px';
+    } else if (id === 'number-input-native-wheel') {
+      const {value, event} = negatives[id].numberInput.wheels.legacy;
+      negativePassed &&= value === 10 && event.trusted === true && event.defaultPrevented === true &&
+        negatives[id].numberInput.controlListenerCount === 1;
     }
     return [mode,{baseline:baselinePassed,negative:negativePassed}];
   }))]));
