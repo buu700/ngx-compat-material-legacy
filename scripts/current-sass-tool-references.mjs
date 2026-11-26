@@ -614,6 +614,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'e268b3d87506080f2679e1aac992513e5910550a13d9ed7ffae7e88fd13411cd',bytes:10668};
   const currentOverlayConfigurationBoundariesRef={path:'compatibility/rc/main-current-overlay-configuration-boundaries-ledger-source-v1.json',
    sha256:'57cc24248f39df337225bb9ccafb451c7da470fb05d7ad5c3919c087432f3c47',bytes:1579};
+  const currentDatepickerNavigationAndFormsRef={path:'compatibility/rc/main-current-datepicker-navigation-and-forms-source-v1.json',
+   sha256:'de8e321268ae32b7e8cff0d00cbaa348c001f49d440b5923a2eac6c1bc0a4110',bytes:12298};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1595,6 +1597,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentAnnouncementAndIdentityRef,'main-current-announcement-and-identity-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentDatepickerHeaderLabelsRef,'main Datepicker navigation labels and range input presentation evidence',[['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-datepicker-header-labels-current-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/datepicker-inherited-original-patches/8010c7cde8e05661a978023dfd3c8c01a2861f97.diff','compatibility/rc/datepicker-inherited-original-patches/9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926.diff','scripts/datepicker-inherited-identities.mjs','scripts/rc_acceptance.py','scripts/upstream-datepicker-inherited-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v27.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentOverlayConfigurationBoundariesRef,'main-current-overlay-configuration-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentDatepickerNavigationAndFormsRef,'main Datepicker navigation timing and forms update evidence',[['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/datepicker-inherited-original-patches/29a8a2fddcc67ac82fbc9c6d744959945f5ae139.diff','compatibility/rc/datepicker-inherited-original-patches/3665b433ea3c30c0ad612ee717cde67d5b73e103.diff','compatibility/rc/datepicker-inherited-original-patches/4cc5880d42eacf4d0793e2f84d925f4b7cabd29e.diff','scripts/datepicker-inherited-identities.mjs','scripts/rc_acceptance.py','scripts/upstream-datepicker-inherited-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v28.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1607,6 +1610,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json',
+   'compatibility/rc/datepicker-inherited-original-patches/29a8a2fddcc67ac82fbc9c6d744959945f5ae139.diff',
+   'compatibility/rc/datepicker-inherited-original-patches/3665b433ea3c30c0ad612ee717cde67d5b73e103.diff',
+   'compatibility/rc/datepicker-inherited-original-patches/4cc5880d42eacf4d0793e2f84d925f4b7cabd29e.diff',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v28.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-datepicker-header-labels-current-v1.json',
    'compatibility/rc/datepicker-inherited-original-patches/8010c7cde8e05661a978023dfd3c8c01a2861f97.diff',
