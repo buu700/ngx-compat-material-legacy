@@ -1,0 +1,777 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current navigation component spec scheduler reviews",
+  "status": "reviewed",
+  "source_checkpoint": "21cf5300429a49dc66ef5a8154267b3a782e35bf",
+  "review_count": 4,
+  "reviews": [
+    {
+      "sha": "cb820b1d8a8d942965790b75b48c21e345c86219",
+      "subject": "refactor(material/sidenav): switch tests away from fakeAsync (#33121)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The two upstream sidenav and drawer specs change private clock and stability mechanics across 59 paired cases. The close scenario drops an open-container assertion and relaxes three exactly-once event counts. Main delegates Sidenav to Material and owns its legacy theme. Its retained tab keyboard-overflow, tab token and snack-bar notification fixtures cover different owned behaviors. Their current changes leave the Sidenav ownership boundary intact. This review preserves the existing fixtures and makes no claim about upstream scheduler equivalence.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "5c2461674edd08ed371b3ee70a262ceeea294fcaae1b4ba842d1df70b55138b9",
+      "patch_file": "compatibility/rc/spec-navigation-async-source-cb820b1d8a8d942965790b75b48c21e345c86219.patch",
+      "complete_original_paths": [
+        "src/material/sidenav/drawer.spec.ts",
+        "src/material/sidenav/sidenav.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-source-wrapper-cb820b1d8a8d942965790b75b48c21e345c86219.json",
+        "sha256": "24adfff31675c948e860767e16f9b103fe9ff48622af05c703c454606d7d04ba",
+        "bytes": 124453
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "cb9a251cdfd08314f195c5d3bbc90f6e20f904741aef9cb6bd0e158a6c61604b"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          "historical_source_commit": "6188b09caa2f8120ff4394eb38dfe317eb61cf55"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "15708b86b3aae3773bb5f0bfad8e6f952dce281e6722e7b5a2f6f06fcd105fd3"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          "historical_source_commit": "d3f600e1ea76bbf101704f6dc5cd02e0506df655"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "4bb7e40a519eae2697f2ef01afd8f36b9a0f7b1dde017f517ce9b6c0e093bc2e"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          "historical_source_commit": "3ffa8f726c5db8f317c8765485c7124d167d259f"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "5c2461674edd08ed371b3ee70a262ceeea294fcaae1b4ba842d1df70b55138b9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two upstream sidenav and drawer specs change private clock and stability mechanics across 59 paired cases. The close scenario drops an open-container assertion and relaxes three exactly-once event counts. Main delegates Sidenav to Material and owns its legacy theme. Its retained tab keyboard-overflow, tab token and snack-bar notification fixtures cover different owned behaviors. Their current changes leave the Sidenav ownership boundary intact. This review preserves the existing fixtures and makes no claim about upstream scheduler equivalence.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-navigation-async-source-review.mjs",
+            "sha256": "a3c39fc6c354ab74f55577f42c2c1513348e169886b349bd324ea342011fac86",
+            "bytes": 18248
+          },
+          {
+            "path": "tests/spec_navigation_async_source_probe.mjs",
+            "sha256": "dd361cc05a8c9a456a16017a8bf117b90955e8d780587017c4fd30de60a44bee",
+            "bytes": 9803
+          },
+          {
+            "path": "tests/test_spec_navigation_async_source.py",
+            "sha256": "1ea2e42f79588a1ea125bd8b4cd24bad0c7783f98a5f1638a6fc1a6e5eeef861",
+            "bytes": 2203
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-qualification-inspector.py",
+            "sha256": "e6b2f3303be3ff5d24063e0041abb4d587bdeb3d1b717eeb9a258459f467df5e",
+            "bytes": 17474
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-subjects.json.gz",
+            "sha256": "9962cf4a8f2c4daa3b600f2d4323782133f664f850afa1e225d5847a2a06b0ff",
+            "bytes": 96903
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-acquisition.json.gz",
+            "sha256": "3be4b312c1ba731dd1e696d30a48511271acde6a680cc003a8850af1cc9dac1a",
+            "bytes": 4388
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-observation-pins.json",
+            "sha256": "e19490b354b1e81cc92e5f894fbf9a2f40dbb5bddb65cb545081ac53850bd363",
+            "bytes": 26196
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-prior.json.gz",
+            "sha256": "868b398b5c936d9bb40aa0b18ca33906c73e4874af0b3f7a8f16b228e8b56833",
+            "bytes": 1441
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-review.json.gz",
+            "sha256": "e34fca8f2290bf0a1eb54434a7a3556f62c2910c3ebdc399bdb9541b4b9e074e",
+            "bytes": 126463
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-controls.json",
+            "sha256": "377fec91d1625c53025bbd05a5dae5826ca2e94417e67d87ec307074aecaa3a7",
+            "bytes": 11410
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-python.log.gz",
+            "sha256": "ba407fd2f1ded164d5f79322b229ff21ce2da1f610860f221751cee58e5c9be5",
+            "bytes": 51
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-cyph-sanity.json",
+            "sha256": "97a6bad999248a20b633437a9874cb300f93815db9880cc6367394bebacc8085",
+            "bytes": 2636
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-checkpoint.json",
+            "sha256": "e5abcf5f338482ecdd8d40c72b4c20bdb06397bf0d3a78a23449fb0bc6571d70",
+            "bytes": 4442
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-replay-checkpoint.json",
+            "sha256": "24f6341c4d34990447b421b72d0d4e8a3f997d945c340833ebac7cb9e424151c",
+            "bytes": 2062
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sidenav/_sidenav-theme.scss",
+            "sha256": "1fe76bf969a400b9cd6f5be7e58e1bf997f496a8d5beaa755882b9a6340e58f8",
+            "bytes": 2081
+          }
+        ]
+      }
+    },
+    {
+      "sha": "45582795cc29c3bcb1265b7f6c541b165be3ef9d",
+      "subject": "refactor(material/list): switch tests away from fakeAsync (#33189)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The two upstream list specs retain 118 case identities and convert 25 callbacks from simulated scheduling to native waits without changing the reviewed predicate sequences. Main owns the legacy list, selection, forms and focus contracts. Its current fixture changes in Tab Header, Tab Group and Snack Bar are independent regressions for pagination, token identity and no-op notification. Keep the exact legacy list fixtures and Material 16 presentation while treating timer and event equivalence as a separate runtime question.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "82c1e1c481d7a592d41a835c41f9afbe02782803b626f71451d37e7a2e5a8ccc",
+      "patch_file": "compatibility/rc/spec-navigation-async-source-45582795cc29c3bcb1265b7f6c541b165be3ef9d.patch",
+      "complete_original_paths": [
+        "src/material/list/list.spec.ts",
+        "src/material/list/selection-list.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-source-wrapper-45582795cc29c3bcb1265b7f6c541b165be3ef9d.json",
+        "sha256": "505aac437d986bfbd8709d07b3db533eee2ec6e23f0949be4304b14cd791319d",
+        "bytes": 86400
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "cb9a251cdfd08314f195c5d3bbc90f6e20f904741aef9cb6bd0e158a6c61604b"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          "historical_source_commit": "6188b09caa2f8120ff4394eb38dfe317eb61cf55"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "15708b86b3aae3773bb5f0bfad8e6f952dce281e6722e7b5a2f6f06fcd105fd3"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          "historical_source_commit": "d3f600e1ea76bbf101704f6dc5cd02e0506df655"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "4bb7e40a519eae2697f2ef01afd8f36b9a0f7b1dde017f517ce9b6c0e093bc2e"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          "historical_source_commit": "3ffa8f726c5db8f317c8765485c7124d167d259f"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "82c1e1c481d7a592d41a835c41f9afbe02782803b626f71451d37e7a2e5a8ccc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two upstream list specs retain 118 case identities and convert 25 callbacks from simulated scheduling to native waits without changing the reviewed predicate sequences. Main owns the legacy list, selection, forms and focus contracts. Its current fixture changes in Tab Header, Tab Group and Snack Bar are independent regressions for pagination, token identity and no-op notification. Keep the exact legacy list fixtures and Material 16 presentation while treating timer and event equivalence as a separate runtime question.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-navigation-async-source-review.mjs",
+            "sha256": "a3c39fc6c354ab74f55577f42c2c1513348e169886b349bd324ea342011fac86",
+            "bytes": 18248
+          },
+          {
+            "path": "tests/spec_navigation_async_source_probe.mjs",
+            "sha256": "dd361cc05a8c9a456a16017a8bf117b90955e8d780587017c4fd30de60a44bee",
+            "bytes": 9803
+          },
+          {
+            "path": "tests/test_spec_navigation_async_source.py",
+            "sha256": "1ea2e42f79588a1ea125bd8b4cd24bad0c7783f98a5f1638a6fc1a6e5eeef861",
+            "bytes": 2203
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-qualification-inspector.py",
+            "sha256": "e6b2f3303be3ff5d24063e0041abb4d587bdeb3d1b717eeb9a258459f467df5e",
+            "bytes": 17474
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-subjects.json.gz",
+            "sha256": "9962cf4a8f2c4daa3b600f2d4323782133f664f850afa1e225d5847a2a06b0ff",
+            "bytes": 96903
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-acquisition.json.gz",
+            "sha256": "3be4b312c1ba731dd1e696d30a48511271acde6a680cc003a8850af1cc9dac1a",
+            "bytes": 4388
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-observation-pins.json",
+            "sha256": "e19490b354b1e81cc92e5f894fbf9a2f40dbb5bddb65cb545081ac53850bd363",
+            "bytes": 26196
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-prior.json.gz",
+            "sha256": "868b398b5c936d9bb40aa0b18ca33906c73e4874af0b3f7a8f16b228e8b56833",
+            "bytes": 1441
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-review.json.gz",
+            "sha256": "e34fca8f2290bf0a1eb54434a7a3556f62c2910c3ebdc399bdb9541b4b9e074e",
+            "bytes": 126463
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-controls.json",
+            "sha256": "377fec91d1625c53025bbd05a5dae5826ca2e94417e67d87ec307074aecaa3a7",
+            "bytes": 11410
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-python.log.gz",
+            "sha256": "ba407fd2f1ded164d5f79322b229ff21ce2da1f610860f221751cee58e5c9be5",
+            "bytes": 51
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-cyph-sanity.json",
+            "sha256": "97a6bad999248a20b633437a9874cb300f93815db9880cc6367394bebacc8085",
+            "bytes": 2636
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-checkpoint.json",
+            "sha256": "e5abcf5f338482ecdd8d40c72b4c20bdb06397bf0d3a78a23449fb0bc6571d70",
+            "bytes": 4442
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-replay-checkpoint.json",
+            "sha256": "24f6341c4d34990447b421b72d0d4e8a3f997d945c340833ebac7cb9e424151c",
+            "bytes": 2062
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sidenav/_sidenav-theme.scss",
+            "sha256": "1fe76bf969a400b9cd6f5be7e58e1bf997f496a8d5beaa755882b9a6340e58f8",
+            "bytes": 2081
+          }
+        ]
+      }
+    },
+    {
+      "sha": "f35961a095dc2fbee6bfeb09878a82d391932cf7",
+      "subject": "refactor(material/snack-bar): switch tests away from fakeAsync (#33261)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The two upstream Snack Bar specs switch many callback waits to native scheduling. The maximum-duration case changes a real call-through timer to a stub plus a separate native wait. Main retains the real timer cap check and adds separate no-op opening, replacement, dismissal, destruction, duration and reentrant subscriber tests. These checks rely on legacy notification and teardown behavior, so keep the existing fixture clocks and legacy tokens. The source decision preserves those assertions and claims no runtime equivalence.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "6f5fc46a12d1595791af141a2f4644c2365776703b83447ef74179eeded2f3d8",
+      "patch_file": "compatibility/rc/spec-navigation-async-source-f35961a095dc2fbee6bfeb09878a82d391932cf7.patch",
+      "complete_original_paths": [
+        "src/material/snack-bar/snack-bar.spec.ts",
+        "src/material/snack-bar/snack-bar.zone.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-source-wrapper-f35961a095dc2fbee6bfeb09878a82d391932cf7.json",
+        "sha256": "69b1fe086382b58577445fc5d39c7626fa80c55d496da6068ecc13e97b3476ce",
+        "bytes": 95754
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "cb9a251cdfd08314f195c5d3bbc90f6e20f904741aef9cb6bd0e158a6c61604b"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          "historical_source_commit": "6188b09caa2f8120ff4394eb38dfe317eb61cf55"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "15708b86b3aae3773bb5f0bfad8e6f952dce281e6722e7b5a2f6f06fcd105fd3"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          "historical_source_commit": "d3f600e1ea76bbf101704f6dc5cd02e0506df655"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "4bb7e40a519eae2697f2ef01afd8f36b9a0f7b1dde017f517ce9b6c0e093bc2e"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          "historical_source_commit": "3ffa8f726c5db8f317c8765485c7124d167d259f"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "6f5fc46a12d1595791af141a2f4644c2365776703b83447ef74179eeded2f3d8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two upstream Snack Bar specs switch many callback waits to native scheduling. The maximum-duration case changes a real call-through timer to a stub plus a separate native wait. Main retains the real timer cap check and adds separate no-op opening, replacement, dismissal, destruction, duration and reentrant subscriber tests. These checks rely on legacy notification and teardown behavior, so keep the existing fixture clocks and legacy tokens. The source decision preserves those assertions and claims no runtime equivalence.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-navigation-async-source-review.mjs",
+            "sha256": "a3c39fc6c354ab74f55577f42c2c1513348e169886b349bd324ea342011fac86",
+            "bytes": 18248
+          },
+          {
+            "path": "tests/spec_navigation_async_source_probe.mjs",
+            "sha256": "dd361cc05a8c9a456a16017a8bf117b90955e8d780587017c4fd30de60a44bee",
+            "bytes": 9803
+          },
+          {
+            "path": "tests/test_spec_navigation_async_source.py",
+            "sha256": "1ea2e42f79588a1ea125bd8b4cd24bad0c7783f98a5f1638a6fc1a6e5eeef861",
+            "bytes": 2203
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-qualification-inspector.py",
+            "sha256": "e6b2f3303be3ff5d24063e0041abb4d587bdeb3d1b717eeb9a258459f467df5e",
+            "bytes": 17474
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-subjects.json.gz",
+            "sha256": "9962cf4a8f2c4daa3b600f2d4323782133f664f850afa1e225d5847a2a06b0ff",
+            "bytes": 96903
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-acquisition.json.gz",
+            "sha256": "3be4b312c1ba731dd1e696d30a48511271acde6a680cc003a8850af1cc9dac1a",
+            "bytes": 4388
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-observation-pins.json",
+            "sha256": "e19490b354b1e81cc92e5f894fbf9a2f40dbb5bddb65cb545081ac53850bd363",
+            "bytes": 26196
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-prior.json.gz",
+            "sha256": "868b398b5c936d9bb40aa0b18ca33906c73e4874af0b3f7a8f16b228e8b56833",
+            "bytes": 1441
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-review.json.gz",
+            "sha256": "e34fca8f2290bf0a1eb54434a7a3556f62c2910c3ebdc399bdb9541b4b9e074e",
+            "bytes": 126463
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-controls.json",
+            "sha256": "377fec91d1625c53025bbd05a5dae5826ca2e94417e67d87ec307074aecaa3a7",
+            "bytes": 11410
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-python.log.gz",
+            "sha256": "ba407fd2f1ded164d5f79322b229ff21ce2da1f610860f221751cee58e5c9be5",
+            "bytes": 51
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-cyph-sanity.json",
+            "sha256": "97a6bad999248a20b633437a9874cb300f93815db9880cc6367394bebacc8085",
+            "bytes": 2636
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-checkpoint.json",
+            "sha256": "e5abcf5f338482ecdd8d40c72b4c20bdb06397bf0d3a78a23449fb0bc6571d70",
+            "bytes": 4442
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-replay-checkpoint.json",
+            "sha256": "24f6341c4d34990447b421b72d0d4e8a3f997d945c340833ebac7cb9e424151c",
+            "bytes": 2062
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sidenav/_sidenav-theme.scss",
+            "sha256": "1fe76bf969a400b9cd6f5be7e58e1bf997f496a8d5beaa755882b9a6340e58f8",
+            "bytes": 2081
+          }
+        ]
+      }
+    },
+    {
+      "sha": "96503186a6316cf2811eaa885f64cb5ab1ffed6e",
+      "subject": "refactor(material/tabs): switch tests away from fakeAsync (#33234)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The three upstream Tab specs change private scheduler mechanics and remove three paginator-cleanup cases. Main retains its click, touch-end and start-reached cleanup cases and adds an assertion for keyboard reachability when a tab overflows by three pixels. Its separate Tab Group fixture queries the directives and the legacy tab token directly to check instance identity and nearest-tab wiring. Keep the legacy structure and exact paginator and token checks. A source review leaves runtime scheduler equivalence open.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "8aae412be7d96651af02476bfacdd6f4f528e542b6dd553b824be1e1ae3aaa11",
+      "patch_file": "compatibility/rc/spec-navigation-async-source-96503186a6316cf2811eaa885f64cb5ab1ffed6e.patch",
+      "complete_original_paths": [
+        "src/material/tabs/tab-group.spec.ts",
+        "src/material/tabs/tab-header.spec.ts",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-source-wrapper-96503186a6316cf2811eaa885f64cb5ab1ffed6e.json",
+        "sha256": "392c1757fa5ca3233431d473baf183935777319f6e49823038775c92100a8f38",
+        "bytes": 128842
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "cb9a251cdfd08314f195c5d3bbc90f6e20f904741aef9cb6bd0e158a6c61604b"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          "historical_source_commit": "6188b09caa2f8120ff4394eb38dfe317eb61cf55"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "15708b86b3aae3773bb5f0bfad8e6f952dce281e6722e7b5a2f6f06fcd105fd3"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          "historical_source_commit": "d3f600e1ea76bbf101704f6dc5cd02e0506df655"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "4bb7e40a519eae2697f2ef01afd8f36b9a0f7b1dde017f517ce9b6c0e093bc2e"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          "historical_source_commit": "3ffa8f726c5db8f317c8765485c7124d167d259f"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "8aae412be7d96651af02476bfacdd6f4f528e542b6dd553b824be1e1ae3aaa11",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The three upstream Tab specs change private scheduler mechanics and remove three paginator-cleanup cases. Main retains its click, touch-end and start-reached cleanup cases and adds an assertion for keyboard reachability when a tab overflows by three pixels. Its separate Tab Group fixture queries the directives and the legacy tab token directly to check instance identity and nearest-tab wiring. Keep the legacy structure and exact paginator and token checks. A source review leaves runtime scheduler equivalence open.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-navigation-async-source-review.mjs",
+            "sha256": "a3c39fc6c354ab74f55577f42c2c1513348e169886b349bd324ea342011fac86",
+            "bytes": 18248
+          },
+          {
+            "path": "tests/spec_navigation_async_source_probe.mjs",
+            "sha256": "dd361cc05a8c9a456a16017a8bf117b90955e8d780587017c4fd30de60a44bee",
+            "bytes": 9803
+          },
+          {
+            "path": "tests/test_spec_navigation_async_source.py",
+            "sha256": "1ea2e42f79588a1ea125bd8b4cd24bad0c7783f98a5f1638a6fc1a6e5eeef861",
+            "bytes": 2203
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-qualification-inspector.py",
+            "sha256": "e6b2f3303be3ff5d24063e0041abb4d587bdeb3d1b717eeb9a258459f467df5e",
+            "bytes": 17474
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-subjects.json.gz",
+            "sha256": "9962cf4a8f2c4daa3b600f2d4323782133f664f850afa1e225d5847a2a06b0ff",
+            "bytes": 96903
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-acquisition.json.gz",
+            "sha256": "3be4b312c1ba731dd1e696d30a48511271acde6a680cc003a8850af1cc9dac1a",
+            "bytes": 4388
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-observation-pins.json",
+            "sha256": "e19490b354b1e81cc92e5f894fbf9a2f40dbb5bddb65cb545081ac53850bd363",
+            "bytes": 26196
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-prior.json.gz",
+            "sha256": "868b398b5c936d9bb40aa0b18ca33906c73e4874af0b3f7a8f16b228e8b56833",
+            "bytes": 1441
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-review.json.gz",
+            "sha256": "e34fca8f2290bf0a1eb54434a7a3556f62c2910c3ebdc399bdb9541b4b9e074e",
+            "bytes": 126463
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-controls.json",
+            "sha256": "377fec91d1625c53025bbd05a5dae5826ca2e94417e67d87ec307074aecaa3a7",
+            "bytes": 11410
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-python.log.gz",
+            "sha256": "ba407fd2f1ded164d5f79322b229ff21ce2da1f610860f221751cee58e5c9be5",
+            "bytes": 51
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-cyph-sanity.json",
+            "sha256": "97a6bad999248a20b633437a9874cb300f93815db9880cc6367394bebacc8085",
+            "bytes": 2636
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-checkpoint.json",
+            "sha256": "e5abcf5f338482ecdd8d40c72b4c20bdb06397bf0d3a78a23449fb0bc6571d70",
+            "bytes": 4442
+          },
+          {
+            "path": "compatibility/rc/spec-date-tooltip-slider-source-replay-checkpoint.json",
+            "sha256": "24f6341c4d34990447b421b72d0d4e8a3f997d945c340833ebac7cb9e424151c",
+            "bytes": 2062
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sidenav/_sidenav-theme.scss",
+            "sha256": "1fe76bf969a400b9cd6f5be7e58e1bf997f496a8d5beaa755882b9a6340e58f8",
+            "bytes": 2081
+          }
+        ]
+      }
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}
