@@ -174045,18 +174045,52 @@
         "src/material/table/table.ts"
       ],
       "diff_sha256": "954e0c0c497ebad7ce33398abbc21030e47ea47430781de7f8146143f6d94a71",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1fab386620dd0541d928c3272c403d52f1192d41.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-fixed-layout-source-v1.json",
+      "batch_id": "main-current-table-fixed-layout-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/table/table.scss changes `.mat-table-fixed-layout {`. That line is not in the legacy sources. @angular/material/table is exercised by projects/ngx-material-legacy/legacy-table/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The upstream MDC Table changes its host class and sets fixed table layout on that class. Legacy Table already binds mat-table-fixed-layout to fixedLayout and its component style supplies table-layout: fixed. The historical viewport fixture checks both layout inputs and the packed consumer checks coercion and the class in a rendered Flex Table. Focused packed browser runs confirm computed layout in the native table on both supported peers.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.scss",
+            "sha256": "b44bf2db4265779e8f39ce8f2a1a61d8d527da2343655ba32af4b84bf7061b76",
+            "bytes": 1499
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "scripts/packed-consumer-aot-smoke.mjs",
+            "sha256": "e298cc09a4cdf9899449a54bf2a9fe0e169ed8735fa3d872b978be38f6d93ea0",
+            "bytes": 133599
+          }
+        ],
+        "diff_sha256": "5763fcf0d9f0a69450861e213b437040d25c0b263f9f46cec3220f0dfb5e9ae7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream MDC Table changes its host class and sets fixed table layout on that class. Legacy Table already binds mat-table-fixed-layout to fixedLayout and its component style supplies table-layout: fixed. The historical viewport fixture checks both layout inputs and the packed consumer checks coercion and the class in a rendered Flex Table. Focused packed browser runs confirm computed layout in the native table on both supported peers."
       }
     },
     {
