@@ -620,6 +620,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'8ebd8e7c3ab31cf71aac3d61dc048bbb9162b120fd9e0c31a6863226e626c55d',bytes:1581};
   const currentOverlayInitializationBoundariesRef={path:'compatibility/rc/main-current-overlay-initialization-boundaries-ledger-source-v1.json',
    sha256:'893f389f84db633ce90f317214b57127bb1bd5437acbb625d6382ebf1a22b2cb',bytes:1593};
+  const currentOverlayMeasurementsRef={path:'compatibility/rc/main-current-overlay-measurements-source-v1.json',
+   sha256:'8afd62c96fef7e3ad952c730d52a3dd1935267a2152a4532521ba6e1ccafa814',bytes:5424};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1604,6 +1606,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentDatepickerNavigationAndFormsRef,'main Datepicker navigation timing and forms update evidence',[['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/datepicker-inherited-original-patches/29a8a2fddcc67ac82fbc9c6d744959945f5ae139.diff','compatibility/rc/datepicker-inherited-original-patches/3665b433ea3c30c0ad612ee717cde67d5b73e103.diff','compatibility/rc/datepicker-inherited-original-patches/4cc5880d42eacf4d0793e2f84d925f4b7cabd29e.diff','scripts/datepicker-inherited-identities.mjs','scripts/rc_acceptance.py','scripts/upstream-datepicker-inherited-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v28.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentPeerImplementationBoundariesRef,'main-current-peer-implementation-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOverlayInitializationBoundariesRef,'main-current-overlay-initialization-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentOverlayMeasurementsRef,'main Overlay inline positioning and zoom scroll blocking evidence',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v29.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1616,6 +1619,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v29.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json',
