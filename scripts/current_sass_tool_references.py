@@ -673,6 +673,8 @@ class CurrentSassToolReferences:
                 sha256='5708fe14657a6839c805ed290c1092b087b4ea90ec55847baa79f21ff8138665', bytes=1550)
             current_form_initialization_and_focus_ref = dict(path='compatibility/rc/main-current-form-initialization-and-focus-ledger-source-v1.json',
                 sha256='0a3d31e60423c8f58cfe116ac210eea2e258fa3630a73768ea0f001bb3faf0fa', bytes=1574)
+            current_table_scheduler_and_icon_ref = dict(path='compatibility/rc/main-current-table-scheduler-and-icon-ledger-source-v1.json',
+                sha256='9f1317e4193f31822c81c4b4f75a5023c1c6cf30ae0ebee3922a0e9a4cc0e965', bytes=1566)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1657,6 +1659,7 @@ class CurrentSassToolReferences:
                 (current_overlay_viewport_margins_ref,'main Overlay viewport margin source and evidence',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v25.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_theme_system_boundaries_ref,'main-current-theme-system-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_form_initialization_and_focus_ref,'main-current-form-initialization-and-focus-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_table_scheduler_and_icon_ref,'main-current-table-scheduler-and-icon-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1668,6 +1671,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json',
