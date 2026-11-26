@@ -140765,18 +140765,52 @@
         "src/material/dialog/testing/dialog-opener.ts"
       ],
       "diff_sha256": "9a707a8a151908fb6e61426d7f4e76af3d602a0c1c60baf6997c570d8bfc8c2f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2971f139e9f455eda7a2898ebe47a8c80a2509c4.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/dialog/testing/dialog-opener.ts changes `this.dialogRef = this._ngZone.run(() =>`. That line is not in the legacy sources. @angular/material/dialog is exercised by projects/ngx-material-legacy/legacy-dialog/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The modern testing opener supplies MATERIAL_ANIMATIONS and explicit zero durations in place of the animation module. The owned testing module already provides the public token for an animation-free opener. Its Dialog container resolves the no-motion policy through the owned helper, and the opener preserves the caller config and afterClosed behavior.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/dialog imported by projects/ngx-material-legacy/legacy-dialog/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-opener.ts",
+            "sha256": "6b3c30a5697e39e837a2398175cd1c136ef27aa2f5d66e8899b297798dd47f9f",
+            "bytes": 1999
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-opener-base.ts",
+            "sha256": "e94fa062882da66b47577e2d5bbe404232735de56b98784bdd9f0ad924a4a563",
+            "bytes": 1806
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          }
+        ],
+        "diff_sha256": "b6658d34e44b02d74ccc2419f8b20563d50ed2c8c8ed369c6ce755674a911c80",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern testing opener supplies MATERIAL_ANIMATIONS and explicit zero durations in place of the animation module. The owned testing module already provides the public token for an animation-free opener. Its Dialog container resolves the no-motion policy through the owned helper, and the opener preserves the caller config and afterClosed behavior."
       }
     },
     {
@@ -155984,18 +156018,47 @@
         "src/material/form-field/form-field.ts"
       ],
       "diff_sha256": "e113def4298718d1851cfe20edb7dc16ea343cc390cdd1404e48a81814055af1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/96117bcedad66f21257e043f83e90a77dc56deef.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/form-field/form-field.ts changes `effect,`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern floating-label measurement stops reading the direction signal from an after-render effect and instead uses an effect-maintained direction value. The owned historical outline computes its start edge using the synchronous Directionality value from its measurement routine. That producer and its public outline lifecycle are separate from the MDC signal effect.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          }
+        ],
+        "diff_sha256": "caa25606309246e8696a6a009a183257c72ca0082220a39da78e418fff96c9d3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern floating-label measurement stops reading the direction signal from an after-render effect and instead uses an effect-maintained direction value. The owned historical outline computes its start edge using the synchronous Directionality value from its measurement routine. That producer and its public outline lifecycle are separate from the MDC signal effect."
       }
     },
     {
@@ -178045,18 +178108,52 @@
         "src/material/checkbox/checkbox.ts"
       ],
       "diff_sha256": "7a09a1a5b04238c655809482f1cf34ed19ddc0bd320fad0ade73ee99037742c0",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9604c1a4d502c7f983289de8611430f4a04f913a.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/checkbox/checkbox.spec.ts changes `expect(testComponent.lastEvent.checked).toBe(true);`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern patch adds definite-assignment markers, initializes required and disableRipple to false, and gives its test fixtures explicit defaults. The legacy Checkbox already owns disabled ripple through its false-default mixin and preserves the existing required input setter and pre-binding value. The public event and ARIA bindings continue to use the historical shape.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+            "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+            "bytes": 16642
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/disable-ripple.ts",
+            "sha256": "c2aae62682a0aac5ebe46fd0abb02011171049fc9560dd2f3510b1d23537dd53",
+            "bytes": 1211
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          }
+        ],
+        "diff_sha256": "d95277c78d8eec314f78d84c3ae2b34b2cc8b519d6580ea05b2d84fd9d451bbd",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch adds definite-assignment markers, initializes required and disableRipple to false, and gives its test fixtures explicit defaults. The legacy Checkbox already owns disabled ripple through its false-default mixin and preserves the existing required input setter and pre-binding value. The public event and ARIA bindings continue to use the historical shape."
       }
     },
     {
@@ -178623,18 +178720,47 @@
         "src/material/paginator/paginator.ts"
       ],
       "diff_sha256": "f5bc708b48c4b8692610898ac85b12750b3e9baea4382db032020c6ce07eec51",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/aaafad9918c2c0109130386fc60bc72f059ef188.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/paginator/paginator.spec.ts changes `disabled: boolean;`. That line is not in the legacy sources. @angular/material/paginator is exercised by projects/ngx-material-legacy/legacy-paginator/paginator.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The production change adds definite-assignment annotations to modern PageEvent and the paginator page size fields; corresponding fixture annotations and a disabled test default are local to upstream tests. The owned paginator supplies its own defaults and initialization, and consumes the public peer event shape directly.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/paginator imported by projects/ngx-material-legacy/legacy-paginator/paginator.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.ts",
+            "sha256": "4f050bc5f5818f13d33c7428bdd9d7a8a36b4bf70dbb77ac12e088002bbd9540",
+            "bytes": 4639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/internal/paginator-base.ts",
+            "sha256": "e4d141cb81e6133ce23446afb3a74f13a3f827684517b224e1426796ed5a97e7",
+            "bytes": 9453
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/public-api.ts",
+            "sha256": "de4896e1ea794f2b0a9e4928e52343b13abb3ace1525e55b7ded779a94a0ce87",
+            "bytes": 867
+          }
+        ],
+        "diff_sha256": "f3d8fb69eb6e9a5e5bb5fa2559491ed24b0f11a0e876e18296b59dc4287c4730",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The production change adds definite-assignment annotations to modern PageEvent and the paginator page size fields; corresponding fixture annotations and a disabled test default are local to upstream tests. The owned paginator supplies its own defaults and initialization, and consumes the public peer event shape directly."
       }
     },
     {
@@ -178772,18 +178898,47 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "f0d300658865cc0f2cdd24768921a0f4353ce6a468c20d9b166adc9f93ec09d0",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e3c19f7ce646b1ed72f46540a6d9b68b8770cc26.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/select/select.spec.ts changes `isRequired: boolean;`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "All production hunks annotate the modern Select query, input, key manager, selection and overlay fields for TypeScript definite assignment. The other hunks prepare modern test fixtures. The retained legacy class maintains its historical fields and resolves those dependencies in its own query and attachment lifecycle.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          }
+        ],
+        "diff_sha256": "76acca31c27a6816247bc7f68b7b5583d4e3f1cc0616046dc4be54eb0e69ef2c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "All production hunks annotate the modern Select query, input, key manager, selection and overlay fields for TypeScript definite assignment. The other hunks prepare modern test fixtures. The retained legacy class maintains its historical fields and resolves those dependencies in its own query and attachment lifecycle."
       }
     },
     {
@@ -178813,18 +178968,47 @@
         "src/material/slide-toggle/slide-toggle.ts"
       ],
       "diff_sha256": "b8814ca1b83c0162576d00dc2399dd052958c1cfe5cae4ada1277a33d26c528d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8198a44fe37a514064bf341c84f8682edafd8ca8.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/slide-toggle/slide-toggle.spec.ts changes `slideColor: string;`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern change initializes focus and required to false, adds field assertions and sets values in its button-based test fixtures. The owned input-based toggle already defaults required to false and manages focus through its own focus monitor lifecycle. Preserve its historical focus-field initialization and native input contract.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/internal/slide-toggle-base.ts",
+            "sha256": "567257c64fec60ccf3dc277f3bc9e446b8cba61d2b25b9a31049d3e35b3ae07b",
+            "bytes": 7137
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+            "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+            "bytes": 1596
+          }
+        ],
+        "diff_sha256": "93bccce9919876e187a5f0fd650739624e77fef6a4b475befaa7ddf061086461",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change initializes focus and required to false, adds field assertions and sets values in its button-based test fixtures. The owned input-based toggle already defaults required to false and manages focus through its own focus monitor lifecycle. Preserve its historical focus-field initialization and native input contract."
       }
     },
     {
@@ -187765,18 +187949,52 @@
         "src/material/sort/sort-header.ts"
       ],
       "diff_sha256": "bdab5acc53e7d36c89c1173969ab41b915ce665081afe086e5d71a8abc042470",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/75718e4fbebce2a7f8aa30550a12d58a5a6f9b93.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/sort/sort-header.ts changes `export type ArrowViewState = SortDirection | 'hint' | 'active';`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream cleanup removes ArrowViewState and ArrowViewStateTransition from the modern Sort implementation and declarations. The add-on provides the historical Sass and public peer token bridge. Applications use the peer Sort component and its current types directly.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sort/_sort-theme.scss",
+            "sha256": "e94e25372f4e17bfa41069cfdb59176da580f1ee92dc6e825b2559d264fd9bd7",
+            "bytes": 2982
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          }
+        ],
+        "diff_sha256": "8a8df6072b3d4322dc37ef5601d298c9add517e87fb390a13bf492c264ea19f7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream cleanup removes ArrowViewState and ArrowViewStateTransition from the modern Sort implementation and declarations. The add-on provides the historical Sass and public peer token bridge. Applications use the peer Sort component and its current types directly."
       }
     },
     {
@@ -195671,18 +195889,42 @@
         "src/material/list/selection-list.ts"
       ],
       "diff_sha256": "db152523373c387a9cba333ddfb7fdb5f3f8d8862a23ac36fed428c678835e30",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9105a44b83062e1a2a896a98bc229f2fa050ba91.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json",
+      "batch_id": "main-current-initialization-and-dialog-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/list/selection-list.ts changes `if (activeItem && (event.keyCode === DOWN_ARROW || event.keyCode === UP_ARROW)) {`. That line is not in the legacy sources. @angular/material/list is exercised by projects/ngx-material-legacy/legacy-list/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern change lets arrows enter a disabled list and manages the roving option tab indices. The owned list places the keyboard entry on its historical listbox host when options exist. Its key manager lets users focus disabled options, and the selection handlers prevent changes to disabled options. Retain the owned host and option focus model.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/list imported by projects/ngx-material-legacy/legacy-list/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.scss",
+            "sha256": "c3c4e1ee2d36547d323c661dd2737e65d5150d414223e75a620a389a7a0b8168",
+            "bytes": 8834
+          }
+        ],
+        "diff_sha256": "5e77e1f6aafc93434c30fc401f6c90900e9d3a2ac58d38657029ccac9918467f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change lets arrows enter a disabled list and manages the roving option tab indices. The owned list places the keyboard entry on its historical listbox host when options exist. Its key manager lets users focus disabled options, and the selection handlers prevent changes to disabled options. Retain the owned host and option focus model."
       }
     },
     {
