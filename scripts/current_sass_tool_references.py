@@ -722,6 +722,8 @@ class CurrentSassToolReferences:
                 sha256='e7f25929289aaa73c02e68fe269da891502ab322978ffdc4c2f16d1684492b02', bytes=3915)
             retained_audit_owners_ref = dict(path='compatibility/rc/main-current-retained-audit-reader-owners-source-v1.json',
                 sha256='d470de243aebde964abfd3d5efea9c8e09141b74a6e1fb33c44f7f3a50306146', bytes=2332)
+            retained_artifact_fixture_closure_ref = dict(path='compatibility/rc/main-current-retained-artifact-fixture-closure-source-v1.json',
+                sha256='c77c1e5ce9543daf7d19c78fc8b3e11416a8e7e730d50c61ae049f174df792ae', bytes=1097)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1746,6 +1748,7 @@ class CurrentSassToolReferences:
                   ['compatibility/f10/disposition-ledger/evidence/main-retained-radio-table-stepper-review-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
                 (retained_audit_owners_ref,'main retained upstream proof reader owners',
                  [['scripts/current-inventory-source-subject.mjs', 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py']]),
+                (retained_artifact_fixture_closure_ref,'main retained upstream proof fixture import closure',[['tests/upstream/artifact-behavior-fixture.mjs']]),
             )
             additions = {
                 'compatibility/f10/disposition-ledger/evidence/main-retained-typography-and-test-scope-review-v1.json',
