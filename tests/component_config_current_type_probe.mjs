@@ -11,7 +11,7 @@ import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {join, dirname} from 'node:path';
-import {componentConfigSource, COMPONENT_CONFIG_PRIOR, COMPONENT_CONFIG_CURRENT_MAIN, COMPONENT_CONFIG_LIVE_MAIN, COMPONENT_CONFIG_LIVE_SUCCESSOR} from '../scripts/component-config-current-contracts.mjs';
+import {componentConfigSource, COMPONENT_CONFIG_PRIOR, COMPONENT_CONFIG_CURRENT_MAIN, COMPONENT_CONFIG_LIVE_MAIN, COMPONENT_CONFIG_PREVIOUS_SUCCESSOR, COMPONENT_CONFIG_LIVE_SUCCESSOR} from '../scripts/component-config-current-contracts.mjs';
 import {prepareComponentConfigPublicSubjects, COMPONENT_CONFIG_SUBJECTS} from '../scripts/component-config-caller-public-subjects.mjs';
 
 const root = process.cwd(), read = path => readFileSync(join(root, path));
@@ -199,7 +199,7 @@ new MatSnackBarConfig().duration='bad';
   }
   const paths = new Set(['scripts/component-config-current-contracts.mjs',
     'scripts/component-config-caller-public-subjects.mjs', 'tests/component_config_current_type_probe.mjs',
-    COMPONENT_CONFIG_PRIOR, ...(source.prior.line === 'main' ? [COMPONENT_CONFIG_CURRENT_MAIN, COMPONENT_CONFIG_LIVE_MAIN, COMPONENT_CONFIG_LIVE_SUCCESSOR] : []),
+    COMPONENT_CONFIG_PRIOR, ...(source.prior.line === 'main' ? [COMPONENT_CONFIG_CURRENT_MAIN, COMPONENT_CONFIG_LIVE_MAIN, COMPONENT_CONFIG_PREVIOUS_SUCCESSOR, COMPONENT_CONFIG_LIVE_SUCCESSOR] : []),
     COMPONENT_CONFIG_SUBJECTS, 'compatibility/rc/api/export-name-allowlist.json',
     ...source.sources.keys(), ...source.metadata.map(member => member.path)]);
   for (const capsule of ['material-public-subjects', 'element-ref-public-subjects',
