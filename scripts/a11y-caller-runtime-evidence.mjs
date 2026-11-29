@@ -17,7 +17,7 @@ const raw = root => path => readFileSync(join(root, path));
 const predecessorMain = {path: 'compatibility/rc/a11y-caller-runtime-current-main-v2.json',
   sha256: '921027c7f4d9db7820a29a02b3412b32f63b29d37d8cb13925014c722a303f5b'};
 const pins = {
-  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v3.json', sha256: '91abcc8f1ee64b1f35ca3bdf94487a5d260879ce7e44460913f1643d90a7727d'},
+  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v4.json', sha256: '9bcc6fd9f880316db7a0e5fa4e58e9f8d90b934dcc4cedee2d62453e3ba8fdb9'},
   '21.x': {path: 'compatibility/rc/a11y-caller-runtime-21.json', sha256: '824adccb87c998cd1399e38b2809688ed37bb77dba81f706e23253bafd6ebfb3'},
 };
 const publicCases = [

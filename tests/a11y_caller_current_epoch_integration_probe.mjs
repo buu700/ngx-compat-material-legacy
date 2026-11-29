@@ -29,7 +29,7 @@ const a11y = inspectA11yCallerReview({root, read});
 assert.equal(prior.line, 'main');
 assert.equal(source.continuation.role, 'a11y-current-source-graph-continuation');
 assert.equal(source.sources.size, 116);
-assert.equal(source.current_parent, 'ddc0f75cf2fcd47845529cb29b39e7b6d9225177');
+assert.equal(source.current_parent, '45becbfb70ec9b599f8d2fd7e63fd25c87cec678');
 assert.equal(a11y.reviews.length, 16);
 assert.deepEqual(a11y.reviews.map(row => [row.file, row.module, row.symbol]).sort(),
   prior.selected.map(row => [row.original_row.file, row.original_row.module, row.original_row.symbol]).sort());

@@ -48,7 +48,7 @@ class A11yCallerCurrentEpochIntegration(unittest.TestCase):
         self.assertEqual(report['a11y_historical_graph_files'], 118)
         self.assertEqual(report['a11y_current_graph_files'], 116)
         self.assertEqual(report['a11y_current_source_epoch'],
-                         'ddc0f75cf2fcd47845529cb29b39e7b6d9225177')
+                         '45becbfb70ec9b599f8d2fd7e63fd25c87cec678')
         self.assertEqual(report['component_historical_receipt']['rows'], 73)
         self.assertEqual(report['component_historical_receipt']['sha256'],
                          '24cb5555d22af0f57332d6c1eb236c6afb30aaaf12dfe884d54009b5c5ee097e')

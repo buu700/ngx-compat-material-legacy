@@ -20,7 +20,7 @@ const decisionsPin = '3a12e863aa818b7ab2036b71d1d9eda9cf7f9a279656156da6bee99286
 export const A11Y_CALLER_REVIEW = 'compatibility/f10/authored-use-reviews/a11y-callers.json';
 const predecessorMain = {path: 'compatibility/rc/a11y-caller-current-source-review-main-v2.json',
   sha256: '67d0b11256bc0dcaa982fc7d70ed10ffd1659e279bf3817cdc7ecbc874496a89'};
-export const A11Y_CALLER_CURRENT_REVIEW = 'compatibility/rc/a11y-caller-current-source-review-main-v3.json';
+export const A11Y_CALLER_CURRENT_REVIEW = 'compatibility/rc/a11y-caller-current-source-review-main-v4.json';
 export {a11yCallerPrior};
 
 export function prepareA11yCallerReview({root = process.cwd(), read = raw(root)} = {}) {
