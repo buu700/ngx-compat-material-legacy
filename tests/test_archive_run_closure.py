@@ -110,6 +110,44 @@ class ClosureTests(unittest.TestCase):
             check_closure(self.root)
         self.assertIn('hash mismatch', str(caught.exception))
 
+    def seal_fixture(self):
+        run_path = self.root / 'run.json'
+        draft_bytes = run_path.read_bytes()
+        run = json.loads(draft_bytes)
+        summary_path = self.root / 'verify-summary.json'
+        summary = json.loads(summary_path.read_bytes())
+        digest = _sha(draft_bytes)
+        summary['completeness'].update(automatic_product_result='pass', validated_manifest_sha256=digest)
+        _write(summary_path, json.dumps(summary).encode() + b'\n')
+        run.update(stage='sealed', preseal_manifest_sha256=digest,
+                   evidence_files=[summary['completeness']['validated_files'][1]])
+        sealed = json.dumps(run).encode() + b'\n'
+        _write(run_path, sealed)
+        _write(self.root / 'run.json.sha256', f'{_sha(sealed)}  run.json\n'.encode())
+
+    def test_moved_sealed_run_preserves_the_draft_evaluation_and_final_digest(self):
+        self.seal_fixture()
+        write_closure(self.root)
+        moved = Path(self.temp.name) / 'sealed'
+        shutil.copytree(self.root, moved)
+        index = check_closure(moved)
+        self.assertIn('run.json.sha256', {item['path'] for item in index['files']})
+
+    def test_sealed_archive_requires_the_evaluated_draft_identity(self):
+        self.seal_fixture()
+        summary = self.root / 'verify-summary.json'
+        record = json.loads(summary.read_bytes())
+        record['completeness']['validated_files'][0]['sha256'] = '0' * 64
+        _write(summary, json.dumps(record).encode() + b'\n')
+        with self.assertRaisesRegex(ClosureError, 'evaluated draft identity'):
+            write_closure(self.root)
+
+    def test_sealed_archive_rejects_a_stale_sidecar(self):
+        self.seal_fixture()
+        _write(self.root / 'run.json.sha256', b'stale\n')
+        with self.assertRaisesRegex(ClosureError, 'does not match run.json.sha256'):
+            write_closure(self.root)
+
     def test_source_matrix_must_match_when_a_checkout_is_supplied(self):
         write_closure(self.root)
         source = Path(self.temp.name) / 'source'

@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -69,8 +70,28 @@ def _identity_paths(root: Path) -> list[tuple[str, str | None, int | None]]:
     """Run-relative paths a present manifest says must exist, with optional recorded hashes."""
     required: list[tuple[str, str | None, int | None]] = [(name, None, None) for name in REQUIRED]
     run_path = root / 'run.json'
+    preseal_digest = None
     if run_path.is_file():
         run = _load_json(run_path)
+        if run.get('stage') == 'sealed':
+            sidecar = root / 'run.json.sha256'
+            expected = f'{_sha256(run_path.read_bytes())}  run.json\n'
+            if not sidecar.is_file() or sidecar.is_symlink() or sidecar.read_text() != expected:
+                raise ClosureError('sealed run.json does not match run.json.sha256')
+            required.append((sidecar.name, None, None))
+            preseal_digest = run.get('preseal_manifest_sha256')
+            if preseal_digest is not None and (
+                    not isinstance(preseal_digest, str) or not re.fullmatch('[0-9a-f]{64}', preseal_digest)):
+                raise ClosureError('invalid evaluated draft digest')
+            for record in run.get('evidence_files') or []:
+                if not isinstance(record, dict):
+                    raise ClosureError('invalid sealed evidence record')
+                if record.get('root') == 'run':
+                    relative, digest, size = (record.get(key) for key in ('path', 'sha256', 'bytes'))
+                    if (not isinstance(relative, str) or not isinstance(digest, str)
+                            or not re.fullmatch('[0-9a-f]{64}', digest) or type(size) is not int or size <= 0):
+                        raise ClosureError('invalid sealed run evidence identity')
+                    required.append((relative, digest, size))
         for key in ('execution_record', 'pack_execution', 'pack_metadata'):
             record = run.get(key)
             if isinstance(record, dict) and isinstance(record.get('path'), str):
@@ -86,10 +107,19 @@ def _identity_paths(root: Path) -> list[tuple[str, str | None, int | None]]:
     summary_path = root / 'verify-summary.json'
     if summary_path.is_file():
         summary = _load_json(summary_path)
-        completeness = summary.get('completeness') if isinstance(summary, dict) else None
-        for record in (completeness or {}).get('validated_files') or []:
+        completeness = (summary.get('completeness') or {}) if isinstance(summary, dict) else {}
+        draft_records = []
+        for record in completeness.get('validated_files') or []:
             if isinstance(record, dict) and record.get('root') == 'run' and isinstance(record.get('path'), str):
-                required.append((record['path'], record.get('sha256'), record.get('bytes')))
+                if preseal_digest is not None and record['path'] == run_path.name:
+                    draft_records.append(record.get('sha256'))
+                else:
+                    required.append((record['path'], record.get('sha256'), record.get('bytes')))
+        if preseal_digest is not None and (
+                completeness.get('automatic_product_result') != 'pass'
+                or completeness.get('validated_manifest_sha256') != preseal_digest
+                or draft_records != [preseal_digest]):
+            raise ClosureError('sealed run does not match the evaluated draft identity')
     reports = root / 'reports'
     if reports.is_dir():
         for path in sorted(reports.glob('*.json')):
