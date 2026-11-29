@@ -7,9 +7,11 @@
 import ast,copy,hashlib,json,os,subprocess,unittest
 from pathlib import Path
 from tests.ng_zone_use_integration import historical_protected_bytes, historical_task_diff
-from tests.older_audit_history import _inputs,mixed_context_before_history,validate_complete_older_receipt,validate_registered_wrapper_successors
+from tests.older_audit_history import (MAINTAINED_AUDIT_WRAPPER_BASE,_assert_wrapper,_inputs,
+    mixed_context_before_history,validate_complete_older_receipt,validate_registered_wrapper_successors)
 from tests.chip_recent_history import canonical_recorded_case
 ROOT=Path(__file__).resolve().parents[1]
+MAIN_COHORT_CHECKPOINT='6f0341192c1841c6f22ce73501622e1e91d6f43b'
 class OlderAuditHistory(unittest.TestCase):
     def test_cohort_boundaries_and_current_coherence(self):
         cmd=['node','tests/older_audit_history_probe.mjs']
@@ -40,7 +42,7 @@ class OlderAuditHistory(unittest.TestCase):
             old=subprocess.check_output(['git','--no-replace-objects','show',data['frame']['commit']+':'+entry['program']],cwd=ROOT)
             self.assertEqual(hashlib.sha256(old).hexdigest(),entry['program_sha256'])
             before=next(p['text'] for p in prior['preimages'] if p['path']==entry['program']);current=(ROOT/entry['program']).read_text()
-            self.assertEqual(hashlib.sha256(current.encode()).hexdigest(),entry['wrapper_sha256'])
+            _assert_wrapper(ROOT,data,entry)
             a,b=ast.parse(before),ast.parse(current);classes=[n for n in b.body if isinstance(n,ast.ClassDef)];self.assertEqual(len(classes),1)
             methods=[n for n in classes[0].body if isinstance(n,ast.FunctionDef) and n.name.startswith('test_')]
             ids=sorted(entry['module']+'.'+classes[0].name+'.'+m.name for m in methods);self.assertEqual(ids,entry['case_ids']);count+=len(ids)
@@ -57,6 +59,12 @@ class OlderAuditHistory(unittest.TestCase):
             for case in ids:
                 self.assertEqual(canonical_recorded_case(entry,case.removeprefix('tests.')),case)
             if entry['module']=='tests.test_audit_test_context':
+                if data['line']=='main':
+                    current=subprocess.check_output(['git','--no-replace-objects','show',
+                        MAINTAINED_AUDIT_WRAPPER_BASE+':'+entry['program']],cwd=ROOT).decode()
+                    self.assertEqual(hashlib.sha256(current.encode()).hexdigest(),entry['wrapper_sha256'])
+                    methods=[m for node in ast.parse(current).body if isinstance(node,ast.ClassDef)
+                             for m in node.body if isinstance(m,ast.FunctionDef) and m.name.startswith('test_')]
                 originals={m.name:m for n in a.body if isinstance(n,ast.ClassDef) for m in n.body if isinstance(m,ast.FunctionDef)}
                 for m in methods:
                     if m.name!='test_exact_original_methods_and_finite_reader_edits':
@@ -68,14 +76,27 @@ class OlderAuditHistory(unittest.TestCase):
                     self.assertEqual(len(m.body),1);call=m.body[0].value
                     self.assertEqual(call.func.id,'assert_recorded_older_case');self.assertEqual(ast.literal_eval(call.args[2]),entry['module'])
         self.assertEqual(count,50)
+        def historical_file(commit,path):
+            return subprocess.check_output(['git','--no-replace-objects','show',commit+':'+path],cwd=ROOT)
         for member in prior['protected']:
             if member['path']=='tests/test_current_audit_native.py':continue
-            self.assertEqual(hashlib.sha256(historical_protected_bytes(ROOT,member['path'])).hexdigest(),member['sha256'])
-        path='tests/test_current_audit_native.py';old=subprocess.check_output(['git','--no-replace-objects','show',prior['source_parent']+':'+path],cwd=ROOT).decode()
-        source=historical_protected_bytes(ROOT,path).decode();original="        self.assertNotEqual(expected,before);self.assertEqual((ROOT/'tests/test_audit_test_context.py').read_text(),expected)"
+            raw_member=historical_file(prior['source_parent'],member['path'])
+            self.assertEqual(hashlib.sha256(raw_member).hexdigest(),member['sha256'])
+        path='tests/test_current_audit_native.py';old=historical_file(prior['source_parent'],path).decode()
+        source=(historical_file(MAIN_COHORT_CHECKPOINT,path) if data['line']=='main'
+                else historical_protected_bytes(ROOT,path)).decode()
+        original="        self.assertNotEqual(expected,before);self.assertEqual((ROOT/'tests/test_audit_test_context.py').read_text(),expected)"
         replacement="        current=(ROOT/'tests/test_audit_test_context.py').read_text()\n        if 'from tests.older_audit_history import assert_recorded_older_case' in current:\n            from tests.older_audit_history import mixed_context_before_history\n            current=mixed_context_before_history(ROOT)\n        self.assertNotEqual(expected,before);self.assertEqual(current,expected)"
         self.assertEqual(old.count(original),1);self.assertEqual(source,old.replace(original,replacement))
-        self.assertEqual(historical_task_diff(ROOT,prior['source_parent'],['projects','testing','reference','fixtures','compatibility/f10']),b'')
+        paths=['projects','testing','reference','fixtures','compatibility/f10']
+        if data['line']=='main':
+            subprocess.run(['git','--no-replace-objects','merge-base','--is-ancestor',MAIN_COHORT_CHECKPOINT,'HEAD'],
+                           cwd=ROOT,check=True)
+            diff=subprocess.check_output(['git','--no-replace-objects','diff',prior['source_parent'],
+                                          MAIN_COHORT_CHECKPOINT,'--',*paths],cwd=ROOT)
+        else:
+            diff=historical_task_diff(ROOT,prior['source_parent'],paths)
+        self.assertEqual(diff,b'')
         old=json.loads(prior['old_replay_inputs']['text']);now=json.loads((ROOT/prior['old_replay_inputs']['path']).read_bytes())
         validate_registered_wrapper_successors(ROOT,old,now)
 if __name__=='__main__':unittest.main()

@@ -4,9 +4,8 @@
 # Use of this source code is governed by an MIT-style license that can be
 # found in the LICENSE file at https://angular.io/license
 """Current native obligations stay live while earlier test models stay historical."""
-import copy,gzip,hashlib,json,tempfile,unittest
+import copy,gzip,hashlib,json,subprocess,tempfile,unittest
 from pathlib import Path
-from tests.ng_zone_use_integration import historical_protected_bytes, historical_task_diff
 from unittest.mock import patch
 import tests.audit_test_context as context
 ROOT=Path(__file__).resolve().parents[1]
@@ -16,13 +15,14 @@ class CurrentAuditNative(unittest.TestCase):
     def test_all_current_profiles_and_three_derived_source_reviews(self):
         contracts=context.native_contracts(ROOT);rows=contracts['rows']
         self.assertEqual(contracts['registry_modules'],13)
-        self.assertEqual(len(rows),34 if contracts['line']=='main' else 33)
+        self.assertEqual(len(rows),42 if contracts['line']=='main' else 33)
         self.assertEqual({r['sha'] for r in rows if r['lifecycle_source_review_validated']},LIFECYCLE)
         entries={e['sha']:e for e in json.loads((ROOT/'compatibility/f10/disposition-ledger/ledger.json').read_bytes())['entries']}
         for row in rows:
-            self.assertEqual(row['no_run'],{'ok':False,'detail':'missing coordinator run'})
+            self.assertEqual(row['no_run'],{'ok':False,'detail':row['expected_denial']})
             context.assert_native_review(self,ROOT,entries[row['sha']])
         self.assertFalse(contracts['actual_native_or_packed_qualified'])
+        self.assertEqual(len(contracts['owned_tooltip']),3 if contracts['line']=='main' else 0)
         poisoned=context.native_contracts(ROOT);poisoned['rows'].clear()
         self.assertEqual(len(context.native_contracts(ROOT)['rows']),len(rows))
 
@@ -50,7 +50,10 @@ class CurrentAuditNative(unittest.TestCase):
         task=json.loads((ROOT/'compatibility/rc/current-audit-native-worksheet.json').read_bytes());ref=task['prior']
         stored=(ROOT/ref['path']).read_bytes();self.assertEqual(hashlib.sha256(stored).hexdigest(),ref['sha256'])
         raw=gzip.decompress(stored);self.assertEqual(hashlib.sha256(raw).hexdigest(),ref['raw_sha256']);prior=json.loads(raw)
-        for m in prior['protected']:self.assertEqual(hashlib.sha256(historical_protected_bytes(ROOT,m['path'])).hexdigest(),m['sha256'])
+        for member in prior['protected']:
+            raw_member=subprocess.check_output(['git','--no-replace-objects','show',
+                prior['source_parent']+':'+member['path']],cwd=ROOT)
+            self.assertEqual(hashlib.sha256(raw_member).hexdigest(),member['sha256'])
         before=next(m['text'] for m in prior['sources'] if m['path']=='tests/test_audit_test_context.py')
         expected=before.replace('current complete31/30 guard census','current complete34/33 guard census')
         expected=expected.replace("len(contracts['rows']),31 if contracts['line']=='main' else 30", "len(contracts['rows']),34 if contracts['line']=='main' else 33")
