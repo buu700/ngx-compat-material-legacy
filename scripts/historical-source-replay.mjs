@@ -158,9 +158,9 @@ const checkerSealPath='scripts/check-dependency-eligibility.py';
 const checkerSealProfiles={v2:'compatibility/rc/parent-private-npm-current-profile-inputs-v2.json',v3:'compatibility/rc/parent-private-npm-current-profile-inputs-v3.json'};
 const checkerSealDocument='compatibility/rc/historical-source-replay.md';
 const mainCheckerBody = Object.freeze({
- commit: '870ef67b9c3d5b9e4aa6ba822109595551ef5c61',
- bytes: 169962,
- sha256: '082c88b8719a25e9db22074c893433b6c2cfa6809ed2334fdb41a219b8489c83',
+ commit: 'd1564a3428e723e9df5f25033bf89a3ef36d6a65',
+ bytes: 170067,
+ sha256: 'a5b10e6fc3910677b17c8f881af6a0fb158544db0c4fbd1798a6447e5b75c4a0',
 });
 const privateBraceManifest = 'compatibility/rc/main-brace-current-static-receipts-v1.json';
 const checkerSealMarkers={v2:['<!-- npm-current-profile-checker-self-pin-v1 -->','<!-- /npm-current-profile-checker-self-pin-v1 -->'],v3:['<!-- npm-current-profile-checker-self-pin-v2 -->','<!-- /npm-current-profile-checker-self-pin-v2 -->']};
