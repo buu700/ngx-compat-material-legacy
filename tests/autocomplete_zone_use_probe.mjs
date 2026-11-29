@@ -6,7 +6,8 @@
  * found in the LICENSE file at https://angular.io/license
  */
 import assert from 'node:assert/strict';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
@@ -18,7 +19,17 @@ import {prepareMaterialPublicSubjects} from '../scripts/material-public-subjects
 import {installNgZonePublicSubject} from '../scripts/ng-zone-public-subjects.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), ts = createRequire(import.meta.url)('typescript');
 const read = path => readFileSync(join(root, path)), hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const review = reviewAutocompleteZoneUse({root}), change = (raw, from, to) => {assert.equal(raw.split(from).length, 2); return raw.replace(from, to);};
+const line=JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('21.')?'21.x':'main';
+let renderObservation;
+if(line==='main'){
+  const temp=mkdtempSync(join(tmpdir(),'autocomplete-zone-current-render-'));
+  try{
+    const out=join(temp,'observations.json');
+    execFileSync(process.execPath,['tests/autocomplete_render_runtime_probe.mjs',out],{cwd:root,timeout:120000});
+    renderObservation=JSON.parse(readFileSync(out));
+  }finally{rmSync(temp,{recursive:true,force:true});}
+}
+const review = reviewAutocompleteZoneUse({root,renderObservation}), change = (raw, from, to) => {assert.equal(raw.split(from).length, 2); return raw.replace(from, to);};
 const fault = (method, from, to) => emitAutocompleteZoneClass(changeAutocompleteZoneMethod(review.raw, method, from, to));
 const payload = {...review.payload, faults: {
   noRemove: fault('ngOnDestroy', "window.removeEventListener('blur', this._windowBlurHandler);", ''),
@@ -35,8 +46,8 @@ try {
   const worker = read('tests/autocomplete_zone_use_subject.mjs');
   for (const model of loaded.models) {
     const declaration = autocompleteZonePublicDeclarations(model);
-    const fixture = `import {NgZone, ViewContainerRef} from '@angular/core';import{Observable,Subscription,merge}from'rxjs';
-import{delay,tap,switchMap,take}from'rxjs/operators';
+    const fixture = `import {NgZone, ViewContainerRef} from '@angular/core';import{Observable,Subscription,merge,of as observableOf}from'rxjs';
+import{delay,tap,switchMap,take,share}from'rxjs/operators';
 declare function afterLegacyRender(zone:NgZone,injector:ViewContainerRef['injector']):Observable<void>;
 declare function removeAriaReferencedId(element:Element,attribute:string,id:string):void;
 class Receipt{constructor(private _zone:NgZone,private _viewContainerRef:ViewContainerRef){}
@@ -102,7 +113,7 @@ afterLegacyRender(zone,{});
   ];
   for (const [path, id, from, to] of corruptions) {
     const changed = Buffer.from(change(read(path).toString(), from, to));
-    assert.throws(() => reviewAutocompleteZoneUse({root, readMember: member => member === path ? changed : read(member)}));
+    assert.throws(() => reviewAutocompleteZoneUse({root, renderObservation, readMember: member => member === path ? changed : read(member)}));
     controls.push({id, result: 'rejected'});
   }
   const runtimeFaults = results.reduce((sum, row) => sum + row.faults.length, 0);

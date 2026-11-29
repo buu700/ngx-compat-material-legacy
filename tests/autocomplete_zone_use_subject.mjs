@@ -48,10 +48,11 @@ function fixture(js = payload.candidate, withWindow = true) {
   const stable = new rx.Subject(), detections = [], opened = [], closed = [], keys = new rx.Subject(), pointers = new rx.Subject(), detachments = new rx.Subject();
   const exports = {}, values = {Subject: rx.Subject, Subscription: rx.Subscription, defer: rx.defer, Observable: rx.Observable,
     merge: rx.merge, fromEvent: rx.fromEvent, observableOf: rx.of, delay: ops.delay, filter: ops.filter, map: ops.map,
-    switchMap: ops.switchMap, take: ops.take, tap: ops.tap, startWith: ops.startWith, BreakpointObserver: layout.BreakpointObserver,
+    switchMap: ops.switchMap, take: ops.take, tap: ops.tap, startWith: ops.startWith, share: ops.share, BreakpointObserver: layout.BreakpointObserver,
     focusedElementPierceShadowDom: () => focused, coerceBooleanProperty: value => value != null && String(value) !== 'false',
     afterLegacyRender: (supplied, suppliedInjector) => {forwarded.push({sameZone: supplied === zone, sameInjector: suppliedInjector === injector}); return stable;},
-    MatOptionSelectionChange: class OptionEventProtocol {}, window: undefined, inject: core.inject};
+    MatOptionSelectionChange: class OptionEventProtocol {}, window: undefined, inject: core.inject,
+    hiddenPanePointerState: new WeakMap()};
   new Function('exports', ...Object.keys(values), js)(exports, ...Object.values(values));
   const view = {injector}, cdr = {detectChanges() {detections.push(core.NgZone.isInAngularZone());}};
   // This call deliberately has no ambient injection context. The supplied public injector owns the borrowed value.
@@ -63,10 +64,17 @@ function fixture(js = payload.candidate, withWindow = true) {
     _keyManager: {tabOut: new rx.Subject(), setActiveItem() {}}, opened: new core.EventEmitter(), closed: new core.EventEmitter(),
     _latestOpeningTrigger: instance, _isOpen: true, _setVisibility() {this.showPanel = this.options.length > 0;}};
   panel.opened.subscribe(() => opened.push(core.NgZone.isInAngularZone())); panel.closed.subscribe(() => closed.push(core.NgZone.isInAngularZone()));
+  const paneStyles=new Map();
+  const style={
+    getPropertyValue: name=>paneStyles.get(name)?.value??'',
+    getPropertyPriority: name=>paneStyles.get(name)?.priority??'',
+    setProperty: (name,value,priority='')=>paneStyles.set(name,{value,priority}),
+    removeProperty: name=>paneStyles.delete(name),
+  };
   Object.assign(instance, {autocomplete: panel, _positionStrategy: {reapplyLastPosition() {}}, _closingActionsSubscription: new rx.Subscription(),
     _overlayRef: {hasAttached: () => attached, detach() {attached = false; detachments.next();}, dispose() {attached = false;},
       updatePosition() {}, keydownEvents: () => keys, outsidePointerEvents: () => pointers, detachments: () => detachments,
-      overlayElement: {contains: () => false}}});
+      overlayElement: {contains: () => false, style}}});
   const destroy = () => {if (!destroyed) {destroyed = true; instance.ngOnDestroy();}};
   return {instance, injector, borrowed, lookups, registrations, removals, callbackZones, forwarded, emitter, panel, stable, detections, opened, closed,
     borrowedDestructions: () => borrowedDestructions, foreignEvents: () => foreignEvents,
