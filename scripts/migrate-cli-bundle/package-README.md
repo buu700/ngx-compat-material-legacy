@@ -10,7 +10,7 @@ historical TypeScript `@angular/material/legacy-*` module specifiers to
 
 ```bash
 # Verify identity before extracting/executing (use the published sha256)
-sha256sum ngx-material-legacy-migrate-cli-*.tgz
+sha256sum ngx-compat-material-legacy-migrate-cli-22.0.0-rc.0.tgz
 
 mkdir -p /tmp/migrate-cli
 tar -xzf ngx-compat-material-legacy-migrate-cli-22.0.0-rc.0.tgz -C /tmp/migrate-cli

@@ -32,6 +32,13 @@ def node_eval(script: str, payload: dict | None = None) -> dict:
 
 
 class ReleaseMetadataTests(unittest.TestCase):
+    def test_declared_runtime_requirements_match_library_manifest(self):
+        manifest = json.loads((ROOT / "projects/ngx-material-legacy/package.json").read_text())
+        declared = json.loads((ROOT / "compatibility/library-package-metadata.json").read_text())
+        for field in ("engines", "peerDependencies", "peerDependenciesMeta"):
+            with self.subTest(field=field):
+                self.assertEqual(declared[field], manifest[field])
+
     def test_mismatch_and_missing_license_text_fail(self):
         report = node_eval(
             """

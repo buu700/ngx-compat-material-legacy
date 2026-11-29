@@ -2,7 +2,7 @@
 
 A community continuation of Angular Material's removed legacy component APIs for supported current Angular, Angular Material and CDK releases.
 
-**Status: under development; not yet released. No compatibility guarantee yet.**
+**Release candidate 22.0.0-rc.0**
 
 | Item | Value |
 | --- | --- |
@@ -10,15 +10,13 @@ A community continuation of Angular Material's removed legacy component APIs for
 | Repository | [`buu700/ngx-compat-material-legacy`](https://github.com/buu700/ngx-compat-material-legacy) |
 | Historical baseline | `angular/components` tag `16.2.14`, preserved as git tag `baseline/angular-components-16.2.x` |
 
-Publication, npm ownership, and long-term stewardship under ngx-compat are not claimed until they are actually authorized. Do not treat this README as a release announcement.
-
 ## Purpose
 
 Preserve legacy component APIs, meaningful DOM/classes and historical Sass usage without requiring consumers to redesign a mature interface. Current Material/CDK remain peers and provide public shared infrastructure. Ordinary/current components continue to use official `@angular/material/*` imports. This is not a copy or mirror of current Material and does not preserve every ordinary component's Material-16 visuals.
 
 **Out of scope:** Cyph application work, Flex Layout, consumer app migrations, and inventing fake pass/badge claims.
 
-## Planned migration shape
+## Migration
 
 ```ts
 import {MatLegacySelectModule}
@@ -31,7 +29,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 // Keep supported historical palette/theme/mixin expressions unchanged.
 ```
 
-The root Sass facade independently preserves the Material-16 M2 palette/theme/typography model and old names; it does not forward today's namespace wholesale or depend on upstream deprecated M2/backcompat Sass. A packaged migration schematic and peer-light pre-upgrade CLI are planned. Do not treat these planned commands as a published release until the support matrix and artifacts exist.
+The root Sass facade preserves the Material 16 M2 palette, theme, typography model and historical names through a finite export map backed by locally owned Sass. The [migration guide](migration/README.md) covers the packaged schematic and peer-light pre-upgrade CLI.
 
 Legacy Angular Animations is not part of the target runtime. Component behavior is migrated internally; direct consumers of removed engine-bound recipe exports receive explicit tested migration examples. No fabricated no-op API replacements.
 
@@ -81,7 +79,7 @@ sortDisabled.set(true);
 
 With an `OnPush` host, a legacy table that receives an observable directly as its data source can show stale cells when `trackBy` reuses a row for a replacement record. Import Angular's `AsyncPipe`, bind `[dataSource]="(rows$ | async) ?? []"`, and emit a new array when row values change. The pipe marks the host for change detection, and the fallback supplies an empty array before the first emission. See [Angular's table issue](https://github.com/angular/components/issues/24483) and [the upstream revert](https://github.com/angular/components/pull/31716).
 
-Support only version combinations published in the tested matrix once that matrix exists. Build success alone is not visual parity. Contributions require preserved tests, provenance and explicit API/CSS exception review. No guaranteed response time or enterprise support is implied. See `CONTRIBUTING.md`, `SECURITY.md`, and `AGENTS.md`.
+The [library package metadata](compatibility/library-package-metadata.json) records the declared Node.js, Angular, Angular Material, CDK and RxJS ranges. Build success alone is not visual parity. Contributions require preserved tests, provenance and explicit API/CSS exception review. No guaranteed response time or enterprise support is implied. See `CONTRIBUTING.md`, `SECURITY.md`, and `AGENTS.md`.
 
 ## Origin and license
 
