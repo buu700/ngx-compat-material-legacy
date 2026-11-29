@@ -76,6 +76,34 @@ function evidencePath(base, value) {
 
 function evidenceKey(scope, path) { return `${scope}:${path}`; }
 
+function addAuditInputs(evaluation, draft, report, requiredEvidence) {
+  const ledger = 'compatibility/f10/disposition-ledger/ledger.json';
+  const repositoryFiles = new Set(['package.json', 'pnpm-lock.yaml', 'toolchain-lock.json']);
+  const repositoryPrefixes = ['compatibility/f10/disposition-ledger/', 'compatibility/rc/',
+    'fixtures/sass/', 'projects/ngx-material-legacy/', 'scripts/', 'testing/', 'tests/'];
+  const runPrefix = `evidence/upstream-audit-disposition/${report.invocation_id}/`;
+  const inputs = evaluation.audit_validated_files;
+  if (!Array.isArray(inputs)) fail(1, 'Missing upstream audit validated inputs');
+  const seen = new Set();
+  for (const item of inputs) {
+    if (!item || typeof item.path !== 'string') fail(1, 'Invalid upstream audit validated input');
+    const allowed = item.root === 'repository'
+      ? repositoryFiles.has(item.path) || repositoryPrefixes.some(prefix => item.path.startsWith(prefix))
+      : item.root === 'run' && item.path.startsWith(runPrefix);
+    const key = evidenceKey(item.root, item.path);
+    if (!allowed || seen.has(key)) fail(1, 'Invalid upstream audit validated input');
+    const record = evaluation.validated_files.find(row => row.root === item.root && row.path === item.path);
+    if (!record || record.sha256 !== item.sha256 || record.bytes !== item.bytes) {
+      fail(1, 'Missing upstream audit input from evidence inventory');
+    }
+    seen.add(key);
+    requiredEvidence.add(key);
+  }
+  if (draft.source.line === 'main' && !seen.has(evidenceKey('repository', ledger))) {
+    fail(1, 'Missing upstream audit ledger identity');
+  }
+}
+
 function rehashEvidence(snapshot, requiredKeys, runDir) {
   if (!Array.isArray(snapshot) || !snapshot.length) fail(1, 'Full evaluator omitted the validated evidence set');
   const seen = new Set();
@@ -203,6 +231,9 @@ for (const check of required) {
   if (fullAcceptance) {
     if (!Array.isArray(report.outputs)) fail(1, 'Missing assertion output inventory');
     for (const output of report.outputs) requiredEvidence.add(evidenceKey('run', output.path));
+    if (check.check_id === 'upstream-audit-disposition') {
+      addAuditInputs(fullEvaluation, draft, report, requiredEvidence);
+    }
   }
   if (report.run_id !== draft.run_id || report.check_id !== check.check_id) {
     fail(1, `Report ${check.check_id} does not match this run`);

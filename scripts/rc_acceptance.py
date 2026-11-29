@@ -1085,6 +1085,7 @@ def evaluate_run(
     passed: list[str] = []
     validated_reports: dict[str, str] = {}
     typeahead_files: list[dict[str, Any]] = []
+    audit_files: list[dict[str, Any]] = []
     snapshot = EvidenceSnapshot(root, run_path.parent)
     assertion_paths: list[tuple[str, str]] = []
     run_id = None
@@ -1160,6 +1161,7 @@ def evaluate_run(
             report_rel = f"reports/{cid}.json"
             report = snapshot.json("run", report_rel, "report")
             if cid == "upstream-audit-disposition":
+                prior_files = set(snapshot.files)
                 require(report.get("run_id") == run_id and report.get("invocation_id") == invocation and report.get("binding") == binding,
                         "datepicker: wrong report identity")
                 captured = validate_datepicker_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
@@ -1192,6 +1194,8 @@ def evaluate_run(
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_peer_interactive_style_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                audit_files = [snapshot.files[key] for key in sorted(snapshot.files.keys() - prior_files)
+                               if snapshot.roles[key] != "assertion-output"]
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel
             report_digest = snapshot.files[("run", report_rel)]["sha256"]
@@ -1284,6 +1288,7 @@ def evaluate_run(
     summary["validated_manifest_sha256"] = manifest_digest
     summary["validated_files"] = snapshot.inventory()
     summary["typeahead_validated_files"] = typeahead_files
+    summary["audit_validated_files"] = audit_files
     return summary
 
 
