@@ -40,7 +40,19 @@ const path='projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts';
 const stale=authoredUseReviewEvidence(candidate,candidate.line,p=>p===path?Buffer.from('changed source'):read(p),sha);
 assert.equal(stale.insufficient,2);assert.equal(stale.reviewed,1);
 const original='reference/material-16.2.14/interface-sources/menu-panel.ts';
-assert.equal(authoredUseReviewEvidence(candidate,candidate.line,p=>p===original?Buffer.from('changed oracle'):read(p),sha).insufficient,3);
+const corrupt = path => authoredUseReviewEvidence(candidate,candidate.line,p=>p===path?Buffer.from('changed oracle'):read(p),sha);
+if (candidate.line==='main') {
+  // The trigger now uses the independent comparison of its own tagged source.
+  assert.deepEqual(corrupt(original).insufficient_uses.map(row=>row.file),
+    ['legacy-menu/internal/menu-base.ts', 'legacy-menu/internal/menu-base.ts']);
+  const taggedTrigger='compatibility/rc/frozen-menu-tagged-trigger-16-source-v1.ts.txt';
+  const trigger=corrupt(taggedTrigger);
+  assert.deepEqual(trigger.insufficient_uses.map(row=>[row.file,row.symbol]),
+    [['legacy-menu/internal/menu-trigger-base.ts','MatMenuPanel']]);
+  assert.equal(trigger.reviewed,2);
+} else {
+  assert.equal(corrupt(original).insufficient,3);
+}
 const closed={...candidate,status:'closed',symbol_uses:candidate.symbol_uses.map(row=>({...row,status:'reviewed',disposition:'closed'}))};
 assert.equal(authoredUseInventory(seed.symbol_uses,closed).open,0);
 const forged=authoredUseReviewEvidence(closed,candidate.line,read,sha);
