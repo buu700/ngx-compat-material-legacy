@@ -714,6 +714,8 @@ class CurrentSassToolReferences:
                 sha256='6f8cc80ae4d4c4935acea3430627cd847d679f0ce782591a1b57c7aeabcebee3', bytes=3624)
             current_runtime_proof_bindings_ref = dict(path='compatibility/rc/main-current-runtime-proof-bindings-source-v1.json',
                 sha256='1c62cfcb979a4534b2990289b537a384c6d1b7ae97de86a0ab3c487649541c47', bytes=1087)
+            current_sass_coordinator_fixtures_ref = dict(path='compatibility/rc/main-current-sass-coordinator-fixtures-source-v1.json',
+                sha256='5a37c90e3d712a2b46f565a0ac4cbe4d5b81b59f8a070d8e711f4d961c26594c', bytes=6224)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1724,8 +1726,15 @@ class CurrentSassToolReferences:
                   ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v32.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_runtime_proof_bindings_ref,'main runtime proof source bindings',
                  [['compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_sass_coordinator_fixtures_ref,'main Sass coordinator fixture source',
+                 [['tests/sass-ordinary-density-portable.mjs','tests/test_current_sass_source.py'],
+                  ['tests/sass-private-card-portable.mjs','tests/sass_default_aggregate_fixture.py','tests/sass_ordered_aggregate_fixture.py',
+                   'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json','tests/test_current_sass_source.py',
+                   'tests/test_rc_verify_evidence_integration.py','tests/test_sass_aggregate_source_successor.py'],
+                  ['scripts/current-inventory-source-subject.mjs']]),
             )
             additions = {
+                'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json',
                 'scripts/source-reader-preflight.mjs',
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json',

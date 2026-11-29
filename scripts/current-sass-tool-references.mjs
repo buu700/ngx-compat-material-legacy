@@ -642,6 +642,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'6f8cc80ae4d4c4935acea3430627cd847d679f0ce782591a1b57c7aeabcebee3',bytes:3624};
   const currentRuntimeProofBindingsRef={path:'compatibility/rc/main-current-runtime-proof-bindings-source-v1.json',
    sha256:'1c62cfcb979a4534b2990289b537a384c6d1b7ae97de86a0ab3c487649541c47',bytes:1087};
+  const currentSassCoordinatorFixturesRef={path:'compatibility/rc/main-current-sass-coordinator-fixtures-source-v1.json',
+   sha256:'5a37c90e3d712a2b46f565a0ac4cbe4d5b81b59f8a070d8e711f4d961c26594c',bytes:6224};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1641,8 +1643,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     [['scripts/rc_acceptance.py','scripts/seal-draft-run.mjs','tests/test_rc_run_writer_and_sealer.py'],
      ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v32.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentRuntimeProofBindingsRef,'main runtime proof source bindings',[['compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentSassCoordinatorFixturesRef,'main Sass coordinator fixture source',
+    [['tests/sass-ordinary-density-portable.mjs','tests/test_current_sass_source.py'],
+     ['tests/sass-private-card-portable.mjs','tests/sass_default_aggregate_fixture.py','tests/sass_ordered_aggregate_fixture.py',
+      'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json','tests/test_current_sass_source.py',
+      'tests/test_rc_verify_evidence_integration.py','tests/test_sass_aggregate_source_successor.py'],
+     ['scripts/current-inventory-source-subject.mjs']]],
   ];
   const additions=new Set([
+   'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json',
    'scripts/source-reader-preflight.mjs',
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json',
@@ -1998,7 +2007,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
     sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef,liveAuditOwnerRef,currentSortInventoryRef,
-    currentInheritedFixtureInventoryRef].includes(ref)){
+    currentInheritedFixtureInventoryRef,currentSassCoordinatorFixturesRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
