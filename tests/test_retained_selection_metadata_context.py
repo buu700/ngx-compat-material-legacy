@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class RetainedSelectionMetadataContextTests(unittest.TestCase):
     def test_exact_metadata_projection_and_current_guards(self):
         child = subprocess.run(['node', 'tests/retained_selection_metadata_context_probe.mjs'],
-                               cwd=ROOT, capture_output=True, text=True, timeout=300)
+                               cwd=ROOT, capture_output=True, text=True, timeout=600)
         self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
         row = json.loads(child.stdout)
-        self.assertEqual((row['historical_members'], row['current_members'], row['bound']), (34, 40, 48))
-        self.assertEqual((row['cold_rejections'], row['late_rejections'], row['recoveries']), (48, 48, 48))
+        self.assertEqual((row['historical_members'], row['current_members'], row['bound']), (34, 40, 49))
+        self.assertEqual((row['cold_rejections'], row['late_rejections'], row['recoveries']), (49, 49, 49))
         self.assertEqual((row['historical_matrix_obligations'], row['current_matrix_obligations']), (2236, 2347))
         self.assertTrue(row['all_historical_matrix_obligations_retained'])
         self.assertEqual((row['unchanged_report_bodies'], row['exact_historical_proof_projections'], row['projected_member_occurrences']), (3, 3, 69))

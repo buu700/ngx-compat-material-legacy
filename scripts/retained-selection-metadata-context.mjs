@@ -19,6 +19,8 @@ const CURRENT_READERS={path:'compatibility/rc/main-retained-selection-metadata-c
   sha256:'90777ce25b7b5f61ef382e3886406f6e20399a2de1d5a27d2d4a7717dd4172a8',bytes:2234};
 const CURRENT_ADMISSION_TEST={path:'compatibility/rc/main-retained-selection-metadata-context-v4.json',
   sha256:'1130b91c806c4654bed75c33ec8f23812e7c4720c7e343cd97092d170e6d762d',bytes:1549};
+const CURRENT_REGISTRY_IDENTITY={path:'compatibility/rc/main-retained-selection-metadata-context-v5.json',
+  sha256:'4a52e3d16e34d2d78808a561a65308e4f9cf4e37ed82108f2e26484083e735f2',bytes:1035};
 const BASE='92ee0d1cd06a939ed21d790d542fdfeae808c746';
 const loaded=judgments.autocompleteSelectionSourceJudgments,toString=Function.prototype.toString;
 const FUNCTION_SHA='d6022fba2f9b729749efa3b61fdacd31c8134defae074f0ec3964009b2d23292';
@@ -87,10 +89,17 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   assert.deepEqual(admissionTest.transitions.map(row=>row.before.path),[
     'scripts/autocomplete-selection-native-subject.mjs','tests/autocomplete_selection_native_contract_probe.mjs',
   ]);
+  const identityRaw=physical(CURRENT_REGISTRY_IDENTITY.path);check(identityRaw,CURRENT_REGISTRY_IDENTITY);
+  const registryIdentity=JSON.parse(identityRaw);
+  assert.equal(registryIdentity.schema_version,1);assert.equal(registryIdentity.line,'main');
+  assert.equal(registryIdentity.role,'retained-selection-current-registry-identity-successor');
+  assert.equal(registryIdentity.source_only,true);assert.equal(registryIdentity.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(registryIdentity.predecessor,CURRENT_ADMISSION_TEST);
+  assert.deepEqual(registryIdentity.transitions.map(row=>row.before.path),['scripts/autocomplete-selection-native-subject.mjs']);
   const priorMembers=new Map([...packet.current_source_members,...packet.support].map(ref=>[ref.path,clean(ref)]));
   const pathHistories=new Map(),transitionalIdentities=[];
   let start=BASE;
-  for(const stage of [successor,readers,admissionTest]){
+  for(const stage of [successor,readers,admissionTest,registryIdentity]){
     const terminal=stage.source_commit;
     assert.match(terminal,/^[a-f0-9]{40}$/);
     git(['merge-base','--is-ancestor',start,terminal]);git(['merge-base','--is-ancestor',terminal,'HEAD']);
@@ -124,7 +133,7 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   const before=new Map(),current=new Map(),known=new Map(),bound=new Map();
   const add=ref=>{const value=clean(ref),prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,value);else bound.set(ref.path,value);};
   const identity=ref=>{const values=known.get(ref.path)??new Map(),prior=values.get(ref.sha256);if(prior)assert.deepEqual(prior,clean(ref));else values.set(ref.sha256,clean(ref));known.set(ref.path,values);};
-  add({path:SELF,sha256:hash(image),bytes:image.length});add(PACKET);add(CURRENT_PACKET);add(CURRENT_READERS);add(CURRENT_ADMISSION_TEST);add(packet.usage);
+  add({path:SELF,sha256:hash(image),bytes:image.length});add(PACKET);add(CURRENT_PACKET);add(CURRENT_READERS);add(CURRENT_ADMISSION_TEST);add(CURRENT_REGISTRY_IDENTITY);add(packet.usage);
   for(const ref of packet.before_members){assert.ok(!before.has(ref.path));before.set(ref.path,clean(ref));identity(ref);}
   for(const ref of packet.current_source_members){
     assert.equal(ref.commit,BASE);assert.ok(!current.has(ref.path));
