@@ -1974,6 +1974,53 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    {ref:chipUpdate.after,bytes:chipImages.current},
    {ref:namedHistoricalUpdate.after,bytes:namedHistoricalImages.current},
   ]});
+ const maintainedReadersRef={path:'compatibility/rc/main-current-maintained-evidence-source-v1.json',
+  sha256:'e955340321c8172c330f1a3580e86a42fb75af1f4c720255ca47d7731f240b84',bytes:40123};
+ const maintainedReadersRaw=physical(maintainedReadersRef.path);
+ check(maintainedReadersRaw,maintainedReadersRef);
+ const maintainedReaders=JSON.parse(maintainedReadersRaw);
+ assert.equal(maintainedReaders.schema_version,1);
+ assert.equal(maintainedReaders.line,'main');
+ assert.equal(maintainedReaders.role,'main current accessibility and Autocomplete source evidence');
+ assert.equal(maintainedReaders.source_scope_only,true);
+ assert.equal(maintainedReaders.artifact_or_audit_admission_granted,false);
+ const maintainedReaderPaths=[
+  'scripts/autocomplete-selection-native-subject.mjs',
+  'scripts/selection-native-registry-source-successor.mjs',
+  'scripts/retained-selection-metadata-context.mjs',
+  'tests/autocomplete_selection_native_contract_probe.mjs',
+  'scripts/autocomplete-selection-source-judgment.mjs',
+  'scripts/retained-landscape-program-source.mjs',
+  'scripts/autocomplete-landscape-source-judgment.mjs',
+  'tests/retained_selection_metadata_context_probe.mjs',
+  'tests/test_retained_selection_metadata_context.py',
+ ];
+ for(const path of maintainedReaderPaths){
+  const before=late.support.find(ref=>ref.path===path);
+  assert.ok(before&&!lateImages.has(path));
+  const changes=maintainedReaders.steps.flatMap(({parent,commit,updates})=>
+   updates.filter(update=>update.path===path).map(update=>({parent,commit,...update})));
+  assert.ok(changes.length);
+  assert.deepEqual(changes[0].before,before);
+  assert.deepEqual(git(['log','--format=%H','--reverse',late.support_commit+'..HEAD','--',path]).toString().trim().split('\n'),
+   changes.map(change=>change.commit));
+  const original=git(['show',late.support_commit+':'+path]);
+  check(original,before);
+  let previous=before,current=original;
+  const images=[];
+  for(const {parent,commit,before:prior,after} of changes){
+   assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+   git(['merge-base','--is-ancestor',commit,'HEAD']);
+   assert.deepEqual(prior,previous);
+   assert.ok(equal(git(['show',parent+':'+path]),current));
+   current=git(['show',commit+':'+path]);
+   check(current,after);
+   images.push({ref:after,bytes:current});
+   previous=after;
+  }
+  assert.ok(equal(physical(path),current));
+  lateImages.set(path,{update:{path,before,after:previous},before:original,after:current,intermediates:images.slice(0,-1)});
+ }
  for(const ref of late.support){const comparison=supportComparison(ref);check(comparison,ref);const committed=git(['show',late.support_commit+':'+ref.path]);check(committed,ref);assert.ok(committed.equals(comparison));}
 
  const identityRaw=physical(IDENTITY_CONTINUATION.path);check(identityRaw,IDENTITY_CONTINUATION);const identity=JSON.parse(identityRaw);
@@ -2029,6 +2076,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(terminalSassRef.path,terminalSassRef);
  unique.set(autocompleteControlRef.path,autocompleteControlRef);
  unique.set(retainedAuditRef.path,retainedAuditRef);
+ unique.set(maintainedReadersRef.path,maintainedReadersRef);
  for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserSupport,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
