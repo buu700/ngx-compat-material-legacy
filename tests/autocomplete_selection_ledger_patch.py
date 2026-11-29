@@ -38,8 +38,12 @@ def verify_native_selection_successor(expected_before=None, root=ROOT):
         assert before == expected_before
     original, expected = json.loads(before), json.loads(before)
     assert len(original['entries']) == packet['before']['entries'] == 1697
+    capture = '8dccb816e63c1f417ac6f1d5b502b8ea43aae2d0' if line == 'main' else None
+    if capture:
+        assert raw == _git(root, capture, PACKET)
+    source_bytes = (lambda path: _git(root, capture, path)) if capture else (lambda path: (root / path).read_bytes())
     for ref in packet['code_subjects'] + packet['qualification_members']:
-        data = (root / ref['path']).read_bytes()
+        data = source_bytes(ref['path'])
         assert SHA(data) == ref['sha256'] and len(data) == ref['bytes']
     assert [row['sha'] for row in packet['entries']] == list(SHAS)
     archive = json.loads(gzip.decompress((root / native['original_subjects']['path']).read_bytes()))
@@ -103,7 +107,7 @@ def verify_native_selection_successor(expected_before=None, root=ROOT):
         assert body['source_protocol_cases_per_source'] == 14 and body['source_protocol_retained_minima'] == 2 and body['source_protocol_mutants_rejected'] == 9
         proof = dict(proof_kind='historical-required-individual-behavior', review_depth='individual-compatibility', diff_sha256=body['diff_sha256'],
                      affected_branches=[line], decision=body['decision'], historical_behavior=dict(kind=KINDS[n],
-                       case_ids=[row['case_id'] for row in cases], source_members=[dict(path=p, sha256=SHA((root / p).read_bytes())) for p in paths]))
+                       case_ids=[row['case_id'] for row in cases], source_members=[dict(path=p, sha256=SHA(source_bytes(p))) for p in paths]))
         current = dict(old, final_disposition='already-adapted', reason=body['decision'], read_note_disposition='individual-source-reviewed-on-' + line,
                        evidence_report=review_ref['path'], source_check=dict(kind='individual-source-reviewed-runtime-required', diff_sha256=body['diff_sha256'],
                          patch_archive=body['original_source_archive'], original_patch_member=change['sha'], evidence_report_sha256=review_ref['sha256']),
@@ -144,11 +148,35 @@ def verify_native_selection_successor(expected_before=None, root=ROOT):
     chunks.append(text[end:])
     after = ''.join(chunks).encode()
     assert SHA(after) == packet['after_sha256'] and json.loads(after) == expected
+    if capture:
+        assert after == _git(root, capture, LEDGER)
     current = (root / LEDGER).read_bytes()
     if current != after:
         if line == 'main':
-            from sass_wrapper_notice_ledger_patch import verify_sass_notice_metadata_successor
-            assert verify_sass_notice_metadata_successor(expected_before=after, root=root)['canonical_applied']
+            live = json.loads(current)
+            assert live['g11_claim'] == 'not-passed'
+            live_rows = {row['sha']: row for row in live['entries']}
+            assert len(live_rows) == len(live['entries']) == 1697 and set(live_rows) == set(by_sha)
+            review_path = 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json'
+            roster = json.loads((root / review_path).read_bytes())
+            assert roster['historical_suite_cases'] == 2347
+            assert roster['required_current_same_run_historical_execution'] is True
+            reviewed = {row['sha']: row for row in roster['reviews']}
+            for index, upstream_sha in enumerate(SHAS):
+                row, archived = live_rows[upstream_sha], expected['entries'][by_sha[upstream_sha]]
+                assert row['evidence_report'] == review_path
+                assert row['final_disposition'] == archived['final_disposition'] == 'already-adapted'
+                proof, older = row['individual_proof'], archived['individual_proof']
+                assert (proof['proof_kind'],proof['diff_sha256']) == (older['proof_kind'],older['diff_sha256'])
+                history, old_history = proof['historical_behavior'], older['historical_behavior']
+                assert history['kind'] == old_history['kind'] == KINDS[index]
+                assert history['roster_epoch'] == 'main-historical-roster-v3'
+                cases = reviewed[upstream_sha]['required_cases']
+                assert [case['full_name'] for case in cases] == [case['full_name'] for case in native['subjects'][index]['named_cases']]
+                assert history['case_ids'] == [case['case_id'] for case in cases]
+                assert [member['path'] for member in history['source_members']] == [member['path'] for member in old_history['source_members']]
+                for member in history['source_members']:
+                    assert SHA((root / member['path']).read_bytes()) == member['sha256']
         else:
             from historical_chip_wrapper_ledger_patch import verify_historical_wrapper_successor
             assert verify_historical_wrapper_successor(expected_before=after, root=root)['canonical_applied']

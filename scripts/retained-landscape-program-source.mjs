@@ -14,6 +14,14 @@ const SELF='scripts/retained-landscape-program-source.mjs',image=readFileSync(fi
 const PACKET={path:'compatibility/rc/main-retained-landscape-program-source-v1.json',sha256:'3e0db22fc8764f8b82afeb5f99251cc6f86ebe0f7cf49a4906730041e63a3354',bytes:11763};
 const BASE='62e961dd19e519ad47220a9a36c5d8c9e60fd18c';
 const paths=['scripts/autocomplete-landscape-source-judgment.mjs','tests/autocomplete_landscape_probe.mjs'];
+const metadataPath='scripts/retained-selection-metadata-context.mjs';
+const metadataSteps=['3608ca2dab80da823123997c64550235b5a92d31','8dbe7fde1091c91596df3944b90ab79efb5d25a8'];
+const metadataCurrent={path:metadataPath,sha256:'feb9e253ac9f34e3d0cc83064fe287aa704df673b8991ca1c8ad9fd4b53a910f',bytes:13058};
+const judgmentSteps=['71a9e6ff0f215d8093423071c11d68f891b60ccf','5728a8a4495fff4ce7347ddc4477dd8388a7407d'];
+const judgmentCurrent={path:paths[0],sha256:'be5f69cea4011b0eee61be911f222699cc35e8cf168fda7821d448206fb0fceb',bytes:15047};
+const prototypeCurrent={path:'compatibility/rc/main-retained-landscape-current-prototype-v2.json.gz',
+  sha256:'00edd88664622dce82a28275c1baff5b602e321888b1250976712a21f7f64a01',bytes:1769};
+const judgmentEntrypoint='88842a3391322ff7cb6bcbbc00434be25c9f67821b0722ed0f51d46cae2a5048';
 const loaded=landscape.autocompleteLandscapeSourceJudgment,toString=Function.prototype.toString;
 const hash=raw=>createHash('sha256').update(raw).digest('hex');
 const clean=ref=>({path:ref.path,sha256:ref.sha256,bytes:ref.bytes});
@@ -43,6 +51,7 @@ export function retainedLandscapeProgramSource({root=process.cwd(),read}={}){
   }
   assert.equal(offset,bodies.length);
   const bound=new Map(),identities=new Map();
+  let previousJudgment;
   const add=ref=>{const value=clean(ref),prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,value);else bound.set(ref.path,value);};
   add({path:SELF,sha256:hash(image),bytes:image.length});add(PACKET);
   for(const row of packet.updates){
@@ -53,10 +62,31 @@ export function retainedLandscapeProgramSource({root=process.cwd(),read}={}){
       const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));
       parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;
     }
-    parts.push(before.subarray(cursor));const after=Buffer.concat(parts);check(after,row.after);assert.ok(after.equals(physical(row.path)));add(row.after);
-    identities.set(row.path,{before:clean(row.before),after:clean(row.after)});
+    parts.push(before.subarray(cursor));const after=Buffer.concat(parts);check(after,row.after);
+    let live=row.after;
+    if(row.path===judgmentCurrent.path){
+      assert.deepEqual(git(['log','--format=%H','--reverse',BASE+'..HEAD','--',row.path]).toString().trim().split('\n'),judgmentSteps);
+      assert.ok(after.equals(git(['show',judgmentSteps[0]+':'+row.path])));
+      const image=git(['show',judgmentSteps[1]+':'+row.path]);check(image,judgmentCurrent);
+      assert.ok(image.equals(physical(row.path)));
+      previousJudgment=clean(row.after);
+      live=judgmentCurrent;
+    }else assert.ok(after.equals(physical(row.path)));
+    add(live);identities.set(row.path,{before:clean(row.before),after:clean(live)});
   }
-  for(const ref of packet.support){check(physical(ref.path),ref);assert.ok(physical(ref.path).equals(images.get(BASE+':'+ref.path)));add(ref);}
+  const prototype=git(['show',judgmentSteps[1]+':'+prototypeCurrent.path]);check(prototype,prototypeCurrent);
+  assert.ok(prototype.equals(physical(prototypeCurrent.path)));add(prototypeCurrent);
+  for(const ref of packet.support){
+    const current=physical(ref.path);
+    if(ref.path===metadataPath){
+      assert.deepEqual(git(['log','--format=%H','--reverse',BASE+'..HEAD','--',metadataPath]).toString().trim().split('\n'),metadataSteps);
+      check(current,metadataCurrent);
+      assert.ok(current.equals(git(['show',metadataSteps.at(-1)+':'+metadataPath])));
+      add(metadataCurrent);
+    }else{
+      check(current,ref);assert.ok(current.equals(images.get(BASE+':'+ref.path)));add(ref);
+    }
+  }
   const readerUsage=packet.usages[0],diagnosticUsage=packet.usages[1];
   assert.equal(readerUsage.path,'compatibility/rc/autocomplete-selection-source-reader-successors.json');
   assert.equal(diagnosticUsage.path,'compatibility/rc/autocomplete-landscape-current-source-review.json');
@@ -64,7 +94,7 @@ export function retainedLandscapeProgramSource({root=process.cwd(),read}={}){
   const readers=JSON.parse(physical(readerUsage.path)),diagnostic=JSON.parse(physical(diagnosticUsage.path));assert.equal(readers.line,'main');assert.equal(diagnostic.line,'main');
   const hook=readers.code_subjects.find(row=>row.path===paths[0]);assert.deepEqual({path:hook.path,...hook.after},identities.get(paths[0]).before);
   assert.deepEqual(diagnostic.diagnostic_producer,identities.get(paths[1]).before);
-  const assertLoaded=()=>{assert.equal(landscape.autocompleteLandscapeSourceJudgment,loaded);assert.equal(hash(toString.call(loaded)),packet.loaded_function_sha256);};
+  const assertLoaded=()=>{assert.equal(landscape.autocompleteLandscapeSourceJudgment,loaded);assert.equal(hash(toString.call(loaded)),judgmentEntrypoint);};
   const assertCurrent=()=>{
     assertLoaded();for(const ref of bound.values()){
       const actual=physical(ref.path);check(actual,ref);const supplied=read(ref.path);
@@ -78,7 +108,7 @@ export function retainedLandscapeProgramSource({root=process.cwd(),read}={}){
     assert.ok(keys.every(key=>typeof key==='string'));assert.deepEqual(keys.sort(),hasBytes?['bytes','path','sha256']:['path','sha256']);
     for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
     const path=safe(fields.path.value);assert.match(fields.sha256.value,/^[a-f0-9]{64}$/);const row=identities.get(path);if(!row)return null;
-    const known=[row.before,row.after].find(ref=>ref.sha256===fields.sha256.value);assert.ok(known,'unknown landscape program identity '+path);if(hasBytes)assert.equal(fields.bytes.value,known.bytes);
+    const known=[row.before,row.after,...(path===judgmentCurrent.path?[previousJudgment]:[])].find(ref=>ref.sha256===fields.sha256.value);assert.ok(known,'unknown landscape program identity '+path);if(hasBytes)assert.equal(fields.bytes.value,known.bytes);
     return {path,sha256:row.after.sha256,...(hasBytes?{bytes:row.after.bytes}:{})};
   };
   assertCurrent();return Object.freeze({get bound(){return structuredClone([...bound.values()]);},

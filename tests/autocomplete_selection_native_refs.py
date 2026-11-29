@@ -33,11 +33,14 @@ def native_registry_subject(root):
     for edit in edits:
         assert text.count(edit['before']) == 1
         text = text.replace(edit['before'], edit['after'])
-    current = (root / REGISTRY).read_bytes()
+    from autocomplete_selection_source_refs import current_selection_transition
+    transition = current_selection_transition(root, REGISTRY)
+    current = text.encode() if transition else (root / REGISTRY).read_bytes()
     assert current == text.encode() and SHA(current) == packet['registry']['after_sha256']
     assert len(current) == packet['registry']['after_bytes']
     for ref in [packet['scope_module'], packet['source_proposals'], packet['original_subjects'], *packet['current_product_subjects']]:
-        data = (root / ref['path']).read_bytes()
+        latest = current_selection_transition(root, ref['path']) if transition else None
+        data = _git(root, packet['source_parent'], ref['path']) if latest else (root / ref['path']).read_bytes()
         assert SHA(data) == ref['sha256'] and len(data) == ref['bytes']
     return packet
 
@@ -46,6 +49,14 @@ def qualified_native_reference(root, ref):
     if ref['path'] != REGISTRY:
         return ref
     data = native_registry_subject(root)['registry']
+    from autocomplete_selection_source_refs import current_selection_transition
+    transition = current_selection_transition(root, REGISTRY)
+    if transition:
+        known = {data['before_sha256']: data['before_bytes'], data['after_sha256']: data['after_bytes'],
+                 **{row['sha256']: row['bytes'] for row in (transition['before'], transition['after'])}}
+        assert ref['sha256'] in known
+        assert 'bytes' not in ref or ref['bytes'] == known[ref['sha256']]
+        return dict(ref, **transition['after'])
     assert ref['sha256'] in (data['before_sha256'], data['after_sha256'])
     if 'bytes' in ref:
         assert ref['bytes'] == data['before_bytes' if ref['sha256'] == data['before_sha256'] else 'after_bytes']

@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 from autocomplete_selection_native_refs import native_registry_subject
+from autocomplete_selection_source_refs import _git
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = lambda data: hashlib.sha256(data).hexdigest()
@@ -82,7 +83,7 @@ def verify_landscape_successor(expected_before=None, root=ROOT):
     parse(0)
     for ref in packet['code_subjects'] + [packet['review']] + packet['qualification_members']:
         from autocomplete_selection_source_refs import qualified_reference
-        current_ref=qualified_reference(root,ref)
+        current_ref=qualified_reference(root,ref,historical_parent=parent)
         value = (root / ref['path']).read_bytes()
         assert SHA(value) == current_ref['sha256'] and len(value) == current_ref['bytes']
     review = json.loads((root / packet['review']['path']).read_bytes())
@@ -107,7 +108,7 @@ def verify_landscape_successor(expected_before=None, root=ROOT):
                  historical_behavior=dict(kind='autocomplete-landscape-viewport',
                     case_ids=[row['case_id'] for row in review['required_named_native_cases']],
                     source_members=[dict(path=p, sha256='09a96761ccbb96309989dfc13517170c3600fb2bd57b3fb7e9c9cb02f788d423' if p.endswith('/autocomplete.spec.ts') else
-                        native_registry_subject(root)['registry']['before_sha256'] if p == REGISTRY else SHA((root / p).read_bytes())) for p in paths]))
+                        native_registry_subject(root)['registry']['before_sha256'] if p == REGISTRY else SHA(_git(root, parent, p))) for p in paths]))
     current = dict(old, final_disposition='already-adapted', reason=review['decision'], read_note_disposition='individual-source-reviewed-on-' + line,
                    evidence_report=packet['review']['path'],
                    source_check=dict(kind='individual-source-reviewed-runtime-required', diff_sha256=review['diff_sha256'], patch_path=review['patch_file'], evidence_report_sha256=packet['review']['sha256']),
