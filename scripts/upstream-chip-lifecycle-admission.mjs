@@ -20,13 +20,15 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {deriveHistoricalRoster} from './historical-case-roster.mjs';
 import {currentHistoricalSpecInventory, currentLabelInputMatrix, labelInputCaseId} from './current-historical-spec-inventory.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=d=>JSON.stringify(d,null,2)+'\n';
-const foundationPath='compatibility/rc/chip-lifecycle-scope-source-review.json';
+const {foundationPath, originalsPath, nativeShas}=historicalScopeInputs();
 const foundationPins={main:'d9d949b47c3a0365cdc9a54fe667af0a9cec3538b2b88821d2d0e7ce8d7527dc','21.x':'827179d966d3c982ff0c825056f090224e2b6e7a1c179644bbf6901d0ed264b8'};
 const priorPath='compatibility/rc/chip-lifecycle-admission-prior.json.gz';
 const priorPins={main:'07a1613a692623bb23c9f321617634c89d8701b7a93665d30a8db9d743e625be','21.x':'7be425bdd838ea050f2cf627863fab0040307b5b0e06eea222330e0e42d315fb'};
 export const CHIP_LIFECYCLE_SCOPE_ROLE='C04 individual complete chip lifecycle source decisions';
 export const CHIP_LIFECYCLE_SOURCE_PROOF_KIND='individual-chip-lifecycle-source-decision';
-export const CHIP_LIFECYCLE_NATIVE_SHAS=Object.freeze([CHIP_LIFECYCLE_SHAS[1],CHIP_LIFECYCLE_SHAS[2],CHIP_LIFECYCLE_SHAS[4]]);
+export const CHIP_LIFECYCLE_NATIVE_SHAS=Object.freeze(nativeShas);
+assert.deepEqual(CHIP_LIFECYCLE_NATIVE_SHAS, [CHIP_LIFECYCLE_SHAS[1],CHIP_LIFECYCLE_SHAS[2],CHIP_LIFECYCLE_SHAS[4]]);
+assert.equal(originalsPath, CHIP_LIFECYCLE_ORIGINALS);
 const nativeKind='historical-required-individual-behavior';
 const retainedMain={
  path:'compatibility/rc/main-retained-chip-lifecycle-source-v1.json',
@@ -36,34 +38,48 @@ const priorMain={
  path:'compatibility/rc/packed-upstream-source-chip-lifecycle.json',
  sha256:'0ca6d6b17da95bdefc92e157f69f7847396fd5af179230e8fe9db8c1e26a818b',bytes:123942,
 };
-const extraMembers=[
- 'scripts/upstream-chip-lifecycle-admission.mjs','scripts/upstream-chip-lifecycle-scope.mjs',
- 'scripts/tab-adapter-product-inventory-context.mjs','compatibility/rc/tab-adapter-product-inventory-inputs.json','compatibility/rc/tab-adapter-product-inventory-focus-inputs.json',
- 'projects/ngx-material-legacy/legacy-tabs/tab-body.ts','projects/ngx-material-legacy/legacy-tabs/internal/tab-portal-construction-context.ts',
- 'scripts/chip-focus-contract.mjs','scripts/chip-focus-repair.mjs','scripts/chip-list-focus-contract.mjs',
- 'scripts/upstream-browser-run-evidence.mjs','scripts/upstream-packed-run-evidence.mjs',
- 'scripts/browser-matrix-acceptance.mjs','scripts/browser-matrix-roster.mjs','scripts/browser-required-cells.mjs','scripts/browser-required-probe.js',
- 'scripts/browser-form-families.mjs','scripts/chip-focus-lifecycle-fixture.mjs','scripts/chip-focus-lifecycle-native-contract.mjs','scripts/legacy-chip-blur-native-contract.mjs',
- 'projects/ngx-material-legacy/legacy-chips/chip.ts','projects/ngx-material-legacy/legacy-chips/chip.spec.ts',
- 'projects/ngx-material-legacy/legacy-chips/chip-list.ts','projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts',
- 'compatibility/rc/chip-focus-repair-inputs.json','compatibility/rc/chip-focus-repair-prior.json.gz',
- CHIP_LIFECYCLE_ORIGINALS,foundationPath,'compatibility/rc/tab-header-public-key-manager-subjects.json',
-];
-const lifetimeCases=[
- [34,'should restore DOM focus while an earlier blur is pending'],
- [35,'should emit one blur for repeated requests and racing stability'],
- [36,'should cancel pending blur and notify destruction before ripple cleanup'],
- [37,'should notify programmatic focus once during synchronous host reentry'],
-];
+// The historical registry can call this function while its ESM import graph is
+// still initializing. Its static scope inputs must be available at that point.
+function historicalScopeInputs(){
+ return {
+  foundationPath:'compatibility/rc/chip-lifecycle-scope-source-review.json',
+  originalsPath:'compatibility/rc/chip-lifecycle-scope-originals.json.gz',
+  nativeShas:[
+   '20bf71c40f565c59101b63b5a878d2ddb7fe251d',
+   '7c9c898faac8daac1bbb20a0807168a74360760d',
+   '8e1711216f7d07324e311e0f6ada3d2426c7891e',
+  ],
+ };
+}
 /** The existing historical validator remains the sole full-suite authority. */
 export function chipLifecycleHistoricalScopes(commonMembers,nativeCase){
+ const {foundationPath, originalsPath, nativeShas}=historicalScopeInputs();
+ const extraMembers=[
+  'scripts/upstream-chip-lifecycle-admission.mjs','scripts/upstream-chip-lifecycle-scope.mjs',
+  'scripts/tab-adapter-product-inventory-context.mjs','compatibility/rc/tab-adapter-product-inventory-inputs.json','compatibility/rc/tab-adapter-product-inventory-focus-inputs.json',
+  'projects/ngx-material-legacy/legacy-tabs/tab-body.ts','projects/ngx-material-legacy/legacy-tabs/internal/tab-portal-construction-context.ts',
+  'scripts/chip-focus-contract.mjs','scripts/chip-focus-repair.mjs','scripts/chip-list-focus-contract.mjs',
+  'scripts/upstream-browser-run-evidence.mjs','scripts/upstream-packed-run-evidence.mjs',
+  'scripts/browser-matrix-acceptance.mjs','scripts/browser-matrix-roster.mjs','scripts/browser-required-cells.mjs','scripts/browser-required-probe.js',
+  'scripts/browser-form-families.mjs','scripts/chip-focus-lifecycle-fixture.mjs','scripts/chip-focus-lifecycle-native-contract.mjs','scripts/legacy-chip-blur-native-contract.mjs',
+  'projects/ngx-material-legacy/legacy-chips/chip.ts','projects/ngx-material-legacy/legacy-chips/chip.spec.ts',
+  'projects/ngx-material-legacy/legacy-chips/chip-list.ts','projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts',
+  'compatibility/rc/chip-focus-repair-inputs.json','compatibility/rc/chip-focus-repair-prior.json.gz',
+  originalsPath,foundationPath,'compatibility/rc/tab-header-public-key-manager-subjects.json',
+ ];
+ const lifetimeCases=[
+  [34,'should restore DOM focus while an earlier blur is pending'],
+  [35,'should emit one blur for repeated requests and racing stability'],
+  [36,'should cancel pending blur and notify destruction before ripple cleanup'],
+  [37,'should notify programmatic focus once during synchronous host reentry'],
+ ];
  const members=[...new Set([...commonMembers,...extraMembers])];
  return [
-  [CHIP_LIFECYCLE_NATIVE_SHAS[0],{patch:'577907fa7d9aab38742778bac3fcf1aadec1fbf46fc0da7ae6d2bf1d36fce4df',kind:'owned-chip-stability-blur-cancellation',required_disposition:'do-not-adopt',
+  [nativeShas[0],{patch:'577907fa7d9aab38742778bac3fcf1aadec1fbf46fc0da7ae6d2bf1d36fce4df',kind:'owned-chip-stability-blur-cancellation',required_disposition:'do-not-adopt',
    source_contract:'owned-chip-lifecycle-current',members,cases:lifetimeCases.map(([index,title])=>nativeCase('legacy-chips/chip.spec.ts',index,'MatChip > owned blur lifecycle > '+title))}],
-  [CHIP_LIFECYCLE_NATIVE_SHAS[1],{patch:'806269f7974701a727ac4ff6a13c51f80c6d26832928aed4cf4d563d728e768a',kind:'owned-chip-blur-and-refocus-timing',required_disposition:'do-not-adopt',
+  [nativeShas[1],{patch:'806269f7974701a727ac4ff6a13c51f80c6d26832928aed4cf4d563d728e768a',kind:'owned-chip-blur-and-refocus-timing',required_disposition:'do-not-adopt',
    source_contract:'owned-chip-lifecycle-current',members,cases:lifetimeCases.map(([index,title])=>nativeCase('legacy-chips/chip.spec.ts',index,'MatChip > owned blur lifecycle > '+title))}],
-  [CHIP_LIFECYCLE_NATIVE_SHAS[2],{patch:'26fda79c340cae54a00569f1e9e44f5acfa829190dda45c56c1c56635006f108',kind:'owned-chip-direct-DOM-macrotask-focus-escape',required_disposition:'already-adapted',
+  [nativeShas[2],{patch:'26fda79c340cae54a00569f1e9e44f5acfa829190dda45c56c1c56635006f108',kind:'owned-chip-direct-DOM-macrotask-focus-escape',required_disposition:'already-adapted',
    source_contract:'owned-chip-lifecycle-current',members,cases:[
     nativeCase('legacy-chips/chip-list.spec.ts',27,'MatChipList > StandardChipList > keyboard behavior > RTL > should allow focus to escape when tabbing away'),
     nativeCase('legacy-chips/chip-list.spec.ts',28,'MatChipList > StandardChipList > keyboard behavior > RTL > should use user defined tabIndex')]}],
