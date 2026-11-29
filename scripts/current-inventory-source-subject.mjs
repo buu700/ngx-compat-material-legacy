@@ -255,6 +255,18 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  git(['merge-base','--is-ancestor',chipStep.commit,namedHistoricalStep.parent]);
  const namedHistoricalProgram={...namedHistoricalUpdate,
   source_parent:namedHistoricalStep.parent,source_commit:namedHistoricalStep.commit};
+ const retainedAuditRef={path:'compatibility/rc/main-current-retained-audit-proofs-source-v1.json',
+  sha256:'e7f25929289aaa73c02e68fe269da891502ab322978ffdc4c2f16d1684492b02',bytes:3915};
+ const retainedAuditRaw=physical(retainedAuditRef.path);
+ check(retainedAuditRaw,retainedAuditRef);
+ const retainedAudit=JSON.parse(retainedAuditRaw);
+ assert.equal(retainedAudit.role,'main retained upstream proof source bindings');
+ assert.equal(retainedAudit.line,'main');
+ const retainedHistoricalStep=retainedAudit.steps[1];
+ const retainedHistoricalUpdate=retainedHistoricalStep.updates.find(row=>row.path===chipProgram.path);
+ assert.deepEqual(retainedHistoricalUpdate.before,namedHistoricalUpdate.after);
+ const retainedHistoricalProgram={...retainedHistoricalUpdate,
+  source_parent:retainedHistoricalStep.parent,source_commit:retainedHistoricalStep.commit};
  const selectReviewRef={path:'compatibility/rc/main-current-select-retained-source-review-v1.json',
   sha256:'64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e',bytes:11642};
  const selectSassRef={path:'compatibility/rc/main-current-select-sass-integration-source-v1.json',
@@ -263,7 +275,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256:'3b189de9aa45db91352c4427270f09f518fc728fdcd92e7dfed4ea325d1e8066',bytes:6436};
  const liveAuditGuardRef={path:'compatibility/rc/main-current-live-audit-select-guard-v1.json',
   sha256:'70e9cd9c3faf86865d1835636b88e22e4bdd1c3138861fb73c2c58c33c9abc37',bytes:1114};
- const selectReviewPrograms=[...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
+ const selectReviewPrograms=[...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,
+  retainedHistoricalProgram,...dialogPrograms,dialogProductProgram,
   dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...retainedBuildFramePrograms,...dialogSassPrograms,
   ...dialogDensityPrograms,...inertSassPrograms];
  const ownedProgramPaths=new Set(selectReviewPrograms.map(row=>row.path));
@@ -1950,13 +1963,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(!lateImages.has(controlPath));
  lateImages.set(controlPath,{update:{path:controlPath,before:controlBefore,after:controlAfter},before:beforeControl,after:afterControl});
  const chipHistory=activeProgramSteps.get(chipUpdate.path);
- assert.equal(chipHistory.length,2);
- const [chipImages,namedHistoricalImages]=chipHistory;
+ assert.equal(chipHistory.length,3);
+ const [chipImages,namedHistoricalImages,retainedHistoricalImages]=chipHistory;
  assert.ok(chipImages.current.equals(namedHistoricalImages.old));
+ assert.ok(namedHistoricalImages.current.equals(retainedHistoricalImages.old));
  assert.deepEqual(late.support.find(ref=>ref.path===chipUpdate.path),chipUpdate.before);
  assert.ok(!lateImages.has(chipUpdate.path));
- lateImages.set(chipUpdate.path,{update:{...chipUpdate,after:namedHistoricalUpdate.after},
-  before:chipImages.old,after:namedHistoricalImages.current});
+ lateImages.set(chipUpdate.path,{update:{...chipUpdate,after:retainedHistoricalUpdate.after},
+  before:chipImages.old,after:retainedHistoricalImages.current,intermediates:[
+   {ref:chipUpdate.after,bytes:chipImages.current},
+   {ref:namedHistoricalUpdate.after,bytes:namedHistoricalImages.current},
+  ]});
  for(const ref of late.support){const comparison=supportComparison(ref);check(comparison,ref);const committed=git(['show',late.support_commit+':'+ref.path]);check(committed,ref);assert.ok(committed.equals(comparison));}
 
  const identityRaw=physical(IDENTITY_CONTINUATION.path);check(identityRaw,IDENTITY_CONTINUATION);const identity=JSON.parse(identityRaw);
@@ -2011,6 +2028,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(nodeRuntimeRef.path,nodeRuntimeRef);
  unique.set(terminalSassRef.path,terminalSassRef);
  unique.set(autocompleteControlRef.path,autocompleteControlRef);
+ unique.set(retainedAuditRef.path,retainedAuditRef);
  for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserSupport,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
