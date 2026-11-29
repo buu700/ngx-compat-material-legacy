@@ -1900,11 +1900,29 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   'compatibility/rc/fixed-report-catalog.json', 'scripts/browser-matrix-acceptance.mjs',
   'tests/test_rc_verify_evidence_integration.py',
  ]);
- for (const ref of browserCapture.support) {
+ const coordinatorFixture = {
+  path: 'tests/test_rc_verify_evidence_integration.py',
+  commit: 'a625597107d0adcf8e2adede92b47e783642b5ff',
+  parent: 'ef8d33e4a5cf1b6cfcaeabc7867f34b9f97d1a87',
+  sha256: 'b3355c8f6da45749a847f5d7ea0cb729907605f50a1c2c322b6f969b35283801',
+  bytes: 83329,
+ };
+ const browserSupport = browserCapture.support.map(ref => {
   const committed = git(['show', browserCaptureCommit + ':' + ref.path]);
   check(committed, ref);
-  assert.ok(equal(committed, physical(ref.path)));
- }
+  if (ref.path !== coordinatorFixture.path) {
+   assert.ok(equal(committed, physical(ref.path)));
+   return ref;
+  }
+  const {commit, parent, ...current} = coordinatorFixture;
+  assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
+  assert.equal(git(['log', '--format=%H', browserCaptureCommit + '..HEAD', '--', ref.path]).toString().trim(), commit);
+  assert.ok(equal(committed, git(['show', parent + ':' + ref.path])));
+  const currentBytes = git(['show', commit + ':' + ref.path]);
+  check(currentBytes, current);
+  assert.ok(equal(currentBytes, physical(ref.path)));
+  return current;
+ });
  assert.ok(!lateImages.has(browserCapture.path));
  lateImages.set(browserCapture.path, {update: browserCapture, before: browserCaptureBefore, after: browserCaptureAfter});
  const autocompleteControlRef={path:'compatibility/rc/qualification/api-autocomplete-control-state-v1/transition.json',
@@ -1993,7 +2011,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(nodeRuntimeRef.path,nodeRuntimeRef);
  unique.set(terminalSassRef.path,terminalSassRef);
  unique.set(autocompleteControlRef.path,autocompleteControlRef);
- for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserCapture.support,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
+ for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserSupport,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
  const bound=[...unique.values()];
