@@ -30,6 +30,12 @@ const selectModalReview = {
   sha256: 'efdfd9a4d5a52f11c9959702bfd8448a595f01e7a6053c4d623e11ec310f1eed',
   bytes: 3013,
 };
+const producerCleanup = {
+  commit: '892fec580d9c3d17bc87d6adb89a3f6722f06353',
+  path: producer,
+  sha256: 'bb2aeecb15384b234b64bca5528006d142c608fb0fc2dbfec3a0e1554c6b2071',
+  bytes: 10291,
+};
 const proofKind = 'main-peer-collections-native';
 const execution = 'live-packed-native-peer-collections';
 const outputPrefix = 'peer-collections-live-';
@@ -82,7 +88,17 @@ function assertSourceReview(root) {
     .toString().trim().split('\n'), [modal.source_commit]);
   assert.deepEqual(exact(root, modal.source_after), git('show', modal.source_commit + ':' + selectPath));
   for (const member of review.reviewed_sources) {
-    if (member.path !== selectPath) exact(root, member);
+    if (member.path === selectPath) continue;
+    if (member.path === producer) {
+      const {commit} = producerCleanup;
+      const previous = git('show', commit + '^:' + producer);
+      assert.equal(previous.length, member.bytes);
+      assert.equal(hash(previous), member.sha256);
+      git('merge-base', '--is-ancestor', commit, 'HEAD');
+      assert.deepEqual(exact(root, producerCleanup), git('show', commit + ':' + producer));
+      continue;
+    }
+    exact(root, member);
   }
   return review;
 }

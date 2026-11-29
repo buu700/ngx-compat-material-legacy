@@ -36,7 +36,7 @@ const members=new Map([
   ["projects/ngx-material-legacy/legacy-table/internal/definition-owner.ts", "6a115eb4ae6c5d50814d1460fd4ba7c2a6cab2eab6d213af5964ab1e3aa6b5dc"],
   ["projects/ngx-material-legacy/legacy-table/internal/column-classes.ts", "58ad7e5915fd944328fa3442ad0a5c02f09623694219dbdb04fa1b11907d5f64"],
   ["projects/ngx-material-legacy/legacy-table/internal/table-outlet.ts", "522c2133fd03d68e669c521a029e060754d1c2de92cf1a500b33993f7cd31a8e"],
-  ["scripts/table-inherited-native-run.mjs", "7507bda7394416f38d4997bb963dd9d31c26b67fd8282183d46b28483c151bf8"],
+  ["scripts/table-inherited-native-run.mjs", "e50b01d33f125c22c4bf174515faa9ab7a96bd3c150efc2b41ad566f518aaf0b"],
   ["testing/table-inherited/consumer.ts", "32517f6ec055a791a8230155b6354dc67943ca27e91c0d9ffabfe6dafc8ad027"],
   ["testing/table-inherited/supplemental.ts", "b217165e8ac3584b0b1726f232439ed9e44a7f75780d8232ec8053687417b0cf"],
   ["testing/table-inherited/negative.ts", "b2879f41ffe1dea008f9af0c2701b9560cd0ea529e185dea52aea954d0edf8e0"],

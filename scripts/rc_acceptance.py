@@ -460,7 +460,7 @@ OVERLAY_LIFECYCLE_SHAS = frozenset({
 def _validate_inherited_browser_outputs(
     snapshot, root, run_path, run, report, binding, invocation, library, *,
     label, stage, proof_kind, subject_shas, checker, review_path, staged_count, case_passed, stage_directory=None,
-    reviewed_successor=None,
+    reviewed_successors=(),
 ):
     prefix = assertion_directory("upstream-audit-disposition", invocation) + "/"
     outputs = report.get("outputs")
@@ -506,14 +506,15 @@ def _validate_inherited_browser_outputs(
         else:
             snapshot.capture("repository", path, stage + "-checker")
     review = snapshot.json("repository", review_path, snapshot.roles["repository", review_path])
-    if reviewed_successor is not None:
-        before, after = reviewed_successor
+    successors = {before["path"]: (before, after) for before, after in reviewed_successors}
+    for before, _ in successors.values():
         require(review["reviewed_sources"].count(before) == 1, f"{label}: missing or duplicate original reviewed source")
     for ref in review["reviewed_sources"]:
-        if reviewed_successor is not None and ref == before:
+        successor = successors.get(ref["path"])
+        if successor is not None and ref == successor[0]:
             # The matching native revalidator checks the exact Git transition.
             # Retain the current physical afterimage for the seal inventory.
-            ref = after
+            ref = successor[1]
         key = ("repository", ref["path"])
         snapshot.checked("repository", ref, snapshot.roles.get(key, stage + "-checker"))
 
@@ -591,10 +592,10 @@ def validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, bin
         subject_shas=PORTAL_LIFECYCLE_SHAS, checker="scripts/upstream-portal-lifecycle-evidence.mjs",
         review_path="compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json", staged_count=7,
         case_passed=lambda case: case.get("passed") is True,
-        reviewed_successor=(
+        reviewed_successors=((
             {"path": dialog, "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e", "bytes": 21797},
             {"path": dialog, "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8", "bytes": 22147},
-        ),
+        ),),
     )
 
 
@@ -609,15 +610,22 @@ PEER_COLLECTIONS_SHAS = frozenset({
 
 def validate_peer_collections_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
     select = "projects/ngx-material-legacy/legacy-select/internal/select-base.ts"
+    producer = "scripts/peer-collections-native-run.mjs"
     return _validate_inherited_browser_outputs(
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="CDK Collections", stage="peer-collections", proof_kind="main-peer-collections-native",
         subject_shas=PEER_COLLECTIONS_SHAS, checker="scripts/upstream-peer-collections-evidence.mjs",
         review_path="compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json",
         staged_count=15, case_passed=lambda case: case.get("passed") is True,
-        reviewed_successor=(
-            {"path": select, "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00", "bytes": 47471},
-            {"path": select, "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de", "bytes": 47440},
+        reviewed_successors=(
+            (
+                {"path": select, "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00", "bytes": 47471},
+                {"path": select, "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de", "bytes": 47440},
+            ),
+            (
+                {"path": producer, "sha256": "661e8d243f7118dddeb8ad2ed6bceb53ea9ea96fe58c7679ca3a8789abc4f7e7", "bytes": 10157},
+                {"path": producer, "sha256": "bb2aeecb15384b234b64bca5528006d142c608fb0fc2dbfec3a0e1554c6b2071", "bytes": 10291},
+            ),
         ),
     )
 
