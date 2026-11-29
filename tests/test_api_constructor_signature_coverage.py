@@ -1,7 +1,9 @@
 """Finite inherited overrides and input retirement must retain exact signature admission."""
 from pathlib import Path
+import os
 import subprocess
 import unittest
+from tests.material16_source_reference import material16_source_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,7 +14,7 @@ class ConstructorSignatureCoverageTests(unittest.TestCase):
 import assert from 'node:assert/strict';import {createRequire} from 'node:module';import fs from 'node:fs';
 import {deriveSurface,packedShape,compareSignatures,originalInheritedOverrides,originalInheritedConstructor} from './scripts/api-surface.mjs';
 import {INPUT_SYMBOL,INPUT_ORIGINAL_CONSTRUCTOR,INPUT_CONSTRUCTION_PROFILE,approvedInputSignatureRecord} from './scripts/api-input-context.mjs';
-const ts=createRequire(import.meta.url)('typescript'),peerRoot=process.env.CLOSEOUT_DIAGNOSTIC_PEER_ROOT||process.cwd(),surface=deriveSurface(peerRoot+'/artifacts/local/ref-material-16.2.14/src/material');
+const ts=createRequire(import.meta.url)('typescript'),surface=deriveSurface(process.env.MATERIAL16_TEST_SOURCE);
 const parse=text=>ts.createSourceFile('fixture.d.ts',text,ts.ScriptTarget.Latest,true);
 let overrides=0,unions=0,inputMutants=0;
 for(const name of ['MatLegacyColumnDef','MatLegacyHeaderRowDef','MatLegacyFooterRowDef','MatLegacyTabLabel','MatLegacyTabContent']){
@@ -69,8 +71,10 @@ for(const signature of ['protected get _animationsDisabled():string','protected 
 }
 console.log(JSON.stringify({overrides,unions,inputMutants}));
 '''
-        result = subprocess.run(
-            ['node', '--input-type=module', '-e', code], cwd=ROOT,
-            capture_output=True, text=True, timeout=15,
-        )
+        with material16_source_reference(ROOT) as reference:
+            result = subprocess.run(
+                ['node', '--input-type=module', '-e', code], cwd=ROOT,
+                env={**os.environ, 'MATERIAL16_TEST_SOURCE': str(reference)},
+                capture_output=True, text=True, timeout=15,
+            )
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-6000:])
