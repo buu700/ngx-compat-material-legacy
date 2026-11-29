@@ -663,11 +663,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const maintainedCurrentTestsRef={path:'compatibility/rc/main-current-maintained-evidence-source-v5.json',
    sha256:'829ad43b37308f54953e6db8b468880730a029c4d2ba0dbaccafc566a6b38612',bytes:8417};
   const maintainedF9InventoryRef={path:'compatibility/rc/main-current-maintained-evidence-source-v6.json',
-   sha256:'b3dffb311371746b0da1fbc6862fb31bdf83fd7bff5c66a364046b48eb601119',bytes:1218};
+   sha256:'5680c6fe75857c92ed01a28b1c7f24da3acb516393063993af731ff87ec0e2d6',bytes:1218};
   const maintainedCompanionAuditRef={path:'compatibility/rc/main-current-maintained-evidence-source-v7.json',
-   sha256:'cdd499eb05483eea345efa832ed52030f84caaf0f08a4a366afd74c8f3f2bdff',bytes:1535};
+   sha256:'b2d7fd8cd061388638853d84c399c3e036f14641c112f598963f7b6c7de1a318',bytes:1535};
   const maintainedHistoryBudgetRef={path:'compatibility/rc/main-current-maintained-evidence-source-v8.json',
-   sha256:'f97b29d47e73641aea929754e03ae161180f1733bdd33a46084d0337c9f6b78f',bytes:1542};
+   sha256:'b6ebed21c3f15d8616d2533d31667e8d0f0d8137af95c41d8f3eb93029fc237c',bytes:1542};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
