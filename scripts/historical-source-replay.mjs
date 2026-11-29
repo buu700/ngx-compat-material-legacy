@@ -35,7 +35,7 @@ const policyFrames={
  '21.x':{commit:'ec3899a44639ff5f5453c1e7efb5acfd3d24be79',tree:'ad6d74ddf912e4af46bcb6db4797dd5ffdd0cb3a',tree_listing_sha256:'e665da55d9487188c57c2bb6c61f788099ed88c4217143dfd600f0c7708a593d',members:9212},
 };
 const rootDefault=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const pins={main:'9bebe3a057d0586e9a0ebcdb6e7624297c5ac8dc29af136b660cd0c2bcab5482','21.x':'a30f461ff268842d13512bf35228a074c7c4adc658b7ab66ad00f102613d7e8e'};
+const pins={main:'97cb9d64a2a3c24050231d72ad40f3ac34836aa1293544a8fdf4bebf0a6cc73e','21.x':'a30f461ff268842d13512bf35228a074c7c4adc658b7ab66ad00f102613d7e8e'};
 const ids=['historical-menu-import','historical-menu-import-admission','menu-exit-context','selection-comparator-source','native-admission-source','tab-lifecycle-source',
  'native-individual-source','native-individual-admission','spec-fixture-context',
  'small-spec-source','followup-spec-source','peer-spec-source','control-case-context',
