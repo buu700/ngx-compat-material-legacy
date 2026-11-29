@@ -1,5 +1,7 @@
 """Synthetic admission receipts from retained whole source outputs,not qualification."""
-import copy,json
+import copy
+import json
+import subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -14,3 +16,25 @@ def ordered_aggregate_receipt(active,case,invocation):
         tarball_sha256=next(a['sha256'] for a in active.manifest['artifacts'] if a['id']=='library'),status='conforming-current-companion',raw_status='blocked',baseline_sha256=e['reference_sha256'],candidate_sha256=m['css_sha256'],
         fixture=e['fixture'],fixture_sha256=e['fixture_sha256'],reference=e['reference'],reference_sha256=e['reference_sha256'],comparison='historical-ordered-aggregate-with-qualified-public-members',actual_measurement=m,
         current_companion=dict(classification='conforming-current-companion',contract='historical-ordered-aggregate-with-qualified-public-members',peers=peers))
+
+
+def current_main_ordered_aggregate_receipt(active, case, invocation):
+    body = ordered_aggregate_receipt(active, case, invocation)
+    program = """
+import {readFileSync} from 'node:fs';
+import {aggregateExpectedSuccessor, aggregateProjectedSources} from './scripts/sass-aggregate-source-successor-v2.mjs';
+const root = process.cwd();
+const peers = JSON.parse(readFileSync(0, 'utf8'));
+const output = aggregateExpectedSuccessor(root, 'main', peers);
+const sources = aggregateProjectedSources(root);
+process.stdout.write(JSON.stringify({output, sources}));
+"""
+    call = subprocess.run(['node', '--input-type=module', '-e', program], cwd=ROOT,
+                          input=json.dumps(body['current_companion']['peers']), text=True,
+                          capture_output=True, check=True, timeout=120)
+    computed = json.loads(call.stdout)
+    modeled = computed['output']
+    body['actual_measurement'].update(css=modeled['css'], css_sha256=modeled['css_sha256'],
+                                      css_bytes=modeled['css_bytes'], sources=computed['sources'])
+    body['candidate_sha256'] = modeled['css_sha256']
+    return body

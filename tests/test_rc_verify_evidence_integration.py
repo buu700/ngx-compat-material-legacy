@@ -423,10 +423,14 @@ class CoordinatorTests(unittest.TestCase):
     def _current_sass_gate_bodies(self, invocation, tarball):
         # Reuse the exact modeled envelopes and authenticated candidate fixture
         # from the individual gate tests, then bind them to this synthetic run.
+        from sass_default_aggregate_fixture import ordinary_density_receipts
+        from sass_private_card_fixture import private_card_receipt
         from test_sass_ordinary_control_gate import OrdinaryControlGateTests
         from test_ordinary_card_gate import OrdinaryCardGateTests
         from test_sass_ordinary_control_gate_owned import OwnedOrdinaryControlGateTests
+        from test_sass_ordered_legacy_button_contract import OrderedLegacyButtonContractTests
         from test_sass_spinner_snack_gate_integration import SpinnerSnackGateIntegrationTests
+        from test_sass_strong_focus_infrastructure import sample as strong_focus_sample
         modeled = {}
         for cls in (OrdinaryControlGateTests, OwnedOrdinaryControlGateTests, OrdinaryCardGateTests, SpinnerSnackGateIntegrationTests):
             cls.setUpClass()
@@ -445,6 +449,19 @@ class CoordinatorTests(unittest.TestCase):
                                 ignore=shutil.ignore_patterns(*ignored))
             finally:
                 cls.tearDownClass()
+        for body in ordinary_density_receipts(self.run, invocation, self.root):
+            modeled[body['case_id']] = body
+        private_card = private_card_receipt(self.run, invocation, self.root)
+        modeled[private_card['case_id']] = private_card
+        OrderedLegacyButtonContractTests.setUpClass()
+        for body in OrderedLegacyButtonContractTests.rows:
+            modeled[body['case_id']] = dict(body, kind='assertion', check_id='sass-seal',
+                                            group='ordered-css-dom', exit_code=0)
+        focus = strong_focus_sample()
+        focus.update(kind='assertion', check_id='sass-seal', group='sass-api-and-values',
+                     result='pass', exit_code=0, oracle='compatibility/rc/oracles/material-16.2.14-sass-api.json',
+                     oracle_sha256=verify.evidence_sha256(verify.SASS_API_ORACLE))
+        modeled[focus['case_id']] = focus
         for body in modeled.values():
             body.update(line=self.run.binding['source_line'], run_id=self.run.manifest['run_id'],
                         invocation_id=invocation, binding=copy.deepcopy(self.run.binding),
@@ -499,8 +516,8 @@ class CoordinatorTests(unittest.TestCase):
                 body=ordered_core_receipt(self.run,case_id,invocation)
                 if tarball is not None:body['tarball_sha256']=tarball
             elif case_id in verify.ORDERED_AGGREGATE_CASES:
-                from sass_ordered_aggregate_fixture import ordered_aggregate_receipt
-                body=ordered_aggregate_receipt(self.run,case_id,invocation)
+                from sass_ordered_aggregate_fixture import current_main_ordered_aggregate_receipt
+                body=current_main_ordered_aggregate_receipt(self.run,case_id,invocation)
                 if tarball is not None:body['tarball_sha256']=tarball
             elif case_id in verify.DEFAULT_CORE_CDK_CASES:
                 from sass_default_core_cdk_fixture import default_core_receipt

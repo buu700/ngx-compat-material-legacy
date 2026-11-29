@@ -36,12 +36,9 @@ class AggregateSourceSuccessorTests(unittest.TestCase):
         from types import SimpleNamespace
         root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'scripts'));sys.path.insert(0,str(root/'tests'))
         from sass_ordered_aggregate_admission import ordered_aggregate_assertion_ok
-        from sass_ordered_aggregate_fixture import ordered_aggregate_receipt
+        from sass_ordered_aggregate_fixture import current_main_ordered_aggregate_receipt
         active=SimpleNamespace(binding={'source_line':'main'},manifest={'run_id':'run','artifacts':[{'id':'library','sha256':'a'*64}]})
-        body=ordered_aggregate_receipt(active,'06-aggregate-and-companions','inv');peers=body['current_companion']['peers']
-        program="""import {readFileSync} from 'node:fs';import {aggregateExpectedSuccessor,aggregateProjectedSources} from './scripts/sass-aggregate-source-successor-v2.mjs';const p=JSON.parse(readFileSync(0,'utf8'));process.stdout.write(JSON.stringify({out:aggregateExpectedSuccessor(process.cwd(),'main',p),sources:aggregateProjectedSources(process.cwd())}));"""
-        call=subprocess.run(['node','--input-type=module','-e',program],cwd=root,input=json.dumps(peers),text=True,capture_output=True,check=True,timeout=120)
-        computed=json.loads(call.stdout);m=body['actual_measurement'];m.update(css=computed['out']['css'],css_sha256=computed['out']['css_sha256'],css_bytes=computed['out']['css_bytes'],sources=computed['sources']);body['candidate_sha256']=m['css_sha256']
+        body=current_main_ordered_aggregate_receipt(active,'06-aggregate-and-companions','inv')
         self.assertTrue(ordered_aggregate_assertion_ok(body));cases=[body]
         def add(fn):
             b=copy.deepcopy(body);fn(b);self.assertFalse(ordered_aggregate_assertion_ok(b));cases.append(b)

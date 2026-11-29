@@ -43,6 +43,7 @@ def candidate_fixture(destination):
         from current_sass_spinner_snack_admission import CurrentSpinnerSnackContract
         paths.update(row['path'] for row in CurrentSpinnerSnackContract(ROOT).bound)
         paths.update((
+            'scripts/current-sass-spinner-snack-contract.mjs',
             'scripts/main-sass-resource-continuation.mjs', 'scripts/main_sass_resource_continuation.py',
             'scripts/main-select-program-proof.mjs', 'scripts/main_select_program_proof.py',
             'scripts/main-select-program-owner.mjs', 'scripts/main-density-resource-owner.mjs',
@@ -50,6 +51,7 @@ def candidate_fixture(destination):
             'compatibility/rc/current-main-density-input-successor-v2.json',
             'compatibility/rc/current-main-density-input-successor-v3.json',
             'compatibility/rc/current-main-select-density-program-v1.json',
+            'compatibility/rc/current-main-private-card-js-source-e7-v1.json',
             'compatibility/rc/current-main-private-card-select-owner-v2.json',
             'compatibility/rc/current-main-ordinary-density-select-spec-source-v1.json',
             'compatibility/rc/current-main-sass-form-field-executable-source-v1.json',
