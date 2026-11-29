@@ -654,6 +654,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'c77c1e5ce9543daf7d19c78fc8b3e11416a8e7e730d50c61ae049f174df792ae',bytes:1097};
   const maintainedEvidenceRef={path:'compatibility/rc/main-current-maintained-evidence-source-v1.json',
    sha256:'e955340321c8172c330f1a3580e86a42fb75af1f4c720255ca47d7731f240b84',bytes:40123};
+  const maintainedEvidenceFollowupRef={path:'compatibility/rc/main-current-maintained-evidence-source-v2.json',
+   sha256:'bdf534c7d3337325ecdc7e9aef8d9a212a2a34ef345778967be92686260710ac',bytes:5764};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1777,8 +1779,25 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'tests/test_anchor_zone_runtime.py',
     ],
    ]],
+   [maintainedEvidenceFollowupRef,'main current Autocomplete retained inspector and zone evidence',[
+    [
+     'tests/autocomplete_landscape_source_admission_probe.mjs',
+     'tests/autocomplete_selection_source_refs.py',
+     'tests/autocomplete_selection_spec_probe.mjs',
+     'tests/autocomplete_selection_spec_reverse.py',
+     'tests/autocomplete_selection_state_fixture_imports.mjs',
+     'tests/test_autocomplete_selection_spec.py',
+     'tests/test_autocomplete_selection_state.py',
+    ],
+    [
+     'scripts/autocomplete-zone-use-review.mjs',
+     'tests/autocomplete_zone_use_probe.mjs',
+     'tests/autocomplete_zone_use_subject.mjs',
+    ],
+   ]],
   ];
   const additions=new Set([
+   'tests/autocomplete_selection_state_fixture_imports.mjs',
    'compatibility/rc/main-retained-selection-metadata-context-v2.json',
    'compatibility/rc/main-retained-selection-metadata-context-v3.json',
    'compatibility/rc/main-retained-landscape-current-prototype-v2.json.gz',
