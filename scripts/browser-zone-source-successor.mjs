@@ -22,6 +22,8 @@ const RELEASE_SESSIONS='compatibility/rc/main-browser-release-session-source-v1.
 const RELEASE_SESSIONS_HASH='598ce0ffaf4d4f6354eadcbe67689b7a3df2bb7892c76582f64f0e5762b6834d';
 const NATIVE_EVIDENCE='compatibility/rc/main-current-registered-native-evidence-source-v1.json';
 const NATIVE_EVIDENCE_HASH='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10';
+const RIPPLE_STARTUP='compatibility/rc/main-browser-ripple-frame-startup-source-v1.json';
+const RIPPLE_STARTUP_HASH='c0c8dd489f84865c13c6a2138030a80effcf0b478665d1eb8f55ab90f5e859be';
 const HOVER_INPUT_COMMIT='a4148915ba6f0065f68ef7d566e0233b96be21b0';
 const SURFACE_PATH='scripts/browser-surface-families.mjs';
 const SANDBOX_MAIN_COMMIT='8e9e7316806fe9266373865b0784e9917659e5e8';
@@ -153,6 +155,36 @@ export function mainRequiredSources(root) {
  terminal.set(SURFACE_PATH,hoverAfter);
  identities.get(SURFACE_PATH).push(hoverAfter);
  collaborators.push({path:NATIVE_EVIDENCE,sha256:NATIVE_EVIDENCE_HASH,bytes:nativeRaw.length});
+ const startupRaw=physical(RIPPLE_STARTUP);
+ assert.equal(hash(startupRaw),RIPPLE_STARTUP_HASH);
+ const startup=JSON.parse(startupRaw);
+ assert.equal(startup.schema_version,1);
+ assert.equal(startup.line,'main');
+ assert.equal(startup.role,'main browser ripple iframe startup source');
+ assert.equal(startup.source_scope_only,true);
+ assert.equal(startup.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(startup.previous,{path:MAIN_REQUIRED,sha256:MAIN_REQUIRED_HASH,bytes:packetRaw.length});
+ const startupPaths=['scripts/browser-required-probe.js','scripts/ripple-delegation-lifetime-fixture.mjs',
+  'tests/ripple_delegation_fixture_subject.mjs'];
+ assert.deepEqual(startup.updates.map(update=>update.path),startupPaths);
+ assert.equal(gitText('rev-list','--parents','-n','1',startup.commit),`${startup.commit} ${startup.parent}`);
+ gitText('merge-base','--is-ancestor',HOVER_INPUT_COMMIT,startup.parent);
+ gitText('merge-base','--is-ancestor',startup.commit,'HEAD');
+ assert.deepEqual(gitText('diff','--name-only','--no-renames',startup.parent,startup.commit).split('\n'),startupPaths);
+ for(const {path,before,after} of startup.updates){
+  assert.equal(before.path,path);
+  assert.equal(after.path,path);
+  image(startup.parent,before);
+  assert.ok(equal(physical(path),image(startup.commit,after)));
+  if(terminal.has(path)){
+   assert.deepEqual(terminal.get(path),before);
+   terminal.set(path,after);
+   identities.get(path).push(after);
+  }else{
+   collaborators.push(after);
+  }
+ }
+ collaborators.push({path:RIPPLE_STARTUP,sha256:RIPPLE_STARTUP_HASH,bytes:startupRaw.length});
  const qualify=ref=>{
   const candidates=identities.get(ref?.path);
   if(!candidates)return null;

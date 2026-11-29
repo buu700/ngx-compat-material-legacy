@@ -16,6 +16,8 @@ RELEASE_SESSIONS='compatibility/rc/main-browser-release-session-source-v1.json'
 RELEASE_SESSIONS_HASH='598ce0ffaf4d4f6354eadcbe67689b7a3df2bb7892c76582f64f0e5762b6834d'
 NATIVE_EVIDENCE='compatibility/rc/main-current-registered-native-evidence-source-v1.json'
 NATIVE_EVIDENCE_HASH='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10'
+RIPPLE_STARTUP='compatibility/rc/main-browser-ripple-frame-startup-source-v1.json'
+RIPPLE_STARTUP_HASH='c0c8dd489f84865c13c6a2138030a80effcf0b478665d1eb8f55ab90f5e859be'
 LEDGER='compatibility/f10/disposition-ledger/ledger.json'
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def match(raw,ref):
@@ -144,9 +146,32 @@ def _verify_main_terminal(root,row):
     assert git('diff','--name-only','--no-renames',hover_parent,hover_commit).decode().splitlines()==[SURFACE_PATH]
     assert show(update['before'],hover_parent)==show(update['before'],commit)
     assert (root/SURFACE_PATH).read_bytes()==show(update['after'],hover_commit)
+    startup_raw=(root/RIPPLE_STARTUP).read_bytes()
+    assert digest(startup_raw)==RIPPLE_STARTUP_HASH
+    startup=json.loads(startup_raw)
+    assert startup['schema_version']==1 and startup['line']=='main'
+    assert startup['role']=='main browser ripple iframe startup source'
+    assert startup['source_scope_only'] is True and startup['artifact_or_audit_admission_granted'] is False
+    assert startup['previous']==dict(path=MAIN_REQUIRED,sha256=MAIN_REQUIRED_HASH,bytes=len(raw))
+    startup_paths=['scripts/browser-required-probe.js','scripts/ripple-delegation-lifetime-fixture.mjs',
+                   'tests/ripple_delegation_fixture_subject.mjs']
+    assert [change['path'] for change in startup['updates']]==startup_paths
+    startup_parent,startup_commit=startup['parent'],startup['commit']
+    assert git('rev-list','--parents','-n','1',startup_commit).decode().split()==[startup_commit,startup_parent]
+    git('merge-base','--is-ancestor',hover_commit,startup_parent)
+    git('merge-base','--is-ancestor',startup_commit,'HEAD')
+    assert git('diff','--name-only','--no-renames',startup_parent,startup_commit).decode().splitlines()==startup_paths
+    for change in startup['updates']:
+        path,before,after=(change[key] for key in ('path','before','after'))
+        assert before['path']==after['path']==path
+        prior=show(before,startup_parent)
+        assert (root/path).read_bytes()==show(after,startup_commit)
+        if path in current:
+            assert current[path]==before and prior==show(before,commit)
+            current[path]=after
     for ref in current.values():
         if ref['path'] not in (ZONE_PATH,SURFACE_PATH):
-            assert (root/ref['path']).read_bytes()==show(ref,commit)
+            assert (root/ref['path']).read_bytes()==show(ref,startup_commit)
     for collaborator in packet['collaborators']:
         ref=collaborator['reference']
         if 'prior' in collaborator:
