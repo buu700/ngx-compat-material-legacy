@@ -7,8 +7,8 @@
 import json
 from pathlib import Path
 import subprocess
-from tempfile import TemporaryDirectory
 import unittest
+from tests.retained_source_checkout import retained_source_checkout
 
 ROOT = Path(__file__).resolve().parents[1]
 REVIEW_COMMIT = '9c19d5cba22d0d135e138b10c766e8eca45b7bb7'
@@ -17,21 +17,10 @@ REVIEW_TREE = '51b44644d3af6faaee13b8de5b76873d629d24fd'
 
 class A11yPlatformCdeeSourceTests(unittest.TestCase):
     def test_separate_composable_successors(self):
-        subprocess.run(['git', '--no-replace-objects', 'merge-base', '--is-ancestor', REVIEW_COMMIT, 'HEAD'],
-                       cwd=ROOT, check=True, capture_output=True)
         # Execute the original producers at the source revision their reports and
         # selected ledger rows describe. Installed peer identities are verified
         # separately on the current checkout.
-        with TemporaryDirectory(prefix='a11y-cdee-source-review-') as directory:
-            archived = Path(directory) / 'repo'
-            subprocess.run(['git', '--no-replace-objects', 'clone', '--quiet', '--shared', '--no-checkout',
-                            str(ROOT), str(archived)], check=True, capture_output=True, timeout=60)
-            subprocess.run(['git', '--no-replace-objects', 'switch', '--quiet', '--detach', REVIEW_COMMIT],
-                           cwd=archived, check=True, capture_output=True, timeout=60)
-            tree = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'],
-                                           cwd=archived, text=True).strip()
-            self.assertEqual(tree, REVIEW_TREE)
-            (archived / 'node_modules').symlink_to((ROOT / 'node_modules').resolve(strict=True), target_is_directory=True)
+        with retained_source_checkout(ROOT, REVIEW_COMMIT, REVIEW_TREE) as archived:
             for family, expected in (('focus-monitor', 6), ('platform', 6),
                                      ('a11y-platform-roles', 8), ('a11y-unchanged-callers', 7)):
                 self.check_family(archived, family, expected)
