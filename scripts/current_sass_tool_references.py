@@ -716,6 +716,8 @@ class CurrentSassToolReferences:
                 sha256='1c62cfcb979a4534b2990289b537a384c6d1b7ae97de86a0ab3c487649541c47', bytes=1087)
             current_sass_coordinator_fixtures_ref = dict(path='compatibility/rc/main-current-sass-coordinator-fixtures-source-v1.json',
                 sha256='5a37c90e3d712a2b46f565a0ac4cbe4d5b81b59f8a070d8e711f4d961c26594c', bytes=6224)
+            release_inspection_budget_ref = dict(path='compatibility/rc/main-current-release-inspection-budget-source-v1.json',
+                sha256='1656025053ee3c3428669bb64c836c065ea3514cc871d69df219648f024baa84', bytes=1080)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1732,6 +1734,8 @@ class CurrentSassToolReferences:
                    'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json','tests/test_current_sass_source.py',
                    'tests/test_rc_verify_evidence_integration.py','tests/test_sass_aggregate_source_successor.py'],
                   ['scripts/current-inventory-source-subject.mjs']]),
+                (release_inspection_budget_ref,'main release source inspection budget',
+                 [['scripts/check-source-contract-regressions.py']]),
             )
             additions = {
                 'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json',
