@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import rc_acceptance as acceptance
 from migration_cli_fixture import write_cli_archive
 
+LEDGER_PATH = "compatibility/f10/disposition-ledger/ledger.json"
+
 
 def write_json(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -32,6 +34,7 @@ class CompleteFixture:
         self.run_dir.mkdir(parents=True)
         self.run_path = self.run_dir / "run.json"
         self.matrix_path = root / "compatibility/rc/matrices/full-verify.json"
+        write_json(root / LEDGER_PATH, {"entries": []})
         self.matrix = {"schema_version": 1, "id": "full-verify", "required_reviews": list(acceptance.REQUIRED_REVIEWS), "checks": []}
         for cid, (gates, kind, subjects, groups) in acceptance.CHECK_CONTRACT.items():
             self.matrix["checks"].append({
@@ -720,6 +723,7 @@ class AcceptanceTests(unittest.TestCase):
         records = {(item['root'], item['path']): item for item in result['validated_files']}
         expected = {('run', 'run.json'), ('run', 'execution-record.json'), ('run', 'pack-execution.json'), ('run', 'pack-meta.json'),
                     ('run', 'library.tgz'), ('run', 'migrate-cli.tgz'),
+                    ('repository', LEDGER_PATH),
                     ('repository', 'compatibility/rc/matrices/full-verify.json')}
         for cid, report in self.f.reports.items():
             expected.add(('run', f'reports/{cid}.json'))
