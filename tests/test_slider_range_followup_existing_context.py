@@ -14,22 +14,36 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {inspectEmptySelectionSourceContext} from './scripts/autocomplete-empty-selection-source-context.mjs';
+import {inspectRetainedEmptySelectionSource} from './tests/upstream/autocomplete-empty-selection-retained-source.mjs';
 const read=p=>fs.readFileSync(p), json=p=>JSON.parse(read(p));
 const hash=x=>createHash('sha256').update(x).digest('hex');
-const root=process.cwd(), base=inspectEmptySelectionSourceContext({root});
+const root=process.cwd();
 const line=json('projects/ngx-material-legacy/package.json').version.startsWith('21.')?'21.x':'main';
+const inspect=line==='main'?inspectRetainedEmptySelectionSource:inspectEmptySelectionSourceContext;
+const base=inspect({root});
 assert.equal(base.summary.source_rows_requalified,52);
 assert.equal(base.summary.qualified_branch_compiler_alignment?.current_compiler??null,line==='21.x'?'5.9.2':null);
 const ledger=json('compatibility/f10/disposition-ledger/ledger.json');
 const pooled='compatibility/f10/disposition-ledger/evidence/closeout-slider-range-followup-native-context.json';
 const group=json(pooled);assert.equal(group.reviews.length,15);
 for(const old of group.reviews){
- const entry=ledger.entries.find(row=>row.sha===old.sha);let current=json(entry.evidence_report);
- assert.notEqual(entry.evidence_report,pooled);assert.equal(current.sha,entry.sha);
- assert.deepEqual(current.individual_proof,entry.individual_proof);
- if(current.inherited_execution_admission_source_context){
-  const ref=current.inherited_execution_admission_source_context.prior_review;
-  assert.equal(hash(read(ref.path)),ref.sha256);current=json(ref.path);
+ const entry=ledger.entries.find(row=>row.sha===old.sha);
+ const activeDocument=json(entry.evidence_report);
+ assert.notEqual(entry.evidence_report,pooled);
+ let current=activeDocument;
+ if(line==='main'){
+  const active=activeDocument.reviews?.find(row=>row.sha===entry.sha)??activeDocument;
+  assert.equal(active.sha,entry.sha);
+  assert.equal(active.diff_sha256,entry.individual_proof.diff_sha256);
+  const archived='compatibility/f10/disposition-ledger/evidence/closeout-slider-range-followup-native-'+entry.sha+'.json';
+  current=json(archived);
+ }else{
+  assert.equal(current.sha,entry.sha);
+  assert.deepEqual(current.individual_proof,entry.individual_proof);
+  if(current.inherited_execution_admission_source_context){
+   const ref=current.inherited_execution_admission_source_context.prior_review;
+   assert.equal(hash(read(ref.path)),ref.sha256);current=json(ref.path);
+  }
  }
  const link=current.slider_range_followup_native_context_materialization;
  assert.deepEqual(link,{group:{path:pooled,sha256:hash(read(pooled))},individual_document_interface_preserved:true});
@@ -48,7 +62,7 @@ const mutations=line==='21.x'?[
 ];
 for(const[name,mutate]of mutations){
  const candidate=structuredClone(original);mutate(candidate);const raw=Buffer.from(JSON.stringify(candidate,null,2)+'\n');
- assert.throws(()=>inspectEmptySelectionSourceContext({root,readMember:p=>p===target?raw:read(p)}),undefined,name);
+ assert.throws(()=>inspect({root,readMember:p=>p===target?raw:read(p)}),undefined,name);
 }
 console.log(JSON.stringify({line,individual_document_interfaces_preserved:15,source_rows_checked:52,
  transition_mutants_rejected:mutations.length,actual_native_packed_or_floor_qualified:false}));

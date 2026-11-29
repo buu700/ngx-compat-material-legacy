@@ -17,18 +17,29 @@ import {deriveHistoricalRoster, rejectionReasons, discoveryNegativeResults, isRu
 import {historicalBehaviorRequirements, validateHistoricalBehavior} from '../../scripts/upstream-historical-behavior-evidence.mjs';
 import {createFixture, hash} from './artifact-behavior-fixture.mjs';
 import {inspectEmptySelectionSourceContext} from '../../scripts/autocomplete-empty-selection-source-context.mjs';
+import {inspectRetainedEmptySelectionSource} from './autocomplete-empty-selection-retained-source.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = p => fs.readFileSync(path.join(root, p)), json = p => JSON.parse(read(p));
 const sha = 'db06fa8d8939d793f598bc3dbedc96a5a71c0db0';
-const entry = json('compatibility/f10/disposition-ledger/ledger.json').entries.find(row => row.sha === sha);
-const review = json(entry.evidence_report), definition = historicalBehaviorRequirements(sha);
+const ledger = json('compatibility/f10/disposition-ledger/ledger.json');
+const entry = ledger.entries.find(row => row.sha === sha);
+const liveMain = entry.individual_proof.affected_branches[0] === 'main';
+const rosterEpoch = liveMain ? 'main-historical-roster-v3' : undefined;
+const options = {line: liveMain ? 'main' : '21.x', epoch: rosterEpoch};
+const fullCases = liveMain ? 2347 : 2228;
+const rawReport = read(entry.evidence_report), reportBody = JSON.parse(rawReport);
+if(liveMain)assert.equal(hash(rawReport),'22f9d664a1a4cf2d83afa1edcf8102f64d50383acda739d6bc0b70e475fd095b');
+const review = liveMain ? reportBody.reviews.find(row => row.sha === sha) : reportBody;
+const definition = historicalBehaviorRequirements(sha, options);
+const inspectSource = liveMain ? inspectRetainedEmptySelectionSource : inspectEmptySelectionSourceContext;
+const missingRequest = liveMain ? {binding: {source_line: options.line}} : null;
+const missingDetail = liveMain ? 'invalid current run binding' : 'missing coordinator run';
 const contextBytes = read('compatibility/rc/autocomplete-empty-selection-context.json.gz');
 const context = JSON.parse(gunzipSync(contextBytes));
 assert.equal(hash(contextBytes), {main: '1f176f656b8b5721165fed24db4dfe8fabcc52dd2ae6ebaa08f52386643e59d9',
   '21.x': '90772da3de4bfce132b2995dd390dfd195dfb3791ed3e35bc1a3a3764494d14e'}[context.line]);
-const ledger = json('compatibility/f10/disposition-ledger/ledger.json');
 assert.equal(ledger.entries.length, 1697);
-const sourceContext = inspectEmptySelectionSourceContext({root});
+const sourceContext = inspectSource({root});
 assert.equal(sourceContext.summary.source_rows_requalified, 52);
 const sourceContextMutants = [
   ['changed-native-test', p => p === 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts'],
@@ -36,7 +47,7 @@ const sourceContextMutants = [
   ['corrupted-prior-context', p => p === 'compatibility/rc/autocomplete-empty-selection-scope-context.json.gz'],
 ];
 for (const [name, selected] of sourceContextMutants) {
-  assert.throws(() => inspectEmptySelectionSourceContext({root, readMember: p => selected(p) ? Buffer.concat([read(p), Buffer.from('\n')]) : read(p)}), undefined, name);
+  assert.throws(() => inspectSource({root, readMember: p => selected(p) ? Buffer.concat([read(p), Buffer.from('\n')]) : read(p)}), undefined, name);
 }
 for (const old of context.preceding_entries) {
   const current = ledger.entries.find(row => row.sha === old.sha);
@@ -45,23 +56,39 @@ for (const old of context.preceding_entries) {
   const required = historicalBehaviorRequirements(old.sha);
   assert.deepEqual(required.cases.map(row => row.case_id), old.individual_proof.historical_behavior.case_ids);
   assert.deepEqual(required.members, old.individual_proof.historical_behavior.source_members.map(row => row.path));
-  for (const member of current.individual_proof.historical_behavior.source_members) assert.equal(hash(read(member.path)), member.sha256);
-  assert.deepEqual(validateHistoricalBehavior({root, entry: current, proof: current.individual_proof, request: null}), {ok: false, detail: 'missing coordinator run'});
+  const currentScope = historicalBehaviorRequirements(old.sha, options);
+  assert.deepEqual(currentScope.cases.map(row => row.full_name), required.cases.map(row => row.full_name));
+  assert.deepEqual(current.individual_proof.historical_behavior.case_ids, currentScope.cases.map(row => row.case_id));
+  assertPhysicalProof(current);
 }
-assert.deepEqual(entry.individual_proof, review.individual_proof);
+function assertPhysicalProof(candidate) {
+  const proof = candidate.individual_proof;
+  for (const member of proof.historical_behavior.source_members) {
+    const bytes = read(member.path);
+    assert.equal(hash(bytes), member.sha256);
+    if(member.bytes !== undefined)assert.equal(bytes.length, member.bytes);
+  }
+  assert.deepEqual(validateHistoricalBehavior({root, entry: candidate, proof, request: missingRequest}), {ok: false, detail: missingDetail});
+}
+if(liveMain) {
+  assert.equal(entry.individual_proof.historical_behavior.roster_epoch, rosterEpoch);
+  assert.equal(review.fresh_runtime_admission_granted, false);
+  assert.deepEqual(entry.individual_proof.historical_behavior.case_ids, definition.cases.map(row => row.case_id));
+}else {
+  assert.deepEqual(entry.individual_proof, review.individual_proof);
+}
 assert.equal(hash(read(review.patch_file)), definition.patch);
-assert.deepEqual(review.required_native_cases, definition.cases);
-for (const member of entry.individual_proof.historical_behavior.source_members) assert.equal(hash(read(member.path)), member.sha256);
-assert.deepEqual(validateHistoricalBehavior({root, entry, proof: entry.individual_proof, request: null}), {ok: false, detail: 'missing coordinator run'});
+assert.deepEqual(liveMain ? review.required_cases : review.required_native_cases, definition.cases);
+assertPhysicalProof(entry);
 const roster = deriveHistoricalRoster(root);
-assert.equal(roster.ids.length + roster.discovery_negative_ids.length, 2228);
+assert.equal(roster.ids.length + roster.discovery_negative_ids.length, fullCases);
 for (const expected of definition.cases) {
   const actual = roster.cases.find(row => row.case_id === expected.case_id);
   for (const [key, value] of Object.entries(expected)) assert.equal(actual[key], value);
 }
 const adapted = structuredClone(entry);
 adapted.individual_proof.artifact_behavior = {source_members: adapted.individual_proof.historical_behavior.source_members};
-const f = createFixture(root, {entry: adapted, review});
+const f = createFixture(root, {entry: adapted, review: liveMain ? {...reportBody, patch_file: review.patch_file} : review});
 delete f.entry.individual_proof.artifact_behavior;
 assert.deepEqual(f.entry, entry);
 const relative = 'evidence/historical-legacy-artifact/synthetic-empty-selection/historical-observations.json';
@@ -116,15 +143,21 @@ try {
         RC_EVIDENCE_BINDING: JSON.stringify(request.binding), RC_ASSERTION_OUTPUT_DIR: assertionDir,
         RC_UPSTREAM_PACKED_CONSUMER: JSON.stringify(request.packedConsumerExecution), RC_UPSTREAM_HISTORICAL: JSON.stringify(request.historicalExecution ?? null)},
     });
-    assert.ok([0, 1].includes(child.status), child.stderr);
-    const cli = JSON.parse(fs.readFileSync(reportPath));
-    assert.equal(child.status === 0, expected, name + ': ' + child.stderr + JSON.stringify(cli.artifact_behavior_evidence));
-    assert.equal(cli.g11_claim, 'not-passed');
+    if(liveMain) {
+      assert.equal(child.status, 2, child.stderr);
+      assert.match(child.stderr, /coordinated main requires the live ledger/);
+      assert.equal(fs.existsSync(reportPath), false);
+    }else {
+      assert.ok([0, 1].includes(child.status), child.stderr);
+      const cli = JSON.parse(fs.readFileSync(reportPath));
+      assert.equal(child.status === 0, expected, name + ': ' + child.stderr + JSON.stringify(cli.artifact_behavior_evidence));
+      assert.equal(cli.g11_claim, 'not-passed');
+    }
     observations.push({name, helper_ok: result.ok, actual_cli_exit: child.status, fixture_only: true});
   }
   const result = {line: f.line, actual_CLI_controls: observations.length, helper_controls: observations.length,
-    complete_historical_roster: 2228, source_context_rows_requalified: 52, source_context_mutants_rejected: sourceContextMutants.length,
-    observations, synthetic_only: true, actual_native_packed_or_floor_qualified: false};
+    complete_historical_roster: fullCases, source_context_rows_requalified: 52, source_context_mutants_rejected: sourceContextMutants.length,
+    observations, coordinated_live_ledger_required: liveMain, synthetic_only: true, actual_native_packed_or_floor_qualified: false};
   const out = process.argv.indexOf('--out'); if (out >= 0) fs.writeFileSync(process.argv[out + 1], JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 } finally { f.dispose(); }
