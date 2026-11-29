@@ -45,6 +45,7 @@ export function focusSample() {
 const ownedCheckerModules = new Set([
   'testing/datepicker-inherited/contracts-fixture.mjs',
   'testing/focus-traps/assertions.mjs',
+  'testing/input-inherited/assertions.mjs',
   'testing/key-manager-inherited/assertions.mjs',
   'testing/legacy-runner/adapt-spec.mjs',
   'testing/overlay-inherited/contracts-fixture.mjs',
