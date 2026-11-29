@@ -658,6 +658,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'bdf534c7d3337325ecdc7e9aef8d9a212a2a34ef345778967be92686260710ac',bytes:5764};
   const maintainedInventoryRef={path:'compatibility/rc/main-current-maintained-evidence-source-v3.json',
    sha256:'9af68ed35c308ec53c239a797ea2b867a179b222f86b1b1b8358a8f19439a320',bytes:1235};
+  const maintainedSourceFaultsRef={path:'compatibility/rc/main-current-maintained-evidence-source-v4.json',
+   sha256:'7812da700eeb51812ebc97427f9c2639bd143d830cdcfd47dc0f277521821445',bytes:3979};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1798,6 +1800,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ],
    ]],
    [maintainedInventoryRef,'main current maintained Autocomplete inventory source owner',[['scripts/current-inventory-source-subject.mjs']]],
+   [maintainedSourceFaultsRef,'main Chip import order and complete checker fault execution',[['scripts/upstream-chip-lifecycle-admission.mjs'], ['compatibility/f10/disposition-ledger/ledger.json'], ['scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs', 'tests/test_browser_reference_source.py', 'tests/test_checker_reference_source.py']]],
   ];
   const additions=new Set([
    'tests/autocomplete_selection_state_fixture_imports.mjs',
