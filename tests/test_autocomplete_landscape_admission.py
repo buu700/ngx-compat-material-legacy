@@ -22,6 +22,6 @@ class AutocompleteLandscapeAdmissionTests(unittest.TestCase):
         self.assertEqual(observed['individual_subjects'], 1)
         self.assertEqual(observed['named_case_occurrences'], 5)
         self.assertEqual(observed['unique_named_cases'], 5)
-        self.assertEqual(observed['full_historical_cases'], 2236)
+        self.assertEqual(observed['full_historical_cases'], 2347 if observed['line'] == 'main' else 2236)
         self.assertEqual(observed['synthetic_rejections'], 28)
         self.assertFalse(observed['actual_browser_artifact_or_floor_executed'])

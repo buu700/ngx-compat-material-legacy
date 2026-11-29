@@ -15,6 +15,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {deriveHistoricalRoster,rejectionReasons,discoveryNegativeResults,isRunnerControl} from '../scripts/historical-case-roster.mjs';
 import {autocompleteSelectionSpecSubject} from '../scripts/autocomplete-selection-spec-subject.mjs';
 import {autocompleteSelectionHistoricalScopes} from '../scripts/autocomplete-selection-native-scopes.mjs';
+import {selectionNativeRegistrySourceSuccessor} from '../scripts/selection-native-registry-source-successor.mjs';
 import {createFixture,hash} from './upstream/artifact-behavior-fixture.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -23,6 +24,9 @@ assert.equal(process.versions.node,JSON.parse(read('toolchain-lock.json')).repos
 assert.equal(ts.version,JSON.parse(read('package.json')).devDependencies.typescript);
 const packetPath='compatibility/rc/autocomplete-selection-native-contract-proposal.json';
 const raw=read(packetPath),packet=JSON.parse(raw),line=packet.line;
+const liveMain=line==='main';
+const rosterEpoch=liveMain?'main-historical-roster-v3':undefined;
+const fullCases=liveMain?2347:2236;
 const mode=process.argv[3]??'selection';assert.ok(['selection','landscape'].includes(mode));
 assert.equal(hash(raw),{main:'f53ca24623f8876b28f6af99a4e2ad80ecc3934073aed5931fb59aa641a7d0e7',
   '21.x':'9807d4a66c303445a1af43a2c4bb66217b7391af9ee62ab33f290c3b9bb066ba'}[line]);
@@ -35,6 +39,7 @@ for(const ref of [packet.scope_module,packet.source_proposals,packet.native_spec
   const bytes=read(ref.path);assert.equal(hash(bytes),ref.sha256);assert.equal(bytes.length,ref.bytes);
 }
 const nativeSpec=autocompleteSelectionSpecSubject({root,read,line});
+const registrySource=liveMain?selectionNativeRegistrySourceSuccessor({root,read}):null;
 assert.deepEqual(nativeSpec.bound[0],packet.native_spec_successor);
 const sourceProposals=JSON.parse(read(packet.source_proposals.path));
 const originals=JSON.parse(gunzipSync(read(packet.original_subjects.path)));
@@ -42,12 +47,17 @@ const registry=packet.registry.path;
 assert.equal(registry,'scripts/upstream-historical-behavior-evidence.mjs');
 const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
 for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
+const checkProduct=ref=>{
+  const current=ref.path===nativeSpec.path?nativeSpec.current_after:(registrySource?.qualify(ref)??ref);
+  const bytes=read(ref.path);
+  assert.equal(hash(bytes),current.sha256);assert.equal(bytes.length,current.bytes);
+};
 assert.equal(packet.current_product_subjects.length,5);
 for(const ref of packet.current_product_subjects){
   const original=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',packet.source_parent+':'+ref.path],
     {cwd:root,env,maxBuffer:1024*1024});
   assert.equal(hash(original),ref.sha256);assert.equal(original.length,ref.bytes);
-  assert.equal(hash(read(ref.path)),ref.sha256);assert.equal(read(ref.path).length,ref.bytes);
+  checkProduct(ref);
 }
 const before=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',packet.source_parent+':'+registry],
   {cwd:root,env,maxBuffer:1024*1024}).toString();
@@ -55,7 +65,8 @@ assert.equal(hash(before),packet.registry.before_sha256);assert.equal(Buffer.byt
 assert.equal(packet.literal_edits.length,2);let candidate=before;
 for(const edit of packet.literal_edits){assert.equal(candidate.split(edit.before).length,2);candidate=candidate.replace(edit.before,edit.after);}
 assert.equal(hash(candidate),packet.registry.after_sha256);assert.equal(Buffer.byteLength(candidate),packet.registry.after_bytes);
-assert.ok([packet.registry.before_sha256,packet.registry.after_sha256].includes(hash(read(registry))));
+if(registrySource)assert.equal(hash(read(registry)),registrySource.current_after.sha256);
+else assert.ok([packet.registry.before_sha256,packet.registry.after_sha256].includes(hash(read(registry))));
 
 // Import the authenticated old module and the exact proposed two-edit successor.
 // Only relative import URLs are relocated; every validator body remains intact.
@@ -68,6 +79,8 @@ async function importSubject(text){
   return import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'));
 }
 const previous=await importSubject(before),proposed=await importSubject(candidate);
+const currentValidator=liveMain?await import('../scripts/upstream-historical-behavior-evidence.mjs'):proposed;
+const runtimeRegistry=liveMain?read(registry):Buffer.from(candidate);
 const subjectShas=['d5d468a29a2db4c0676c57d60bc8431ed4fd6e18','13629b0cd814ccc5fa01cf670b8b3001bc0021ff','cf868a5089a4c9eaddd4a55fd18b952fb96d5c19'];
 const expectedIndices=[[46],[37,38,39,172],[37,39,42,46]];
 assert.deepEqual(packet.subjects.map(row=>row.sha),subjectShas);
@@ -87,10 +100,10 @@ const expectedMembers=[...common,'scripts/autocomplete-selection-native-scopes.m
   'projects/ngx-material-legacy/legacy-autocomplete/autocomplete-trigger.ts',nativeSpec.path,
   'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.html','projects/ngx-material-legacy/legacy-autocomplete/autocomplete.scss'];
 assert.deepEqual(ownDefinitions.map(([sha])=>sha),subjectShas);
-const roster=deriveHistoricalRoster(root);assert.equal(roster.ids.length+roster.discovery_negative_ids.length,2236);
+const roster=deriveHistoricalRoster(root);assert.equal(roster.ids.length+roster.discovery_negative_ids.length,fullCases);
 const matrix=JSON.parse(read('compatibility/rc/matrices/full-verify.json'));
 const allIds=Object.values(matrix.checks.find(row=>row.check_id==='historical-legacy-artifact').acceptance.cases_by_line[line]).flat();
-assert.equal(allIds.length,2236);assert.equal(new Set(allIds).size,2236);
+assert.equal(allIds.length,fullCases);assert.equal(new Set(allIds).size,fullCases);
 assert.ok([...roster.ids,...roster.discovery_negative_ids].every(id=>allIds.includes(id)));
 for(const [index,subject]of packet.subjects.entries()){
   const definition=proposed.historicalBehaviorRequirements(subject.sha),review=sourceProposals.reviews[index];
@@ -103,7 +116,10 @@ for(const [index,subject]of packet.subjects.entries()){
   assert.deepEqual(ownDefinitions[index][1],definition);
   assert.equal(previous.historicalBehaviorRequirements(subject.sha),null);
   assert.ok(proposed.requiresHistoricalBehavior({sha:subject.sha},{}),'missing optional markers bypassed the new SHA requirement');
-  for(const row of expected){
+  const currentDefinition=currentValidator.historicalBehaviorRequirements(subject.sha,{line,epoch:rosterEpoch});
+  assert.deepEqual(currentDefinition.cases.map(row=>row.full_name),expected.map(row=>row.full_name));
+  assert.deepEqual(currentDefinition.members,definition.members);
+  for(const row of currentDefinition.cases){
     const actual=roster.cases.find(c=>c.case_id===row.case_id);
     for(const [key,value]of Object.entries(row))assert.equal(actual?.[key],value,'wrong current named native assertion');
   }
@@ -124,15 +140,17 @@ if(mode==='landscape'){
   assert.equal(retained.kind,'autocomplete-landscape-viewport');assert.equal(retained.cases.length,5);
 }
 for(const subject of runtimeSubjects){
-  const sha=subject.sha,definition=proposed.historicalBehaviorRequirements(sha),expected=definition.cases;
+  const sha=subject.sha,definition=currentValidator.historicalBehaviorRequirements(sha,{line,epoch:rosterEpoch}),expected=definition.cases;
   const patch=mode==='selection'?packet.original_subjects.path:subject.patch_file;
   const diff=mode==='selection'?originals.commits.find(row=>row.sha===sha).diff:read(patch).toString();
   assert.equal(hash(diff),definition.patch);
   if(mode==='landscape'){
     assert.equal(patch,'compatibility/rc/resource-style-upstream-patches/'+sha+'.patch');
-    assert.deepEqual(definition,previous.historicalBehaviorRequirements(landscapeSha));
+    const retained=previous.historicalBehaviorRequirements(landscapeSha);
+    assert.deepEqual(definition.cases.map(row=>row.full_name),retained.cases.map(row=>row.full_name));
+    assert.deepEqual(definition.members,retained.members);
   }
-  const members=definition.members.map(p=>({path:p,sha256:hash(p===registry?candidate:read(p))}));
+  const members=definition.members.map(p=>({path:p,sha256:hash(p===registry?runtimeRegistry:read(p))}));
   const note='Synthetic admission controls only. No actual Angular view, packed library, browser, runtime or peer floor is executed or qualified.';
   // The fixture carries the authenticated originals archive plus its complete
   // diff text. No reference bytes are normalized or rewritten for this test.
@@ -142,9 +160,8 @@ for(const subject of runtimeSubjects){
       individual_proof:{proof_kind:proposed.HISTORICAL_BEHAVIOR_KIND,review_depth:'individual-compatibility',diff_sha256:definition.patch,
         affected_branches:[line],decision:note,artifact_behavior:{source_members:members}}}});
   try{
-    // Commit the exact proposed registry into the disposable synthetic checkout.
-    // Its clean-tree binding therefore authenticates these actual candidate bytes.
-    f.repoPut(registry,candidate);
+    // Bind the validator exercised by this line to the disposable synthetic checkout.
+    f.repoPut(registry,runtimeRegistry);
     const git=args=>execFileSync('git',['-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:f.root,env,encoding:'utf8'}).trim();
     git(['add','--',registry]);
     const changed=git(['diff','--cached','--name-only']);assert.ok(changed===''||changed===registry);
@@ -154,7 +171,8 @@ for(const subject of runtimeSubjects){
     Object.assign(f.run.source,{commit,git_tree_sha:tree});Object.assign(f.run.execution_inputs,{commit,tree});
     Object.assign(f.request.binding,{source_commit:commit,source_tree:tree});
     delete f.proof.artifact_behavior;
-    f.proof.historical_behavior={kind:definition.kind,case_ids:expected.map(row=>row.case_id),source_members:members};
+    f.proof.historical_behavior={kind:definition.kind,case_ids:expected.map(row=>row.case_id),source_members:members,
+      ...(rosterEpoch?{roster_epoch:rosterEpoch}:{})};
     const invocation='synthetic-selection-'+sha.slice(0,8);
     f.request.historicalExecution={run_id:f.run.run_id,invocation_id:invocation,exit_code:0};
     const relative='evidence/historical-legacy-artifact/'+invocation+'/historical-observations.json';
@@ -174,7 +192,7 @@ for(const subject of runtimeSubjects){
       report.outputs=[{path:relative,sha256:hash(bytes),bytes:bytes.length}];f.runPut('reports/historical-legacy-artifact.json',report);};
     const reset=()=>{for(const [i,target]of targets.entries()){
       for(const key of Object.keys(target))delete target[key];Object.assign(target,structuredClone(originals[i]));}save();};
-    const check=()=>proposed.validateHistoricalBehavior({root:f.root,entry:f.entry,proof:f.entry.individual_proof,request:f.request});
+    const check=()=>currentValidator.validateHistoricalBehavior({root:f.root,entry:f.entry,proof:f.entry.individual_proof,request:f.request});
     reset();const positive=check();assert.equal(positive.ok,true,positive.detail);
     const rejected=[],reject=(id,change,pattern)=>{reset();change();save();const result=check();assert.equal(result.ok,false,id);
       assert.match(result.detail,pattern,id);rejected.push({id,detail:result.detail});};
@@ -207,19 +225,20 @@ for(const subject of runtimeSubjects){
   }finally{f.dispose();}
 }
 nativeSpec.assertCurrent();assert.equal(results.length,mode==='selection'?3:1);
-for(const ref of packet.current_product_subjects)assert.equal(hash(read(ref.path)),ref.sha256,'late current selection source change');
+for(const ref of packet.current_product_subjects)checkProduct(ref);
 const rejectionCount=mode==='selection'?72:28;
 assert.equal(results.reduce((sum,row)=>sum+row.rejected.length,0),rejectionCount);
 const result={schema_version:1,line,node:process.version,typescript:ts.version,
   mode,
   role:'Proposed native-contract admission controls only; production registry activation and individual canonical source admission remain separate.',
   proposal:{path:packetPath,sha256:hash(raw),bytes:raw.length},prior_scopes_preserved:previous.HISTORICAL_BEHAVIOR_SHAS.length,
-  prior_validator_and_regression_requirements_unchanged:true,full_historical_cases:2236,new_or_renamed_case_IDs:0,
+  prior_validator_and_regression_requirements_unchanged:true,full_historical_cases:fullCases,new_or_renamed_case_IDs:0,
   subjects:results,named_case_occurrences:mode==='selection'?9:5,unique_named_cases:mode==='selection'?6:5,synthetic_rejections:rejectionCount,
-  production_registry_activated:hash(read(registry))===packet.registry.after_sha256,
+  production_registry_activated:liveMain?subjectShas.every(sha=>currentValidator.requiresHistoricalBehavior({sha},{}))
+    :hash(read(registry))===packet.registry.after_sha256,
   producer_sha256:hash(read('tests/autocomplete_selection_native_contract_probe.mjs')),
   actual_browser_artifact_or_floor_executed:false,canonical_ledger_changed:false,g11_claim:'not-passed'};
 if(process.argv[2]&&process.argv[2]!=='-')fs.writeFileSync(process.argv[2],JSON.stringify(result,null,2)+'\n',{flag:'wx'});
 console.log(JSON.stringify({line,mode,prior_scopes_preserved:result.prior_scopes_preserved,individual_subjects:results.length,named_case_occurrences:result.named_case_occurrences,
-  unique_named_cases:result.unique_named_cases,full_historical_cases:2236,synthetic_rejections:rejectionCount,production_registry_activated:result.production_registry_activated,
+  unique_named_cases:result.unique_named_cases,full_historical_cases:fullCases,synthetic_rejections:rejectionCount,production_registry_activated:result.production_registry_activated,
   actual_browser_artifact_or_floor_executed:false}));
