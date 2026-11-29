@@ -740,6 +740,8 @@ class CurrentSassToolReferences:
                 sha256='b2d7fd8cd061388638853d84c399c3e036f14641c112f598963f7b6c7de1a318', bytes=1535)
             maintained_history_budget_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v8.json',
                 sha256='b6ebed21c3f15d8616d2533d31667e8d0f0d8137af95c41d8f3eb93029fc237c', bytes=1542)
+            maintained_archive_frames_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v9.json',
+                sha256='4b3ec1e4cef4f8b1fa9637ce4e5b50e8dde4fab7de657707073ac63f4c5ffe97', bytes=2548)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1897,6 +1899,7 @@ class CurrentSassToolReferences:
                 (maintained_f9_inventory_ref,'main maintained F9 fixture inventory owner',[['scripts/current-inventory-source-subject.mjs']]),
                 (maintained_companion_audit_ref,'main maintained companion audit controls',[['tests/test_current_audit_native.py', 'tests/test_older_audit_history.py']]),
                 (maintained_history_budget_ref,'main complete archived audit test execution budget',[['scripts/older-audit-history-inputs.mjs', 'tests/older_audit_history.py']]),
+                (maintained_archive_frames_ref,'main archived audit execution frames and dependencies',[['scripts/chip-recent-history.mjs', 'scripts/older-audit-history-inputs.mjs', 'scripts/run-older-audit-history.mjs', 'tests/older_audit_history_probe.mjs']]),
             )
             additions = {
                 'tests/material16_source_reference.py',

@@ -668,6 +668,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'b2d7fd8cd061388638853d84c399c3e036f14641c112f598963f7b6c7de1a318',bytes:1535};
   const maintainedHistoryBudgetRef={path:'compatibility/rc/main-current-maintained-evidence-source-v8.json',
    sha256:'b6ebed21c3f15d8616d2533d31667e8d0f0d8137af95c41d8f3eb93029fc237c',bytes:1542};
+  const maintainedArchiveFramesRef={path:'compatibility/rc/main-current-maintained-evidence-source-v9.json',
+   sha256:'4b3ec1e4cef4f8b1fa9637ce4e5b50e8dde4fab7de657707073ac63f4c5ffe97',bytes:2548};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1813,6 +1815,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedF9InventoryRef,'main maintained F9 fixture inventory owner',[['scripts/current-inventory-source-subject.mjs']]],
    [maintainedCompanionAuditRef,'main maintained companion audit controls',[['tests/test_current_audit_native.py', 'tests/test_older_audit_history.py']]],
    [maintainedHistoryBudgetRef,'main complete archived audit test execution budget',[['scripts/older-audit-history-inputs.mjs', 'tests/older_audit_history.py']]],
+   [maintainedArchiveFramesRef,'main archived audit execution frames and dependencies',[['scripts/chip-recent-history.mjs', 'scripts/older-audit-history-inputs.mjs', 'scripts/run-older-audit-history.mjs', 'tests/older_audit_history_probe.mjs']]],
   ];
   const additions=new Set([
    'tests/material16_source_reference.py',
