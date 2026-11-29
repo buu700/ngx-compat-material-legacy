@@ -718,6 +718,10 @@ class CurrentSassToolReferences:
                 sha256='5a37c90e3d712a2b46f565a0ac4cbe4d5b81b59f8a070d8e711f4d961c26594c', bytes=6224)
             release_inspection_budget_ref = dict(path='compatibility/rc/main-current-release-inspection-budget-source-v1.json',
                 sha256='1656025053ee3c3428669bb64c836c065ea3514cc871d69df219648f024baa84', bytes=1080)
+            retained_audit_proofs_ref = dict(path='compatibility/rc/main-current-retained-audit-proofs-source-v1.json',
+                sha256='e7f25929289aaa73c02e68fe269da891502ab322978ffdc4c2f16d1684492b02', bytes=3915)
+            retained_audit_owners_ref = dict(path='compatibility/rc/main-current-retained-audit-reader-owners-source-v1.json',
+                sha256='d470de243aebde964abfd3d5efea9c8e09141b74a6e1fb33c44f7f3a50306146', bytes=2332)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1736,8 +1740,16 @@ class CurrentSassToolReferences:
                   ['scripts/current-inventory-source-subject.mjs']]),
                 (release_inspection_budget_ref,'main release source inspection budget',
                  [['scripts/check-source-contract-regressions.py']]),
+                (retained_audit_proofs_ref,'main retained upstream proof source bindings',
+                 [['compatibility/f10/disposition-ledger/evidence/main-retained-typography-and-test-scope-review-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'],
+                  ['scripts/upstream-artifact-behavior-evidence.mjs', 'scripts/upstream-historical-behavior-evidence.mjs'],
+                  ['compatibility/f10/disposition-ledger/evidence/main-retained-radio-table-stepper-review-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
+                (retained_audit_owners_ref,'main retained upstream proof reader owners',
+                 [['scripts/current-inventory-source-subject.mjs', 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py']]),
             )
             additions = {
+                'compatibility/f10/disposition-ledger/evidence/main-retained-typography-and-test-scope-review-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retained-radio-table-stepper-review-v1.json',
                 'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json',
                 'scripts/source-reader-preflight.mjs',
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',

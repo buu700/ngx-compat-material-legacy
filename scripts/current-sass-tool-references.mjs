@@ -646,6 +646,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'5a37c90e3d712a2b46f565a0ac4cbe4d5b81b59f8a070d8e711f4d961c26594c',bytes:6224};
   const releaseInspectionBudgetRef={path:'compatibility/rc/main-current-release-inspection-budget-source-v1.json',
    sha256:'1656025053ee3c3428669bb64c836c065ea3514cc871d69df219648f024baa84',bytes:1080};
+  const retainedAuditProofsRef={path:'compatibility/rc/main-current-retained-audit-proofs-source-v1.json',
+   sha256:'e7f25929289aaa73c02e68fe269da891502ab322978ffdc4c2f16d1684492b02',bytes:3915};
+  const retainedAuditOwnersRef={path:'compatibility/rc/main-current-retained-audit-reader-owners-source-v1.json',
+   sha256:'d470de243aebde964abfd3d5efea9c8e09141b74a6e1fb33c44f7f3a50306146',bytes:2332};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1652,8 +1656,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
       'tests/test_rc_verify_evidence_integration.py','tests/test_sass_aggregate_source_successor.py'],
      ['scripts/current-inventory-source-subject.mjs']]],
    [releaseInspectionBudgetRef,'main release source inspection budget',[['scripts/check-source-contract-regressions.py']]],
+   [retainedAuditProofsRef,'main retained upstream proof source bindings',
+    [['compatibility/f10/disposition-ledger/evidence/main-retained-typography-and-test-scope-review-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'],
+     ['scripts/upstream-artifact-behavior-evidence.mjs', 'scripts/upstream-historical-behavior-evidence.mjs'],
+     ['compatibility/f10/disposition-ledger/evidence/main-retained-radio-table-stepper-review-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
+   [retainedAuditOwnersRef,'main retained upstream proof reader owners',
+    [['scripts/current-inventory-source-subject.mjs', 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py']]],
   ];
   const additions=new Set([
+   'compatibility/f10/disposition-ledger/evidence/main-retained-typography-and-test-scope-review-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-retained-radio-table-stepper-review-v1.json',
    'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json',
    'scripts/source-reader-preflight.mjs',
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -2000,7 +2012,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256, bound:packet.inventory_bound_inputs};
    }
-   if(ref===chipMatrixReadersRef || ref===dialogHistoricalRef || ref===historicalMatrixRef || ref===selectModalSourceRef){
+   if(ref===chipMatrixReadersRef || ref===dialogHistoricalRef || ref===historicalMatrixRef || ref===selectModalSourceRef || ref===retainedAuditOwnersRef){
     assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
    }
@@ -2010,7 +2022,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
     sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef,liveAuditOwnerRef,currentSortInventoryRef,
-    currentInheritedFixtureInventoryRef,currentSassCoordinatorFixturesRef].includes(ref)){
+    currentInheritedFixtureInventoryRef,currentSassCoordinatorFixturesRef,retainedAuditOwnersRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
