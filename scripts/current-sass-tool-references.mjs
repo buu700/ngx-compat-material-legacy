@@ -670,6 +670,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'b6ebed21c3f15d8616d2533d31667e8d0f0d8137af95c41d8f3eb93029fc237c',bytes:1542};
   const maintainedArchiveFramesRef={path:'compatibility/rc/main-current-maintained-evidence-source-v9.json',
    sha256:'4b3ec1e4cef4f8b1fa9637ce4e5b50e8dde4fab7de657707073ac63f4c5ffe97',bytes:2548};
+  const maintainedNativeMotionPortsRef={path:'compatibility/rc/main-current-maintained-evidence-source-v10.json',
+   sha256:'1e86672e9d02ef93dbe9542fbed179491290851ce823a09b6b1883a209c5560c',bytes:2448};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1816,6 +1818,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedCompanionAuditRef,'main maintained companion audit controls',[['tests/test_current_audit_native.py', 'tests/test_older_audit_history.py']]],
    [maintainedHistoryBudgetRef,'main complete archived audit test execution budget',[['scripts/older-audit-history-inputs.mjs', 'tests/older_audit_history.py']]],
    [maintainedArchiveFramesRef,'main archived audit execution frames and dependencies',[['scripts/chip-recent-history.mjs', 'scripts/older-audit-history-inputs.mjs', 'scripts/run-older-audit-history.mjs', 'tests/older_audit_history_probe.mjs']]],
+   [maintainedNativeMotionPortsRef,'main native-motion debugger port isolation and retained Tab proof',[['scripts/native-motion-run.mjs'], ['compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'tests/material16_source_reference.py',
