@@ -32,6 +32,9 @@ const mutations = {
 const sourceControls = [...Object.values(mutations), replace('private _ngZone?: NgZone', 'private _ngZone: NgZone'),
   source.replace('  NgZone,', '  NgZone as OtherZone,'), source + '\nconst extra = new NgZone({});\n',
   replace("from './internal/common-behaviors'", "from '@angular/material/core'")];
+if (review.owned_animation_helper) {
+  sourceControls.push(replace('resolveLegacyAnimationMode(this._animationMode)', 'this._animationMode'));
+}
 for (const text of sourceControls) {assert.notEqual(text, source); assert.throws(() => reviewAnchorZone({root,
   readSource: p => p === path ? text : readFileSync(join(root, p), 'utf8')}));}
 const loaded = prepareMaterialPublicSubjects(root), results = [], workerPath = 'tests/anchor_zone_runtime_subject.mjs';

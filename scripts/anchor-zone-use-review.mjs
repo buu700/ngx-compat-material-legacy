@@ -26,6 +26,21 @@ function print(node, source, owner) {
   }
   return printer.printNode(ts.EmitHint.Unspecified, node, source);
 }
+
+function comparableMember(node, source, owner, ownsAnimationMode) {
+  let text = print(node, source, owner);
+  if (ownsAnimationMode && ts.isConstructorDeclaration(node)) {
+    const revisedToken = '@Inject(LEGACY_ANIMATION_MODE)';
+    assert.equal(text.split(revisedToken).length, 2, 'changed owned animation constructor token');
+    text = text.replace(revisedToken, '@Inject(ANIMATION_MODULE_TYPE)');
+    if (owner === 'MatLegacyButton') {
+      const resolution = '    this._animationMode = resolveLegacyAnimationMode(this._animationMode);\n';
+      assert.equal(text.split(resolution).length, 2, 'changed owned animation constructor resolution');
+      text = text.replace(resolution, '');
+    }
+  }
+  return text;
+}
 export function reviewAnchorZone({root = rootDefault, readSource} = {}) {
   const read = path => readSource ? readSource(path) : readFileSync(join(root, path), 'utf8');
   const capsulePath = 'compatibility/rc/anchor-zone-original-subjects.json.gz', bytes = readFileSync(join(root, capsulePath));
@@ -42,11 +57,21 @@ export function reviewAnchorZone({root = rootDefault, readSource} = {}) {
   }
   const file = 'legacy-button/button.ts', path = 'projects/ngx-material-legacy/' + file;
   const current = read(path), original = capsule.members[0].source, now = parse(path, current), old = parse('original.ts', original);
+  const ownsAnimationMode = JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('22.');
+  const motionPath = 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts';
+  const motionSource = ownsAnimationMode ? read(motionPath) : null;
+  if (ownsAnimationMode) {
+    const owner = now.statements.filter(ts.isImportDeclaration).filter(node =>
+      node.moduleSpecifier.text === '@ngx-compat/material-legacy/legacy-core');
+    assert.equal(owner.length, 1);
+    assert.deepEqual(owner[0].importClause.namedBindings.elements.map(node => node.getText(now)),
+      ['LEGACY_ANIMATION_MODE', 'resolveLegacyAnimationMode']);
+  }
   const classes = source => source.statements.filter(ts.isClassDeclaration);
   assert.deepEqual(classes(now).map(n => n.name.text), ['MatLegacyButton', 'MatLegacyAnchor']);
   assert.deepEqual(classes(old).map(n => n.name.text), ['MatLegacyButton', 'MatLegacyAnchor']);
   for (const [index, cls] of classes(now).entries()) {
-    assert.deepEqual(cls.members.map(n => print(n, now, cls.name.text)),
+    assert.deepEqual(cls.members.map(n => comparableMember(n, now, cls.name.text, ownsAnimationMode)),
       classes(old)[index].members.map(n => print(n, old, cls.name.text)), 'complete historical class members changed');
     assert.deepEqual(cls.heritageClauses.map(n => print(n, now)), classes(old)[index].heritageClauses.map(n => print(n, old)));
   }
@@ -86,9 +111,11 @@ export function reviewAnchorZone({root = rootDefault, readSource} = {}) {
     original_subject: {path: capsulePath, sha256: hash(bytes)}, constructor_zone_index: 3,
     complete_parent_and_anchor_members_and_initialization_match: true,
     definite_assignment_exceptions: ['MatLegacyButton.ripple', 'MatLegacyAnchor.tabIndex'],
+    ...(motionSource === null ? {} : {owned_animation_helper: {path: motionPath, sha256: hash(motionSource)}}),
     contexts: anchor.members.map(n => n.getText(now)), owned_mixins: Object.values(mixins).map(({emitted, ...row}) => row),
     unchanged_template: {path: templatePath, sha256: hash(read(templatePath))},
     payload: {current: emitProgressBarSubject(current), original: emitProgressBarSubject(original),
+      ...(motionSource === null ? {} : {animation: emitProgressBarSubject(motionSource)}),
       mixins: Object.fromEntries(Object.entries(mixins).map(([key, value]) => [key, value.emitted]))},
     scope: 'One frozen public NgZone import and complete manually constructed button/anchor classes with exact owned historical mixins. Supplied genuine zones, optional-zone fallback, disabled click behavior and parent/listener teardown are exercised. FocusMonitor and event target are explicit protocols; decorators omitted. No public FocusMonitor/ripple, native navigation/focus, Angular component DI/AOT/packed/styles/full floors or whole audit qualification.'};
 }

@@ -21,7 +21,8 @@ class AnchorZoneTests(unittest.TestCase):
         observed = json.loads(result.stdout)
         self.assertEqual(observed['subjects'], 10)
         self.assertEqual(observed['cases'], 20)
-        self.assertEqual(observed['source_negative_controls'], 13)
+        manifest = json.loads((ROOT / 'projects/ngx-material-legacy/package.json').read_text())
+        self.assertEqual(observed['source_negative_controls'], 14 if manifest['version'].startswith('22.') else 13)
         self.assertEqual(observed['runtime_mutation_rejections'], 86)
         self.assertTrue(observed['complete_parent_anchor_and_mixins_executed'])
         self.assertFalse(observed['native_or_packed_qualified'])
@@ -33,10 +34,12 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {authoredUseReviewEvidence} from './scripts/authored-use-inventory.mjs';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const path = 'compatibility/f10/authored-use-reviews/public-anchor-zone-boundary.json';
+const isMain = JSON.parse(readFileSync('projects/ngx-material-legacy/package.json')).version.startsWith('22.');
+const path = isMain ? 'compatibility/f10/authored-use-reviews/core-three-bindings-2e270-v1.json'
+  : 'compatibility/f10/authored-use-reviews/public-anchor-zone-boundary.json';
 const bytes = readFileSync(path), body = JSON.parse(bytes);
 const ledger = JSON.parse(readFileSync('compatibility/f10/authored-dependency-dispositions.json'));
-const rows = ledger.symbol_uses.filter(r => r.source_review?.path === path);
+const rows = ledger.symbol_uses.filter(r => r.source_review?.path === path && r.file === 'legacy-button/button.ts');
 assert.equal(rows.length, 1); assert.equal(rows[0].file, 'legacy-button/button.ts');
 assert.equal(rows[0].symbol, 'NgZone'); assert.equal(rows[0].module, '@angular/core');
 const observe = (changed = {}, line = body.line) => authoredUseReviewEvidence({symbol_uses: rows}, line,
@@ -45,8 +48,10 @@ assert.equal(observe().reviewed, 1);
 assert.equal(observe({['projects/ngx-material-legacy/' + rows[0].file]: Buffer.from('changed source')}).insufficient, 1);
 assert.equal(observe({}, body.line === 'main' ? '21.x' : 'main').insufficient, 1);
 assert.equal(observe({[path]: Buffer.from('changed review')}).insufficient, 1);
-const runtime = 'compatibility/rc/anchor-zone-runtime-diagnostic.json';
-assert.ok(body.reviews[0].independent_evidence.some(r => r.path === runtime));
+const runtime = isMain ? 'compatibility/rc/ngzone-current-source-2e270-diagnostic-v1.json'
+  : 'compatibility/rc/anchor-zone-runtime-diagnostic.json';
+const review = body.reviews.find(r => r.file === rows[0].file && r.module === rows[0].module && r.symbol === rows[0].symbol);
+assert.ok(review.independent_evidence.some(r => r.path === runtime));
 assert.equal(observe({[runtime]: Buffer.from('changed runtime')}).insufficient, 1);
 console.log(JSON.stringify({negative_controls: 4}));
 """

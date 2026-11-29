@@ -13,6 +13,19 @@ if (mode === 'zoneful') await import('zone.js/node');
 await import('@angular/compiler');
 const core = await import('@angular/core'), coercion = await import('@angular/cdk/coercion');
 const payload = JSON.parse(readFileSync(new URL('./anchor-zone-payload.json', import.meta.url)));
+const animation = {};
+if (payload.animation) {
+  const dependencies = new Map([
+    ['@angular/core', core],
+    ['@angular/cdk/layout', await import('@angular/cdk/layout')],
+    ['@angular/material/core', await import('@angular/material/core')],
+  ]);
+  new Function('exports', 'require', payload.animation)(animation, spec => {
+    assert.ok(dependencies.has(spec), 'unexpected owned animation dependency: ' + spec);
+    return dependencies.get(spec);
+  });
+  assert.equal(typeof animation.resolveLegacyAnimationMode, 'function');
+}
 let app, zone;
 if (line === 'original') zone = new core.NgZone({enableLongStackTrace: false});
 else {
@@ -31,6 +44,7 @@ function load(text) {
     assert.equal(spec, '@angular/cdk/coercion'); return coercion;
   });
   new Function('exports', 'require', text)(out, spec => {
+    if (payload.animation && spec === '@ngx-compat/material-legacy/legacy-core') return animation;
     assert.ok(['@angular/material/core', './internal/common-behaviors'].includes(spec), 'unexpected runtime dependency: ' + spec);
     return mixins;
   }); return out.MatLegacyAnchor;
