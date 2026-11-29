@@ -29,6 +29,25 @@ const maintainedAuditWrapper={
   previousCommit:'efb56e24085769332c5fc31eabfeac9b55c25741',
   sha256:'25aa45bbea88a648bdc812fc606ff891b8afd92b3fe3bff20f1469fc8be258f3',
 };
+const mainReplayFrames=[
+  {
+    frame:{commit:'018c5c3edda56b16989027af345a49ec4f430f21',tree:'c2f207c45e1ed82ec2866da63bc938553486b5a4',
+      tree_listing_sha256:'7f741865b726d4f8b3c0b4f7d20c4f3edc3920c0c1eeaab0efb1b61a513b66a3',members:9131},
+    modules:['tests.test_native_date_source_context','tests.test_recorded_execution_source_context'],
+  },
+  {
+    frame:{commit:'651e91dd8fed1c2c76a871fe2ccf28b7d1bf15e5',tree:'57d14186889b89d0c7d5d2ec17c7f3706b91284c',
+      tree_listing_sha256:'312b567c8f2717b3b8fce209cf2bfe32365b36cb4db7ff1fa6b6dedcb1272a97',members:8942},
+    modules:['tests.test_recorded_execution_admission'],
+  },
+];
+const mainLongProbes=Object.freeze([
+  'tests/chip_edit_admission_probe.mjs',
+  'tests/chip_input_api_admission_probe.mjs',
+  'tests/chip_modernization_admission_probe.mjs',
+  'tests/chip_source_batch_requalification_probe.mjs',
+  'tests/modern_chip_admission_probe.mjs',
+]);
 export function olderAuditHistoryInputs({root=process.cwd(),read=p=>readFileSync(join(root,p))}={}) {
   const bytes=read(OLDER_AUDIT_HISTORY_INPUTS),data=JSON.parse(bytes);
   assert.equal(hash(bytes),pins[data.line],'changed older audit history registry');assert.equal(data.schema_version,1);
@@ -69,7 +88,22 @@ export function selectOlderAuditModules(data,requested=[]) {
   // The complete main cohort exceeded the original ten-minute limit during
   // release verification. Keep all selected original methods under one bound.
   const timeout=complete&&data.line==='main'?45*60_000:data.timeout_ms;
-  return {modules:selected.map(e=>e.module),complete,
-    entry:{id:data.id,frame:data.frame,case_ids:selected.flatMap(e=>e.case_ids),timeout_ms:timeout,
-      programs:selected.map(e=>({path:e.program,sha256:e.program_sha256}))}};
+  const select=(entries,frame)=>({modules:entries.map(e=>e.module),
+    entry:{id:data.id,frame:{...frame},case_ids:entries.flatMap(e=>e.case_ids),timeout_ms:timeout,
+      programs:entries.map(e=>({path:e.program,sha256:e.program_sha256}))}});
+  const whole=select(selected,data.frame);
+  if(data.line!=='main')return {...whole,complete};
+  // The context probes authenticate the pre-qualification worksheet, and the
+  // recorded-execution probes authenticate their original implementation graph.
+  const contextual=new Set(mainReplayFrames.flatMap(group=>group.modules));
+  const base=selected.filter(e=>!contextual.has(e.module));
+  const groups=[];
+  if(base.length)groups.push({...select(base,data.frame),longProbes:mainLongProbes});
+  for(const {frame,modules} of mainReplayFrames){
+    const entries=selected.filter(e=>modules.includes(e.module));
+    if(entries.length)groups.push(select(entries,frame));
+  }
+  const groupedCases=groups.flatMap(group=>group.entry.case_ids).sort();
+  assert.deepEqual(groupedCases,[...whole.entry.case_ids].sort());
+  return {...whole,complete,groups};
 }

@@ -18,6 +18,18 @@ assert.equal(current.guard.authenticated_current_wrapper_successors,2);
 assert.equal(full.complete,true);assert.equal(full.modules.length,20);assert.equal(full.entry.case_ids.length,50);
 const subset=selectOlderAuditModules(data,['tests.test_audit_test_context','tests.test_chip_batch_history']);
 assert.equal(subset.complete,false);assert.equal(subset.entry.case_ids.length,8);
+if(data.line==='main'){
+  assert.deepEqual(full.groups.map(group=>[group.entry.frame.commit,group.entry.case_ids.length]),[
+    [data.frame.commit,43],['018c5c3edda56b16989027af345a49ec4f430f21',4],['651e91dd8fed1c2c76a871fe2ccf28b7d1bf15e5',3],
+  ]);
+  const module='tests.test_recorded_execution_admission';
+  const diagnostic=selectOlderAuditModules(data,[module]);
+  assert.equal(diagnostic.complete,false);
+  assert.deepEqual(diagnostic.groups.map(group=>group.modules),[[module]]);
+  assert.equal(diagnostic.groups[0].entry.frame.commit,full.groups[2].entry.frame.commit);
+  diagnostic.groups[0].entry.frame.commit='0'.repeat(40);
+  assert.equal(selectOlderAuditModules(data,[module]).groups[0].entry.frame.commit,full.groups[2].entry.frame.commit);
+}
 for(const values of [['unregistered'],['tests.test_chip_batch_history.Class.test_method'],
   ['tests.test_chip_batch_history','tests.test_chip_batch_history'],['../outside']]) {
   assert.throws(()=>selectOlderAuditModules(data,values));controls.push('invalid-selection-'+JSON.stringify(values));

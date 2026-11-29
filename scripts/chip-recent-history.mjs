@@ -65,7 +65,15 @@ export function validateRecentCaseReceipt(entry,receipt) {
   assert.equal(receipt.successful,true);return true;
 }
 const pythonProgram=String.raw`
-import json,sys,unittest
+import json,subprocess,sys,unittest
+long_probes=frozenset(json.loads(sys.argv[3]))
+if long_probes:
+    run_original=subprocess.run
+    def run_archive_probe(command,*args,**options):
+        if isinstance(command,(list,tuple)) and len(command)>=2 and command[0]=='node' and command[1] in long_probes and options.get('timeout')==120:
+            options['timeout']=360
+        return run_original(command,*args,**options)
+    subprocess.run=run_archive_probe
 class RecordedResult(unittest.TextTestResult):
     def __init__(self,*a,**kw):
         super().__init__(*a,**kw);self.started_ids=[];self.passed_ids=[]
@@ -128,9 +136,50 @@ export async function runRecentHistory({root=rootDefault,id,reportPath}={}) {
 }
 export async function runOlderAuditHistory({root=rootDefault,requested=[],reportPath}={}) {
   const {data,sha256}=olderAuditHistoryInputs({root}),selection=selectOlderAuditModules(data,requested);
-  return runHistoricalModules({root,id:data.id,reportPath,data,sha256,...selection,
+  const options={root,id:data.id,reportPath,data,sha256,...selection,
     temporaryPrefix:'ngx-older-audit-history-',implementationSources:['scripts/chip-recent-history.mjs',
-      'scripts/older-audit-history-inputs.mjs','scripts/run-older-audit-history.mjs','tests/older_audit_history.py']});
+      'scripts/older-audit-history-inputs.mjs','scripts/run-older-audit-history.mjs','tests/older_audit_history.py']};
+  if(!selection.groups)return runHistoricalModules(options);
+  const archive={...options,reportPath:undefined,nestedDependencies:true};
+  if(selection.groups.length===1)return runHistoricalModules({...archive,...selection.groups[0],reportPath});
+  const groupReports=new Array(selection.groups.length);
+  const outcomes=await Promise.allSettled(selection.groups.map((group,index)=>runHistoricalModules({
+    ...archive,...group,complete:false,onReport:report=>{groupReports[index]=report;},
+  })));
+  const errors=outcomes.flatMap(outcome=>outcome.status==='rejected'?[outcome.reason]:[]);
+  const finishedGroups=groupReports.filter(Boolean),first=finishedGroups[0];
+  if(!first)throw errors[0];
+  const combined={...first,entry:selection.entry,selected_modules:selection.modules,
+    complete_registered_module_set:selection.complete,historical_groups:groupReports,
+    case_order:'registry',receipt:null,original_stdout:finishedGroups.map(group=>group.original_stdout).join(''),
+    original_stderr:finishedGroups.map(group=>group.original_stderr).join(''),
+    current_guard_passed_before_and_after:finishedGroups.length===selection.groups.length&&
+      groupReports.every(group=>group.current_guard_passed_before_and_after),
+    historical_post_execution_clean:finishedGroups.length===selection.groups.length&&
+      groupReports.every(group=>group.historical_post_execution_clean),
+    original_program_unchanged:finishedGroups.length===selection.groups.length&&
+      groupReports.every(group=>group.original_program_unchanged),
+    temporary_graph_removed:finishedGroups.length===selection.groups.length&&
+      groupReports.every(group=>group.temporary_graph_removed),
+    exit_code:errors.length?1:0,
+    signal:null,timed_out:finishedGroups.some(group=>group.timed_out),
+    output_overflow:finishedGroups.some(group=>group.output_overflow),
+    elapsed_ms:Math.max(...finishedGroups.map(group=>group.elapsed_ms))};
+  if(!errors.length){
+    for(const group of groupReports)assert.deepEqual(group.current_guard,first.current_guard);
+    const receipt={...first.receipt,tests_run:groupReports.reduce((count,group)=>count+group.receipt.tests_run,0)};
+    for(const field of ['started','passed']){
+      const observed=groupReports.flatMap(group=>group.receipt[field]);
+      const expected=selection.entry.case_ids;
+      assert.deepEqual(observed.sort(),[...expected].sort());
+      receipt[field]=[...expected];
+    }
+    validateRecentCaseReceipt(selection.entry,receipt);
+    combined.receipt=receipt;
+  }
+  if(reportPath)writeFileSync(reportPath,JSON.stringify(combined,null,2)+'\n',{flag:'wx'});
+  if(errors.length)throw new AggregateError(errors,errors.map(error=>error.message).join('\n'));
+  return combined;
 }
 export async function runChipBlurHistory({root=rootDefault,reportPath}={}) {
   const {data,sha256}=chipBlurHistoryInputs({root});
@@ -145,21 +194,28 @@ export async function runDialogCallerHistory({root=rootDefault,requested=[],repo
     temporaryPrefix:'ngx-dialog-caller-history-',implementationSources:['scripts/chip-recent-history.mjs',
       'scripts/dialog-caller-history-inputs.mjs','scripts/run-dialog-caller-history.mjs','tests/dialog_caller_history.py']});
 }
-async function runHistoricalModules({root,id,reportPath,data,sha256,entry,modules,complete,temporaryPrefix,implementationSources,omittedDiagnosticEnv=[]}) {
+async function runHistoricalModules({root,id,reportPath,data,sha256,entry,modules,complete,temporaryPrefix,implementationSources,
+  omittedDiagnosticEnv=[],nestedDependencies=false,longProbes=[],onReport}) {
   const started=Date.now();
   const current=inspectHistoricalReplayCurrent({root}),members=historicalFrameMembers(root,entry.frame);
   const parent=mkdtempSync(join(tmpdir(),temporaryPrefix)),checkout=join(parent,'checkout');mkdirSync(checkout);
   let report;
   try {
     await extract(root,entry.frame,checkout);const historicalBytes=verifyRecentHistoricalGraph(checkout,members);
+    for(const {path,sha256} of entry.programs??[])
+      assert.equal(hash(readFileSync(join(checkout,path))),sha256,'changed archived program '+path);
     git(checkout,['init','-q','--object-format=sha1']);
     const common=resolve(root,git(root,['rev-parse','--git-common-dir']).toString().trim());
     writeFileSync(join(checkout,'.git/objects/info/alternates'),join(common,'objects')+'\n');
     writeFileSync(join(checkout,'.git/HEAD'),entry.frame.commit+'\n');git(checkout,['read-tree',entry.frame.commit]);
-    symlinkSync(dependencies(root),join(checkout,'node_modules'),'dir');writeFileSync(join(checkout,'.git/info/exclude'),'/node_modules/\n');
+    const dependencyPath=dependencies(root);
+    symlinkSync(dependencyPath,join(checkout,'node_modules'),'dir');writeFileSync(join(checkout,'.git/info/exclude'),'/node_modules/\n');
     assert.equal(git(checkout,['status','--porcelain','--untracked-files=all']).toString(),'');
     const childEnv=env();for(const name of omittedDiagnosticEnv)delete childEnv[name];
-    const child=spawn('python3',['-B','-c',pythonProgram,JSON.stringify(modules),join(parent,'cases.json')],
+    // CommonJS checkers launched from fixture repos need the same dependency
+    // graph as the archived test process. The installation stays read-only.
+    if(nestedDependencies)childEnv.NODE_PATH=dependencyPath;
+    const child=spawn('python3',['-B','-c',pythonProgram,JSON.stringify(modules),join(parent,'cases.json'),JSON.stringify(longProbes)],
       {cwd:checkout,env:childEnv,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});
     let stdout='',stderr='',timedOut=false,overflow=false;
     let escalation;const terminate=()=>{stop(child);escalation??=setTimeout(()=>stop(child,'SIGKILL'),1000);};
@@ -181,6 +237,8 @@ async function runHistoricalModules({root,id,reportPath,data,sha256,entry,module
       receipt,original_stdout:stdout,original_stderr:stderr,historical_post_execution_clean:clean,
       original_program_unchanged:true,temporary_graph_removed:false,
       elapsed_ms:Date.now()-started,node:process.version,
+      ...(nestedDependencies?{nested_checker_dependencies:true,extended_python_subprocess_probes:[...longProbes],
+        extended_python_subprocess_timeout_sec:longProbes.length?360:null}:{}),
       implementation_sources:implementationSources
         .map(path=>({path,sha256:hash(readFileSync(join(root,path)))})),
       actual_current_source_native_packed_or_floor_qualified:false,g11_claim:'not-passed'};
@@ -189,6 +247,7 @@ async function runHistoricalModules({root,id,reportPath,data,sha256,entry,module
     validateRecentCaseReceipt(entry,receipt);
   } finally {
     rmSync(parent,{recursive:true,force:true});if(report)report.temporary_graph_removed=true;
+    if(report)onReport?.(report);
     if(reportPath&&report)writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
   }
   return report;

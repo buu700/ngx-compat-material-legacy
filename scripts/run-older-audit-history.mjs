@@ -17,7 +17,8 @@ while(args.length) {
 }
 try {
   const r=await runOlderAuditHistory({requested,reportPath});
-  console.error(`Historical audit source models: ${r.line}/${r.entry.frame.commit}; complete cohort: ${r.complete_registered_module_set}; no current/runtime qualification.`);
+  const frames=r.historical_groups?.map(group=>group.entry.frame.commit)??[r.entry.frame.commit];
+  console.error(`Historical audit source models: ${r.line}/${frames.join(',')}; complete cohort: ${r.complete_registered_module_set}; no current/runtime qualification.`);
   console.log(JSON.stringify({line:r.line,id:r.id,case_ids:r.receipt.passed,
     selected_modules:r.selected_modules,complete_registered_module_set:r.complete_registered_module_set,
     current_guard_passed_before_and_after:r.current_guard_passed_before_and_after,
