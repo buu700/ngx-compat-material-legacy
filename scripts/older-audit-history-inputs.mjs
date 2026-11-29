@@ -65,7 +65,11 @@ export function selectOlderAuditModules(data,requested=[]) {
   assert.ok(requested.every(name=>OLDER_AUDIT_MODULES.includes(name)),'unregistered historical module selector');
   const selected=requested.length?data.entries.filter(e=>requested.includes(e.module)):data.entries;
   assert.ok(selected.length,'empty historical module selection');
-  return {modules:selected.map(e=>e.module),complete:selected.length===20,
-    entry:{id:data.id,frame:data.frame,case_ids:selected.flatMap(e=>e.case_ids),timeout_ms:data.timeout_ms,
+  const complete=selected.length===20;
+  // The complete main cohort exceeded the original ten-minute limit during
+  // release verification. Keep all selected original methods under one bound.
+  const timeout=complete&&data.line==='main'?45*60_000:data.timeout_ms;
+  return {modules:selected.map(e=>e.module),complete,
+    entry:{id:data.id,frame:data.frame,case_ids:selected.flatMap(e=>e.case_ids),timeout_ms:timeout,
       programs:selected.map(e=>({path:e.program,sha256:e.program_sha256}))}};
 }

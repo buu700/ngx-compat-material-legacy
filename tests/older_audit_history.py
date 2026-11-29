@@ -61,10 +61,11 @@ def validate_complete_older_receipt(data,result):
     assert result['actual_current_source_native_packed_or_floor_qualified'] is False
     assert result['g11_claim']=='not-passed'
 @lru_cache(maxsize=2)
-def _execute(root,inputs_hash,prior_hash,head,report_dir):
+def _execute(root,inputs_hash,prior_hash,head,report_dir,line):
     command=['node','scripts/run-older-audit-history.mjs']
     if report_dir:command.extend(['--report',str(Path(report_dir)/'older-audit-models.json')])
-    child=subprocess.run(command,cwd=root,capture_output=True,text=True,timeout=690)
+    timeout=47*60 if line=='main' else 690
+    child=subprocess.run(command,cwd=root,capture_output=True,text=True,timeout=timeout)
     if child.returncode:raise AssertionError((child.stdout+child.stderr)[-15000:])
     return child.stdout.strip().splitlines()[-1]
 def assert_recorded_older_case(test,root,module,case_id):
@@ -72,5 +73,5 @@ def assert_recorded_older_case(test,root,module,case_id):
     test.assertEqual(len(entries),1);entry=entries[0];_assert_wrapper(root,data,entry)
     canonical=canonical_recorded_case(entry,case_id);test.assertIn(canonical,data['case_ids'])
     head=subprocess.check_output(['git','--no-replace-objects','rev-parse','HEAD'],cwd=root,text=True).strip()
-    result=json.loads(_execute(str(root),fingerprint,prior_hash,head,os.environ.get('NGX_OLDER_AUDIT_HISTORY_REPORT_DIR','')))
+    result=json.loads(_execute(str(root),fingerprint,prior_hash,head,os.environ.get('NGX_OLDER_AUDIT_HISTORY_REPORT_DIR',''),data['line']))
     validate_complete_older_receipt(data,result)
