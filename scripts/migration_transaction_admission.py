@@ -51,6 +51,15 @@ def transaction_assertion_ok(root, active, body, invocation):
             return body['stdout_empty'] is True and body['files_unchanged'] is True and body['file_count']==2
         tx=body['transaction']
         if body['exit']!=1 or not isinstance(tx['error'],str) or not tx['error'] or not tx['failed_path']:return False
+        if case == 'symlink-target-refused':
+            refusals = body['directory_refusals']
+            if type(refusals) is not list or len(refusals) != 2:
+                return False
+            for refusal, apply in zip(refusals, (False, True)):
+                if (type(refusal) is not dict or set(refusal) != {'apply', 'exit', 'refused_before_scan'}
+                        or refusal['apply'] is not apply or type(refusal['exit']) is not int
+                        or refusal['exit'] != 1 or refusal['refused_before_scan'] is not True):
+                    return False
         if case in ('write-failure-refused','symlink-target-refused'):
             return body['files_unchanged'] is True and tx['status']=='refused' and tx['applied']==tx['committed_before_failure']==0 and tx['recovery_files']==[] and tx['phase']=='prepare'
         if any(body.get(k) is not v for k,v in dict(hook=None,production_fault=False,injected_fs_error=True,filesystem_path_executed=True).items()):return False

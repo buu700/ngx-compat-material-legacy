@@ -27,6 +27,7 @@ import {spawnSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {
   existsSync,
+  lstatSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -98,6 +99,7 @@ See migration/README.md for schematic vs CLI distribution notes.
 function walk(dir, out = []) {
   let entries;
   try {
+    if (lstatSync(dir).isSymbolicLink()) throw new Error('symbolic link directories are not scanned');
     entries = readdirSync(dir, {withFileTypes: true});
   } catch (err) {
     throw new Error(`Cannot read directory ${dir}: ${err.message}`);

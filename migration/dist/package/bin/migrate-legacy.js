@@ -9,6 +9,7 @@
 const {spawnSync} = require('child_process');
 const {
   existsSync,
+  lstatSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -65,6 +66,7 @@ See migration/README.md in the ngx-material-legacy repository.
 function walk(dir, out = []) {
   let entries;
   try {
+    if (lstatSync(dir).isSymbolicLink()) throw new Error('symbolic link directories are not scanned');
     entries = readdirSync(dir, {withFileTypes: true});
   } catch (err) {
     throw new Error('Cannot read directory ' + dir + ': ' + err.message);

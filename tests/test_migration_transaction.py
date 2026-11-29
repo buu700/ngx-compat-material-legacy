@@ -56,6 +56,8 @@ class MigrationTransactionTests(unittest.TestCase):
         self.assertFalse(transaction_assertion_ok(ROOT,self.active,body,'filesystemdiagnostic'))
         body=copy.deepcopy(self.report['assertions'][7]);body['recovery'][0]['observed_backup_sha256']='0'*64
         self.assertFalse(transaction_assertion_ok(ROOT,self.active,body,'filesystemdiagnostic'))
+        body=copy.deepcopy(self.report['assertions'][9]);body['directory_refusals'].pop()
+        self.assertFalse(transaction_assertion_ok(ROOT,self.active,body,'filesystemdiagnostic'))
     def test_missing_run_unknown_flag_and_existing_output_are_refused(self):
         for args in [[],['--out',str(self.directory/'absent.json')],['--unknown','x'],['--run',str(self.run_path),'--out',str(self.directory/'report.json')]]:
             self.assertNotEqual(self.execute(args).returncode,0,args)

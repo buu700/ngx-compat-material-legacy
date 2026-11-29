@@ -113,7 +113,16 @@ fs.renameSync = function(from, to) {
   }
   f = fixture(CASE_IDS[9]);const link = join(f.dir, 'link.ts');symlinkSync(f.files[0], link);const symbolic = run(link);
   check(symbolic.exit === 1 && same(f.files) && symbolic.summary.transaction.status === 'refused' && symbolic.summary.applied === 0, 'symlink target was rewritten');
-  record(CASE_IDS[9], {exit: 1, files_unchanged: true, transaction: symbolic.summary.transaction});
+  const directoryLink = join(work, 'linked-workspace');
+  symlinkSync(f.dir, directoryLink, 'dir');
+  const directoryRefusals = [false, true].map(apply => {
+    const result = run(directoryLink, apply);
+    const refusedBeforeScan = result.stdout === '' && result.stderr.includes('symbolic link directories are not scanned');
+    check(result.exit === 1 && refusedBeforeScan && same(f.files), 'symlink directory was scanned or edited');
+    return {apply, exit: result.exit, refused_before_scan: refusedBeforeScan};
+  });
+  record(CASE_IDS[9], {exit: 1, files_unchanged: true, transaction: symbolic.summary.transaction,
+    directory_refusals: directoryRefusals});
   check(JSON.stringify(assertions.map(body => body.case_id)) === JSON.stringify(CASE_IDS), 'executed roster drift');
   for (const item of Object.values(input.artifacts)) {const bytes = readFileSync(item.absolute);check(bytes.length === item.bytes && digest(bytes) === item.sha256, 'run artifact changed during transaction checks');}
   const report = {schema_version: 1, check_id: 'migration-packaged', line: input.line, result: 'pass', coverage: 'slice',
