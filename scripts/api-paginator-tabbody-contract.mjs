@@ -14,7 +14,7 @@ import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE
 const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive);
 import {readFileSync,existsSync,realpathSync,readdirSync,lstatSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
+import {declarationPackageMetadataSha256, inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 import {qualifyPaginatorTabBodyCombined,qualifyPaginatorTabBodyClosure} from './api-paginator-tabbody-combined-successor.mjs';
 import {dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -64,7 +64,7 @@ function strictDeclaration(ts,file,p,image,combined,context){
  const options={strict:true,skipLibCheck:false,noEmit:true,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,target:ts.ScriptTarget.ES2022},fixture=join(dirname(file.fileName),'__contract__.ts'),host=ts.createCompilerHost(options),original=host.getSourceFile.bind(host);
  host.getSourceFile=(name,...args)=>name===fixture?ts.createSourceFile(name,texts[p.family],ts.ScriptTarget.Latest,true):original(name,...args);
  const program=ts.createProgram([file.fileName,fixture],options,host);if(ts.getPreEmitDiagnostics(program).length)return null;
- const sources=program.getSourceFiles().filter(f=>f.fileName!==fixture).map(f=>{const real=realpathSync(f.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);const pb=readFileSync(join(dir,'package.json')),pkg=JSON.parse(pb),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(f.text,'utf8')))throw Error('unbound source');return {package:pkg.name,version:pkg.version,package_sha256:hash(pb),path,bytes:bytes.length,sha256:hash(bytes)};});
+ const sources=program.getSourceFiles().filter(f=>f.fileName!==fixture).map(f=>{const real=realpathSync(f.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);const pb=readFileSync(join(dir,'package.json')),pkg=JSON.parse(pb),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(f.text,'utf8')))throw Error('unbound source');return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(pb),path,bytes:bytes.length,sha256:hash(bytes)};});
  const expected=p.family==='legacy-tabs'?'f445d9c82890f13bb412f77e24605478ae6ca3e53766af0583e8a94f54a3d1f6':image===OLD?'bf8117fe8e8685ff6733c1fabfab995ab03f3206ca37c5754b3e0fa9f7d46805':'10fa39b3929b84428138697106da94aa203bade0912e4208faaa0ef23acc51a1';
  const fingerprint=inputHarnessClosureFingerprint(sources);
  if(sources.length!==(p.family==='legacy-tabs'?307:331)||(combined?!qualifyPaginatorTabBodyClosure(qualifyCombinedArtifactSubject(readFileSync(context.tarball),context.packageRoot)?.profile==='combined-pseudo-disabled'?normalizePseudoCoreRows(sources,context):sources,p.family):fingerprint!==expected)||program.getSourceFile(file.fileName)?.text!==file.text)return null;

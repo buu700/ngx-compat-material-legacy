@@ -14,7 +14,7 @@ import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE
 const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive);
 import {readFileSync,existsSync,realpathSync,readdirSync,lstatSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
+import {declarationPackageMetadataSha256, inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 import {dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const require=createRequire(import.meta.url);
@@ -29,7 +29,7 @@ function closure(program,virtual){
   while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);
   const packageBytes=readFileSync(join(dir,'package.json')),pkg=JSON.parse(packageBytes),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);
   if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(file.text,'utf8')))throw Error('unbound input program source');
-  return {package:pkg.name,version:pkg.version,package_sha256:sha(packageBytes),path,bytes:bytes.length,sha256:sha(bytes)};
+  return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(packageBytes),path,bytes:bytes.length,sha256:sha(bytes)};
  });
 }
 function exactExtractedImage(archive,packageRoot){

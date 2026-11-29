@@ -18,7 +18,7 @@ import {exactMenuArtifact} from './api-menu-artifact.mjs';
 import {qualifyApiV8Archive as qualifyOldApiV8Archive} from './api-v8-artifact-successor.mjs';
 import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE_SHA,API_HINT_ID_FORM_MAP_SHA,API_HINT_ID_FORM_SOURCE_SHA,qualifyApiHintIdSources} from './api-hint-id-artifact-successor.mjs';
 const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive);
-import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
+import {declarationPackageMetadataSha256, inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 import {API_NODE_COMBINED_BUNDLES} from './api-node-combined-artifact-successor.mjs';
 import {isDeepStrictEqual} from 'node:util';
 const require=createRequire(import.meta.url),ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -56,7 +56,7 @@ void SignalControlReader;`:fixtureText;
  const options={strict:true,skipLibCheck:false,noEmit:true,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,target:ts.ScriptTarget.ES2022},fixture=join(dirname(file.fileName),'__form_constructor_contract__.ts'),host=ts.createCompilerHost(options),original=host.getSourceFile.bind(host);
  host.getSourceFile=(name,...args)=>name===fixture?ts.createSourceFile(name,fixtureSource,ts.ScriptTarget.Latest,true):original(name,...args);
  const program=ts.createProgram([file.fileName,fixture],options,host);if(ts.getPreEmitDiagnostics(program).length||program.getSourceFile(file.fileName)?.text!==file.text)return null;
- const sources=program.getSourceFiles().filter(f=>f.fileName!==fixture).map(f=>{const real=realpathSync(f.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);const pb=readFileSync(join(dir,'package.json')),pkg=JSON.parse(pb),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(f.text,'utf8')))throw Error('unbound source');return {package:pkg.name,version:pkg.version,package_sha256:hash(pb),path,bytes:bytes.length,sha256:hash(bytes)}});
+ const sources=program.getSourceFiles().filter(f=>f.fileName!==fixture).map(f=>{const real=realpathSync(f.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);const pb=readFileSync(join(dir,'package.json')),pkg=JSON.parse(pb),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(f.text,'utf8')))throw Error('unbound source');return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(pb),path,bytes:bytes.length,sha256:hash(bytes)}});
  const normalized=combined?.profile==='combined-pseudo-disabled'
   ? normalizePseudoCoreRows(sources,context,{required:peerState}) : sources;
  const closure=inputHarnessClosureFingerprint(sources);

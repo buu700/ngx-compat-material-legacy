@@ -5,12 +5,35 @@
  *
  * Narrow declaration proof for the legacy input harness's public parent.
  */
+import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,realpathSync} from 'node:fs';
 import {dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const require=createRequire(import.meta.url);
+const releasedMetadataSha256 = 'b2083726b0fc60076be992ab9ca578ab4080585dc0b2a69959360a969b68f967';
+const priorMetadataSha256 = '252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93';
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+export function priorReleasePackageMetadata(bytes) {
+  assert.equal(digest(bytes), releasedMetadataSha256);
+  const description = 'Legacy Angular Material APIs for current Angular, Angular Material and CDK.';
+  const previous = 'Legacy Angular Material APIs on a supported current Angular/Material/CDK stack. Development; not released.';
+  const text = bytes.toString('utf8');
+  assert.equal(JSON.parse(bytes).description, description);
+  assert.equal(text.split(description).length, 2);
+  const prior = Buffer.from(text.replace(description, previous));
+  assert.equal(digest(prior), priorMetadataSha256);
+  return prior;
+}
+
+/** Use the reviewed compiler closure for the exact description-only release change. */
+export function declarationPackageMetadataSha256(bytes) {
+  const current = digest(bytes);
+  return current === releasedMetadataSha256 ? digest(priorReleasePackageMetadata(bytes)) : current;
+}
+
 const METHODS=Object.freeze({blur:['void',[]],focus:['void',[]],getId:['string',[]],getName:['string',[]],getPlaceholder:['string',[]],getType:['string',[]],getValue:['string',[]],isFocused:['boolean',[]],isReadonly:['boolean',[]],isRequired:['boolean',[]],setValue:['void',['string']]});
 export const INPUT_HARNESS='legacy-input/testing/MatLegacyInputHarness';
 /** Deterministic package-relative path-to-bytes identity; duplicate keys fail. */
@@ -27,7 +50,7 @@ function programClosure(program){
   if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path))throw Error('unbound closure source');
   const bytes=readFileSync(real);
   if(!bytes.equals(Buffer.from(file.text,'utf8')))throw Error('source byte mismatch');
-  return {package:pkg.name,version:pkg.version,package_sha256:createHash('sha256').update(packageBytes).digest('hex'),path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+  return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(packageBytes),path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  });
 }
 const oldStatic='public static method with(InputHarnessFilters?):HarnessPredicate<MatInputHarness>';

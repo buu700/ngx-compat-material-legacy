@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {combinedTarMembers, verifyExtractedCombinedMembers} from './api-combined-d70-image.mjs';
+import {priorReleasePackageMetadata} from './api-input-harness-contract.mjs';
 import {API_DIALOG_INERT_FOCUS_SHA, verifyDialogInertFocusMembers} from './api-dialog-inert-focus-image.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
@@ -40,17 +41,9 @@ export function selectModalBundleForArtifact(family, artifactHash, predecessorBu
 
 function verifyReleaseMetadata(files) {
   const bytes = files.get('package.json');
-  assert.equal(hash(bytes), 'b2083726b0fc60076be992ab9ca578ab4080585dc0b2a69959360a969b68f967');
-  const description = 'Legacy Angular Material APIs for current Angular, Angular Material and CDK.';
+  const predecessor = priorReleasePackageMetadata(bytes);
   const sourceManifest = JSON.parse(readEvidenceMember(root, 'projects/ngx-material-legacy/package.json'));
-  assert.equal(sourceManifest.description, description);
-  assert.equal(JSON.parse(bytes).description, description);
-
-  const previous = 'Legacy Angular Material APIs on a supported current Angular/Material/CDK stack. Development; not released.';
-  const text = bytes.toString('utf8');
-  assert.equal(text.split(description).length, 2);
-  const predecessor = Buffer.from(text.replace(description, previous));
-  assert.equal(hash(predecessor), '252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93');
+  assert.equal(sourceManifest.description, JSON.parse(bytes).description);
   files.set('package.json', predecessor);
 }
 

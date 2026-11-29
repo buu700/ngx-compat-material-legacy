@@ -20,7 +20,7 @@ import {gunzipSync} from 'node:zlib';
 import {existsSync,readFileSync,realpathSync,readdirSync,lstatSync} from 'node:fs';
 import {dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
+import {declarationPackageMetadataSha256, inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 const require=createRequire(import.meta.url),sha=x=>createHash('sha256').update(x).digest('hex');
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const OLD='a488b8b42440baa553650766a5c4a969458e7add843ff5d500aeb20913c74fc2', NEW='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca';
@@ -38,7 +38,7 @@ function closure(program,virtual){
   while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);
   const packageBytes=readFileSync(join(dir,'package.json')),pkg=JSON.parse(packageBytes),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);
   if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(file.text,'utf8')))throw Error('unbound input program source');
-  return {package:pkg.name,version:pkg.version,package_sha256:sha(packageBytes),path,bytes:bytes.length,sha256:sha(bytes)};
+  return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(packageBytes),path,bytes:bytes.length,sha256:sha(bytes)};
  });
 }
 function publicMember(ts,symbol){return Boolean(symbol?.declarations?.length)&&symbol.declarations.every(d=>!(ts.getCombinedModifierFlags(d)&(ts.ModifierFlags.Private|ts.ModifierFlags.Protected))&&!ts.getJSDocTags(d).some(t=>['deprecated','docs-private','experimental'].includes(t.tagName.text)));}

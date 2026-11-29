@@ -7,7 +7,7 @@ import {readFileSync,existsSync,realpathSync} from 'node:fs';
 import {dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
+import {declarationPackageMetadataSha256, inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
 import {spinnerViewportProof} from './api-spinner-viewport-contract.mjs';
 import {selectScrollTokenProof} from './api-select-scroll-token-contract.mjs';
@@ -33,7 +33,7 @@ function closure(program,fixture){
   while(root!==dirname(root)&&!existsSync(join(root,'package.json')))root=dirname(root);
   const metadata=readFileSync(join(root,'package.json')),pkg=JSON.parse(metadata),path=relative(root,real).split('\\').join('/'),raw=readFileSync(real);
   assert.ok(pkg.name&&pkg.version&&path&&!path.startsWith('../')&&!isAbsolute(path)&&raw.equals(Buffer.from(file.text)));
-  return {package:pkg.name,version:pkg.version,package_sha256:hash(metadata),path,bytes:raw.length,sha256:hash(raw)};
+  return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(metadata),path,bytes:raw.length,sha256:hash(raw)};
  });
 }
 

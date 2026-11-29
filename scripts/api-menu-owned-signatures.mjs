@@ -6,6 +6,7 @@
  * Finite owned menu declaration proof, bound to reviewed tagged and packed images.
  */
 import {normalizePseudoCoreRows} from './api-pseudo-core-continuation.mjs';
+import {declarationPackageMetadataSha256} from './api-input-harness-contract.mjs';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
@@ -18,7 +19,7 @@ import {qualifyMenuCombinedClosure} from './api-menu-combined-signature-successo
 const req=createRequire(import.meta.url), hash=b=>createHash('sha256').update(b).digest('hex');
 const shapes={MAT_LEGACY_MENU_PANEL:'77d92fd00fb9a61a62310681d60a71f9ce7de6a40582e350943d98ed746a8f37',MatLegacyMenuPanel:'3bc100b697506f99f090575f7ebd6a2d4d642f92c0df3461760a8667ad4107be',MatLegacyMenuItem:'11b1e50dfdb99bbd00cc61a067f9d0b262edd43fec64452bdfc04defedd0056a'};
 const cases={MAT_LEGACY_MENU_PANEL:[["token MAT_MENU_PANEL 'MAT_MENU_PANEL'",null],[null,'const MAT_LEGACY_MENU_PANEL:InjectionToken<MatMenuPanel<any>>']],MatLegacyMenuPanel:[['public prop lazyContent:MatMenuContent?',null],[null,'public prop lazyContent:MatLegacyMenuContent?']],MatLegacyMenuItem:[[null,'public prop disableRipple:boolean'],[null,'public prop disabled:boolean']]};
-function closure(program){return program.getSourceFiles().map(file=>{const real=realpathSync(file.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);const meta=readFileSync(join(dir,'package.json')),pkg=JSON.parse(meta),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);if(!pkg.name||!pkg.version||!path||path==='..'||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(file.text)))throw Error('unbound declaration closure');return {package:pkg.name,version:pkg.version,package_sha256:hash(meta),path,bytes:bytes.length,sha256:hash(bytes)};});}
+function closure(program){return program.getSourceFiles().map(file=>{const real=realpathSync(file.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);const meta=readFileSync(join(dir,'package.json')),pkg=JSON.parse(meta),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);if(!pkg.name||!pkg.version||!path||path==='..'||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(file.text)))throw Error('unbound declaration closure');return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(meta),path,bytes:bytes.length,sha256:hash(bytes)};});}
 function menuStrictConsumer(ts,file,options,expected,context,combined){
  const virtual=join(dirname(file.fileName),'menu-owned-signature-consumer.ts');
  const text=`import {MAT_LEGACY_MENU_PANEL,MatLegacyMenuPanel,MatLegacyMenuContent,MatLegacyMenuItem} from './ngx-compat-material-legacy-legacy-menu';

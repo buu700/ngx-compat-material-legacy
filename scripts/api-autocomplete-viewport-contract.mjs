@@ -10,7 +10,7 @@ import {readFileSync,existsSync,realpathSync} from 'node:fs';
 import {dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
+import {declarationPackageMetadataSha256, inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
 import {receiptArchiveMatches} from './api-hint-id-artifact-successor.mjs';
 import {spinnerViewportProof} from './api-spinner-viewport-contract.mjs';
@@ -21,7 +21,7 @@ function closure(program,virtual){
   while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);
   const packageBytes=readFileSync(join(dir,'package.json')),pkg=JSON.parse(packageBytes),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);
   if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(file.text,'utf8')))throw Error('unbound input program source');
-  return {package:pkg.name,version:pkg.version,package_sha256:sha(packageBytes),path,bytes:bytes.length,sha256:sha(bytes)};
+  return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(packageBytes),path,bytes:bytes.length,sha256:sha(bytes)};
  });
 }
 const ID='legacy-autocomplete/primary/MatLegacyAutocompleteTrigger';

@@ -6,6 +6,7 @@
  * Finite tagged/packed minimum-peer menu harness filter qualification.
  */
 import {createRequire} from 'node:module';
+import {declarationPackageMetadataSha256} from './api-input-harness-contract.mjs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {existsSync,readFileSync,realpathSync} from 'node:fs';
@@ -35,7 +36,7 @@ function closure(program){return program.getSourceFiles().map(file=>{
  const real=realpathSync(file.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);
  const meta=readFileSync(join(dir,'package.json')),pkg=JSON.parse(meta),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);
  if(!pkg.name||!pkg.version||!path||path==='..'||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(file.text,'utf8')))throw Error('unbound source');
- return {package:pkg.name,version:pkg.version,package_sha256:hash(meta),path,bytes:bytes.length,sha256:hash(bytes)};
+ return {package:pkg.name,version:pkg.version,package_sha256:declarationPackageMetadataSha256(meta),path,bytes:bytes.length,sha256:hash(bytes)};
 });}
 export function menuHarnessClosureFingerprint(rows){const keys=rows.map(r=>[r.package,r.version,r.path].join('\0'));if(new Set(keys).size!==keys.length)throw Error('duplicate path');return hash(rows.map(x=>JSON.stringify(x)).sort().join('\n'));}
 export function menuHarnessProof(symbol,file,{transformSource}={}){
