@@ -1223,7 +1223,7 @@ MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
 MAIN_NATIVE_PNPM_CURVE25519_ADVISORY = "RUSTSEC-2026-0620"
 MAIN_PRIVATE_NPM_GLOB_PROOF = {
     "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v3.json",
-    "sha256": "fa908c31b1ec386c1bb82f15e32ecf909e3e1a056cd4c85614f65bb4a7e27f5f",
+    "sha256": "165716a37fb6fdaa4377ad50c4c15669211ce72f318735a3294aecaa75156685",
     "bytes": 19084,
 }
 
