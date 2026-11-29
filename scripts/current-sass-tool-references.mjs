@@ -674,6 +674,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'1e86672e9d02ef93dbe9542fbed179491290851ce823a09b6b1883a209c5560c',bytes:2448};
   const maintainedReleaseRef={path:'compatibility/rc/main-current-maintained-evidence-source-v11.json',
    sha256:'ddcbac71f9fc9f5b0e9ceaff24cfca73d5eb233c68b7172ce5e18515470aba06',bytes:85304};
+  const maintainedAuditRepairsRef={path:'compatibility/rc/main-current-maintained-evidence-source-v12.json',
+   sha256:'fe79f91e659413129543b381159c69cdad358c449eb1c998686d6f8cbc859498',bytes:12958};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1922,8 +1924,41 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      "compatibility/f10/disposition-ledger/ledger.json",
     ],
    ]],
+   [maintainedAuditRepairsRef,'main native ripple and migration audit repairs',[
+    [
+     'AGENTS.md',
+     'compatibility/migrate-legacy-cli-artifact.json',
+     'migration/README.md',
+     'migration/dist/ngx-compat-material-legacy-migrate-cli-22.0.0-rc.0.tgz',
+     'migration/dist/package/bin/migrate-legacy.js',
+     'scripts/migrate-cli-bundle/bin-template.js',
+     'scripts/migrate-legacy-cli.mjs',
+     'scripts/migration-transaction.mjs',
+     'scripts/migration_transaction_admission.py',
+     'tests/test_migration_transaction.py',
+    ],
+    ['tests/test_migration_transaction.py'],
+    [
+     'scripts/browser-required-probe.js',
+     'scripts/ripple-delegation-lifetime-fixture.mjs',
+     'tests/ripple_delegation_fixture_subject.mjs',
+    ],
+    [
+     'compatibility/rc/main-browser-ripple-frame-startup-source-v1.json',
+     'scripts/browser-zone-source-successor.mjs',
+     'tests/browser_reference_independent_support.py',
+    ],
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json',
+     'compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json',
+     'compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json',
+     'compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+    ],
+   ]],
   ];
   const additions=new Set([
+   'compatibility/rc/main-browser-ripple-frame-startup-source-v1.json',
    'tests/material16_source_reference.py',
    'tests/retained_source_checkout.py',
    'tests/autocomplete_selection_state_fixture_imports.mjs',
