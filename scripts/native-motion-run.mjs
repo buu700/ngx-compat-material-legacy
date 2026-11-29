@@ -2,7 +2,7 @@
 /**
  * Build a packed-artifact consumer that never calls detectChanges and run the
  * derived native-motion roster on Chromium, Firefox, and WebKitGTK.
- * WebKitGTK stays sandboxed. Ports 9335/9336 stay off the browser-matrix ports.
+ * WebKitGTK stays sandboxed. Each Chromium and Firefox launch gets its own port.
  */
 import {npmToolingOptions} from './npm-tooling-options.mjs';
 import {createHash} from 'node:crypto';
@@ -19,7 +19,6 @@ import {motionSource} from './native-motion-page.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheRoot = '/tmp/ngx-native-motion-strict';
-const PORTS = {chromium: 9335, firefox: 9336};
 const DRIVERS = {chromium: withChromium, firefox: withFirefox, webkit: withWebKit};
 
 function exactVersion(spec, fallback) {
@@ -355,8 +354,6 @@ function evidenceOf(observation) {
 async function runEngine(engine, runtime, origin, bucket, engines, zoneObservations) {
   const observed = [];
   const drive = DRIVERS[engine];
-  const port = PORTS[engine];
-  const options = port ? {port} : {};
   try {
     await drive(origin, async driver => {
       engines[engine] = driver.browser;
@@ -365,11 +362,11 @@ async function runEngine(engine, runtime, origin, bucket, engines, zoneObservati
       await collect(driver, 'interrupt', 'enabled', bucket, runtime, observed);
       await driver.goto(`${origin}/?mode=provider-disabled&scene=modes`);
       await collect(driver, 'modes', 'provider-disabled', bucket, runtime, observed);
-    }, {...options, startPath: '/?mode=enabled&scene=modes'});
+    }, {startPath: '/?mode=enabled&scene=modes'});
     await drive(origin, async driver => {
       engines[engine] = {...(engines[engine] || {}), ...driver.browser, launched: true};
       await collect(driver, 'modes', 'reduced', bucket, runtime, observed);
-    }, {...options, reduced: true, startPath: '/?mode=reduced&scene=modes'});
+    }, {reduced: true, startPath: '/?mode=reduced&scene=modes'});
     zoneObservations[runtime][engine] = observed;
   } catch (error) {
     for (const key of Object.keys(bucket)) delete bucket[key];
