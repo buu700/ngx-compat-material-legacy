@@ -724,6 +724,8 @@ class CurrentSassToolReferences:
                 sha256='d470de243aebde964abfd3d5efea9c8e09141b74a6e1fb33c44f7f3a50306146', bytes=2332)
             retained_artifact_fixture_closure_ref = dict(path='compatibility/rc/main-current-retained-artifact-fixture-closure-source-v1.json',
                 sha256='c77c1e5ce9543daf7d19c78fc8b3e11416a8e7e730d50c61ae049f174df792ae', bytes=1097)
+            maintained_evidence_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v1.json',
+                sha256='e955340321c8172c330f1a3580e86a42fb75af1f4c720255ca47d7731f240b84', bytes=40123)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1749,8 +1751,133 @@ class CurrentSassToolReferences:
                 (retained_audit_owners_ref,'main retained upstream proof reader owners',
                  [['scripts/current-inventory-source-subject.mjs', 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py']]),
                 (retained_artifact_fixture_closure_ref,'main retained upstream proof fixture import closure',[['tests/upstream/artifact-behavior-fixture.mjs']]),
+                (maintained_evidence_ref,'main current accessibility and Autocomplete source evidence',[
+                  [
+                   'compatibility/rc/main-retained-selection-metadata-context-v2.json',
+                   'scripts/retained-selection-metadata-context.mjs',
+                  ],
+                  [
+                   'scripts/autocomplete-selection-native-subject.mjs',
+                   'scripts/autocomplete-selection-source-judgment.mjs',
+                   'scripts/selection-native-registry-source-successor.mjs',
+                  ],
+                  [
+                   'compatibility/rc/main-retained-selection-metadata-context-v3.json',
+                   'scripts/retained-selection-metadata-context.mjs',
+                  ],
+                  [
+                   'compatibility/rc/main-retained-landscape-current-prototype-v2.json.gz',
+                   'scripts/autocomplete-landscape-source-judgment.mjs',
+                  ],
+                  [
+                   'scripts/retained-landscape-program-source.mjs',
+                   'tests/autocomplete_landscape_ledger_patch.py',
+                   'tests/autocomplete_landscape_source_admission_probe.mjs',
+                   'tests/autocomplete_selection_ledger_patch.py',
+                   'tests/autocomplete_selection_native_refs.py',
+                   'tests/autocomplete_selection_source_refs.py',
+                   'tests/retained_selection_metadata_context_probe.mjs',
+                   'tests/test_retained_selection_metadata_context.py',
+                  ],
+                  [
+                   'tests/autocomplete_selection_native_contract_probe.mjs',
+                   'tests/test_autocomplete_landscape_admission.py',
+                   'tests/test_autocomplete_selection_native_contract.py',
+                  ],
+                  ['scripts/autocomplete-selection-native-subject.mjs'],
+                  [
+                   'compatibility/rc/main-retained-selection-metadata-context-v4.json',
+                   'scripts/retained-selection-metadata-context.mjs',
+                   'tests/retained_selection_metadata_context_probe.mjs',
+                   'tests/test_retained_selection_metadata_context.py',
+                  ],
+                  ['scripts/retained-landscape-program-source.mjs'],
+                  ['compatibility/f10/disposition-ledger/ledger.json'],
+                  [
+                   'scripts/autocomplete-selection-native-subject.mjs',
+                   'tests/autocomplete_selection_source_admission_probe.mjs',
+                  ],
+                  [
+                   'compatibility/rc/main-retained-selection-metadata-context-v5.json',
+                   'scripts/retained-selection-metadata-context.mjs',
+                   'tests/retained_selection_metadata_context_probe.mjs',
+                   'tests/test_retained_selection_metadata_context.py',
+                  ],
+                  ['scripts/retained-landscape-program-source.mjs'],
+                  [
+                   'tests/test_slider_range_followup_existing_context.py',
+                   'tests/upstream/autocomplete-empty-selection-admission.mjs',
+                   'tests/upstream/autocomplete-empty-selection-retained-source.mjs',
+                  ],
+                  [
+                   'compatibility/rc/a11y-caller-current-source-continuation-main-v4.json',
+                   'scripts/a11y-caller-contracts.mjs',
+                   'tests/a11y_caller_public_type_probe.mjs',
+                  ],
+                  [
+                   'compatibility/rc/a11y-caller-public-types-current-main-v4.json',
+                   'scripts/a11y-caller-type-evidence.mjs',
+                  ],
+                  [
+                   'compatibility/rc/a11y-caller-current-source-review-main-v4.json',
+                   'compatibility/rc/a11y-caller-runtime-current-main-v4.json',
+                   'scripts/a11y-caller-reviews.mjs',
+                   'scripts/a11y-caller-runtime-evidence.mjs',
+                   'tests/a11y_caller_current_epoch_integration_probe.mjs',
+                   'tests/a11y_caller_type_evidence_probe.mjs',
+                   'tests/test_a11y_caller_current_epoch_integration.py',
+                   'tests/test_a11y_caller_types.py',
+                  ],
+                  ['tests/a11y_caller_probe.mjs'],
+                  [
+                   'compatibility/rc/component-config-caller-current-main-v4.json',
+                   'scripts/component-config-current-contracts.mjs',
+                   'tests/component_config_current_type_probe.mjs',
+                  ],
+                  ['tests/a11y_caller_probe.mjs'],
+                  [
+                   'compatibility/rc/component-config-caller-public-types-main-live-v4.json',
+                   'scripts/component-config-current-type-evidence.mjs',
+                  ],
+                  [
+                   'compatibility/rc/component-config-caller-public-runtime-main-live-v4.json',
+                   'scripts/component-config-current-public-runtime-evidence.mjs',
+                  ],
+                  [
+                   'compatibility/f10/authored-use-reviews/component-config-callers-current-main-v4.json',
+                   'compatibility/rc/component-config-caller-owned-main-live-v4.json',
+                   'scripts/component-config-current-owned-evidence.mjs',
+                   'scripts/component-config-current-reviews.mjs',
+                   'tests/a11y_caller_current_epoch_integration_probe.mjs',
+                   'tests/component_config_current_probe.mjs',
+                   'tests/component_config_main_adapter.mjs',
+                   'tests/test_a11y_caller_current_epoch_integration.py',
+                  ],
+                  ['tests/test_authored_use_dispositions.py'],
+                  [
+                   'scripts/anchor-zone-use-review.mjs',
+                   'tests/anchor_zone_runtime_probe.mjs',
+                   'tests/anchor_zone_runtime_subject.mjs',
+                   'tests/test_anchor_zone_runtime.py',
+                  ],
+                ]),
             )
             additions = {
+                'compatibility/rc/main-retained-selection-metadata-context-v2.json',
+                'compatibility/rc/main-retained-selection-metadata-context-v3.json',
+                'compatibility/rc/main-retained-landscape-current-prototype-v2.json.gz',
+                'compatibility/rc/main-retained-selection-metadata-context-v4.json',
+                'compatibility/rc/main-retained-selection-metadata-context-v5.json',
+                'tests/upstream/autocomplete-empty-selection-retained-source.mjs',
+                'compatibility/rc/a11y-caller-current-source-continuation-main-v4.json',
+                'compatibility/rc/a11y-caller-public-types-current-main-v4.json',
+                'compatibility/rc/a11y-caller-current-source-review-main-v4.json',
+                'compatibility/rc/a11y-caller-runtime-current-main-v4.json',
+                'compatibility/rc/component-config-caller-current-main-v4.json',
+                'compatibility/rc/component-config-caller-public-types-main-live-v4.json',
+                'compatibility/rc/component-config-caller-public-runtime-main-live-v4.json',
+                'compatibility/f10/authored-use-reviews/component-config-callers-current-main-v4.json',
+                'compatibility/rc/component-config-caller-owned-main-live-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-retained-typography-and-test-scope-review-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-retained-radio-table-stepper-review-v1.json',
                 'tests/sass_private_card_fixture.py','tests/sass_private_card_original.json',
