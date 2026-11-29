@@ -193,7 +193,7 @@ export class RippleDelegationFrameLab {
       this.frame = frame; this.mount.nativeElement.appendChild(frame);
       this.scrollIntoView();
       this.child = await new Promise<RippleChildAPI>((resolve, reject) => {
-        const deadline = performance.now() + 2000;
+        const deadline = performance.now() + 8000;
         const poll = () => {
           try {
             const child = frame.contentWindow as (Window & {__lab?: RippleChildAPI}) | null;

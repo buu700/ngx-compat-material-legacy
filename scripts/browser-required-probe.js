@@ -254,7 +254,8 @@
       cleanup = () => {priorCleanup(); lab.disposeRippleFrame();};
       let prepared = false, failed;
       Promise.resolve().then(() => lab.prepareRippleFrame()).then(() => {prepared = true;}, error => {failed = String(error); prepared = true;});
-      waitFor(() => prepared, 3000, ready => {
+      // Allow the child document to bootstrap before starting pointer and motion checks.
+      waitFor(() => prepared, 8500, ready => {
         if (window.__status !== owner) return;
         if (!ready || failed) {finish(false, 'ripple child preparation ' + (failed || 'timed out')); return;}
         pointerClick({scrollIntoView: () => lab.scrollRippleFrame(), getBoundingClientRect: () => lab.rippleFrameTargetBox()}, () => {

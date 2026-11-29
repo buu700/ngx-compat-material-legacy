@@ -16,7 +16,7 @@ const core=await import('@angular/core'),common=await import('@angular/common');
 const browser=await import('@angular/platform-browser'),platform=await import('@angular/cdk/platform');
 const payload=JSON.parse(readFileSync(new URL('./ripple-delegation-fixture-payload.json',import.meta.url)));
 const okay=new Function('return ('+payload.contract+')')();
-const jobs=new Map();let now=0,serial=0,childAPI;
+const jobs=new Map();let now=0,serial=0,childAPI,frameStartupDelay=0;
 const clockTimeout=(fn,ms)=>{if(ms===500)return setTimeout(fn,ms);const id=serial++;jobs.set(id,{fn,due:now+ms});return id;};
 const clockClear=id=>typeof id==='number'?jobs.delete(id):clearTimeout(id);
 async function drive(promise){let done=false,value,failure;promise.then(v=>{done=true;value=v;},e=>{done=true;failure=e;});
@@ -37,9 +37,20 @@ class NodeProtocol{constructor(name){this.name=name;this.children=[];this.attrib
  scrollIntoView(){}
 }
 class ElementProtocol extends NodeProtocol{}
-class FrameProtocol extends ElementProtocol{constructor(){super('iframe');this.clientLeft=0;this.clientTop=0;
- this.contentWindow={document:{querySelector:()=>null,documentElement:{dataset:{labReady:'1'}}},get __lab(){return childAPI;}};}
- getBoundingClientRect(){return{x:100,y:80,width:320,height:180};}}
+class FrameProtocol extends ElementProtocol {
+ constructor() {
+  super('iframe');
+  this.clientLeft = 0;
+  this.clientTop = 0;
+  this.readyAt = now + frameStartupDelay;
+  this.contentWindow = {get __lab() {return childAPI;}};
+ }
+ get contentDocument() {
+  const documentElement = now >= this.readyAt ? {dataset: {labReady: '1'}} : null;
+  return {querySelector: () => null, documentElement};
+ }
+ getBoundingClientRect() {return {x: 100, y: 80, width: 320, height: 180};}
+}
 globalThis.HTMLElement=ElementProtocol;
 const childHost=new ElementProtocol('child-host'),parentHost=new ElementProtocol('parent-host');childHost.rootConnected=parentHost.rootConnected=true;
 const insert=(parent,child,before)=>{child.remove();const i=before?parent.children.indexOf(before):-1;parent.children.splice(i<0?parent.children.length:i,0,child);child.parent=parent;};
@@ -98,7 +109,11 @@ try{
  const observation=await run();assert.equal(okay(observation),variant==='live',JSON.stringify(observation));
  if(variant==='live'){const repeated=parent.instance.prepare();await assert.rejects(parent.instance.prepare(),/already running/);
   await drive(repeated);parent.instance.dispose();assert.equal(active.size,0);assert.equal(parent.instance.frame,undefined);assert.equal(jobs.size,0);
-  assert.equal(okay(await run()),true);}
+  frameStartupDelay=3500;
+  assert.equal(okay(await run()),true);
+  frameStartupDelay=Infinity;
+  await assert.rejects(drive(parent.instance.prepare()),/ripple child bootstrap deadline exceeded/);
+  assert.equal(active.size,0);assert.equal(parent.instance.frame,undefined);assert.equal(jobs.size,0);}
  assert.ok(registrations>=2);
  console.log(JSON.stringify({variant,genuine_angular_query_node_DI_and_scheduled_embedded_view:true,genuine_public_ngzone_and_platform:true,
   renderer_iframe_DOM_CSS_event_clock_protocols:true,actual_owned_renderer_or_second_realm_or_native_executed:false}));
