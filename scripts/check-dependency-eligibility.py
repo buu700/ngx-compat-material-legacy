@@ -1215,6 +1215,12 @@ MAIN_NATIVE_PNPM_12_21_PROOF = {
     "sha256": "4bdd6f2b452452dd8f841240ea2d220685c3a80f4fe08b50bd5bc77873a0e101",
     "bytes": 99342,
 }
+MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
+    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v1.json",
+    "sha256": "c9a88d5c17ae95a86739b4093b6e0cc144028670989c2bbb382512a7b258227f",
+    "bytes": 4898,
+}
+MAIN_NATIVE_PNPM_CURVE25519_ADVISORY = "RUSTSEC-2026-0620"
 MAIN_PRIVATE_NPM_GLOB_PROOF = {
     "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v3.json",
     "sha256": "0519e1209d30dc9a6a482806f651df41167882f6046bba2b5e441fa04cfc6780",
@@ -1356,6 +1362,50 @@ def observe_native_pnpm_registry(root: Path, executables: dict, expected: dict) 
             "scopes_checked": len(expected["scopes_checked"]), "lock_sha256": expected["lock_sha256"]}
 
 
+def main_native_pnpm_curve25519_dispositions(root: Path, source: dict, graphs: dict, executables: dict) -> dict:
+    """Bind the two reviewed RustSec subjects to the pinned Linux pnpm CLI builds."""
+    ref = MAIN_NATIVE_PNPM_CURVE25519_PROOF
+    proof = json.loads(_tool_proof_bytes(root, ref["path"], ref))
+    advisory = proof["advisory"]
+    build = proof["release_build"]
+    builds = proof["release_executables"]
+    crate = proof["crate_4_1_3_review"]
+    targets = {"x64": "x86_64-unknown-linux-gnu", "arm64": "aarch64-unknown-linux-gnu"}
+    if (proof["schema_version"] != 1 or proof["line"] != "main"
+            or proof["role"] != "pnpm-native-12.21.0-curve25519-dalek-release-review"
+            or proof["source_commit"] != source["commit"]
+            or proof["cargo_lock_sha256"] != source["cargo_lock"]["sha256"]
+            or proof["registry_attestation_sha256"] != source["registry_attestations"]["sha256"]
+            or proof["release_graph_sha256"] != MAIN_NATIVE_PNPM_12_21_PROOF["sha256"]
+            or advisory["id"] != MAIN_NATIVE_PNPM_CURVE25519_ADVISORY
+            or advisory["affected_architectures"] != ["x86_64"] or advisory["v4_1_3_requires_nightly"] is not True
+            or advisory["backend"] != "AVX-512 IFMA" or parse_time(advisory["modified"]) is None
+            or build["compiler_channel"] != "stable" or build["compiler_toolchain"] != "1.100.0"
+            or build["manually_enables_nightly_cfg"] is not False
+            or crate["compiler_emission"] != "rustc_version::Channel::Nightly" or crate["backend_guard"] != "#[cfg(nightly)]"
+            or builds != {arch: {**executables[arch], "target": target} for arch, target in targets.items()}
+            or set(graphs) != set(targets.values())):
+        raise ValueError("native pnpm curve25519-dalek proof differs from the reviewed release build")
+    lock = tomllib.loads(_tool_proof_bytes(root, source["cargo_lock"]["path"], source["cargo_lock"]).decode())
+    locked = {row["version"]: row["checksum"] for row in lock["package"] if row["name"] == "curve25519-dalek"}
+    if (set(locked) != {"4.1.3", "5.0.0"} or locked != proof["locked_crates"]
+            or locked["4.1.3"] != crate["registry_archive_sha256"]
+            or any(("curve25519-dalek", "4.1.3") not in graph or ("curve25519-dalek", "5.0.0") in graph
+                   for graph in graphs.values())):
+        raise ValueError("native pnpm curve25519-dalek release graph differs from the reviewed Cargo lock")
+    expected = {
+        "crates.io/curve25519-dalek@4.1.3": "native-pnpm-curve25519-dalek-backend-unavailable",
+        "crates.io/curve25519-dalek@5.0.0": "native-release-graph-absent",
+    }
+    records = {row["subject_id"]: row["rule_id"] for row in proof["records"]}
+    if len(proof["records"]) != len(expected) or records != expected:
+        raise ValueError("native pnpm curve25519-dalek disposition scope changed")
+    if verified_native_pnpm(executables) is None:
+        raise ValueError("reviewed native pnpm executable unavailable for curve25519-dalek disposition")
+    return {(subject, advisory["id"]): {"rule_id": rule, "modified": advisory["modified"]}
+            for subject, rule in records.items()}
+
+
 def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> dict:
     """Check exact released target graphs and informational notices against live hits."""
     proof_ref = MAIN_NATIVE_PNPM_12_21_PROOF
@@ -1447,6 +1497,13 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
         raise ValueError("main native pnpm release graph disposition roster changed")
 
     result = {"unresolved": [], "not_applicable": [], "classified": [], "errors": []}
+    curve25519_records = {}
+    if any(vuln["id"] == MAIN_NATIVE_PNPM_CURVE25519_ADVISORY
+           for row in observation["rows"] for vuln in row["vulns"]):
+        try:
+            curve25519_records = main_native_pnpm_curve25519_dispositions(root, source, graphs, file_store["executables"])
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            result["pnpm_curve25519_dalek_error"] = str(error)
     npm_records, npm_binding = {}, None
     if any(row["id"] in {"npm/glob@13.0.6", "npm/minimatch@10.2.5"} and row["vulns"] for row in observation["rows"]):
         try:
@@ -1459,7 +1516,10 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
             subject = {"subject_id": row["id"], "advisory_id": vuln["id"]}
             key = row["id"], vuln["id"]
             npm_record = npm_records.get(key)
-            record = records.get(key) or npm_record
+            curve25519_record = curve25519_records.get(key)
+            record = records.get(key) or npm_record or curve25519_record
+            record_proof = (MAIN_PRIVATE_NPM_GLOB_PROOF if npm_record else
+                            MAIN_NATIVE_PNPM_CURVE25519_PROOF if curve25519_record else proof_ref)
             valid = record is not None and parse_time(record["modified"]) == parse_time(vuln.get("modified"))
             if valid and record["rule_id"] == "native-pnpm-file-store":
                 result["pnpm_file_store"] = observe_native_pnpm_file_store(root, file_store)
@@ -1469,7 +1529,7 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
                 valid = result["pnpm_registry"] is not None
             result["classified"].append({**subject, "classification": "not-applicable" if valid else "unresolved",
                 "rule_id": record["rule_id"] if valid else None,
-                "source_proof_sha256": (MAIN_PRIVATE_NPM_GLOB_PROOF if npm_record else proof_ref)["sha256"] if valid else None,
+                "source_proof_sha256": record_proof["sha256"] if valid else None,
                 "private_profile_evidence": npm_binding if valid and npm_record else None})
             if valid:
                 result["not_applicable"].append(subject)
