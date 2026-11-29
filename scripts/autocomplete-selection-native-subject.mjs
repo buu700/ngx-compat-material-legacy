@@ -126,7 +126,13 @@ export function autocompleteSelectionNativeSubject({root,read=p=>readEvidenceMem
   let newHarness=oldHarness.toString();assert.equal(harness.literal_edits.length,1);
   for(const edit of harness.literal_edits){assert.equal(newHarness.split(edit.before).length,2);newHarness=newHarness.replace(edit.before,edit.after);}
   assert.equal(hash(newHarness),harness.after.sha256);assert.equal(Buffer.byteLength(newHarness),harness.after.bytes);
-  member({path:harness.path,...harness.after});
+  if(line==='main'){
+    const harnessCommit='e803962b717e941e00a7cbd881afe29b7ff27ecc';
+    const activeHarness={path:harness.path,sha256:'f35b41e49cddd5b5304aa2054fa9f1f278f60839ed2245a40ac2f847d3283b7e',bytes:20782};
+    const committed=execFileSync('git',['--no-replace-objects','show',harnessCommit+':'+harness.path],
+      {cwd:root,env,maxBuffer:1024*1024});
+    assert.ok(committed.equals(member(activeHarness)));
+  }else member({path:harness.path,...harness.after});
   assert.deepEqual(controls.subjects.map(row=>row.sha),SELECTION_NATIVE_SHAS);
   for(const [i,row]of controls.subjects.entries()){
     assert.equal(row.complete_synthetic_admission_passed,true);assert.equal(row.rejected.length,[20,26,26][i]);
