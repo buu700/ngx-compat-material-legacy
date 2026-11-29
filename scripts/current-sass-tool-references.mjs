@@ -656,6 +656,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'e955340321c8172c330f1a3580e86a42fb75af1f4c720255ca47d7731f240b84',bytes:40123};
   const maintainedEvidenceFollowupRef={path:'compatibility/rc/main-current-maintained-evidence-source-v2.json',
    sha256:'bdf534c7d3337325ecdc7e9aef8d9a212a2a34ef345778967be92686260710ac',bytes:5764};
+  const maintainedInventoryRef={path:'compatibility/rc/main-current-maintained-evidence-source-v3.json',
+   sha256:'9af68ed35c308ec53c239a797ea2b867a179b222f86b1b1b8358a8f19439a320',bytes:1235};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1795,6 +1797,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'tests/autocomplete_zone_use_subject.mjs',
     ],
    ]],
+   [maintainedInventoryRef,'main current maintained Autocomplete inventory source owner',[['scripts/current-inventory-source-subject.mjs']]],
   ];
   const additions=new Set([
    'tests/autocomplete_selection_state_fixture_imports.mjs',
@@ -2171,7 +2174,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
     sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef,liveAuditOwnerRef,currentSortInventoryRef,
-    currentInheritedFixtureInventoryRef,currentSassCoordinatorFixturesRef,retainedAuditOwnersRef].includes(ref)){
+    currentInheritedFixtureInventoryRef,currentSassCoordinatorFixturesRef,retainedAuditOwnersRef,maintainedInventoryRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};

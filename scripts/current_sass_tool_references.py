@@ -728,6 +728,8 @@ class CurrentSassToolReferences:
                 sha256='e955340321c8172c330f1a3580e86a42fb75af1f4c720255ca47d7731f240b84', bytes=40123)
             maintained_evidence_followup_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v2.json',
                 sha256='bdf534c7d3337325ecdc7e9aef8d9a212a2a34ef345778967be92686260710ac', bytes=5764)
+            maintained_inventory_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v3.json',
+                sha256='9af68ed35c308ec53c239a797ea2b867a179b222f86b1b1b8358a8f19439a320', bytes=1235)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1879,6 +1881,7 @@ class CurrentSassToolReferences:
                    'tests/autocomplete_zone_use_subject.mjs',
                   ],
                 ]),
+                (maintained_inventory_ref,'main current maintained Autocomplete inventory source owner',[['scripts/current-inventory-source-subject.mjs']]),
             )
             additions = {
                 'tests/autocomplete_selection_state_fixture_imports.mjs',
