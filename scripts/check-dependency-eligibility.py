@@ -1217,8 +1217,8 @@ MAIN_NATIVE_PNPM_12_21_PROOF = {
 }
 MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
     "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v1.json",
-    "sha256": "c9a88d5c17ae95a86739b4093b6e0cc144028670989c2bbb382512a7b258227f",
-    "bytes": 4898,
+    "sha256": "51e36640a572910eafbad9f4a236fe7b39ad9f5388f66fb2a056e3f166f240ed",
+    "bytes": 5184,
 }
 MAIN_NATIVE_PNPM_CURVE25519_ADVISORY = "RUSTSEC-2026-0620"
 MAIN_PRIVATE_NPM_GLOB_PROOF = {
@@ -1380,6 +1380,7 @@ def main_native_pnpm_curve25519_dispositions(root: Path, source: dict, graphs: d
             or advisory["id"] != MAIN_NATIVE_PNPM_CURVE25519_ADVISORY
             or advisory["affected_architectures"] != ["x86_64"] or advisory["v4_1_3_requires_nightly"] is not True
             or advisory["backend"] != "AVX-512 IFMA" or parse_time(advisory["modified"]) is None
+            or parse_time(advisory["osv_lookup_detail"]["modified"]) != parse_time(advisory["modified"])
             or build["compiler_channel"] != "stable" or build["compiler_toolchain"] != "1.100.0"
             or build["manually_enables_nightly_cfg"] is not False
             or crate["compiler_emission"] != "rustc_version::Channel::Nightly" or crate["backend_guard"] != "#[cfg(nightly)]"
