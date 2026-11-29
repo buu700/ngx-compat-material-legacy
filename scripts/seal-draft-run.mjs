@@ -10,7 +10,7 @@
  */
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {existsSync, lstatSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync} from 'node:fs';
+import {closeSync, existsSync, lstatSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync} from 'node:fs';
 import {dirname, isAbsolute, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -56,7 +56,7 @@ function insideDir(dir, target) {
   return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
 }
 
-function evidencePath(base, value) {
+function evidencePath(base, value, requireSingleLink = false) {
   if (typeof value !== 'string' || value.includes('\\') || isAbsolute(value) ||
       value.split('/').some(part => !part || part === '.' || part === '..')) {
     fail(1, 'Invalid validated evidence path');
@@ -68,7 +68,8 @@ function evidencePath(base, value) {
       fail(1, `Missing or symlinked validated evidence: ${value}`);
     }
   }
-  if (!insideDir(resolve(base), target) || !statSync(target).isFile()) {
+  const file = lstatSync(target);
+  if (!insideDir(resolve(base), target) || !file.isFile() || (requireSingleLink && file.nlink !== 1)) {
     fail(1, `Invalid validated evidence file: ${value}`);
   }
   return target;
@@ -115,7 +116,7 @@ function rehashEvidence(snapshot, requiredKeys, runDir) {
     const key = evidenceKey(item.root, item.path);
     if (seen.has(key) || !requiredKeys.has(key)) fail(1, 'Duplicate or unexpected validated evidence identity');
     seen.add(key);
-    const target = evidencePath(item.root === 'run' ? runDir : root, item.path);
+    const target = evidencePath(item.root === 'run' ? runDir : root, item.path, item.root === 'run');
     const bytes = readFileSync(target);
     if (bytes.length !== item.bytes || sha256Text(bytes) !== item.sha256) {
       fail(1, `Validated evidence changed after evaluation: ${key}`);
@@ -125,7 +126,8 @@ function rehashEvidence(snapshot, requiredKeys, runDir) {
 }
 
 const {runPath, expectedMatrixSha} = parseArgs(process.argv.slice(2));
-if (!existsSync(runPath)) fail(2, `Missing run manifest: ${runPath}`);
+const manifestFile = lstatSync(runPath, {throwIfNoEntry: false});
+if (!manifestFile?.isFile() || manifestFile.nlink !== 1) fail(2, `Missing or unsafe run manifest: ${runPath}`);
 const draftBytes = readFileSync(runPath);
 const draft = JSON.parse(draftBytes.toString('utf8'));
 const draftDigest = sha256Text(draftBytes);
@@ -194,15 +196,9 @@ for (const item of draft.artifacts || []) {
   if (!item || typeof item.id !== 'string' || artifactIds.has(item.id)) fail(2, 'Missing or duplicate artifact id');
   artifactIds.add(item.id);
   requiredEvidence.add(evidenceKey('run', item.path));
-  if (typeof item.path !== 'string' || isAbsolute(item.path) || item.path.split(/[\\/]/).includes('..')) {
-    fail(2, 'Artifact path must stay inside the run directory');
-  }
-  const artifactPath = resolve(runDir, item.path);
-  if (!insideDir(runDir, artifactPath) || !existsSync(artifactPath) ||
-      !insideDir(realpathSync(runDir), realpathSync(artifactPath)) || !statSync(artifactPath).isFile()) {
-    fail(2, 'Missing artifact or artifact path escapes the run directory');
-  }
-  if (statSync(artifactPath).size !== item.bytes || sha256Text(readFileSync(artifactPath)) !== item.sha256) {
+  const artifactPath = evidencePath(runDir, item.path, true);
+  const artifactBytes = readFileSync(artifactPath);
+  if (artifactBytes.length !== item.bytes || sha256Text(artifactBytes) !== item.sha256) {
     fail(1, `Artifact ${item.id} changed after verification`);
   }
 }
@@ -218,11 +214,7 @@ for (const check of required) {
   seen.add(check.check_id);
   const reportRel = join('reports', `${check.check_id}.json`);
   requiredEvidence.add(evidenceKey('run', reportRel));
-  const reportPath = resolve(runDir, reportRel);
-  if (!insideDir(runDir, reportPath)) fail(2, 'Report path leaves the run directory');
-  if (!existsSync(reportPath)) {
-    fail(1, `Required report is missing: ${reportRel}`);
-  }
+  const reportPath = evidencePath(runDir, reportRel, true);
   const reportBytes = readFileSync(reportPath);
   if (fullAcceptance && fullEvaluation.validated_reports[check.check_id] !== sha256Text(reportBytes)) {
     fail(1, `Report ${check.check_id} changed after completeness evaluation`);
@@ -307,11 +299,13 @@ const sealed = {
 };
 const body = JSON.stringify(sealed, null, 2) + '\n';
 const temporary = `${runPath}.sealing`;
-if (existsSync(`${runPath}.sha256`)) fail(2, 'Manifest already has a digest sidecar');
+const sidecar = `${runPath}.sha256`;
+if (lstatSync(sidecar, {throwIfNoEntry: false})) fail(2, 'Manifest already has a digest sidecar');
 writeFileSync(temporary, body, {flag: 'wx'});
 process.on('exit', () => { if (existsSync(temporary)) unlinkSync(temporary); });
 // Rehash EVERY evaluator input/output immediately before publishing the sealed
 // manifest. Only an exclusively owned, trusted run may be finalized.
+let sidecarCreated = false;
 try {
   if (fullAcceptance) {
     rehashEvidence(fullEvaluation.validated_files, requiredEvidence, runDir);
@@ -331,10 +325,17 @@ try {
     }
   }
   if (sha256Text(readFileSync(runPath)) !== draftDigest) fail(1, 'Manifest changed during sealing');
+  const sidecarFd = openSync(sidecar, 'wx');
+  sidecarCreated = true;
+  try {
+    writeFileSync(sidecarFd, `${sha256Text(body)}  run.json\n`);
+  } finally {
+    closeSync(sidecarFd);
+  }
   renameSync(temporary, runPath);
 } catch (error) {
+  if (sidecarCreated) unlinkSync(sidecar);
   if (existsSync(temporary)) unlinkSync(temporary);
   throw error;
 }
-writeFileSync(`${runPath}.sha256`, `${sha256Text(body)}  run.json\n`);
 console.log(`Sealed ${draft.run_id} with ${indexed.length} report(s)`);

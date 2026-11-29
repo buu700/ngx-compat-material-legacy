@@ -683,7 +683,7 @@ class AcceptanceTests(unittest.TestCase):
         path.unlink()
         os.link(self.f.run_dir / 'library.tgz', path)
         self.replace_assertion_output(relative)
-        self.reject("input/report bytes cannot serve")
+        self.reject("hard-linked run evidence file")
 
     def test_copied_artifact_or_report_is_not_assertion_evidence(self):
         relative = self.f.reports['packed-consumer']['outputs'][0]['path']

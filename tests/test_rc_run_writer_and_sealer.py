@@ -210,6 +210,19 @@ class WriterSealerTests(WriterFixture):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('migrate-cli changed', result.stderr)
 
+    def test_dangling_digest_sidecar_blocks_seal_without_writing_its_target(self):
+        run = self.write_run()
+        self.successful_slice_report(run)
+        before = self.run_path.read_bytes()
+        external = Path(self.temp.name) / 'digest-outside-run'
+        sidecar = self.run_path.with_suffix('.json.sha256')
+        sidecar.symlink_to(external)
+        result = self.invoke('seal-draft-run.mjs', '--run', str(self.run_path))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Manifest already has a digest sidecar', result.stderr)
+        self.assertEqual(self.run_path.read_bytes(), before)
+        self.assertFalse(external.exists())
+
 
 @unittest.skipUnless(shutil.which('node') and shutil.which('git'), 'Node and Git are needed')
 class FullSealerTests(unittest.TestCase):
@@ -361,6 +374,12 @@ class FullSealerTests(unittest.TestCase):
         other = path.with_name('same-bytes.txt')
         result = self.seal_with_post_evaluation_change(f'p=Path({str(path)!r}); other=Path({str(other)!r}); p.rename(other); p.symlink_to(other)')
         self.assertIn('symlinked validated evidence', result.stderr)
+
+    def test_same_bytes_hardlink_after_evaluator_blocks_seal(self):
+        path = self.f.run_dir / self.f.reports['packed-consumer']['outputs'][0]['path']
+        other = self.root / 'same-bytes.txt'
+        result = self.seal_with_post_evaluation_change(f'Path({str(other)!r}).hardlink_to(Path({str(path)!r}))')
+        self.assertIn('Invalid validated evidence file', result.stderr)
 
     def test_omitted_assertion_snapshot_blocks_seal(self):
         result = self.seal_with_post_evaluation_change("data['validated_files'] = [r for r in data['validated_files'] if not r['path'].startswith('evidence/packed-consumer/')]")

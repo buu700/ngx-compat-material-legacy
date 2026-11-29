@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -158,6 +159,65 @@ class ClosureTests(unittest.TestCase):
         with self.assertRaises(ClosureError) as caught:
             check_closure(self.root, source)
         self.assertIn('matrix hash', str(caught.exception))
+
+    def test_index_requires_each_file_identity(self):
+        index = write_closure(self.root)
+        path = self.root / 'closure-index.json'
+        entry = next(row for row in index['files'] if row['path'] == 'inputs/migrate-cli.tgz')
+        for field in ('sha256', 'bytes'):
+            with self.subTest(field=field):
+                original = entry.pop(field)
+                path.write_text(json.dumps(index))
+                with self.assertRaisesRegex(ClosureError, 'invalid file record'):
+                    check_closure(self.root)
+                entry[field] = original
+
+    def test_index_identity_must_match_the_manifests(self):
+        index = write_closure(self.root)
+        path = self.root / 'closure-index.json'
+        for field, value, message in (
+                ('matrix', {}, 'matrix disagrees'), ('run_id', 'other-run', 'run identity disagrees')):
+            with self.subTest(field=field):
+                path.write_text(json.dumps({**index, field: value}))
+                with self.assertRaisesRegex(ClosureError, message):
+                    check_closure(self.root)
+
+    def test_linked_archive_members_are_refused_even_with_identical_bytes(self):
+        write_closure(self.root)
+        member = self.root / 'inputs/migrate-cli.tgz'
+        external = Path(self.temp.name) / 'unrelated.tgz'
+        member.rename(external)
+        member.hardlink_to(external)
+        for action in (write_closure, check_closure):
+            with self.subTest(action=action.__name__):
+                with self.assertRaisesRegex(ClosureError, 'hard-linked file inputs/migrate-cli.tgz'):
+                    action(self.root)
+
+    def test_linked_existing_index_does_not_overwrite_another_file(self):
+        external = Path(self.temp.name) / 'existing-index.json'
+        external.write_text('unrelated file\n')
+        (self.root / 'closure-index.json').hardlink_to(external)
+        with self.assertRaisesRegex(ClosureError, 'hard-linked file closure-index.json'):
+            write_closure(self.root)
+        self.assertEqual(external.read_text(), 'unrelated file\n')
+
+    def test_non_regular_extra_file_is_refused(self):
+        write_closure(self.root)
+        os.mkfifo(self.root / 'pending.log')
+        for action in (write_closure, check_closure):
+            with self.subTest(action=action.__name__):
+                with self.assertRaisesRegex(ClosureError, 'non-regular or hard-linked file pending.log'):
+                    action(self.root)
+
+    def test_moved_archive_rejects_a_linked_evidence_directory(self):
+        write_closure(self.root)
+        external = Path(self.temp.name) / 'external-inputs'
+        (self.root / 'inputs').rename(external)
+        (self.root / 'inputs').symlink_to(external, target_is_directory=True)
+        for action in (write_closure, check_closure):
+            with self.subTest(action=action.__name__):
+                with self.assertRaisesRegex(ClosureError, 'symlink inputs/migrate-cli.tgz'):
+                    action(self.root)
 
 
 if __name__ == '__main__':

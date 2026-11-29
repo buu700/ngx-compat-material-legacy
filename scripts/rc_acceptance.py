@@ -118,7 +118,7 @@ class EvidenceSnapshot:
         self.roles: dict[tuple[str, str], str] = {}
 
     def capture(self, scope: str, relative: str, role: str, expected=None) -> tuple[Path, bytes]:
-        path = contained_file(self.roots[scope], relative)
+        path = contained_file(self.roots[scope], relative, single_link=scope == 'run')
         data = path.read_bytes()
         record = {"root": scope, "path": relative, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
         if expected is not None:
@@ -143,7 +143,8 @@ class EvidenceSnapshot:
 
     def revalidate(self) -> None:
         for (scope, relative), record in self.files.items():
-            checked_file(self.roots[scope], record, f"evidence changed during evaluation: {relative}")
+            checked_file(self.roots[scope], record, f"evidence changed during evaluation: {relative}",
+                         single_link=scope == 'run')
 
     def inventory(self) -> list[dict[str, Any]]:
         return [self.files[key] for key in sorted(self.files)]
@@ -934,7 +935,7 @@ def strings(value: Any, label: str, *, nonempty: bool = True) -> list[str]:
     return value
 
 
-def contained_file(root: Path, value: Any) -> Path:
+def contained_file(root: Path, value: Any, *, single_link: bool = False) -> Path:
     require(isinstance(value, str) and bool(value) and "\\" not in value, "invalid relative evidence path")
     rel = PurePosixPath(value)
     require(not rel.is_absolute() and all(p not in ("..", ".", "") for p in value.split("/")), f"unsafe evidence path: {value}")
@@ -944,13 +945,15 @@ def contained_file(root: Path, value: Any) -> Path:
         cursor = cursor / component
         require(not cursor.is_symlink(), f"symlink in evidence path: {value}")
     require(cursor.is_file(), f"missing evidence file: {value}")
+    if single_link:
+        require(cursor.stat().st_nlink == 1, f"hard-linked run evidence file: {value}")
     require(cursor.resolve().is_relative_to(base), f"evidence path leaves its root: {value}")
     return cursor
 
 
-def checked_file(root: Path, record: Any, label: str) -> Path:
+def checked_file(root: Path, record: Any, label: str, *, single_link: bool = False) -> Path:
     require(isinstance(record, dict), f"{label}: missing file identity")
-    path = contained_file(root, record.get("path"))
+    path = contained_file(root, record.get("path"), single_link=single_link)
     require(isinstance(record.get("sha256"), str) and bool(_HEX64.fullmatch(record["sha256"])), f"{label}: invalid SHA-256")
     require(type(record.get("bytes")) is int and record["bytes"] > 0, f"{label}: invalid byte length")
     require(path.stat().st_size == record["bytes"] and sha256_file(path) == record["sha256"], f"{label}: bytes/hash mismatch")
