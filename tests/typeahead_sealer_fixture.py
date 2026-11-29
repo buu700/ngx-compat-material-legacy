@@ -19,7 +19,8 @@ def prepare(f):
     root=f.root
     f.run['created_at']='synthetic'
     for name in ('projects/ngx-material-legacy','testing/legacy-runner','compatibility/rc/typeahead-fixture','compatibility/rc/typeahead-runner'):
-        shutil.copytree(ROOT/name,root/name,dirs_exist_ok=True,symlinks=True)
+        shutil.copytree(ROOT/name,root/name,dirs_exist_ok=True,symlinks=True,
+                        ignore=shutil.ignore_patterns('node_modules', 'out'))
     for name in CHECKERS:
         shutil.copy2(ROOT/'scripts'/name,root/'scripts'/name)
     exports=root/'compatibility/rc/matrices/library-exports.json'

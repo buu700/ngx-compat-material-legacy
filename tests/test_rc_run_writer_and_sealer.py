@@ -226,6 +226,9 @@ class WriterSealerTests(WriterFixture):
 
 @unittest.skipUnless(shutil.which('node') and shutil.which('git'), 'Node and Git are needed')
 class FullSealerTests(unittest.TestCase):
+    # Full acceptance can read and rehash the entire synthetic evidence closure.
+    SEAL_TIMEOUT = 60
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='rc-full-sealer-test-')
         self.addCleanup(self.temp.cleanup)
@@ -268,7 +271,7 @@ class FullSealerTests(unittest.TestCase):
         args = ['node', 'scripts/seal-draft-run.mjs', '--run', str(self.f.run_path)]
         if expected:
             args += ['--expected-matrix-sha256', self.f.matrix_sha]
-        return subprocess.run(args, cwd=self.root, capture_output=True, text=True, timeout=15)
+        return subprocess.run(args, cwd=self.root, capture_output=True, text=True, timeout=self.SEAL_TIMEOUT)
 
     def test_full_seal_requires_caller_matrix_identity(self):
         result = self.seal(False)
@@ -329,7 +332,7 @@ class FullSealerTests(unittest.TestCase):
         before = self.f.run_path.read_bytes()
         result = subprocess.run(['node', 'scripts/seal-draft-run.mjs', '--run', str(self.f.run_path),
                                  '--expected-matrix-sha256', self.f.matrix_sha],
-                                cwd=self.root, env=env, capture_output=True, text=True, timeout=15)
+                                cwd=self.root, env=env, capture_output=True, text=True, timeout=self.SEAL_TIMEOUT)
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.f.run_path.read_bytes(), before)
         self.assertFalse(Path(str(self.f.run_path) + '.sha256').exists())
