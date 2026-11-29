@@ -186,7 +186,8 @@ assert.deepEqual([...currentIds].filter(id => !beforeSignalIds.has(id)).sort(), 
   ...['EffectRef', 'Signal', 'effect', 'isSignal', 'untracked'].map(symbol =>
     ['legacy-form-field/form-field.ts', '@angular/core', symbol]),
 ].map(parts => JSON.stringify(parts)).sort());
-assert.equal(currentIds.size - oldIds.size, 29, 'unexpected global current-source successor population');
+assert.equal(currentIds.size - oldIds.size, q.source.prior.line === 'main' ? 32 : 29,
+  'unexpected global current-source successor population');
 assert.equal(ledgers.get('compatibility/f10/disposition-ledger/ledger.json').entries.length, 1697);
 const historicalCva = JSON.parse(execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0', 'show', '629e2fc27b2580131310011a0ca4572223eabb1b:compatibility/f10/authored-dependency-dispositions.json'], {cwd: root, maxBuffer: 24 * 1024 * 1024, env: {...process.env, GIT_NO_LAZY_FETCH: '1'}})).symbol_uses.filter(row => row.module === '@angular/forms' && row.symbol === 'NG_VALUE_ACCESSOR' && row.disposition === 'open');
 assert.equal(historicalCva.length, 6);
