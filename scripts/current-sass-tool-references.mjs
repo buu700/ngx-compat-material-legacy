@@ -640,6 +640,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'1dec1b783a579b3d0b47b78bff4460107eb5b3c905dfdd9120776b31949e816f',bytes:1026};
   const currentAuditSealInputsRef={path:'compatibility/rc/main-current-audit-seal-inputs-source-v1.json',
    sha256:'6f8cc80ae4d4c4935acea3430627cd847d679f0ce782591a1b57c7aeabcebee3',bytes:3624};
+  const currentRuntimeProofBindingsRef={path:'compatibility/rc/main-current-runtime-proof-bindings-source-v1.json',
+   sha256:'1c62cfcb979a4534b2990289b537a384c6d1b7ae97de86a0ab3c487649541c47',bytes:1087};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1638,6 +1640,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentAuditSealInputsRef,'main upstream audit input seal',
     [['scripts/rc_acceptance.py','scripts/seal-draft-run.mjs','tests/test_rc_run_writer_and_sealer.py'],
      ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v32.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
+   [currentRuntimeProofBindingsRef,'main runtime proof source bindings',[['compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'scripts/source-reader-preflight.mjs',

@@ -712,6 +712,8 @@ class CurrentSassToolReferences:
                 sha256='1dec1b783a579b3d0b47b78bff4460107eb5b3c905dfdd9120776b31949e816f', bytes=1026)
             current_audit_seal_inputs_ref = dict(path='compatibility/rc/main-current-audit-seal-inputs-source-v1.json',
                 sha256='6f8cc80ae4d4c4935acea3430627cd847d679f0ce782591a1b57c7aeabcebee3', bytes=3624)
+            current_runtime_proof_bindings_ref = dict(path='compatibility/rc/main-current-runtime-proof-bindings-source-v1.json',
+                sha256='1c62cfcb979a4534b2990289b537a384c6d1b7ae97de86a0ab3c487649541c47', bytes=1087)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1720,6 +1722,8 @@ class CurrentSassToolReferences:
                 (current_audit_seal_inputs_ref,'main upstream audit input seal',
                  [['scripts/rc_acceptance.py','scripts/seal-draft-run.mjs','tests/test_rc_run_writer_and_sealer.py'],
                   ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v32.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
+                (current_runtime_proof_bindings_ref,'main runtime proof source bindings',
+                 [['compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'scripts/source-reader-preflight.mjs',
