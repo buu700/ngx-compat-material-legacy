@@ -12,11 +12,10 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdtempSync,mkdirSync,symlinkSync,rmSync,lstatSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {availableParallelism,tmpdir} from 'node:os';
+import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
-import {isMainThread,parentPort,Worker,workerData} from 'node:worker_threads';
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..'),SELF='tests/checker_reference_source_probe.mjs';
 const PACKET='compatibility/rc/c04-checker-reference-source-inputs.json',LEDGER='compatibility/f10/disposition-ledger/ledger.json';
 const CHECKER='scripts/check-upstream-audit-disposition.mjs';
@@ -47,7 +46,16 @@ export async function inspectCheckerSourceMetadata({read=disk}={}){
  const current=line==='main'?tools.historicalCheckerBytes(packet.current_checker):physicalCurrent;
  const cohortRaw=original(packet.source_parent,LEDGER);assert.equal(hash(cohortRaw),packet.protected_ledger.sha256);assert.equal(cohortRaw.length,packet.protected_ledger.bytes);
  const cohort=JSON.parse(cohortRaw),ledgerRaw=member(LEDGER),ledger=JSON.parse(ledgerRaw);
- const assertCurrent=()=>{tools.assertCurrent();for(const ref of bound.values()){const raw=read(ref.path);assert.equal(hash(raw),ref.sha256,'late checker source input '+ref.path);assert.equal(raw.length,ref.bytes);assert.equal(hash(disk(ref.path)),ref.sha256,'late physical source '+ref.path);}};
+ const assertCurrent=()=>{
+  readerPreflight.assertPhysical(ROOT,read);
+  tools.assertCurrent();
+  for(const ref of bound.values()){
+   const raw=read(ref.path);
+   assert.equal(hash(raw),ref.sha256,'late checker source input '+ref.path);
+   assert.equal(raw.length,ref.bytes);
+   assert.equal(hash(disk(ref.path)),ref.sha256,'late physical source '+ref.path);
+  }
+ };
  // Imported current code must be the physical source just authenticated above.
  for(const ref of bound.values())assert.equal(hash(disk(ref.path)),ref.sha256,'physical source differs '+ref.path);
  const old=original(packet.old_checker.commit,CHECKER);assert.equal(hash(old),packet.old_checker.sha256);assert.equal(old.length,packet.old_checker.bytes);
@@ -133,82 +141,7 @@ export async function inspectCheckerSource({read=disk}={}){
  source.assertCurrent();return source;
 }
 
-const CHECKER_WORKER_ROLE = 'checker-source-fault-partition';
-const workerLimit = Math.min(12, availableParallelism());
-
-function partitionIndices(length, index, count) {
- const indices = [];
- for (let i = index; i < length; i += count) indices.push(i);
- return indices;
-}
-
-async function runFaultPartition({metadata, index, count}) {
- assert.equal(typeof metadata, 'boolean');
- assert.ok(Number.isInteger(count) && count >= 1 && count <= workerLimit);
- assert.ok(Number.isInteger(index) && index >= 0 && index < count);
- const inspect = metadata ? inspectCheckerSourceMetadata : inspectCheckerSource;
- let fault = null;
- const read = path => {
-  const source = disk(path);
-  return path === fault ? Buffer.concat([source, Buffer.from(' ')]) : source;
- };
- const before = disk(LEDGER), subject = await inspect({read});
- const indices = partitionIndices(subject.bound.length, index, count);
- assert.ok(indices.length);
- for (const position of indices) {
-  fault = subject.bound[position].path;
-  try {
-   assert.throws(() => subject.assertCurrent(), undefined, 'late ' + fault);
-   await assert.rejects(inspect({read}), undefined, 'cold ' + fault);
-  } finally {
-   fault = null;
-  }
- }
- subject.assertCurrent();
- assert.ok(before.equals(disk(LEDGER)));
- return {indices, bound: subject.bound, report: subject.report};
-}
-
-async function checkFaultPartitions(subject, metadata) {
- const count = Math.min(workerLimit, subject.bound.length);
- const workers = [];
- try {
-  const reports = [];
-  for (let index = 0; index < count; index++) {
-   const worker = new Worker(new URL(import.meta.url), {
-    workerData: {role: CHECKER_WORKER_ROLE, metadata, index, count},
-   });
-   workers.push(worker);
-   reports.push(new Promise((resolve, reject) => {
-    let report;
-    worker.once('message', value => { report = value; });
-    worker.once('error', reject);
-    worker.once('exit', code => {
-     if (code === 0 && report) resolve(report);
-     else reject(new Error('checker source fault worker exit ' + code));
-    });
-   }));
-  }
-  const completed = new Set();
-  for (const [index, report] of (await Promise.all(reports)).entries()) {
-   assert.deepEqual(report.bound, subject.bound);
-   assert.deepEqual(report.report, subject.report);
-   assert.deepEqual(report.indices, partitionIndices(subject.bound.length, index, count));
-   for (const position of report.indices) {
-    assert.ok(!completed.has(position));
-    completed.add(position);
-   }
-  }
-  assert.equal(completed.size, subject.bound.length);
-  return subject.bound.map(ref => ref.path);
- } finally {
-  await Promise.all(workers.map(worker => worker.terminate()));
- }
-}
-
-if (!isMainThread && workerData?.role === CHECKER_WORKER_ROLE) {
- parentPort.postMessage(await runFaultPartition(workerData));
-} else if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);let metadata=false,sourceOnly=false;
  if(args[0]==='--metadata'){metadata=true;args.shift();}
  else if(args[0]==='--source-metadata'){metadata=true;sourceOnly=true;args.shift();}
@@ -216,8 +149,25 @@ if (!isMainThread && workerData?.role === CHECKER_WORKER_ROLE) {
  if(args[0]?.startsWith('-'))assert.fail('unknown option '+args[0]);
  const inspect=metadata?inspectCheckerSourceMetadata:inspectCheckerSource;
  const before=disk(LEDGER);
- const subject=await inspect();
- const faultPaths=sourceOnly?[]:await checkFaultPartitions(subject, metadata);
+ let fault;
+ const read=path=>{
+  const source=disk(path);
+  return path===fault?Buffer.concat([source,Buffer.from(' ')]):source;
+ };
+ const subject=await inspect({read}),faultPaths=[];
+ if(!sourceOnly){
+  for(const {path} of subject.bound){
+   fault=path;
+   try {
+    const expected={code:'ERR_ASSERTION',message:'nonphysical source reader input '+path};
+    assert.throws(()=>subject.assertCurrent(),expected,'late '+path);
+    await assert.rejects(inspect({read}),expected,'cold '+path);
+    faultPaths.push(path);
+   } finally {
+    fault=undefined;
+   }
+  }
+ }
  subject.assertCurrent();assert.ok(before.equals(disk(LEDGER)));
  const report={...subject.report,source_execution_mode:sourceOnly?'source-metadata':'complete-regression',full_source_fault_lifetimes_executed:!sourceOnly,bound_current_paths:subject.bound.length,
   ...(sourceOnly?{}:{cold_source_faults_rejected:faultPaths.length,late_source_faults_rejected:faultPaths.length,cold_source_fault_paths_rejected:faultPaths,late_source_fault_paths_rejected:faultPaths})};

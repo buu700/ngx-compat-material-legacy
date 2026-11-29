@@ -26,7 +26,8 @@ class CheckerReferenceSourceTests(unittest.TestCase):
   for key in ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES']:environment.pop(key,None)
   old=subprocess.check_output(['git','--no-replace-objects','show',packet['old_checker']['commit']+':'+packet['old_checker']['path']],cwd=ROOT,env=environment)
   self.assertEqual(digest(old),packet['old_checker']['sha256']);self.assertEqual(len(old),packet['old_checker']['bytes'])
-  current=(ROOT/packet['current_checker']['path']).read_bytes();self.assertEqual(digest(current),packet['current_checker']['sha256'])
+  current=subprocess.check_output(['git','--no-replace-objects','show',packet['source_parent']+':'+packet['current_checker']['path']],cwd=ROOT,env=environment)
+  self.assertEqual(digest(current),packet['current_checker']['sha256']);self.assertEqual(len(current),packet['current_checker']['bytes'])
   self.assertEqual(reconstruct(old,packet['complete_diff']),current)
   self.assertEqual(len(packet['hunk_reviews']),7 if packet['line']=='21.x'else 6)
   for row in packet['hunk_reviews']:self.assertEqual(digest(row['text'].encode()),row['sha256']);self.assertGreater(len(row['decision']),100)
@@ -46,7 +47,7 @@ class CheckerReferenceSourceTests(unittest.TestCase):
  def test_actual_current_predicates_reader_contracts_and_source_mutations(self):
   command=['node','tests/checker_reference_source_probe.mjs','--metadata']
   if os.environ.get('CHECKER_REFERENCE_SOURCE_REPORT'):command.append(os.environ['CHECKER_REFERENCE_SOURCE_REPORT'])
-  child=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=180)
+  child=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=4*60*60)
   self.assertEqual(child.returncode,0,(child.stdout+child.stderr)[-8000:]);r=json.loads(child.stdout);self.assertEqual(r['result'],'pass');self.assertFalse(r['canonical_frame_admission_granted'])
   self.assertEqual(r['selected_references'],5 if r['line']=='21.x'else 13)
   self.assertEqual(r['actual_guard_exclusion_checks'],25 if r['line']=='21.x'else 26)

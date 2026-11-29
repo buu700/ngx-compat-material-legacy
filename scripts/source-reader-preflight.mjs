@@ -45,14 +45,24 @@ export function createSourceReaderPreflight(readPhysical) {
     const state = {reentered: false};
     activeRoots.set(root, state);
     try {
-      for (const path of known.paths) {
+      const check = path => {
         const physical = readPhysical(root, path);
         const supplied = read(path);
         assert.equal(state.reentered, false, 'reentrant source reader preflight');
-        assert.ok(Buffer.isBuffer(supplied) && physical.equals(supplied),
-          'nonphysical source reader input ' + path);
+        if (!Buffer.isBuffer(supplied) || !physical.equals(supplied)) {
+          known.lastMismatch = path;
+          assert.fail('nonphysical source reader input ' + path);
+        }
         assert.ok(physical.equals(readPhysical(root, path)),
           'source reader input changed during callback ' + path);
+      };
+      // Recheck a recently rejected member first. Recovery still checks every
+      // member before any caller can use the source again.
+      const lastMismatch = known.lastMismatch;
+      if (lastMismatch !== undefined) check(lastMismatch);
+      known.lastMismatch = undefined;
+      for (const path of known.paths) {
+        if (path !== lastMismatch) check(path);
       }
     } finally {
       activeRoots.delete(root);
