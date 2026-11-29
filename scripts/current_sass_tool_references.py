@@ -738,6 +738,8 @@ class CurrentSassToolReferences:
                 sha256='b3dffb311371746b0da1fbc6862fb31bdf83fd7bff5c66a364046b48eb601119', bytes=1218)
             maintained_companion_audit_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v7.json',
                 sha256='cdd499eb05483eea345efa832ed52030f84caaf0f08a4a366afd74c8f3f2bdff', bytes=1535)
+            maintained_history_budget_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v8.json',
+                sha256='f97b29d47e73641aea929754e03ae161180f1733bdd33a46084d0337c9f6b78f', bytes=1542)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1894,6 +1896,7 @@ class CurrentSassToolReferences:
                 (maintained_current_tests_ref,'main maintained native audit, retained source and signature test controls',[['scripts/older-audit-history-inputs.mjs', 'tests/audit_test_context.py', 'tests/older_audit_history.py', 'tests/test_audit_test_context.py'], ['tests/test_a11y_platform_cdee_source.py'], ['tests/retained_source_checkout.py', 'tests/test_a11y_platform_cdee_source.py', 'tests/test_animation_token_uses.py', 'tests/test_authored_cdk_pure_main_review.py', 'tests/test_authored_removed_additional_use.py'], ['tests/test_authored_cdk_position_main_review.py', 'tests/test_authored_f9_physical_successor.py'], ['tests/material16_source_reference.py', 'tests/test_api_constructor_signature_coverage.py', 'tests/test_api_ripple_contract.py']]),
                 (maintained_f9_inventory_ref,'main maintained F9 fixture inventory owner',[['scripts/current-inventory-source-subject.mjs']]),
                 (maintained_companion_audit_ref,'main maintained companion audit controls',[['tests/test_current_audit_native.py', 'tests/test_older_audit_history.py']]),
+                (maintained_history_budget_ref,'main complete archived audit test execution budget',[['scripts/older-audit-history-inputs.mjs', 'tests/older_audit_history.py']]),
             )
             additions = {
                 'tests/material16_source_reference.py',
