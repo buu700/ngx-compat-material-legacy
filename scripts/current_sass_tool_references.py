@@ -710,6 +710,8 @@ class CurrentSassToolReferences:
                 sha256='22c00f82bb19487282378f971119c4cfb019b292939f9e345df56f670f2ab3b9', bytes=1094)
             current_acceptance_ledger_fixture_ref = dict(path='compatibility/rc/main-current-acceptance-ledger-fixture-source-v1.json',
                 sha256='1dec1b783a579b3d0b47b78bff4460107eb5b3c905dfdd9120776b31949e816f', bytes=1026)
+            current_audit_seal_inputs_ref = dict(path='compatibility/rc/main-current-audit-seal-inputs-source-v1.json',
+                sha256='6f8cc80ae4d4c4935acea3430627cd847d679f0ce782591a1b57c7aeabcebee3', bytes=3624)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1715,6 +1717,9 @@ class CurrentSassToolReferences:
                  [['scripts/browser-reference-source.mjs', 'scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs']]),
                 (current_chip_checker_binding_ref,'main current Chip lifecycle checker binding',[['compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_acceptance_ledger_fixture_ref,'main RC acceptance audit ledger fixture',[['tests/test_rc_acceptance.py']]),
+                (current_audit_seal_inputs_ref,'main upstream audit input seal',
+                 [['scripts/rc_acceptance.py','scripts/seal-draft-run.mjs','tests/test_rc_run_writer_and_sealer.py'],
+                  ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v32.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
             )
             additions = {
                 'scripts/source-reader-preflight.mjs',
@@ -1737,6 +1742,7 @@ class CurrentSassToolReferences:
                 'compatibility/rc/window-table-ssr-inherited-scope-main-v2.json',
                 'scripts/upstream-input-inherited-evidence.mjs',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v31.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v32.json',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v30.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json',
