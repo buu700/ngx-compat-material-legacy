@@ -1217,7 +1217,7 @@ The main dependency checker has a committed reviewed body for the current npm so
     "commit": "c639c13fcd007760034f94b3432b587769722d48"
   },
   "checker_body": {
-    "commit": "e4730e9b5e266b55cb67fbfa529cd8f2f0264453",
+    "commit": "bee9d4ebde17dde2dc1681668c7dd010a89fad52",
     "bytes": 170067,
     "sha256": "11568ca4e7671433e16b831f4eb01e12abc242ce2f19f74e838c17867a78e661"
   },
