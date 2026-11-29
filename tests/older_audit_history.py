@@ -11,16 +11,26 @@ from tests.chip_recent_history import canonical_recorded_case
 INPUT='compatibility/rc/older-audit-history-inputs.json'
 PINS={'main':'0a1262ad0a7f133f410445561e591b56eed9b7a8c4ea4704aca575a4d67da452',
       '21.x':'be785fb8c6fec9591a59e4fb6bee5f9a0032c560714dfa057e9adf70ff3a6647'}
+MAINTAINED_AUDIT_WRAPPER='tests/test_audit_test_context.py'
+MAINTAINED_AUDIT_WRAPPER_BASE='efb56e24085769332c5fc31eabfeac9b55c25741'
+MAINTAINED_AUDIT_WRAPPER_SHA256='25aa45bbea88a648bdc812fc606ff891b8afd92b3fe3bff20f1469fc8be258f3'
 _sha=lambda b:hashlib.sha256(b).hexdigest()
 def _inputs(root):
     raw=(root/INPUT).read_bytes();data=json.loads(raw);assert _sha(raw)==PINS[data['line']]
     stored=(root/data['prior']['path']).read_bytes();assert _sha(stored)==data['prior']['sha256']
     unpacked=gzip.decompress(stored);assert _sha(unpacked)==data['prior']['raw_sha256']
     return data,json.loads(unpacked),_sha(raw),_sha(stored)
+def _assert_wrapper(root,data,entry):
+    path=entry['program'];current=_sha((root/path).read_bytes())
+    if data['line']=='main' and path==MAINTAINED_AUDIT_WRAPPER and current==MAINTAINED_AUDIT_WRAPPER_SHA256:
+        before=subprocess.check_output(['git','--no-replace-objects','show',MAINTAINED_AUDIT_WRAPPER_BASE+':'+path],cwd=root)
+        assert _sha(before)==entry['wrapper_sha256'],'unknown prior older-model wrapper'
+    else:
+        assert current==entry['wrapper_sha256'],'unknown older-model wrapper'
 def mixed_context_before_history(root):
     data,prior,_,_=_inputs(root);path='tests/test_audit_test_context.py'
     entry=next(e for e in data['entries'] if e['program']==path)
-    assert _sha((root/path).read_bytes())==entry['wrapper_sha256'],'unknown mixed audit wrapper'
+    _assert_wrapper(root,data,entry)
     previous=next(m for m in prior['preimages'] if m['path']==path)
     assert _sha(previous['text'].encode())==previous['sha256']
     return previous['text']
@@ -59,7 +69,7 @@ def _execute(root,inputs_hash,prior_hash,head,report_dir):
     return child.stdout.strip().splitlines()[-1]
 def assert_recorded_older_case(test,root,module,case_id):
     data,_,fingerprint,prior_hash=_inputs(root);entries=[e for e in data['entries'] if e['module']==module]
-    test.assertEqual(len(entries),1);entry=entries[0];test.assertEqual(_sha((root/entry['program']).read_bytes()),entry['wrapper_sha256'])
+    test.assertEqual(len(entries),1);entry=entries[0];_assert_wrapper(root,data,entry)
     canonical=canonical_recorded_case(entry,case_id);test.assertIn(canonical,data['case_ids'])
     head=subprocess.check_output(['git','--no-replace-objects','rev-parse','HEAD'],cwd=root,text=True).strip()
     result=json.loads(_execute(str(root),fingerprint,prior_hash,head,os.environ.get('NGX_OLDER_AUDIT_HISTORY_REPORT_DIR','')))

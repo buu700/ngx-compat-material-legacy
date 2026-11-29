@@ -19,6 +19,8 @@ PROGRAM=r'''
 import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {CHIP_LIFECYCLE_NATIVE_SHAS,chipLifecycleScopeEvidenceOk} from './scripts/upstream-chip-lifecycle-admission.mjs';
+import {requiresOwnedTooltipNative} from './scripts/upstream-overlay-inherited-evidence.mjs';
+import {validateArtifactBehavior} from './scripts/upstream-artifact-behavior-evidence.mjs';
 const read=p=>readFileSync(p),hash=b=>createHash('sha256').update(b).digest('hex');
 const entries=JSON.parse(readFileSync('compatibility/f10/disposition-ledger/ledger.json')).entries;
 const line=JSON.parse(readFileSync('projects/ngx-material-legacy/package.json')).version.startsWith('21.')?'21.x':'main';
@@ -41,21 +43,44 @@ const rows=[];
 for(const[name,kind,field,requirements,validator]of definitions){
  const m=await import('./scripts/upstream-'+name+'-evidence.mjs');
  assert.equal(typeof m[kind],'string');assert.equal(typeof m[requirements],'function');assert.equal(typeof m[validator],'function');
- for(const entry of entries){const definition=m[requirements](entry.sha,line);if(!definition)continue;
-  const noRun=m[validator]({root:process.cwd(),entry,proof:entry.individual_proof});
-  assert.equal(noRun.ok,false,entry.sha);assert.equal(noRun.detail,'missing coordinator run',entry.sha+': '+noRun.detail);
+ for(const entry of entries){
+  const historical=name==='historical-behavior';
+  const options=historical?{epoch:entry.individual_proof?.historical_behavior?.roster_epoch,line}:line;
+  const sourceScope=name==='bidi'?entry.individual_proof?.bidi_behavior?.source_scope:undefined;
+  const definition=m[requirements](entry.sha,options,sourceScope);if(!definition)continue;
+  const request=historical?{line,binding:{source_line:line}}:undefined;
+  const expectedDenial=historical?'invalid current run binding':'missing coordinator run';
+  const noRun=m[validator]({root:process.cwd(),entry,proof:entry.individual_proof,request});
+  assert.equal(noRun.ok,false,entry.sha);assert.equal(noRun.detail,expectedDenial,entry.sha+': '+noRun.detail);
   const evidence=read(entry.evidence_report),body=JSON.parse(evidence);
   const lifecycle=CHIP_LIFECYCLE_NATIVE_SHAS.includes(entry.sha);
   if(lifecycle)assert.equal(chipLifecycleScopeEvidenceOk(body,entry,read,process.cwd(),line,
-    sha=>m[requirements](sha,line)),true,'current lifecycle source review/proof invalid');
+    sha=>m[requirements](sha,options,sourceScope)),true,'current lifecycle source review/proof invalid');
   rows.push({sha:entry.sha,kind:m[kind],field,definition,no_run:noRun,
     evidence_report:entry.evidence_report,evidence_report_sha256:hash(evidence),
+    expected_denial:expectedDenial,
     lifecycle_source_review_validated:lifecycle});
  }
 }
-assert.equal(rows.length,line==='main'?34:33);assert.equal(new Set(rows.map(r=>r.sha)).size,rows.length);
+assert.equal(rows.length,line==='main'?42:33);assert.equal(new Set(rows.map(r=>r.sha)).size,rows.length);
 assert.equal(rows.filter(r=>r.lifecycle_source_review_validated).length,3);
-console.log(JSON.stringify({line,rows,registry_modules:definitions.length,actual_native_or_packed_qualified:false}));
+const ownedTooltip=[];
+if(line==='main'){
+ for(const entry of entries.filter(requiresOwnedTooltipNative)){
+  const proof=entry.individual_proof;
+  const invoke=(input)=>validateArtifactBehavior({root:process.cwd(),entry,proof:input});
+  const noRun=invoke(proof);
+  assert.deepEqual(noRun,{ok:false,detail:'packed run not accepted: missing coordinator run'});
+  for(const [input,detail] of [
+   [{...proof,diff_sha256:'0'.repeat(64)},'wrong owned Tooltip subject scope'],
+   [{...proof,affected_branches:['foreign']},'wrong owned Tooltip subject scope'],
+   [{...proof,reachable_behavior:{...proof.reachable_behavior,id:'borrowed'}},'wrong owned Tooltip behavior'],
+  ])assert.deepEqual(invoke(input),{ok:false,detail});
+  ownedTooltip.push(entry.sha);
+ }
+ assert.equal(ownedTooltip.length,3);
+}
+console.log(JSON.stringify({line,rows,owned_tooltip:ownedTooltip,registry_modules:definitions.length,actual_native_or_packed_qualified:false}));
 '''
 
 @lru_cache(maxsize=4)
@@ -81,6 +106,23 @@ def read_review(root,entry):
         return body,rows[0]
     assert body.get('sha')==entry['sha']
     return body,body
+
+
+@lru_cache(maxsize=48)
+def has_retained_member(root,path,digest):
+    git=lambda *args:subprocess.check_output(['git','--no-replace-objects',*args],cwd=root)
+    for commit in git('log','--format=%H','--',path).decode().splitlines():
+        raw=git('show',commit+':'+path)
+        if hashlib.sha256(raw).hexdigest()==digest:
+            return True
+    return False
+
+
+def assert_retained_members(test,root,recorded,current):
+    test.assertEqual([m['path'] for m in recorded],[m['path'] for m in current])
+    for old,new in zip(recorded,current):
+        if old!=new:
+            test.assertTrue(has_retained_member(root,old['path'],old['sha256']),old)
 
 
 def assert_native_review(test,root,entry,body=None):
@@ -109,15 +151,30 @@ def assert_native_review(test,root,entry,body=None):
                 'e49f1273c8f7de2deda7ab1d2162b5594d9b04fa'])
             test.assertTrue(review['native_admission_required'])
             test.assertNotIn('individual_proof',review)
-        else:
-            test.assertEqual(actual['role'],'individual-whole-original-patch-classic-chip-list-focus-and-state-review')
+        elif actual['role']=='individual-whole-original-patch-classic-chip-list-focus-and-state-review':
             test.assertEqual([row['sha'] for row in actual['reviews']],['e69b2b09efaf577cd5fe92b70808479f975913af','2861a306aebc54eafe4a72b4a53860d8612af5d4','8980ad584c7ab7d8a0553528cbff88958e94a22a'])
             test.assertEqual(review['individual_proof'],proof)
-    else:
-        test.assertEqual(actual['individual_proof'],proof)
+        elif actual['role']=='Individually reviewed current source inputs for eight packed behavior decisions':
+            test.assertEqual(len(actual['reviews']),8)
+            assert_retained_members(test,root,review['source_members'],proof[contract['field']]['source_members'])
+            test.assertEqual(review['case_ids'],proof[contract['field']]['case_ids'])
+            test.assertFalse(review['fresh_runtime_admission_granted'])
+    if 'individual_proof' in review:
+        field=contract['field']
+        recorded=review['individual_proof']
+        test.assertEqual({k:v for k,v in recorded.items() if k!=field},{k:v for k,v in proof.items() if k!=field})
+        test.assertEqual({k:v for k,v in recorded[field].items() if k!='source_members'},
+                         {k:v for k,v in proof[field].items() if k!='source_members'})
+        assert_retained_members(test,root,recorded[field]['source_members'],proof[field]['source_members'])
+    elif not contract['lifecycle_source_review_validated']:
+        test.assertEqual(actual['role'],'Individually reviewed current source inputs for eight packed behavior decisions')
     test.assertEqual(proof['affected_branches'],[native_contracts(root)['line']])
     test.assertEqual(actual.get('final_disposition',entry['final_disposition']),entry['final_disposition'])
-    test.assertEqual(actual['g11_claim'],'not-passed')
+    if actual.get('role')=='retained Radio, Table and classic Stepper review requirements':
+        test.assertTrue(actual['same_run_runtime_evidence_required'])
+        test.assertFalse(actual['artifact_or_audit_admission_granted'])
+    else:
+        test.assertEqual(actual['g11_claim'],'not-passed')
     test.assertNotEqual(entry['final_disposition'],'needs-individual-review')
     test.assertEqual(review['diff_sha256'],proof['diff_sha256'])
     patch=review.get('diff')
@@ -128,7 +185,10 @@ def assert_native_review(test,root,entry,body=None):
     scope=proof[contract['field']];test.assertEqual(scope['kind'],definition['kind'])
     test.assertEqual({m['path'] for m in scope['source_members']},set(definition['members']))
     test.assertEqual(len(scope['source_members']),len(definition['members']))
-    for m in scope['source_members']:test.assertEqual(hashlib.sha256((root/m['path']).read_bytes()).hexdigest(),m['sha256'])
+    for m in scope['source_members']:
+        raw=(root/m['path']).read_bytes()
+        test.assertEqual(hashlib.sha256(raw).hexdigest(),m['sha256'])
+        if 'bytes' in m:test.assertEqual(len(raw),m['bytes'])
     for field in ['case_ids','runtimes','engines','modes','themes','stages']:
         if field in definition:test.assertEqual(scope[field],definition[field])
     if 'cases' in definition:test.assertEqual(scope['case_ids'],[c['case_id'] for c in definition['cases']])
@@ -140,7 +200,7 @@ def assert_native_review(test,root,entry,body=None):
         value=actual.get(field)
         if isinstance(value,dict) and 'qualified_by_this_document' in value:
             test.assertTrue(value['required']);test.assertFalse(value['qualified_by_this_document'])
-    test.assertFalse(contract['no_run']['ok']);test.assertEqual(contract['no_run']['detail'],'missing coordinator run')
+    test.assertFalse(contract['no_run']['ok']);test.assertEqual(contract['no_run']['detail'],contract['expected_denial'])
     return actual
 
 
@@ -149,8 +209,9 @@ def assert_runtime_roster(test,root,entries):
     test.assertEqual(len(entries),1697);test.assertEqual(len({e['sha'] for e in entries}),1697)
     test.assertEqual({e['sha'] for e in entries},{e['sha'] for e in frozen})
     test.assertFalse({e['sha'] for e in entries if e['final_disposition']=='needs-individual-review'})
-    rows=native_contracts(root)['rows'];kinds={r['kind'] for r in rows}
-    test.assertEqual({e['sha'] for e in entries if (e.get('individual_proof') or {}).get('proof_kind') in kinds},{r['sha'] for r in rows})
+    contracts=native_contracts(root);rows=contracts['rows'];kinds={r['kind'] for r in rows}
+    test.assertEqual({e['sha'] for e in entries if (e.get('individual_proof') or {}).get('proof_kind') in kinds},
+                     {r['sha'] for r in rows}|set(contracts['owned_tooltip']))
     indexed={e['sha']:e for e in entries}
     for row in rows:assert_native_review(test,root,indexed[row['sha']])
 
@@ -175,6 +236,17 @@ def source_history(root,entry):
             assert historical['sha']==entry['sha']
             priors.append(historical.get('prior_entry'))
         for candidate in priors:
+            if isinstance(candidate,dict) and {'source_parent','source_entry_sha256'}<=candidate.keys():
+                import re
+                assert re.fullmatch('[0-9a-f]{40}',candidate['source_parent'])
+                rows=[row for row in git_ledger(root,candidate['source_parent'])['entries'] if row['sha']==entry['sha']]
+                assert len(rows)==1
+                prior=rows[0]
+                raw=json.dumps(prior,separators=(',',':'),ensure_ascii=False).encode()
+                assert hashlib.sha256(raw).hexdigest()==candidate['source_entry_sha256']
+                for field in ('final_disposition','evidence_report','review_depth'):
+                    if field in candidate:assert candidate[field]==prior.get(field)
+                candidate=prior
             if isinstance(candidate,dict) and 'sha' not in candidate and candidate.get('evidence_report'):
                 # A retained per-entry superseded snippet inherits only its
                 # enclosing SHA; verify the actual referenced record below.

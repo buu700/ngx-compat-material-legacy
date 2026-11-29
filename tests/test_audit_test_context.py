@@ -30,12 +30,12 @@ class AuditTestContext(unittest.TestCase):
 
     def test_all_registered_subjects_still_require_actual_coordinator_execution(self):
         contracts=native_contracts(ROOT)
-        self.assertEqual(len(contracts['rows']),34 if contracts['line']=='main' else 33)
+        self.assertEqual(len(contracts['rows']),42 if contracts['line']=='main' else 33)
         entries=json.loads((ROOT/LEDGER).read_bytes())['entries'];indexed={e['sha']:e for e in entries}
         self.assertEqual(len(indexed),1697)
         for row in contracts['rows']:
             assert_native_review(self,ROOT,indexed[row['sha']])
-            self.assertEqual(row['no_run'],{'ok':False,'detail':'missing coordinator run'})
+            self.assertEqual(row['no_run'],{'ok':False,'detail':row['expected_denial']})
         self.assertFalse(contracts['actual_native_or_packed_qualified'])
         if contracts['line']=='main':assert_runtime_roster(self,ROOT,entries)
         else:self.assertEqual(indexed['231f94f5557bb58afc0070585688b3014d541eb2']['final_disposition'],'security-review')
@@ -68,9 +68,12 @@ class AuditTestContext(unittest.TestCase):
             #21.x has not adopted this main-only source review. Do not invent
             # a branch-native qualification from the other line's record.
             self.assertEqual(native_contracts(ROOT)['line'],'21.x');return
-        entry=entries[sha];original=read_review(ROOT,entry);self.assertIn('ledger_commit',original[1]['prior_entry'])
+        current=entries[sha]
+        entry,body,review=prior_source_entry(ROOT,current,lambda old,body,review:
+            'ledger_commit' in (review.get('prior_entry') or {}))
+        original=body,review
         if native_contracts(ROOT)['line']=='main':
-            prior_source_entry(ROOT,entry,lambda old,body,review:old['evidence_report'].startswith('compatibility/f10/disposition-ledger/evidence/mechanical/'))
+            prior_source_entry(ROOT,current,lambda old,body,review:old['evidence_report'].startswith('compatibility/f10/disposition-ledger/evidence/mechanical/'))
         else:
             # The original21.x import row has no evidence pointer. Its exact
             # committed entry digest is still checked during this traversal;
@@ -87,15 +90,17 @@ class AuditTestContext(unittest.TestCase):
             def altered(root,current):
                 return (body,review) if current['evidence_report']==entry['evidence_report'] else original_reader(root,current)
             with patch.object(context,'read_review',altered),self.subTest(field=key),self.assertRaises(AssertionError):
-                list(context.source_history(ROOT,entry))
+                list(context.source_history(ROOT,current))
 
     def test_full_original_patch_in_authenticated_capsule_is_preserved(self):
         sha='0affe5aaa704fa0bf923b1be3266515e41d5e350'
         entries={e['sha']:e for e in json.loads((ROOT/LEDGER).read_bytes())['entries']}
         if entries[sha].get('individual_proof') is None:
             self.assertEqual(native_contracts(ROOT)['line'],'21.x');return
-        body=read_review(ROOT,entries[sha])[1]
+        current=entries[sha]
+        _,_,body=prior_source_entry(ROOT,current,lambda old,body,review:bool(review.get('original_sources')))
         raw=read_original_patch(ROOT,sha,body)
+        self.assertEqual(raw,read_original_patch(ROOT,sha,read_review(ROOT,current)[1]))
         self.assertEqual(hashlib.sha256(raw).hexdigest(),body['diff_sha256'])
         self.assertGreater(raw.count(b'@@'),100)
         for mutate in [lambda b:b.update(diff_sha256='0'*64),lambda b:b['original_sources'].update(sha256='0'*64)]:

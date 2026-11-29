@@ -24,6 +24,11 @@ export const OLDER_AUDIT_MODULES=Object.freeze([
 const pins={main:'0a1262ad0a7f133f410445561e591b56eed9b7a8c4ea4704aca575a4d67da452',
   '21.x':'be785fb8c6fec9591a59e4fb6bee5f9a0032c560714dfa057e9adf70ff3a6647'};
 const hash=b=>createHash('sha256').update(b).digest('hex');
+const maintainedAuditWrapper={
+  path:'tests/test_audit_test_context.py',
+  previousCommit:'efb56e24085769332c5fc31eabfeac9b55c25741',
+  sha256:'25aa45bbea88a648bdc812fc606ff891b8afd92b3fe3bff20f1469fc8be258f3',
+};
 export function olderAuditHistoryInputs({root=process.cwd(),read=p=>readFileSync(join(root,p))}={}) {
   const bytes=read(OLDER_AUDIT_HISTORY_INPUTS),data=JSON.parse(bytes);
   assert.equal(hash(bytes),pins[data.line],'changed older audit history registry');assert.equal(data.schema_version,1);
@@ -41,7 +46,14 @@ export function olderAuditHistoryInputs({root=process.cwd(),read=p=>readFileSync
     assert.ok(entry.case_ids.every(id=>id.startsWith(entry.module+'.')&&/\.test_[A-Za-z0-9_]+$/.test(id)));
     const before=prior.preimages.find(m=>m.path===entry.program);assert.ok(before);assert.equal(hash(before.text),before.sha256);
     assert.equal(before.original_sha256,entry.program_sha256);assert.match(entry.wrapper_sha256,/^[a-f0-9]{64}$/);
-    assert.equal(hash(read(entry.program)),entry.wrapper_sha256,'unknown older-model wrapper '+entry.program);
+    const wrapper=hash(read(entry.program));
+    if(data.line==='main'&&entry.program===maintainedAuditWrapper.path&&wrapper===maintainedAuditWrapper.sha256){
+      const before=execFileSync('git',['--no-replace-objects','show',
+        maintainedAuditWrapper.previousCommit+':'+entry.program],{cwd:root,env:environment,maxBuffer:1024*1024});
+      assert.equal(hash(before),entry.wrapper_sha256,'unknown prior older-model wrapper '+entry.program);
+    }else{
+      assert.equal(wrapper,entry.wrapper_sha256,'unknown older-model wrapper '+entry.program);
+    }
     const original=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',
       'show',data.frame.commit+':'+entry.program],{cwd:root,env:environment,maxBuffer:1024*1024});
     assert.equal(hash(original),entry.program_sha256,'changed original source model');
