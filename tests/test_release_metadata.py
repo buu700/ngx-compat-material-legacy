@@ -38,6 +38,7 @@ class ReleaseMetadataTests(unittest.TestCase):
         for field in ("engines", "peerDependencies", "peerDependenciesMeta"):
             with self.subTest(field=field):
                 self.assertEqual(declared[field], manifest[field])
+        self.assertTrue(declared["description"].strip())
 
     def test_mismatch_and_missing_license_text_fail(self):
         report = node_eval(

@@ -42,8 +42,8 @@ export function selectModalBundleForArtifact(family, artifactHash, predecessorBu
 function verifyReleaseMetadata(files) {
   const bytes = files.get('package.json');
   const predecessor = priorReleasePackageMetadata(bytes);
-  const sourceManifest = JSON.parse(readEvidenceMember(root, 'projects/ngx-material-legacy/package.json'));
-  assert.equal(sourceManifest.description, JSON.parse(bytes).description);
+  const release = JSON.parse(readEvidenceMember(root, 'compatibility/library-package-metadata.json'));
+  assert.equal(release.description, JSON.parse(bytes).description);
   files.set('package.json', predecessor);
 }
 

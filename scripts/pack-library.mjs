@@ -94,12 +94,20 @@ run('pnpm', [
   tsconfig,
 ]);
 
-if (!existsSync(join(dist, 'package.json'))) {
+const manifestPath = join(dist, 'package.json');
+if (!existsSync(manifestPath)) {
   console.error('Pack failed: missing dist package.json');
   process.exit(1);
 }
 
-const pkg = JSON.parse(readFileSync(join(dist, 'package.json'), 'utf8'));
+const pkg = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const release = JSON.parse(readFileSync(join(root, 'compatibility/library-package-metadata.json'), 'utf8'));
+if (pkg.name !== release.name || pkg.version !== release.version ||
+    typeof release.description !== 'string' || !release.description.trim()) {
+  throw new Error('The release metadata does not describe the generated package');
+}
+pkg.description = release.description;
+writeFileSync(manifestPath, JSON.stringify(pkg, null, 2));
 const version = pkg.version;
 mkdirSync(outDir, {recursive: true});
 
