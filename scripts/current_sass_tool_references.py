@@ -708,6 +708,8 @@ class CurrentSassToolReferences:
                 sha256='51d40624ac1f05e461cf1ee6d5e6645917b3ef7b9ed5fa2f5aad03e52992faba', bytes=1873)
             current_chip_checker_binding_ref = dict(path='compatibility/rc/main-current-chip-checker-binding-source-v1.json',
                 sha256='22c00f82bb19487282378f971119c4cfb019b292939f9e345df56f670f2ab3b9', bytes=1094)
+            current_acceptance_ledger_fixture_ref = dict(path='compatibility/rc/main-current-acceptance-ledger-fixture-source-v1.json',
+                sha256='1dec1b783a579b3d0b47b78bff4460107eb5b3c905dfdd9120776b31949e816f', bytes=1026)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1712,6 +1714,7 @@ class CurrentSassToolReferences:
                 (current_source_reader_preflight_ref,'main source reader preflight',
                  [['scripts/browser-reference-source.mjs', 'scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs']]),
                 (current_chip_checker_binding_ref,'main current Chip lifecycle checker binding',[['compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_acceptance_ledger_fixture_ref,'main RC acceptance audit ledger fixture',[['tests/test_rc_acceptance.py']]),
             )
             additions = {
                 'scripts/source-reader-preflight.mjs',
