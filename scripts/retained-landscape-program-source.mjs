@@ -15,8 +15,12 @@ const PACKET={path:'compatibility/rc/main-retained-landscape-program-source-v1.j
 const BASE='62e961dd19e519ad47220a9a36c5d8c9e60fd18c';
 const paths=['scripts/autocomplete-landscape-source-judgment.mjs','tests/autocomplete_landscape_probe.mjs'];
 const metadataPath='scripts/retained-selection-metadata-context.mjs';
-const metadataSteps=['3608ca2dab80da823123997c64550235b5a92d31','8dbe7fde1091c91596df3944b90ab79efb5d25a8'];
-const metadataCurrent={path:metadataPath,sha256:'feb9e253ac9f34e3d0cc83064fe287aa704df673b8991ca1c8ad9fd4b53a910f',bytes:13058};
+const metadataSteps=[
+  '3608ca2dab80da823123997c64550235b5a92d31',
+  '8dbe7fde1091c91596df3944b90ab79efb5d25a8',
+  'f7213338b4497047933855b987349b306ae15e99',
+];
+const metadataCurrent={path:metadataPath,sha256:'92eafc3af9d9b76b3cf6577be58744511f351f9473a0afffd58721d7f5a2dcf1',bytes:14855};
 const judgmentSteps=['71a9e6ff0f215d8093423071c11d68f891b60ccf','5728a8a4495fff4ce7347ddc4477dd8388a7407d'];
 const judgmentCurrent={path:paths[0],sha256:'be5f69cea4011b0eee61be911f222699cc35e8cf168fda7821d448206fb0fceb',bytes:15047};
 const prototypeCurrent={path:'compatibility/rc/main-retained-landscape-current-prototype-v2.json.gz',
