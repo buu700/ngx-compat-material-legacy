@@ -112,13 +112,16 @@ async function observe(source = raw.trigger, only = null) {
     assert.equal(m._panelAnimationState, 'void');
     assert.deepEqual(f.events, [], 'construction must not emit animation or trigger events');
     t.openMenu(); t.closeMenu();
-    assert.equal(t.menuOpen, false); assert.equal(f.owner.overlay.hasAttached(), true, 'overlay detached before CSS exit');
+    assert.equal(t.menuOpen, true, 'historical lazy menu remains open until exit completion');
+    assert.equal(f.events.includes('closed'), false);
+    assert.equal(f.owner.overlay.hasAttached(), true, 'overlay detached before CSS exit');
     assert.equal(f.panel.state.destroyed, 0); assert.equal(m._panelAnimationState, 'void');
     m._onCssAnimationDone('mat-legacy-menu-enter'); assert.equal(f.owner.overlay.hasAttached(), true);
     m._animationDone.next({toState: 'enter'}); assert.equal(f.owner.overlay.hasAttached(), true);
     const descendant = new Event('animationend'); Object.defineProperties(descendant, {target: {value: new EventTarget()}, currentTarget: {value: new EventTarget()}, animationName: {value: 'mat-legacy-menu-exit'}});
     m._onCssAnimationDone(descendant); assert.equal(f.owner.overlay.hasAttached(), true);
     m._onCssAnimationDone('mat-legacy-menu-exit');
+    assert.equal(t.menuOpen, false, 'lazy menu did not close after exit completion');
     assert.equal(f.owner.overlay.hasAttached(), false); assert.equal(f.panel.state.destroyed, 2);
     m._onCssAnimationDone('mat-legacy-menu-exit'); assert.equal(f.owner.overlay.detachCount, 1);
     assert.equal(f.events.filter(e => e === 'closed').length, 1);
@@ -131,6 +134,9 @@ async function observe(source = raw.trigger, only = null) {
     t.openMenu(); overlay.keydowns.next({keyCode: 40}); assert.equal(delivered, 1);
     t.closeMenu(); overlay.keydowns.next({keyCode: 40}); assert.equal(delivered, 1);
     assert.equal(overlay.keydowns.observers.length, 0); assert.equal(overlay.overlayElement.style.pointerEvents, 'none');
+    t.openMenu(); overlay.keydowns.next({keyCode: 40}); assert.equal(delivered, 1);
+    assert.equal(overlay.attachCount, 1, 'a pending lazy exit owns its open state');
+    f.panel.instance._onCssAnimationDone('mat-legacy-menu-exit');
     t.openMenu(); overlay.keydowns.next({keyCode: 40}); assert.equal(delivered, 2);
     assert.equal(overlay.keydowns.observers.length, 1); assert.equal(overlay.overlayElement.style.pointerEvents, 'auto');
   });
@@ -141,15 +147,18 @@ async function observe(source = raw.trigger, only = null) {
   });
   await check('disabled-exit-completes-in-microtask', async f => {
     f.owner.instance.openMenu(); f.owner.instance.closeMenu(); assert.equal(f.owner.overlay.hasAttached(), true);
-    await Promise.resolve(); assert.equal(f.owner.overlay.hasAttached(), false); assert.equal(f.panel.state.destroyed, 2);
+    assert.equal(f.owner.instance.menuOpen, true);
+    await Promise.resolve(); assert.equal(f.owner.instance.menuOpen, false);
+    assert.equal(f.owner.overlay.hasAttached(), false); assert.equal(f.panel.state.destroyed, 2);
   }, {enabled: false});
   await check('reopen-cancels-old-removal', f => {
     const t = f.owner.instance, m = f.panel.instance; t.openMenu(); t.closeMenu();
     const stale = [...f.timer.timers.values()].map(t => t.run); t.openMenu(); stale.forEach(run => run());
     m._onCssAnimationDone('mat-legacy-menu-enter'); assert.equal(t.menuOpen, true);
-    assert.equal(f.owner.overlay.hasAttached(), true); assert.equal(f.panel.state.created, 4); assert.equal(f.panel.state.destroyed, 2);
+    assert.equal(f.owner.overlay.hasAttached(), true);
+    assert.equal(f.owner.overlay.attachCount, 2); assert.equal(f.owner.overlay.detachCount, 1);
     assert.equal(m._animationDone.observers.length, 0, 'old removal subscription retained');
-  });
+  }, {lazy: false});
   await check('shared-menu-transfers-owner', f => {
     const first = f.owner, second = f.trigger(f.panel.instance);
     first.instance.openMenu(); second.instance.openMenu();
@@ -163,11 +172,27 @@ async function observe(source = raw.trigger, only = null) {
     t.closeMenu(); sub.unsubscribe();
     assert.equal(t.menuOpen, true); assert.equal(f.owner.overlay.hasAttached(), true); assert.equal(f.panel.instance._panelAnimationState, 'enter');
     f.timer.advance(300); assert.equal(f.owner.overlay.hasAttached(), true);
+  }, {lazy: false});
+  await check('lazy-close-listener-reopens-after-exit', f => {
+    const t = f.owner.instance, m = f.panel.instance;
+    t.openMenu();
+    const opened = [];
+    t.menuClosed.subscribe(() => { opened.push(t.menuOpen); t.openMenu(); });
+    t.closeMenu();
+    assert.deepEqual(opened, []);
+    assert.equal(t.menuOpen, true);
+    m._onCssAnimationDone('mat-legacy-menu-exit');
+    assert.deepEqual(opened, [false]);
+    assert.equal(t.menuOpen, true);
+    assert.equal(f.owner.overlay.attachCount, 2);
+    assert.equal(f.panel.state.destroyed, 2);
+    assert.equal(f.panel.state.attached, true);
   });
   await check('reentrant-submenu-close-retains-latest-highlight', f => {
     const t = f.owner.instance; let highlighted = false;
     t.triggersSubmenu = () => true; t._menuItemInstance = {_setHighlighted(value) { highlighted = value; }};
-    t.openMenu(); const sub = t.menuClosed.subscribe(() => t.openMenu()); t.closeMenu(); sub.unsubscribe();
+    t.openMenu(); const sub = t.menuClosed.subscribe(() => t.openMenu()); t.closeMenu();
+    f.panel.instance._onCssAnimationDone('mat-legacy-menu-exit'); sub.unsubscribe();
     assert.equal(t.menuOpen, true); assert.equal(highlighted, true);
   });
   await check('focus-listener-open-during-close-is-noop', f => {
@@ -181,14 +206,16 @@ async function observe(source = raw.trigger, only = null) {
       focus.push({...before, afterOpen: t.menuOpen, attachCount: overlay.attachCount});
     };
     t.closeMenu();
-    assert.deepEqual(sequence, ['focus', 'closed']);
+    assert.deepEqual(sequence, ['focus']);
     assert.deepEqual(focus, [{origin: 'program', open: true, attached: true, afterOpen: true, attachCount: 1}],
       'focus restoration precedes semantic close and opening an already-open menu is a no-op');
-    assert.equal(t.menuOpen, false);
+    assert.equal(t.menuOpen, true);
     assert.equal(overlay.hasAttached(), true, 'exit retains the overlay');
     assert.equal(f.panel.state.destroyed, 0);
     assert.equal(m._panelAnimationState, 'void');
     m._onCssAnimationDone('mat-legacy-menu-exit');
+    assert.equal(t.menuOpen, false);
+    assert.deepEqual(sequence, ['focus', 'closed']);
     assert.equal(overlay.hasAttached(), false);
     assert.equal(overlay.detachCount, 1);
     assert.equal(f.panel.state.destroyed, 2);
@@ -229,13 +256,14 @@ async function observe(source = raw.trigger, only = null) {
   });
   await check('close-listener-destroys-trigger-without-late-motion', f => {
     const t = f.owner.instance; t.openMenu(); t.menuClosed.subscribe(() => t.ngOnDestroy()); t.closeMenu();
-    assert.equal(f.owner.overlay.disposed, true); assert.equal(f.panel.state.destroyed, 2);
+    assert.equal(f.owner.overlay.disposed, true); assert.equal(f.owner.overlay.detachCount, 1);
     assert.equal(f.timer.timers.size, 0); assert.equal(f.panel.instance._animationDone.observers.length, 0);
-  });
+  }, {lazy: false});
   await check('open-listener-closes-before-enter-start', f => {
     const t = f.owner.instance; t.menuOpened.subscribe(() => t.closeMenu()); t.openMenu();
-    assert.equal(t.menuOpen, false); assert.equal(f.panel.instance._panelAnimationState, 'void');
+    assert.equal(t.menuOpen, true); assert.equal(f.panel.instance._panelAnimationState, 'void');
     f.timer.advance(200); assert.equal(f.owner.overlay.hasAttached(), false); assert.equal(f.panel.state.destroyed, 2);
+    assert.equal(t.menuOpen, false);
   });
   await check('generic-panel-detaches-immediately', f => {
     const menu = {close: new core.EventEmitter(), focusFirstItem() {}, lazyContent: {attach() {}, detach() { this.detached = true; }}};
@@ -257,13 +285,14 @@ if (!baseline && cases.every(row => row.result === 'pass')) {
     ['old-owner-detaches-new-lazy', '_detachMenu', 'if (owned && !MENU_PANEL_OWNERS.has(menu))', 'if (owned)', 'detach-callback-opens-new-owner-without-destroying-new-content'],
     ['missing-owner-transfer', 'openMenu', 'const previousOwner = MENU_PANEL_OWNERS.get(menu);', 'const previousOwner = undefined;', 'shared-menu-transfers-owner'],
     ['enter-removes-exiting-panel', '_destroyMenu', "event.toState === 'void'", 'true', 'owned-exit-retains-overlay-and-lazy-until-void'],
-    ['retain-completed-subscription', '_destroyMenu', '          removal.unsubscribe();', '', 'owned-exit-retains-overlay-and-lazy-until-void'],
+    ['retain-completed-subscription', '_finishMenuExit', '    this._pendingRemoval.unsubscribe();', '', 'owned-exit-retains-overlay-and-lazy-until-void'],
     ['late-submenu-highlight-write', '_setIsMenuOpen', '      if (this._destroyed || this._menuOpen !== isOpen) {\n        return;\n      }', '', 'reentrant-submenu-close-retains-latest-highlight'],
     ['lost-animation-source-completion', '_destroyMenu', 'complete: remove,', 'complete: () => {},', 'panel-destroyed-during-exit-releases-overlay'],
     ['reopen-destroyed-panel', 'openMenu', ' || this._closedMenus.has(menu)', '', 'panel-completion-observer-cannot-reopen-destroyed-panel'],
     ['closed-menu-keeps-keyboard', '_destroyMenu', '    this._keydownSubscription.unsubscribe();', '', 'closed-overlay-releases-keyboard-and-pointer-input'],
     ['closed-menu-keeps-pointer-input', '_destroyMenu', "    overlayRef.overlayElement.style.pointerEvents = 'none';", '', 'closed-overlay-releases-keyboard-and-pointer-input'],
     ['late-enter-after-open-observer-closes', 'openMenu', '      if (this._destroyed || generation !== this._menuGeneration || !this.menuOpen) {', '      if (false) {', 'open-listener-closes-before-enter-start'],
+    ['early-lazy-close-state', '_destroyMenu', 'if (!retainsOwnedMenu || !menu.lazyContent)', 'if (true)', 'lazy-close-listener-reopens-after-exit'],
   ]) {
     const node = cls.members.find(node => node.name?.getText(file) === method), text = node.getText(file);
     const changed = text.replace(before, after); assert.notEqual(changed, text, id);

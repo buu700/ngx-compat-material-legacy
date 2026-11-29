@@ -169,7 +169,8 @@ export abstract class _MatMenuTriggerBase implements AfterContentInit, OnDestroy
     }
 
     const previousMenu = this._menu;
-    if (previousMenu && this.menuOpen && this._attachedMenu === previousMenu) {
+    if (previousMenu && this.menuOpen && this._attachedMenu === previousMenu &&
+        this._pendingRemoval === Subscription.EMPTY) {
       const generation = this._menuGeneration;
       this._bindingCloseInProgress = true;
       try {
@@ -223,9 +224,7 @@ export abstract class _MatMenuTriggerBase implements AfterContentInit, OnDestroy
           if (this._attachedMenu === menu) {
             this._destroyMenu(undefined);
             if (this._attachedMenu === menu && this._overlayRef) {
-              this._pendingRemoval.unsubscribe();
-              this._pendingRemoval = Subscription.EMPTY;
-              this._detachMenu(menu, this._overlayRef);
+              this._finishMenuExit(menu, this._overlayRef, this._menuGeneration);
             }
           }
         },
@@ -233,6 +232,10 @@ export abstract class _MatMenuTriggerBase implements AfterContentInit, OnDestroy
     }
 
     this._menuItemInstance?._setTriggersSubmenu(this.triggersSubmenu());
+    // A new binding is closed even if the previous lazy menu still has a painted exit.
+    if (this._attachedMenu === previousMenu && this._pendingRemoval !== Subscription.EMPTY) {
+      this._setIsMenuOpen(false);
+    }
   }
   private _menu: MatMenuPanel | null;
 
@@ -406,13 +409,11 @@ export abstract class _MatMenuTriggerBase implements AfterContentInit, OnDestroy
     if (previousOwner && previousOwner !== this) {
       previousOwner._destroyMenu(undefined);
       // A close/focus observer may have made a newer open request.
-      if (previousOwner.menuOpen) {
+      if (previousOwner.menuOpen && previousOwner._pendingRemoval === Subscription.EMPTY) {
         return;
       }
-      previousOwner._pendingRemoval.unsubscribe();
-      previousOwner._pendingRemoval = Subscription.EMPTY;
       if (previousOwner._attachedMenu === menu && previousOwner._overlayRef) {
-        previousOwner._detachMenu(menu, previousOwner._overlayRef);
+        previousOwner._finishMenuExit(menu, previousOwner._overlayRef, previousOwner._menuGeneration);
       }
       if (MENU_PANEL_OWNERS.has(menu)) {
         return;
@@ -507,7 +508,8 @@ export abstract class _MatMenuTriggerBase implements AfterContentInit, OnDestroy
 
   /** Closes the menu and does the necessary cleanup. */
   private _destroyMenu(reason: MenuCloseReason) {
-    if (this._destroyed || this._destroyingMenu || !this._overlayRef || !this.menuOpen) {
+    if (this._destroyed || this._destroyingMenu || !this._overlayRef || !this.menuOpen ||
+        this._pendingRemoval !== Subscription.EMPTY) {
       return;
     }
 
@@ -537,23 +539,23 @@ export abstract class _MatMenuTriggerBase implements AfterContentInit, OnDestroy
       if (this._destroyed || generation !== this._menuGeneration) {
         return;
       }
-      this._setIsMenuOpen(false);
+      const retainsOwnedMenu = menu instanceof _MatMenuBase && MENU_PANEL_OWNERS.get(menu) === this;
+      if (!retainsOwnedMenu || !menu.lazyContent) {
+        this._setIsMenuOpen(false);
+      }
       if (this._destroyed || generation !== this._menuGeneration) {
         return;
       }
-      if (menu instanceof _MatMenuBase && MENU_PANEL_OWNERS.get(menu) === this) {
-        // CSS motion needs the overlay and lazy views to remain attached. Close
-        // state/focus are already settled; only physical removal waits for void.
-        const removal = new Subscription();
-        this._pendingRemoval = removal;
+      if (retainsOwnedMenu && MENU_PANEL_OWNERS.get(menu) === this) {
+        // Historical lazy menus stay open until exit completion. Release input
+        // and restore focus above while retaining the overlay for CSS motion.
+        this._pendingRemoval = new Subscription();
         const remove = () => {
           if (generation === this._menuGeneration && MENU_PANEL_OWNERS.get(menu) === this) {
-            this._pendingRemoval = Subscription.EMPTY;
-            removal.unsubscribe();
-            this._detachMenu(menu, overlayRef);
+            this._finishMenuExit(menu, overlayRef, generation);
           }
         };
-        removal.add(menu._animationDone.subscribe({
+        this._pendingRemoval.add(menu._animationDone.subscribe({
           next: event => {
             if (event.toState === 'void') {
               remove();
@@ -574,6 +576,15 @@ export abstract class _MatMenuTriggerBase implements AfterContentInit, OnDestroy
         this._deferredMenu = undefined;
         this.menu = deferred;
       }
+    }
+  }
+
+  private _finishMenuExit(menu: MatMenuPanel, overlayRef: OverlayRef, generation: number): void {
+    this._pendingRemoval.unsubscribe();
+    this._pendingRemoval = Subscription.EMPTY;
+    this._detachMenu(menu, overlayRef);
+    if (!this._destroyed && generation === this._menuGeneration) {
+      this._setIsMenuOpen(false);
     }
   }
 
