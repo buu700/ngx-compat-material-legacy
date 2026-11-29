@@ -732,6 +732,8 @@ class CurrentSassToolReferences:
                 sha256='9af68ed35c308ec53c239a797ea2b867a179b222f86b1b1b8358a8f19439a320', bytes=1235)
             maintained_source_faults_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v4.json',
                 sha256='7812da700eeb51812ebc97427f9c2639bd143d830cdcfd47dc0f277521821445', bytes=3979)
+            maintained_current_tests_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v5.json',
+                sha256='829ad43b37308f54953e6db8b468880730a029c4d2ba0dbaccafc566a6b38612', bytes=8417)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1885,8 +1887,11 @@ class CurrentSassToolReferences:
                 ]),
                 (maintained_inventory_ref,'main current maintained Autocomplete inventory source owner',[['scripts/current-inventory-source-subject.mjs']]),
                 (maintained_source_faults_ref,'main Chip import order and complete checker fault execution',[['scripts/upstream-chip-lifecycle-admission.mjs'], ['compatibility/f10/disposition-ledger/ledger.json'], ['scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs', 'tests/test_browser_reference_source.py', 'tests/test_checker_reference_source.py']]),
+                (maintained_current_tests_ref,'main maintained native audit, retained source and signature test controls',[['scripts/older-audit-history-inputs.mjs', 'tests/audit_test_context.py', 'tests/older_audit_history.py', 'tests/test_audit_test_context.py'], ['tests/test_a11y_platform_cdee_source.py'], ['tests/retained_source_checkout.py', 'tests/test_a11y_platform_cdee_source.py', 'tests/test_animation_token_uses.py', 'tests/test_authored_cdk_pure_main_review.py', 'tests/test_authored_removed_additional_use.py'], ['tests/test_authored_cdk_position_main_review.py', 'tests/test_authored_f9_physical_successor.py'], ['tests/material16_source_reference.py', 'tests/test_api_constructor_signature_coverage.py', 'tests/test_api_ripple_contract.py']]),
             )
             additions = {
+                'tests/material16_source_reference.py',
+                'tests/retained_source_checkout.py',
                 'tests/autocomplete_selection_state_fixture_imports.mjs',
                 'compatibility/rc/main-retained-selection-metadata-context-v2.json',
                 'compatibility/rc/main-retained-selection-metadata-context-v3.json',
