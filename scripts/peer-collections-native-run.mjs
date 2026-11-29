@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {setTimeout as pause} from 'node:timers/promises';
@@ -65,16 +65,18 @@ function verifyInputs() {
 verifyInputs();
 
 const stage = mkdtempSync(join(realpathSync(outputDir), 'peer-collections-'));
+const dependencyLinks = join(stage, 'node_modules');
+process.once('exit', () => rmSync(dependencyLinks, {recursive: true, force: true}));
 const paths = extractArchive(profile.python, archive, stage);
 verifyArchive(profile.python, archive, stage);
 const packed = join(stage, 'package');
 const manifest = JSON.parse(readEvidenceMember(packed, 'package.json'));
 assert.equal(manifest.name, '@ngx-compat/material-legacy');
 assert.match(manifest.version, /^22\./);
-mkdirSync(join(stage, 'node_modules/@ngx-compat'), {recursive: true});
-symlinkSync(packed, join(stage, 'node_modules/@ngx-compat/material-legacy'));
+mkdirSync(join(dependencyLinks, '@ngx-compat'), {recursive: true});
+symlinkSync(packed, join(dependencyLinks, '@ngx-compat/material-legacy'));
 for (const dependency of ['@angular', 'rxjs', 'tslib', 'zone.js']) {
-  symlinkSync(join(modules, dependency), join(stage, 'node_modules', dependency));
+  symlinkSync(join(modules, dependency), join(dependencyLinks, dependency));
 }
 mkdirSync(join(stage, 'src'));
 mkdirSync(join(stage, 'dist'));

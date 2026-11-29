@@ -9,7 +9,8 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
-import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,symlinkSync,realpathSync,openSync,readSync,closeSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,symlinkSync,realpathSync,openSync,readSync,closeSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {observeChromium} from './overlay-inherited-browser.mjs';
@@ -33,7 +34,13 @@ const recordHash=currentX64?'9bea706e15623e1af2f539a73140618286e5e83ab119ec6543c
 const approved=JSON.parse(readFileSync(join(root,recordPath)));const chrome=profile.browser;
 function checkToolchain(){for(const [path,digest] of [['scripts/overlay-inherited-archive.mjs','5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4'],['scripts/inherited-native-profiles.mjs','428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4'],['compatibility/rc/inherited-native-profiles.json','c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2'],[recordPath,recordHash]])if(hashFile(join(root,path))!==digest)fail('toolchain source identity changed '+path);if(currentX64&&approved.profile!==profile.id)fail('wrong current overlay input profile');if(!isDeepStrictEqual(captureToolchain(root),approved.identity))fail('compiler/linker/bundler dependency closure changed');profile.check()}
 checkToolchain();
-mkdirSync(outParent,{recursive:true});const stage=mkdtempSync(join(resolve(outParent),'overlay-native-'));mkdirSync(join(stage,'node_modules/@ngx-compat'),{recursive:true});mkdirSync(join(stage,'src'));mkdirSync(join(stage,'dist'));
+mkdirSync(outParent, {recursive: true});
+const stage = mkdtempSync(join(resolve(outParent), 'overlay-native-'));
+const dependencyLinks = join(stage, 'node_modules');
+process.once('exit', () => rmSync(dependencyLinks, {recursive: true, force: true}));
+mkdirSync(join(dependencyLinks, '@ngx-compat'), {recursive: true});
+mkdirSync(join(stage, 'src'));
+mkdirSync(join(stage, 'dist'));
 const verifyExtract=()=>verifyArchive(profile.python,archive,stage);const names=extractArchive(profile.python,archive,stage);verifyExtract();symlinkSync(join(stage,'package'),join(stage,'node_modules/@ngx-compat/material-legacy'));
 for(const dep of ['@angular','rxjs','tslib','zone.js'])symlinkSync(join(root,'node_modules',dep),join(stage,'node_modules',dep));
 writeFileSync(join(stage,'src/main.ts'),readFileSync(join(root,'testing/overlay-inherited/consumer.ts')));
@@ -45,6 +52,6 @@ const keys=Object.keys(bundle.metafile.inputs);const moduleRoot=realpathSync(joi
 writeFileSync(join(stage,'dist/index.html'),'<!doctype html><html><head><link rel="stylesheet" href="/overlay.css"></head><body><probe-root></probe-root><script src="/app.js"></script></body></html>');writeFileSync(join(stage,'dist/overlay.css'),readFileSync(join(peer,'overlay-prebuilt.css')));
 
 const server=createServer((req,res)=>{try{const n=(req.url||'/').split('?')[0],f=n==='/'?'index.html':n.slice(1);if(!['index.html','app.js','overlay.css'].includes(f))throw Error('bad path');res.setHeader('content-type',f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html');res.end(readFileSync(join(stage,'dist',f)))}catch{res.writeHead(404);res.end()}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;const results={};
-try{for(const f of ['none',...Object.values(faults)])results[f]=await observeChromium(origin,'/?nonce='+nonce+(f==='none'?'':'&fault='+f),stage,chrome)}finally{await new Promise(r=>server.close(r))}
+try{for(const f of ['none',...Object.values(faults)])results[f]=await observeChromium(origin,'/?nonce='+nonce+(f==='none'?'':'&fault='+f),tmpdir(),chrome)}finally{await new Promise(r=>server.close(r))}
 const raw={results};if(Object.values(results).some(x=>x.browser.product!==profile.browser_product))fail('wrong browser version');if(Object.values(results).some(x=>x.result.nonce!==nonce))fail('browser nonce mismatch');const checked=verify(raw);if(!checked.pass)fail('native contracts rejected '+JSON.stringify(checked));if(hash(readFileSync(archive))!==expected)fail('artifact changed');for(const [n,d] of Object.entries(peerExpected))if(hash(readFileSync(join(peer,n)))!==d)fail('peer changed');verifyExtract();checkToolchain();for(const row of graph)if(hash(readFileSync(row.path))!==row.sha256)fail('bundle input drift');
 console.log(JSON.stringify({schema_version:1,kind:'overlay-inherited-live-native',nonce,artifact_sha256:expected,peer:peerExpected,bundle_sha256:hash(readFileSync(join(stage,'dist/app.js'))),bundle_inputs:graph,fixture_sha256:hash(readFileSync(join(root,'testing/overlay-inherited/consumer.ts'))),results:raw.results,contracts:checked.results,extracted_paths:names.length,toolchain_record_sha256:hash(readFileSync(join(root,recordPath))),toolchain_profile:profile.id,toolchain_verified_before_and_after:true,fixture_faults_are_upstream_mutations:false}));
