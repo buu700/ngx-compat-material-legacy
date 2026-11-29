@@ -17,6 +17,8 @@ const CURRENT_PACKET={path:'compatibility/rc/main-retained-selection-metadata-co
   sha256:'78f1369c883b6dd8f505878ff557e07d8cacc9108274cb7d153564c6d6cb8147',bytes:8825};
 const CURRENT_READERS={path:'compatibility/rc/main-retained-selection-metadata-context-v3.json',
   sha256:'90777ce25b7b5f61ef382e3886406f6e20399a2de1d5a27d2d4a7717dd4172a8',bytes:2234};
+const CURRENT_ADMISSION_TEST={path:'compatibility/rc/main-retained-selection-metadata-context-v4.json',
+  sha256:'1130b91c806c4654bed75c33ec8f23812e7c4720c7e343cd97092d170e6d762d',bytes:1549};
 const BASE='92ee0d1cd06a939ed21d790d542fdfeae808c746';
 const loaded=judgments.autocompleteSelectionSourceJudgments,toString=Function.prototype.toString;
 const FUNCTION_SHA='d6022fba2f9b729749efa3b61fdacd31c8134defae074f0ec3964009b2d23292';
@@ -76,30 +78,53 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
     'scripts/autocomplete-selection-native-subject.mjs','scripts/autocomplete-selection-source-judgment.mjs',
     'scripts/selection-native-registry-source-successor.mjs',
   ]);
+  const testRaw=physical(CURRENT_ADMISSION_TEST.path);check(testRaw,CURRENT_ADMISSION_TEST);
+  const admissionTest=JSON.parse(testRaw);
+  assert.equal(admissionTest.schema_version,1);assert.equal(admissionTest.line,'main');
+  assert.equal(admissionTest.role,'retained-selection-current-admission-test-source-successor');
+  assert.equal(admissionTest.source_only,true);assert.equal(admissionTest.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(admissionTest.predecessor,CURRENT_READERS);
+  assert.deepEqual(admissionTest.transitions.map(row=>row.before.path),[
+    'scripts/autocomplete-selection-native-subject.mjs','tests/autocomplete_selection_native_contract_probe.mjs',
+  ]);
   const priorMembers=new Map([...packet.current_source_members,...packet.support].map(ref=>[ref.path,clean(ref)]));
+  const pathHistories=new Map(),transitionalIdentities=[];
   let start=BASE;
-  for(const stage of [successor,readers]){
+  for(const stage of [successor,readers,admissionTest]){
     const terminal=stage.source_commit;
     assert.match(terminal,/^[a-f0-9]{40}$/);
     git(['merge-base','--is-ancestor',start,terminal]);git(['merge-base','--is-ancestor',terminal,'HEAD']);
     assert.equal(git(['rev-parse',terminal+'^{tree}']).toString().trim(),stage.source_tree);
     for(const {before:prior,after,commits} of stage.transitions){
       const path=safe(prior.path);
-      assert.deepEqual(priorMembers.get(path),prior);
-      assert.equal(after.path,path);assert.notEqual(after.sha256,prior.sha256);assert.ok(!replacements.has(path));
-      const history=git(['log','--format=%H','--reverse',start+'..HEAD','--',path]).toString().trim().split('\n');
+      assert.deepEqual(replacements.get(path)??priorMembers.get(path),prior);
+      assert.equal(after.path,path);assert.notEqual(after.sha256,prior.sha256);
+      const history=git(['log','--format=%H','--reverse',start+'..'+terminal,'--',path]).toString().trim().split('\n');
       assert.deepEqual(history,commits);assert.ok(commits.every(commit=>/^[a-f0-9]{40}$/.test(commit)));
       const body=git(['show',terminal+':'+path]);check(body,after);
-      assert.ok(body.equals(physical(path)));
       if(path==='compatibility/rc/matrices/full-verify.json')matrixImages.set(after.sha256,JSON.parse(body));
       replacements.set(path,after);
+      pathHistories.set(path,[...(pathHistories.get(path)??[]),...history]);
+      transitionalIdentities.push(after);
     }
     start=terminal;
   }
+  const observedHistories=new Map([...pathHistories.keys()].map(path=>[path,[]]));
+  const revisions=git(['log','--format=%x1e%H','--name-only','--no-renames','--reverse',BASE+'..HEAD','--',
+    ...pathHistories.keys()]).toString().split('\x1e').filter(Boolean);
+  for(const revision of revisions){
+    const [commit,...changed]=revision.split('\n').filter(Boolean);
+    assert.match(commit,/^[a-f0-9]{40}$/);
+    // Combined path history can include a merge that only connects the selected histories.
+    for(const path of changed){
+      assert.ok(observedHistories.has(path));observedHistories.get(path).push(commit);
+    }
+  }
+  assert.deepEqual(observedHistories,pathHistories);
   const before=new Map(),current=new Map(),known=new Map(),bound=new Map();
   const add=ref=>{const value=clean(ref),prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,value);else bound.set(ref.path,value);};
   const identity=ref=>{const values=known.get(ref.path)??new Map(),prior=values.get(ref.sha256);if(prior)assert.deepEqual(prior,clean(ref));else values.set(ref.sha256,clean(ref));known.set(ref.path,values);};
-  add({path:SELF,sha256:hash(image),bytes:image.length});add(PACKET);add(CURRENT_PACKET);add(CURRENT_READERS);add(packet.usage);
+  add({path:SELF,sha256:hash(image),bytes:image.length});add(PACKET);add(CURRENT_PACKET);add(CURRENT_READERS);add(CURRENT_ADMISSION_TEST);add(packet.usage);
   for(const ref of packet.before_members){assert.ok(!before.has(ref.path));before.set(ref.path,clean(ref));identity(ref);}
   for(const ref of packet.current_source_members){
     assert.equal(ref.commit,BASE);assert.ok(!current.has(ref.path));
@@ -114,6 +139,7 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
     'projects/ngx-material-legacy/package.json','scripts/autocomplete-selection-native-subject.mjs',
   ]);
   for(const ref of packet.support){assert.equal(ref.commit,BASE);add(replacements.get(ref.path)??ref);}
+  for(const ref of transitionalIdentities)identity(ref);
   const caseIds=which=>{
     const ref=which.get('compatibility/rc/matrices/full-verify.json'),matrix=matrixImages.get(ref.sha256);
     const checks=matrix.checks.filter(row=>row.check_id==='historical-legacy-artifact');assert.equal(checks.length,1);
