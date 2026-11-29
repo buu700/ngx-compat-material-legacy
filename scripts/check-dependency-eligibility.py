@@ -753,7 +753,7 @@ def private_npm_source_paths(root: Path) -> set[str]:
 NPM_CURRENT_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json"
 # Sealed only after complete current source and command preconditions are reviewed.
 # An absent or unsealed profile fails closed during development.
-NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "85a5471bdd3fc872430ebb32797ca072995ee2663a0ccd90f7e0133e28dfcb74"
+NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "0cc2ce8ec97dbd06bf570643af39995718e9a3b896ba689d920d9bd39892c8b0"
 
 
 NPM_HISTORICAL_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v1.json"
