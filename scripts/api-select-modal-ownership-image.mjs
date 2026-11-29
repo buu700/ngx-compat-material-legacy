@@ -9,6 +9,8 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
 export const API_SELECT_MODAL_OWNERSHIP_SHA =
   '3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189';
+export const API_RC_METADATA_SHA =
+  '5ff6b139f302d4c0eac5ab4e0e0ea88fbc560f04433542a50ac3344f77450ca8';
 export const SELECT_MODAL_OWNERSHIP_BUNDLE_SHA =
   'd982d8e399e8676c03031bf7a10dc093a4532a9caeef56fc0e5e7f9b56e92973';
 export const SELECT_MODAL_OWNERSHIP_SOURCE_SHA =
@@ -23,13 +25,33 @@ const changed = [bundle, bundle + '.map', declaration + '.map'];
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const reference = (path, bytes) => ({path, bytes: bytes.length, sha256: hash(bytes)});
 
+function isSelectModalOwnershipImage(artifactHash) {
+  return artifactHash === API_SELECT_MODAL_OWNERSHIP_SHA || artifactHash === API_RC_METADATA_SHA;
+}
+
 export function hasDialogInertFocusImage(artifactHash) {
-  return artifactHash === API_DIALOG_INERT_FOCUS_SHA || artifactHash === API_SELECT_MODAL_OWNERSHIP_SHA;
+  return artifactHash === API_DIALOG_INERT_FOCUS_SHA || isSelectModalOwnershipImage(artifactHash);
 }
 
 export function selectModalBundleForArtifact(family, artifactHash, predecessorBundle) {
-  return family === 'legacy-select' && artifactHash === API_SELECT_MODAL_OWNERSHIP_SHA
+  return family === 'legacy-select' && isSelectModalOwnershipImage(artifactHash)
     ? SELECT_MODAL_OWNERSHIP_BUNDLE_SHA : predecessorBundle;
+}
+
+function verifyReleaseMetadata(files) {
+  const bytes = files.get('package.json');
+  assert.equal(hash(bytes), 'b2083726b0fc60076be992ab9ca578ab4080585dc0b2a69959360a969b68f967');
+  const description = 'Legacy Angular Material APIs for current Angular, Angular Material and CDK.';
+  const sourceManifest = JSON.parse(readEvidenceMember(root, 'projects/ngx-material-legacy/package.json'));
+  assert.equal(sourceManifest.description, description);
+  assert.equal(JSON.parse(bytes).description, description);
+
+  const previous = 'Legacy Angular Material APIs on a supported current Angular/Material/CDK stack. Development; not released.';
+  const text = bytes.toString('utf8');
+  assert.equal(text.split(description).length, 2);
+  const predecessor = Buffer.from(text.replace(description, previous));
+  assert.equal(hash(predecessor), '252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93');
+  files.set('package.json', predecessor);
 }
 
 function verifySourceMaps(prior, current, sources) {
@@ -53,12 +75,13 @@ function verifySourceMaps(prior, current, sources) {
   assert.notEqual(newTypes, oldTypes);
 }
 
-/** Verify the Select-only transition while retaining the predecessor's complete image. */
+/** Verify the Select and release-metadata images against their complete predecessor. */
 export function qualifySelectModalOwnershipArchive(archive, packageRoot) {
   try {
     assert.ok(Buffer.isBuffer(archive));
-    assert.equal(hash(archive), API_SELECT_MODAL_OWNERSHIP_SHA);
-    assert.equal(archive.length, 1168715);
+    const artifactHash = hash(archive);
+    assert.ok(isSelectModalOwnershipImage(artifactHash));
+    assert.equal(archive.length, artifactHash === API_RC_METADATA_SHA ? 1168679 : 1168715);
     const raw = readEvidenceMember(root, directory + '/transition.json');
     assert.equal(hash(raw), 'd5f3dcbb696eff118e458fc39e052911fb969756857d7905896d8b22641f362b');
     const packet = JSON.parse(raw);
@@ -77,6 +100,7 @@ export function qualifySelectModalOwnershipArchive(archive, packageRoot) {
 
     const files = combinedTarMembers(archive, packet.current.members);
     if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
+    if (artifactHash === API_RC_METADATA_SHA) verifyReleaseMetadata(files);
     assert.deepEqual(reference(declaration, files.get(declaration)), packet.unchanged_declaration);
     const prior = new Map(files);
     for (const [index, row] of packet.changed.entries()) {
