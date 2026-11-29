@@ -678,6 +678,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'fe79f91e659413129543b381159c69cdad358c449eb1c998686d6f8cbc859498',bytes:12958};
   const maintainedArchiveTransportRef={path:'compatibility/rc/main-current-maintained-evidence-source-v13.json',
    sha256:'d289627cc962fb1cf0ade98cf0cd10b21b70f4d879ff49f529d24293fef9679f',bytes:5089};
+  const maintainedFullSealFixtureRef={path:'compatibility/rc/main-current-maintained-evidence-source-v14.json',
+   sha256:'dbd955958717617a91e52fc87b19a341863280d1440aface712dd9c18083f6f3',bytes:1553};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1973,8 +1975,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'tests/inventory_rc_acceptance_successor_probe.mjs',
     ],
    ]],
+   [maintainedFullSealFixtureRef,'main isolated full seal regression fixtures',[
+    [
+     'tests/test_rc_run_writer_and_sealer.py',
+     'tests/typeahead_sealer_fixture.py',
+    ],
+   ]],
   ];
   const additions=new Set([
+
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v33.json',
    'compatibility/rc/main-browser-ripple-frame-startup-source-v1.json',
    'tests/material16_source_reference.py',
