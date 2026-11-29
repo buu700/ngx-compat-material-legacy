@@ -15,7 +15,7 @@ import {qualifiedComponentConfigOwned} from '../scripts/component-config-current
 import {inspectComponentConfigOwnedHelpers,compareComponentConfigHelpers} from '../scripts/component-config-current-owned-helpers.mjs';
 const root=process.cwd(),read=path=>readFileSync(join(root,path)),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const historical=inspectComponentConfigHistoricalReceipt({root}),current=inspectComponentConfigCurrentReview({root}),q=qualifiedComponentConfigOwned({root});
-assert.equal(historical.reviews.length,73);assert.equal(current.reviews.length,73);assert.equal(current.current_source_epoch,'ddc0f75cf2fcd47845529cb29b39e7b6d9225177');
+assert.equal(historical.reviews.length,73);assert.equal(current.reviews.length,73);assert.equal(current.current_source_epoch,'45becbfb70ec9b599f8d2fd7e63fd25c87cec678');
 const helpers=inspectComponentConfigOwnedHelpers({qualified:q,read}),mutant=structuredClone(helpers.inputs),from='PEER_PROGRESS_BAR_DEFAULT_OPTIONS;',to="new InjectionToken<MatProgressBarDefaultOptions>('MAT_PROGRESS_BAR_DEFAULT_OPTIONS');";
 assert.equal(mutant.ownedDefaults.split(from).length,2);mutant.ownedDefaults=mutant.ownedDefaults.replace(from,to);assert.throws(()=>compareComponentConfigHelpers(mutant),/wrong default token binding/);
 const proofPaths=[COMPONENT_CONFIG_CURRENT_REVIEW,COMPONENT_CONFIG_REVIEW,'compatibility/rc/component-config-caller-current-main.json',

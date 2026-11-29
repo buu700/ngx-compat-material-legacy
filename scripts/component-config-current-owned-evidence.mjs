@@ -15,7 +15,7 @@ import {qualifiedComponentConfigPublicRuntime} from './component-config-current-
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
 const pins = {
-  main: {path: 'compatibility/rc/component-config-caller-owned-main-live-v3.json', sha256: '5a912f439d9e4792e862666b548cd8f6088c6df76f240b7ddf6ec3aaa7dbda54'},
+  main: {path: 'compatibility/rc/component-config-caller-owned-main-live-v4.json', sha256: '3f89c36d0f9aaebffbd8a3de94d406e63e2258117a4bffa2d16aa9b9638487cc'},
   '21.x': {path: 'compatibility/rc/component-config-caller-owned-21.json', sha256: '550c1dbbed885d66330bb80e274bfa898863f1840686b8c638313b73bc7700bc'},
 };
 const markers = {

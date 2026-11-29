@@ -54,7 +54,7 @@ class A11yCallerCurrentEpochIntegration(unittest.TestCase):
                          '24cb5555d22af0f57332d6c1eb236c6afb30aaaf12dfe884d54009b5c5ee097e')
         self.assertEqual(report['component_current_epoch_review']['rows'], 73)
         self.assertEqual(report['component_current_epoch_review']['epoch'],
-                         'ddc0f75cf2fcd47845529cb29b39e7b6d9225177')
+                         '45becbfb70ec9b599f8d2fd7e63fd25c87cec678')
         self.assertFalse(report['old_receipt_used_as_current_evidence'])
         self.assertEqual(report['canonical_closures_integrated'], 0)
         self.assertFalse(report['actual_native_packed_AOT_or_full_floor_qualified'])
