@@ -734,6 +734,8 @@ class CurrentSassToolReferences:
                 sha256='7812da700eeb51812ebc97427f9c2639bd143d830cdcfd47dc0f277521821445', bytes=3979)
             maintained_current_tests_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v5.json',
                 sha256='829ad43b37308f54953e6db8b468880730a029c4d2ba0dbaccafc566a6b38612', bytes=8417)
+            maintained_f9_inventory_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v6.json',
+                sha256='b3dffb311371746b0da1fbc6862fb31bdf83fd7bff5c66a364046b48eb601119', bytes=1218)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1888,6 +1890,7 @@ class CurrentSassToolReferences:
                 (maintained_inventory_ref,'main current maintained Autocomplete inventory source owner',[['scripts/current-inventory-source-subject.mjs']]),
                 (maintained_source_faults_ref,'main Chip import order and complete checker fault execution',[['scripts/upstream-chip-lifecycle-admission.mjs'], ['compatibility/f10/disposition-ledger/ledger.json'], ['scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs', 'tests/test_browser_reference_source.py', 'tests/test_checker_reference_source.py']]),
                 (maintained_current_tests_ref,'main maintained native audit, retained source and signature test controls',[['scripts/older-audit-history-inputs.mjs', 'tests/audit_test_context.py', 'tests/older_audit_history.py', 'tests/test_audit_test_context.py'], ['tests/test_a11y_platform_cdee_source.py'], ['tests/retained_source_checkout.py', 'tests/test_a11y_platform_cdee_source.py', 'tests/test_animation_token_uses.py', 'tests/test_authored_cdk_pure_main_review.py', 'tests/test_authored_removed_additional_use.py'], ['tests/test_authored_cdk_position_main_review.py', 'tests/test_authored_f9_physical_successor.py'], ['tests/material16_source_reference.py', 'tests/test_api_constructor_signature_coverage.py', 'tests/test_api_ripple_contract.py']]),
+                (maintained_f9_inventory_ref,'main maintained F9 fixture inventory owner',[['scripts/current-inventory-source-subject.mjs']]),
             )
             additions = {
                 'tests/material16_source_reference.py',
@@ -3483,7 +3486,8 @@ class CurrentSassToolReferences:
                 assert actual_parent == [commit, parent]
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     '--reverse', parent + '..' + (self._tool_history_end(path)
-                        if path in frozen_current_programs or path == tooltip_inventory_path else 'HEAD'),
+                        if path in frozen_current_programs or path in
+                        (tooltip_inventory_path, 'tests/test_authored_f9_physical_successor.py') else 'HEAD'),
                     '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
                 frames = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(frames[parent, path], row['before'])
@@ -3739,7 +3743,7 @@ class CurrentSassToolReferences:
             assert actual_parent == fixture_commit + ' ' + fixture_parent
             current_fixture = tooltip_fixtures[fixture_path]
             actual_fixture_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                '--reverse', fixture_parent + '..HEAD', '--', fixture_path],
+                '--reverse', fixture_parent + '..' + self._tool_history_end(fixture_path), '--', fixture_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
             assert actual_fixture_history == [fixture_commit, current_fixture['source_commit']]
             archived_fixture = '0bb3b83cadead8e414ff1ca5538a237e8dce48e6'
