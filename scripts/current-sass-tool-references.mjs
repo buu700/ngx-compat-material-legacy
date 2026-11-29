@@ -634,6 +634,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'b89fe1810c91c936a972f2dce223a2056ffcab7d95c3d032f1d15753b16004ea',bytes:1239};
   const currentSourceReaderPreflightRef={path:'compatibility/rc/main-source-reader-preflight-source-v1.json',
    sha256:'51d40624ac1f05e461cf1ee6d5e6645917b3ef7b9ed5fa2f5aad03e52992faba',bytes:1873};
+  const currentChipCheckerBindingRef={path:'compatibility/rc/main-current-chip-checker-binding-source-v1.json',
+   sha256:'22c00f82bb19487282378f971119c4cfb019b292939f9e345df56f670f2ab3b9',bytes:1094};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1627,6 +1629,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     [['scripts/current-inventory-source-subject.mjs']]],
    [currentSourceReaderPreflightRef,'main source reader preflight',
     [['scripts/browser-reference-source.mjs', 'scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs']]],
+   [currentChipCheckerBindingRef,'main current Chip lifecycle checker binding',[['compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'scripts/source-reader-preflight.mjs',
