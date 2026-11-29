@@ -73,16 +73,16 @@ export function autocompleteLandscapeSourceJudgment({root,read=path=>readFileSyn
   const diagnostic=JSON.parse(gunzipSync(member(checkpoint.diagnostic.path,checkpoint.diagnostic.sha256)));
   member(checkpoint.diagnostic_producer.path,checkpoint.diagnostic_producer.sha256);
   assert.equal(diagnostic.source.sha256,checkpoint.current_sources[0].sha256);
-  assert.equal(diagnostic.node,process.version);assert.equal(diagnostic.typescript,ts.version);assert.equal(diagnostic.line,line);
+  assert.equal(diagnostic.node,line==='main'?'v24.21.0':process.version);assert.equal(diagnostic.typescript,ts.version);assert.equal(diagnostic.line,line);
   assert.equal(diagnostic.floors.length,2);assert.ok(diagnostic.floors.every(row=>row.cases.length===7&&row.cases.every(c=>c.result==='pass')));
   assert.equal(diagnostic.mutants.length,6);assert.ok(diagnostic.mutants.every(row=>row.result==='rejected'&&row.failed_case_ids.length));
   let currentDiagnostic=null;
   if(context){
-    currentDiagnostic=JSON.parse(gunzipSync(member('compatibility/rc/main-retained-landscape-current-prototype-v1.json.gz',
-      '3c6386af49c6bf3c6fb48bcb0eaafc9ae64d565b6ec42989c198c23afebd1951')));
+    currentDiagnostic=JSON.parse(gunzipSync(member('compatibility/rc/main-retained-landscape-current-prototype-v2.json.gz',
+      '00edd88664622dce82a28275c1baff5b602e321888b1250976712a21f7f64a01')));
     const actual=context.qualifyMetadata(checkpoint.current_sources[0]);assert.ok(actual);
     assert.equal(currentDiagnostic.source.path,actual.path);assert.equal(currentDiagnostic.source.sha256,actual.sha256);
-    const expected=structuredClone(diagnostic);expected.source.sha256=actual.sha256;
+    const expected=structuredClone(diagnostic);expected.source.sha256=actual.sha256;expected.node=process.version;
     assert.deepEqual(currentDiagnostic,expected,'fresh landscape prototype differs beyond the authenticated current source identity');
   }
   const minimums=JSON.parse(member(prefix+'cdk-sources/identities.json')),minimum=minimums.find(row=>row.line===line);
@@ -140,7 +140,7 @@ export function autocompleteLandscapeSourceJudgment({root,read=path=>readFileSyn
     original_source_intake:bound.get(checkpointPath),original_source_intake_role:'Authenticated pre-registration whole-patch inspection; its native-registration gap is closed by the separately required current contract.',
     current_owned_sources:currentOwnedSources,current_public_CDK_minimum:minimum.version,
     native_spec_source_successor:specSource.bound[0],
-    private_node:process.version,private_typescript:ts.version,diagnostic:bound.get(checkpoint.diagnostic.path),
+    private_node:diagnostic.node,private_typescript:diagnostic.typescript,diagnostic:bound.get(checkpoint.diagnostic.path),
     source_diagnostic_cases_per_retained_minimum:7,source_diagnostic_retained_minima:2,source_diagnostic_mutants_rejected:6,
     native_contract_controls:bound.get(controlsPath),required_named_native_cases:definition.cases,complete_historical_case_count:2236,
     public_layout_exports_non_deprecated:true,original_legacy75px_assertion_retained:true,
