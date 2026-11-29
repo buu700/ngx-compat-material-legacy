@@ -17,8 +17,9 @@ CHECK = 'source-contract-regressions'
 IDS = [f'{CHECK}/checker-source/full-fault-lifetimes', f'{CHECK}/browser-source/full-fault-lifetimes']
 COMMANDS = {'checker': ['node', 'tests/checker_reference_source_probe.mjs', '--metadata'],
             'browser': ['node', 'tests/browser_reference_source_probe.mjs']}
-# Current source inspection took over fifteen minutes on a native verifier.
-INSPECTION_TIMEOUT = 30 * 60
+# On the release host both complete baseline inspections exceeded 30 minutes.
+# Keep a bounded allowance for revalidating the same source after each fault suite.
+INSPECTION_TIMEOUT = 90 * 60
 FAULT_SUITE_TIMEOUT = 4 * 60 * 60
 # Imported functions are the real current semantic inspectors.  They use the
 # existing source owners, not historical program execution or fake authority.
