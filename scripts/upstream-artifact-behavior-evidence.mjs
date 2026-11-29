@@ -120,6 +120,12 @@ export const CHIP_KEYBOARD_MEMBERS=Object.freeze([
   ...['chip-input.ts','chip.ts','chip-list.spec.ts','provenance.json'].map(path=>'reference/material-16.2.14/chips-keyboard-sources/'+path),
   'scripts/check-upstream-audit-disposition.mjs','scripts/upstream-packed-run-evidence.mjs',...producerMembers,
 ]);
+const tableStickyObservations = ['sticky', 'stickyEnd', 'sticky', 'sticky'].map(property => ({
+  property, present: true, sequence: Array(8).fill(true),
+}));
+const tableBooleanObservations = Array.from({length: 5}, () => ({
+  coerced_multi: true, coerced_fixed: true, rendered_rows: true, fixed_class: true,
+}));
 const scopes = new Map([
   [SELECT_FOCUS_SHA, {patch: SELECT_FOCUS_PATCH, kind: 'select-focus-before-click', members: SELECT_FOCUS_MEMBERS,
     caseId: SELECT_FOCUS_CLICK_CASE_ID, harness: 'selectFocusClick', evaluate: packedSelectFocusClickCase}],
@@ -137,12 +143,39 @@ const scopes = new Map([
     kind:'original-chip-keyup-backspace-state',members:CHIP_KEYBOARD_MEMBERS,keyboard:true}],
   [CHIP_SEPARATOR_SHA,{patch:'7be37f5426716aafd2a70dcaed7730abf6af48a625da0120252c819c7627e67e',
     kind:'original-chip-repeated-separator-events',members:CHIP_KEYBOARD_MEMBERS,keyboard:true}],
+  ['dd04fe910c4587f11cd37b1d0b216e4a56cac2e3', {
+    patch: 'f8afee9dc0580e3103aaf8ee84161f026523be24b21bbbd22be6bc82dab87460',
+    kind: 'original-table-boolean-input-and-sticky-contract', disposition: 'already-adapted',
+    caseIds: ['packed-consumer/harness/table-original-sticky-coercion-dirty-state',
+      'packed-consumer/harness/table-original-boolean-input-rendering'],
+    members: ['projects/ngx-material-legacy/legacy-table/cell.ts',
+      'projects/ngx-material-legacy/legacy-table/row.ts', 'projects/ngx-material-legacy/legacy-table/table.ts',
+      'compatibility/f10/disposition-ledger/evidence/closeout-table-input-transforms-individual-review.json',
+      ...producerMembers],
+    observations: {tableOriginalStickyBehavior: true, stickyObservations: tableStickyObservations,
+      tableOriginalBooleanInputs: true, tableBooleanObservations},
+  }],
+  ['0e34c64d0cc96cd3cc8f19dea06f58a0ad4d8b59', {
+    patch: '948bd43bb6c3648a33ab065403a44bc2825f9c5af86630837e25792db2f834fe',
+    kind: 'public-stepper-classic-abstract-control-contract', disposition: 'do-not-adopt',
+    caseIds: ['packed-consumer/harness/peer-stepper-abstract-control'],
+    members: ['projects/ngx-material-legacy/package.json',
+      'compatibility/f10/disposition-ledger/evidence/closeout-stepper-classic-control-decision.json',
+      ...producerMembers],
+    observations: {peerStepperAbstractControl: true, peerStepperObservation: {
+      invalidBlocked: true, pendingBlocked: true, validAdvanced: true, resetRestored: true, selections: [1, 0],
+    }},
+  }],
 ]);
+const caseIdsFor = row => row.keyboard ? chipKeyboardCases.map(([id]) => id) : row.caseIds ?? [row.caseId];
 /** Read-only finite metadata for individual source review and focused validation. */
 export function artifactBehaviorRequirements(sha){
   const row=scopes.get(sha);
-  return row?{sha,patch:row.patch,kind:row.kind,case_ids:row.keyboard?chipKeyboardCases.map(([id])=>id):[row.caseId],members:[...row.members],
-    harness:row.keyboard?chipKeyboardCases.map(([,field])=>field):row.harness,legacy_field:row.legacyField||null}:null;
+  if (!row) return null;
+  const harness = row.observations ? Object.keys(row.observations) : row.harness;
+  return {sha, patch: row.patch, kind: row.kind, case_ids: [...caseIdsFor(row)], members: [...row.members],
+    harness: row.keyboard ? chipKeyboardCases.map(([,field]) => field) : harness,
+    legacy_field: row.legacyField || null};
 }
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const demand = (value, message) => { if (!value) throw new Error(message); };
@@ -194,7 +227,7 @@ export function validateArtifactBehavior({root, entry, proof, request}) {
       && proof.diff_sha256 === registered.patch, 'unregistered artifact behavior subject');
     const scope = proof.artifact_behavior;
     demand(object(scope) && scope.kind === registered.kind
-      && sameIds(scope.case_ids, registered.keyboard?chipKeyboardCases.map(([id])=>id):[registered.caseId]), 'wrong artifact behavior scope');
+      && sameIds(scope.case_ids, caseIdsFor(registered)), 'wrong artifact behavior scope');
     demand(Array.isArray(scope.source_members)
       && sameIds(scope.source_members.map(row => row?.path), registered.members), 'incomplete reviewed source scope');
     for (const row of scope.source_members) {
@@ -221,7 +254,13 @@ export function validateArtifactBehavior({root, entry, proof, request}) {
     demand(runtime.ok, runtime.detail);
     const selected = runtime.observation.cases.find(row => row.case_id === registered.caseId);
     const harness = runtime.observation.extra?.harness;
-    if(registered.keyboard){
+    if (registered.observations) {
+      demand(request.line === 'main' && isDeepStrictEqual(proof.affected_branches, ['main'])
+        && entry.final_disposition === registered.disposition, 'wrong retained behavior decision or source line');
+      demand(caseIdsFor(registered).every(id => runtime.observation.cases.some(row => row.case_id === id && row.result === 'pass'))
+        && Object.entries(registered.observations).every(([field, expected]) => isDeepStrictEqual(harness?.[field], expected)),
+      'insufficient ' + registered.kind + ' observations');
+    } else if(registered.keyboard){
       demand(harness?.ok===true&&chipKeyboardCases.every(([id,field])=>harness[field]===true
         &&runtime.observation.cases.find(row=>row.case_id===id)?.result==='pass'),
       'insufficient original chip keyboard observations');

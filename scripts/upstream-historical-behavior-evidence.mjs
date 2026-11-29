@@ -35,6 +35,31 @@ const nativeCase = (path, index, full_name) => ({
   candidate: 'projects/ngx-material-legacy/' + path,
   full_name,
 });
+const radioSpec = 'legacy-radio/radio.spec.ts';
+const radioMembers = [...commonMembers,
+  'projects/ngx-material-legacy/' + radioSpec,
+  'projects/ngx-material-legacy/legacy-radio/radio.ts',
+  'projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts',
+  'compatibility/f10/disposition-ledger/evidence/patches/material-16.2.14-untouched-radio.ts',
+  'compatibility/f10/disposition-ledger/evidence/closeout-radio-touch-and-early-destroy-review.json',
+];
+const mainRadioScopes = new Map([
+  ['e3abc65d7d191f2adf1c294bdb84f532d4eac05c', {
+    patch: '862c15e2583e7346bab407c45627409d9cbbbd74370a8d3e50441a68a6b890ef',
+    kind: 'owned-radio-touch-on-push',
+    members: radioMembers,
+    cases: [nativeCase(radioSpec, 2, 'MatRadio > should render touch callback changes inside an OnPush ancestor')],
+  }],
+  ['fd47a0e60dd9ab50d9f923713ca60a7fd21ccc16', {
+    patch: 'a30093a30310a1c2354b237309d4e16da3adfac16482156fdc511033cfdb0c33',
+    kind: 'owned-radio-before-input-view',
+    members: radioMembers,
+    cases: [
+      nativeCase(radioSpec, 0, 'MatRadio > should destroy a radio before its input view has been initialized'),
+      nativeCase(radioSpec, 1, 'MatRadio > should safely handle a touch-target click before the input view exists'),
+    ],
+  }],
+]);
 // Existing regression additions are required by the complete historical run.
 // They supplement every original named scope; no prior requirement is replaced.
 const retainedRegressionCases = [
@@ -261,7 +286,11 @@ function scopeForEpoch(epoch, line) {
       nativeCase('legacy-dialog/dialog.spec.ts', 95, 'MatDialog > dialog content elements > inside template portal > should close the dialog when clicking on the close button'),
     );
   }
-  return {scopes: new Map([...scopes].map(([sha, row]) => [sha, {...row, cases: row.cases.map(rebind)}])),
+  const currentScopes = new Map([...scopes].map(([sha, row]) => [sha, {...row, cases: row.cases.map(rebind)}]));
+  if (currentRoster) {
+    for (const [sha, scope] of mainRadioScopes) currentScopes.set(sha, scope);
+  }
+  return {scopes: currentScopes,
     regressions, count: currentRoster ? 2347 : 2328};
 }
 
@@ -272,6 +301,7 @@ export function historicalBehaviorRequirements(sha, options = {}) {
 
 export function requiresHistoricalBehavior(entry, proof) {
   return scopes.has(entry?.sha) || proof?.proof_kind === HISTORICAL_BEHAVIOR_KIND
+    || (mainRadioScopes.has(entry?.sha) && proof?.affected_branches?.[0] === 'main')
     || (object(proof) && Object.hasOwn(proof, 'historical_behavior'));
 }
 
@@ -287,6 +317,10 @@ export function validateHistoricalBehavior({root, entry, proof, request}) {
     const registered = selected.scopes.get(entry?.sha);
     demand(registered && proof?.proof_kind === HISTORICAL_BEHAVIOR_KIND
       && proof.diff_sha256 === registered.patch, 'unregistered historical behavior subject');
+    if (mainRadioScopes.has(entry.sha)) {
+      demand(request?.line === 'main' && isDeepStrictEqual(proof.affected_branches, ['main'])
+        && entry.final_disposition === 'already-adapted', 'wrong Radio decision or source line');
+    }
     if (registered.source_contract === 'classic-chip-list-focus-and-state') {
       demand(entry.final_disposition === registered.required_disposition, 'wrong classic chip-list disposition');
       inspectChipListFocusContract({root,readSource:relative=>readEvidenceMember(root,relative).toString('utf8')});
