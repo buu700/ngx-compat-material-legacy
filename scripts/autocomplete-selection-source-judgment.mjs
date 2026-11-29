@@ -27,7 +27,9 @@ export function autocompleteSelectionSourceJudgments({root,read=p=>readEvidenceM
     if(ref.bytes!==undefined)assert.equal(raw.length,ref.bytes);bound.set(ref.path,{path:ref.path,sha256:hash(raw),bytes:raw.length});return raw;}
   const proposals=native.proposals,diagnostic=JSON.parse(gunzipSync(member(proposals.current_diagnostics)));
   member(proposals.diagnostic_producer);member(proposals.originals_intake_producer);
-  assert.equal(diagnostic.line,line);assert.equal(diagnostic.node,process.version);assert.equal(diagnostic.typescript,proposals.private_typescript);
+  assert.equal(diagnostic.line,line);
+  assert.equal(diagnostic.node,line==='main'?proposals.private_node:process.version);
+  assert.equal(diagnostic.typescript,proposals.private_typescript);
   assert.equal(diagnostic.actual_installed_minimum_source_matched_line,line);assert.equal(diagnostic.cases_per_source,14);
   assert.equal(diagnostic.actual.length,14);assert.ok(diagnostic.actual.every(row=>row.result==='pass'));
   assert.equal(diagnostic.peers.length,2);assert.ok(diagnostic.peers.every(row=>row.rows.length===14&&row.rows.every(c=>c.result==='pass')));
@@ -47,7 +49,7 @@ export function autocompleteSelectionSourceJudgments({root,read=p=>readEvidenceM
       current_owned_sources:native.packet.current_product_subjects,
       native_contract_proposal:bound.get(SELECTION_NATIVE_PACKET),native_contract_controls:bound.get('compatibility/rc/autocomplete-selection-native-contract-controls.json'),
       diagnostic:bound.get(proposals.current_diagnostics.path),diagnostic_producer:bound.get(proposals.diagnostic_producer.path),
-      private_node:process.version,private_typescript:diagnostic.typescript,source_protocol_cases_per_source:14,source_protocol_retained_minima:2,source_protocol_mutants_rejected:9,
+      private_node:diagnostic.node,private_typescript:diagnostic.typescript,source_protocol_cases_per_source:14,source_protocol_retained_minima:2,source_protocol_mutants_rejected:9,
       source_protocol_scope:diagnostic.scope,original_before_after_observations:review.actual_original_observations,
       required_named_native_cases:definition.cases,complete_historical_case_count:2236,
       consumer_TS_HTML_CSS_SCSS_changes_required:false,actual_native_browser_artifact_or_floor_executed:false,g11_claim:'not-passed'};
