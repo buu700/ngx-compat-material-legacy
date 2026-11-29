@@ -162,8 +162,8 @@ const beforeSignalUses = JSON.parse(gitRead('6a3b5a608703ab994fe2f93adf7b966b3f7
   'compatibility/f10/authored-dependency-current-dispositions.json'));
 assert.equal(beforeSignalUses.symbol_uses.length, 338);
 assert.equal(beforeSignalUses.live_symbol_use_count, 333);
-assert.equal(added.symbol_uses.length, 344);
-assert.equal(added.live_symbol_use_count, 339);
+assert.equal(added.symbol_uses.length, q.source.prior.line === 'main' ? 347 : 344);
+assert.equal(added.live_symbol_use_count, q.source.prior.line === 'main' ? 342 : 339);
 assert.deepEqual(added.retained_removed_additional_uses.map(rowKey).sort(), [
   ['legacy-menu/internal/menu-panel.ts', '@angular/material/menu', 'MatMenuContent'],
   ['legacy-dialog/internal/dialog-initial-focus.ts', '@angular/material/dialog', 'MatDialogConfig'],
@@ -178,6 +178,11 @@ const beforeSignalIds = new Set(beforeSignalUses.symbol_uses.map(rowKey));
 assert.equal([...beforeSignalIds].filter(id => !currentIds.has(id)).length, 0, 'signal-control changes removed authored uses');
 assert.deepEqual([...currentIds].filter(id => !beforeSignalIds.has(id)).sort(), [
   ['legacy-autocomplete/internal/autocomplete-trigger-base.ts', '@angular/core', 'isWritableSignal'],
+  ...(q.source.prior.line === 'main' ? [
+    ['legacy-dialog/internal/dialog-initial-focus.ts', '@angular/cdk/a11y', 'FocusTrap'],
+    ['legacy-dialog/internal/dialog-initial-focus.ts', '@angular/cdk/a11y', 'IsFocusableConfig'],
+    ['legacy-dialog/internal/dialog-initial-focus.ts', '@angular/core', 'Injector'],
+  ] : []),
   ...['EffectRef', 'Signal', 'effect', 'isSignal', 'untracked'].map(symbol =>
     ['legacy-form-field/form-field.ts', '@angular/core', symbol]),
 ].map(parts => JSON.stringify(parts)).sort());
