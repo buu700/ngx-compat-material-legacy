@@ -25,7 +25,7 @@ class MigrationTransactionTests(unittest.TestCase):
         git=lambda ref:subprocess.check_output(['git','rev-parse',ref],cwd=ROOT,text=True).strip()
         artifacts=[dict(id=id,path=name,bytes=(cls.directory/name).stat().st_size,sha256=hashlib.sha256((cls.directory/name).read_bytes()).hexdigest()) for id,name in [('library','library.tgz'),('migrate-cli','cli.tgz')]]
         cls.manifest=dict(schema_version=1,stage='draft',run_id='filesystem-diagnostic',source=dict(line=line,commit=git('HEAD'),git_tree_sha=git('HEAD^{tree}')),artifacts=artifacts)
-        cls.binding=dict(run_id=cls.manifest['run_id'],source_commit=git('HEAD'),source_tree=git('HEAD^{tree}'),source_line=line)
+        cls.binding=dict(run_id=cls.manifest['run_id'],source_commit=git('HEAD'),source_tree=git('HEAD^{tree}'),source_line=line,source_clean=True)
         cls.active=SimpleNamespace(binding=cls.binding,manifest=cls.manifest,run_dir=cls.directory)
         cls.run_path=cls.directory/'run.json';cls.run_path.write_text(json.dumps(cls.manifest))
         cls.output=cls.directory/'evidence/migration-packaged/filesystemdiagnostic';cls.output.mkdir(parents=True)
