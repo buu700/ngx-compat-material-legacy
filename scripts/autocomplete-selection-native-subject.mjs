@@ -141,10 +141,14 @@ export function autocompleteSelectionNativeSubject({root,read=p=>readEvidenceMem
   }
   const qualify=ref=>{
     if(ref.path!==SELECTION_NATIVE_REGISTRY)return null;
+    const known=[registryBefore,registryAfter].find(value=>value.sha256===ref.sha256);
+    if(known){
+      if(ref.bytes!==undefined)assert.equal(ref.bytes,known.bytes);
+      registry?.assertCurrent();
+      return {path:ref.path,...(registry?.current_after??registryAfter)};
+    }
     if(registry)return registry.qualify(ref);
-    const known=[registryBefore,registryAfter].find(value=>value.sha256===ref.sha256);assert.ok(known,'unqualified earlier native registry reference');
-    if(ref.bytes!==undefined)assert.equal(ref.bytes,known.bytes);
-    return {path:ref.path,...registryAfter};
+    assert.fail('unqualified earlier native registry reference');
   };
   const assertCurrent=()=>{assert.ok(readEvidenceMember(root,SELF).equals(image));spec.assertCurrent();registry?.assertCurrent();for(const ref of bound.values()){const actual=readEvidenceMember(root,ref.path),bytes=read(ref.path);assert.ok(Buffer.isBuffer(bytes)&&bytes.equals(actual),'nonphysical late selection native subject '+ref.path);assert.equal(hash(bytes),ref.sha256,'late selection native subject '+ref.path);assert.equal(bytes.length,ref.bytes);assert.ok(actual.equals(readEvidenceMember(root,ref.path)));}registry?.assertCurrent();assert.ok(readEvidenceMember(root,SELF).equals(image));};
   assertCurrent();return {line,packet:structuredClone(packet),before:{...registryBefore},after:{...registryAfter},current_after:{...(registry?.current_after??registryAfter)},
