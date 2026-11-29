@@ -10,6 +10,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from autocomplete_selection_source_refs import _git, current_selection_transition
+
 ROOT = Path(__file__).resolve().parents[1]
 SHA = lambda raw: hashlib.sha256(raw).hexdigest()
 line = '21.x' if json.loads((ROOT / 'projects/ngx-material-legacy/package.json').read_bytes())['version'].startswith('21.') else 'main'
@@ -28,21 +30,28 @@ before = subprocess.check_output(['git', '--no-replace-objects', '-c', 'gc.auto=
                                   'show', parent + ':' + packet['path']], cwd=ROOT, env=env)
 assert SHA(before) == packet['before']['sha256'] == '09a96761ccbb96309989dfc13517170c3600fb2bd57b3fb7e9c9cb02f788d423'
 current = (ROOT / packet['path']).read_bytes()
-assert SHA(current) == packet['after']['sha256'] and len(current) == packet['after']['bytes']
+published = current
+transition = current_selection_transition(ROOT, packet['path'])
+if transition:
+    assert transition['after']['sha256'] == SHA(current)
+    assert transition['after']['bytes'] == len(current)
+    published = _git(ROOT, '8b2a12324f3fbfd02d970654b98fe9e7f86469c9', packet['path'])
+assert SHA(published) == packet['after']['sha256'] and len(published) == packet['after']['bytes']
 assert len(packet['insertions']) == 5 and packet['complete_historical_cases'] == 2236
 assert packet['actual_Angular_native_browser_or_artifact_execution'] is False
 ordered = sorted(packet['insertions'], key=lambda row: row['byte_offset'])
 assert len({row['byte_offset'] for row in ordered}) == 5
-removed = current
+removed = published
 for row in reversed(ordered):
     offset = row['byte_offset'] + sum(len(previous['text'].encode()) for previous in ordered if previous['byte_offset'] < row['byte_offset'])
     text = row['text'].encode()
     assert removed[offset:offset + len(text)] == text
     removed = removed[:offset] + removed[offset + len(text):]
 assert removed == before
-report = dict(line=line, independent_direction='current bytes minus exact insertion ranges reconstruct authenticated Git original',
-              inserted_ranges=5, every_original_byte_retained=True, full_current_historical_case_count=2236,
-              source_before_sha256=SHA(before), source_after_sha256=SHA(current),
+report = dict(line=line, independent_direction='retained additive source minus exact insertion ranges reconstructs the authenticated Git original',
+              inserted_ranges=5, every_original_byte_retained=True, original_historical_case_count=2236,
+              current_product_sha256=SHA(current),
+              source_before_sha256=SHA(before), source_after_sha256=SHA(published),
               native_or_full_source_admission_qualified=False)
 if len(sys.argv) > 1:
     with open(sys.argv[1], 'x') as output:

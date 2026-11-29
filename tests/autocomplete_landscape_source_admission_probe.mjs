@@ -43,7 +43,8 @@ if(body.line==='main'){
  assert.equal(roster.required_current_same_run_historical_execution,true);
  const currentProof=structuredClone(current.individual_proof);
  const liveMembers=new Map(source.bound.map(row=>[row.path,row]));
- const rebound=['scripts/check-upstream-audit-disposition.mjs','scripts/upstream-historical-behavior-evidence.mjs'];
+ const rebound=['scripts/check-upstream-audit-disposition.mjs','scripts/upstream-historical-behavior-evidence.mjs',
+  'testing/legacy-runner/historical-inventory.json'];
  for(const path of rebound){
   const index=currentProof.historical_behavior.source_members.findIndex(row=>row.path===path);
   assert.ok(index>=0&&liveMembers.has(path));

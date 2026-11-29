@@ -178,10 +178,11 @@ def qualified_reference(root, ref, historical_parent=None):
     packet = json.loads(raw)
     assert packet['line'] == line and tuple(row['path'] for row in packet['code_subjects']) == CODE
     row = next(row for row in packet['code_subjects'] if row['path'] == ref['path'])
-    current = notice_prior_bytes(root, ref['path'])
     terminal = None
     if line == 'main' and ref['path'] == 'scripts/autocomplete-landscape-source-judgment.mjs':
         current, previous_terminal, terminal = _landscape_program(root, ref['path'])
+    else:
+        current = notice_prior_bytes(root, ref['path'])
     assert sha(current) == row['after']['sha256'] and len(current) == row['after']['bytes']
     reduced = current.decode()
     for edit in reversed(row['literal_edits']):
@@ -212,9 +213,28 @@ if __name__ == '__main__':
     root = Path(__file__).resolve().parents[1]
     packet = json.loads((root / 'compatibility/rc/autocomplete-selection-source-reader-successors.json').read_bytes())
     assert tuple(row['path'] for row in packet['code_subjects']) == CODE
+    line = _line(root)
     for row in packet['code_subjects']:
-        ref = qualified_reference(root, dict(path=row['path'], **row['before']))
-        current = (root / row['path']).read_bytes()
-        assert ref['sha256'] == sha(current) and ref['bytes'] == len(current)
-    print(json.dumps(dict(line=_line(root), independently_reversed_code_hooks=len(CODE),
+        path = row['path']
+        current = (root / path).read_bytes()
+        if line == 'main':
+            published = _git(root, '8b2a12324f3fbfd02d970654b98fe9e7f86469c9', path)
+            assert (sha(published), len(published)) == (row['after']['sha256'], row['after']['bytes'])
+            previous = published.decode()
+            for edit in reversed(row['literal_edits']):
+                assert previous.count(edit['after']) == 1
+                previous = previous.replace(edit['after'], edit['before'])
+            original = _git(root, packet['source_parent'], path)
+            assert previous.encode() == original
+            assert (sha(original), len(original)) == (row['before']['sha256'], row['before']['bytes'])
+            if path == 'scripts/autocomplete-landscape-source-judgment.mjs':
+                _, _, terminal = _landscape_program(root, path)
+                assert (sha(current), len(current)) == (terminal['sha256'], terminal['bytes'])
+            else:
+                frame = '2b7dd5f2ad241c94841ec012602df1789eeba17d'
+                assert current == _git(root, frame, path)
+        else:
+            ref = qualified_reference(root, dict(path=path, **row['before']))
+            assert ref['sha256'] == sha(current) and ref['bytes'] == len(current)
+    print(json.dumps(dict(line=line, independently_reversed_code_hooks=len(CODE),
                           authenticated_git_originals_recovered=True, native_or_G11_qualified=False)))

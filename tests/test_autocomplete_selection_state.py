@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class AutocompleteSelectionStateTests(unittest.TestCase):
     def test_actual_sources_and_selection_lifecycle_corruptions(self):
-        result = subprocess.run(['node', 'tests/autocomplete_selection_state_probe.mjs'],
+        result = subprocess.run(['node', '--import', './tests/autocomplete_selection_state_fixture_imports.mjs',
+                                'tests/autocomplete_selection_state_probe.mjs'],
                                 cwd=ROOT, capture_output=True, text=True, timeout=90)
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-6000:])
         observed = json.loads(result.stdout.strip().splitlines()[-1])

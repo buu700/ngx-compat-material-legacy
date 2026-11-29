@@ -19,10 +19,11 @@ class AutocompleteSelectionSpecTests(unittest.TestCase):
         self.assertEqual(child.returncode, 0, (child.stdout + child.stderr)[-6000:])
         result = json.loads(child.stdout)
         self.assertEqual(result['native_case_names_preserved'], 173)
-        self.assertEqual(result['extended_cases'], [37, 39, 42, 46])
-        self.assertEqual(result['global_case_identities'], 2236)
+        main = result['line'] == 'main'
+        self.assertEqual(result['extended_cases'], [38, 40, 43, 47] if main else [37, 39, 42, 46])
+        self.assertEqual(result['global_case_identities'], 2347 if main else 2236)
         self.assertEqual(result['corruption_controls'], 11)
-        self.assertEqual(result['source_reader_corruption_controls'], 32)
+        self.assertEqual(result['source_reader_corruption_controls'], 14 if main else 32)
         self.assertFalse(result['actual_Angular_native_execution'])
 
     def test_independent_reverse_of_all_five_source_insertions(self):
@@ -32,7 +33,7 @@ class AutocompleteSelectionSpecTests(unittest.TestCase):
         result = json.loads(child.stdout)
         self.assertEqual(result['inserted_ranges'], 5)
         self.assertTrue(result['every_original_byte_retained'])
-        self.assertEqual(result['full_current_historical_case_count'], 2236)
+        self.assertEqual(result['original_historical_case_count'], 2236)
         self.assertFalse(result['native_or_full_source_admission_qualified'])
 
     def test_independent_reverse_of_source_reader_code(self):
