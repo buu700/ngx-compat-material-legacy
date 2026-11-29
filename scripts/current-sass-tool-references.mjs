@@ -664,6 +664,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'829ad43b37308f54953e6db8b468880730a029c4d2ba0dbaccafc566a6b38612',bytes:8417};
   const maintainedF9InventoryRef={path:'compatibility/rc/main-current-maintained-evidence-source-v6.json',
    sha256:'b3dffb311371746b0da1fbc6862fb31bdf83fd7bff5c66a364046b48eb601119',bytes:1218};
+  const maintainedCompanionAuditRef={path:'compatibility/rc/main-current-maintained-evidence-source-v7.json',
+   sha256:'cdd499eb05483eea345efa832ed52030f84caaf0f08a4a366afd74c8f3f2bdff',bytes:1535};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1807,6 +1809,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedSourceFaultsRef,'main Chip import order and complete checker fault execution',[['scripts/upstream-chip-lifecycle-admission.mjs'], ['compatibility/f10/disposition-ledger/ledger.json'], ['scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs', 'tests/test_browser_reference_source.py', 'tests/test_checker_reference_source.py']]],
    [maintainedCurrentTestsRef,'main maintained native audit, retained source and signature test controls',[['scripts/older-audit-history-inputs.mjs', 'tests/audit_test_context.py', 'tests/older_audit_history.py', 'tests/test_audit_test_context.py'], ['tests/test_a11y_platform_cdee_source.py'], ['tests/retained_source_checkout.py', 'tests/test_a11y_platform_cdee_source.py', 'tests/test_animation_token_uses.py', 'tests/test_authored_cdk_pure_main_review.py', 'tests/test_authored_removed_additional_use.py'], ['tests/test_authored_cdk_position_main_review.py', 'tests/test_authored_f9_physical_successor.py'], ['tests/material16_source_reference.py', 'tests/test_api_constructor_signature_coverage.py', 'tests/test_api_ripple_contract.py']]],
    [maintainedF9InventoryRef,'main maintained F9 fixture inventory owner',[['scripts/current-inventory-source-subject.mjs']]],
+   [maintainedCompanionAuditRef,'main maintained companion audit controls',[['tests/test_current_audit_native.py', 'tests/test_older_audit_history.py']]],
   ];
   const additions=new Set([
    'tests/material16_source_reference.py',
