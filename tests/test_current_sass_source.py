@@ -51,6 +51,12 @@ def candidate_fixture(destination):
             'compatibility/rc/current-main-density-input-successor-v3.json',
             'compatibility/rc/current-main-select-density-program-v1.json',
             'compatibility/rc/current-main-private-card-select-owner-v2.json',
+            'compatibility/rc/current-main-ordinary-density-select-spec-source-v1.json',
+            'compatibility/rc/current-main-sass-form-field-executable-source-v1.json',
+            'compatibility/rc/current-main-form-field-source-successor-v1.json',
+            'compatibility/rc/current-main-sass-core-animation-export-v1.json',
+            'compatibility/rc/current-main-sass-protected-product-v1.json',
+            'compatibility/rc/main-sass-form-field-label-current-runtime-source-v1.json',
             'compatibility/rc/main-sass-resource-contract-programs-v1.json',
             'fixtures/sass/ordered-aggregate-density-resource-successor-v2.json',
         ))
