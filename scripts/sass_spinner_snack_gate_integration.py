@@ -59,10 +59,10 @@ import binascii as _owner_binascii
 _owner_b2a=_owner_binascii.b2a_base64
 if type(_owner_b2a) is not _owner_types.BuiltinFunctionType:raise RuntimeError('native base64 required')
 def _run_density_resource_owner(root,path,initial,initial_ref,read,*,native=_OWNER_NATIVE,b2a=_owner_b2a,rows=(
- ('scripts/current-sass-source.mjs','357a76daa5221d9dc9da095e23f11be4d7a627ed102a2078eb079f25ec7fccf8',23987,'f173497d4a16acb5c7e248363f214343f7c76f456212839b0da815064d09b4d9','7824fe75d658af981dca9d2c81dcd3c49ba25e6a782ce95764fb4a0fbb00ff21'),
- ('scripts/current-sass-spinner-snack-contract.mjs','21b211398260e1801cf02a72b139f5c9371482872763ca6168915377a5ea39c4',20042,'98d54a01132d1c8e4c14331b1902efa1f019988e9264c256e0622c97b5e33020','76cb56812782121351687caff2eee33543ddb6b75fb7f8e0154fa36e01a28d6b'),
- ('scripts/current_sass_source.py','dc9e9a681d4bc67df377111ce8d119d82d8101c3c3657b037282fc68098adc8a',21241,'fca2a1ebdc8828e38b98ef73f16e36be3c60e8af95ee44644ef96333326e3a9e','f168592374b78edcff102e507303263759cbb137ed3beb3f90180dfd724d83d9'),
- ('scripts/current_sass_spinner_snack_admission.py','ea27e7956065d5be34a5306f55a8a4a891af70ecb21a145f4b20cc818493f15b',18382,'77754a29a76781c956dab7e7af88382ab83290c66c0c9f00d7b1b73a89f9d938','01209e2f983a955ebe28258f5ecd0a6b0f33a444b6a6a7a1ee5eea865f899e17'))):
+ ('scripts/current-sass-source.mjs','357a76daa5221d9dc9da095e23f11be4d7a627ed102a2078eb079f25ec7fccf8',23987,'f173497d4a16acb5c7e248363f214343f7c76f456212839b0da815064d09b4d9','b46c333982de5ddee93298f9e9232f12e17e2760643800842d82a82e6781c6dc'),
+ ('scripts/current-sass-spinner-snack-contract.mjs','21b211398260e1801cf02a72b139f5c9371482872763ca6168915377a5ea39c4',20042,'98d54a01132d1c8e4c14331b1902efa1f019988e9264c256e0622c97b5e33020','fa93c2a28241f07ce29a4f5a10895af8a2c100c069b05e93133db8aef83ac781'),
+ ('scripts/current_sass_source.py','dc9e9a681d4bc67df377111ce8d119d82d8101c3c3657b037282fc68098adc8a',21241,'fca2a1ebdc8828e38b98ef73f16e36be3c60e8af95ee44644ef96333326e3a9e','cddddea36c0b5b4300e55a0dabed2a742c6b3ac0e9f25f125947c61cfb4104fa'),
+ ('scripts/current_sass_spinner_snack_admission.py','ea27e7956065d5be34a5306f55a8a4a891af70ecb21a145f4b20cc818493f15b',18382,'77754a29a76781c956dab7e7af88382ab83290c66c0c9f00d7b1b73a89f9d938','6cefd8f7c6d0be26fdc3b991351b4a3b42bb1f17ea23afd306a4f33fd6bfda18'))):
     matches=[row for row in rows if row[0]==path]
     if len(matches)!=1:raise ValueError('density path')
     row=matches[0]
@@ -71,7 +71,7 @@ def _run_density_resource_owner(root,path,initial,initial_ref,read,*,native=_OWN
     current=read(path)
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,node_path,dup2,close_action,nohang,launcher=native;current_defaults=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current_defaults is not mapping or tuple(current_defaults.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
-    launch(root,'scripts/main-density-native-owner-v2.mjs','ce104baafe174e22149219ba8cf561de891e1636a98430adbc1e39f72120e473',(path,b2a(initial,newline=False).decode('ascii')),spawn=spawn,pipe=pipe,close=close,read=native_read,waitpid=waitpid,kill=kill,poll=poll,clock=clock,node=node,path=node_path,dup2=dup2,close_action=close_action,nohang=nohang,launcher=launcher)
+    launch(root,'scripts/main-density-native-owner-v2.mjs','72c153d57a70ab73f0fa6b563073881d8c76b44fd6ebc03312b401d9d0e32fb7',(path,b2a(initial,newline=False).decode('ascii')),spawn=spawn,pipe=pipe,close=close,read=native_read,waitpid=waitpid,kill=kill,poll=poll,clock=clock,node=node,path=node_path,dup2=dup2,close_action=close_action,nohang=nohang,launcher=launcher)
     if _hash(current)!=row[4]:raise ValueError('density current image')
     return current,{'path':path,'sha256':row[4],'bytes':len(current)}
 
