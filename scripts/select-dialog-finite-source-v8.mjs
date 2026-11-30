@@ -11,8 +11,9 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {currentSelectModalTestSource} from './current-historical-spec-inventory.mjs';
+import {currentSelectModalTestSource, lazyMenuTimingCommit} from './current-historical-spec-inventory.mjs';
 import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
+import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 
 const SELF = 'scripts/select-dialog-finite-source-v8.mjs';
 const PREVIOUS = ['scripts/select-dialog-finite-source-successor.mjs', '1f58566ca39877ed180af58172aa040851a1f992f039f16ec9de7ea10809d929', 12305];
@@ -210,6 +211,20 @@ export function selectDialogFiniteSuccessor({root, read, line}) {
     intermediates.push(previous.after);
     previous.after = {...ref(dialogPath, after), git_blob: blob(after)};
     rendered.set(dialogPath, after);
+  }
+  if (git('log','-1','--format=%H','HEAD','--',menu.path).toString().trim() === lazyMenuTimingCommit) {
+    const menuPaths = ['projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts', menu.path];
+    for (const path of menuPaths) {
+      const transition = lazyMenuSourceTransition({physical,git:args=>git(...args)},path);
+      assert.equal(transition.source_commit,lazyMenuTimingCommit);
+      assert.ok(same(rendered.get(path),transition.old));
+      const previous = effective.find(row=>row.path===path);
+      assert.deepEqual(ref(path,transition.old),transition.before);
+      intermediates.push(previous.after);
+      previous.after = {...transition.after,git_blob:blob(transition.current)};
+      rendered.set(path,transition.current);
+    }
+    bound.push({...lazyMenuSourcePacket});
   }
   bound.push(...effective.map(row => ({path: row.path, sha256: row.after.sha256, bytes: row.after.bytes})));
   assert.equal(new Set(bound.map(row => row.path)).size, bound.length);

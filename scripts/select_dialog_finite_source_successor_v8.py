@@ -322,6 +322,34 @@ class SelectDialogFiniteSourceV8:
             intermediates.append(previous['after'])
             previous['after'] = dict(after_ref, git_blob=_blob(after))
             rendered[dialog_path] = after
+        menu_spec = 'projects/ngx-material-legacy/legacy-menu/menu.spec.ts'
+        menu_commit = 'e0105ebbbad1aac51dffc5cea264afc4bce972df'
+        if git('log', '-1', '--format=%H', 'HEAD', '--', menu_spec).decode().strip() == menu_commit:
+            packet_path = 'compatibility/rc/main-lazy-menu-historical-source-v1.json'
+            packet_bytes = _physical(root, packet_path)
+            assert (_hash(packet_bytes), len(packet_bytes)) == (
+                '481617cf80e8d68bc568ec89dbd4cb46c7da9432be666f08812675832267a25b', 4873)
+            packet = json.loads(packet_bytes)
+            assert packet['schema_version'] == 1 and packet['line'] == 'main'
+            assert packet['role'] == 'main lazy Menu historical case and source transition'
+            assert packet['source_scope_only'] is True and packet['artifact_or_audit_admission_granted'] is False
+            step = packet['steps'][0]
+            parent, commit = step['parent'], step['commit']
+            assert commit == menu_commit
+            assert git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent]
+            menu_paths = ['projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts', menu_spec]
+            for path in menu_paths:
+                update, = [row for row in step['updates'] if row['path'] == path]
+                assert git('log','--format=%H',parent+'..HEAD','--',path).decode().splitlines() == [commit]
+                previous_bytes, current_bytes = (_historical(root, revision, path) for revision in (parent, commit))
+                assert previous_bytes == rendered[path]
+                assert _ref(path, previous_bytes) == update['before']
+                assert _ref(path, current_bytes) == update['after']
+                previous = next(row for row in effective if row['path'] == path)
+                intermediates.append(previous['after'])
+                previous['after'] = dict(update['after'], git_blob=_blob(current_bytes))
+                rendered[path] = current_bytes
+            bound.append(_ref(packet_path, packet_bytes))
         for row in effective:
             ref = {key: row['after'][key] for key in ('path', 'sha256', 'bytes')}
             assert _ref(row['path'], _physical(root, row['path'])) == ref, 'changed current product ' + row['path']

@@ -13,6 +13,7 @@ import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
+import {lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),base='7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad';
 const pinsPath='scripts/bidi-physical-pins.json',expectedPins='fc4f859358f0d2de44677ef377ddfed9b79e1d2a6557582b1ade7aa8b51b87ef';
 const hash=b=>createHash('sha256').update(b).digest('hex'),blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
@@ -146,6 +147,11 @@ export function bidiProductSuccessors() {
    after:{sha256:'3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de'},
   },
  ];
+ const menuPath='projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts';
+ if(git('log','-1','--format=%H',retainedEpoch+'..HEAD','--',menuPath).toString().trim()){
+  const menu=lazyMenuSourceTransition({physical,git:args=>git(...args)},menuPath);
+  changes.push({path:menuPath,commits:[menu.source_commit],before:menu.before,after:menu.after});
+ }
  for(const {path,commits,before,after} of changes) {
   assert.equal(git('log','--reverse','--format=%H',retainedEpoch+'..HEAD','--',path).toString().trim(),commits.join('\n'));
   assert.equal(hash(git('show',commits[0]+'^:'+path)),before.sha256);
