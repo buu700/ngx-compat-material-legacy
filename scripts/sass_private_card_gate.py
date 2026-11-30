@@ -57,7 +57,7 @@ _OWNER_NATIVE=(_native_owner,_native_owner.__code__,_native_owner.__defaults__,_
 
 def _run_select_owner(root,read,*,native=_OWNER_NATIVE):
     for path in ('compatibility/rc/current-main-select-density-program-v1.json','scripts/select-program-transition-source.mjs','scripts/select_program_transition_source.py'):read(path)
-    for path,pin in (('scripts/select-program-transition-source-v2.mjs','c09852d53672e4bf7f4c45b2806cc94f252e85db1e2e7d732f6bafec15ee6e64'),('scripts/select_program_transition_source_v2.py','f1d4e767a7f107bf642d724ca671c62e15757133ec4982e0d5ec0be1359287d6')):
+    for path,pin in (('scripts/select-program-transition-source-v2.mjs','7c9e3318f34c4d2ba3be2436588dd6f70546d5bdcfaaf1c2c2d9efe25fbb248b'),('scripts/select_program_transition_source_v2.py','dad2def9e0f5a50ecd2297ea8f96225e1e255e1b813fafd8217a4832e6e350f3')):
         if hashlib.sha256(read(path)).hexdigest()!=pin:raise ValueError('changed current select successor')
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,path,dup2,close_action,nohang,launcher=native;current=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current is not mapping or tuple(current.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
@@ -175,6 +175,16 @@ def _verify_private_js_owner(root):
     final_python_pin = 'f1d4e767a7f107bf642d724ca671c62e15757133ec4982e0d5ec0be1359287d6'
     assert command('rev-list', '--parents', '-n', '1', python_density).decode().split() == [
         python_density, gate_loaders]
+    menu_loaders = '8922875069a6ccff77f5f2bacd8f502d92dff58c'
+    menu_parent = 'ee7a9fd217096b959361b5b3837d9a1f8aafa694'
+    menu_card = '36f020bbbba811aad1c6f4e8c84dd2e733423958'
+    menu_loader_pins = dict(zip(supports[:2], (
+        '7c9e3318f34c4d2ba3be2436588dd6f70546d5bdcfaaf1c2c2d9efe25fbb248b',
+        'dad2def9e0f5a50ecd2297ea8f96225e1e255e1b813fafd8217a4832e6e350f3')))
+    assert command('rev-list', '--parents', '-n', '1', menu_loaders).decode().split() == [
+        menu_loaders, menu_parent]
+    assert command('rev-list', '--parents', '-n', '1', menu_card).decode().split() == [
+        menu_card, menu_loaders]
     for item in successor['support']:
         member = item['path']
         data = command('show', successor['commit'] + ':' + member)
@@ -183,7 +193,7 @@ def _verify_private_js_owner(root):
             assert command('show', select_parent + ':' + member) == data
             history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', member).decode().split()
             current_commits, current_hash = current_select[member]
-            assert history == [*([python_density] if member.endswith('.py') else []),
+            assert history == [menu_loaders, *([python_density] if member.endswith('.py') else []),
                 density_loaders, inert_loaders, dialog_loaders, label_loaders,
                 *(['564d3ae6954bd3ce23057c1f4cc3d83e2837eaca'] if member.endswith('.py') else []),
                 *current_commits, select_commit]
@@ -206,6 +216,9 @@ def _verify_private_js_owner(root):
                 assert command('show', python_density + '^:' + member) == data
                 data = command('show', python_density + ':' + member)
                 assert _hash(data) == final_python_pin
+            assert command('show', menu_parent + ':' + member) == data
+            data = command('show', menu_loaders + ':' + member)
+            assert _hash(data) == menu_loader_pins[member]
         assert _read(root,member)==data
     update=successor['update'];assert update['path']==name and update['before']==r['after'] and git(successor['parent'])==result;at=0;parts=[]
     for e in update['edits']:
@@ -218,7 +231,7 @@ def _verify_private_js_owner(root):
     runtime_commit = 'd88ed5e9a8fed9a7d6aaa9711ff2673227ea7ea8'
     runtime_parent = '54a94ac4fb64602641a1e2bb941b051d0806c1a2'
     assert command('rev-list', '--parents', '-n', '1', runtime_commit).decode().split() == [runtime_commit, runtime_parent]
-    assert history == [python_density, gate_loaders, inert_card, dialog_card, label_card,
+    assert history == [menu_card, python_density, gate_loaders, inert_card, dialog_card, label_card,
         runtime_commit, *current_gate_commits, gate_commit]
     assert git(select_commit) == current
     assert _hash(git(gate_commit)) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
@@ -250,6 +263,12 @@ def _verify_private_js_owner(root):
     assert current.count(prior_python_pin) == 1
     current = current.replace(prior_python_pin, final_python_pin.encode())
     assert git(python_density) == current
+    assert git(menu_loaders) == current
+    previous_loader_pins = {supports[0]: density_pins[supports[0]], supports[1]: final_python_pin}
+    for member, previous_pin in previous_loader_pins.items():
+        assert current.count(previous_pin.encode()) == 1
+        current = current.replace(previous_pin.encode(), menu_loader_pins[member].encode())
+    assert git(menu_card) == current
     assert _read(root,name)==current
     assert _read(root,successor_path)==successor_raw
     return _hash(current)
