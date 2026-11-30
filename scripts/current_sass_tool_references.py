@@ -756,6 +756,8 @@ class CurrentSassToolReferences:
                 sha256='f6b2a57b5c41e705391e3000dcc67e82b6ab0b8f6732d9dddf040e57b57b31e8', bytes=64992)
             maintained_menu_readers_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v16.json',
                 sha256='9dea1862afbf8fde748267ac0b32686dde07282b166fcda06ff64abad8a12ff0', bytes=7125)
+            maintained_typed_audit_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v17.json',
+                sha256='2a8cf58421cd2c08b143c3fbea3b9d3fceb467ea2421ae35fe81a543911d7bc9', bytes=13779)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2071,7 +2073,16 @@ class CurrentSassToolReferences:
                 ]),
                 (maintained_lazy_menu_ref,'main lazy Menu historical release source evidence',None),
                 (maintained_menu_readers_ref,'main current Menu readers and documentation evidence',None),
+                (maintained_typed_audit_ref,'main current retained audit scope evidence',None),
             )
+            main_source_frames = {
+                maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
+                    'cd3caf7ec32b28445119edccbc427c318cb62150', 417),
+                maintained_menu_readers_ref['path']: ('c4a9fe854a4f009a619df1d3fa96e0eced511540',
+                    '21b3a736a957ed94b1f5ebdb5c63d06e0038d293', 420),
+                maintained_typed_audit_ref['path']: ('973b70af989d521fa5ba629a172abcd54f24b733',
+                    'd7402faad7c217c60af4c05b8960913c97db783d', 421),
+            }
             additions = {
 
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v33.json',
@@ -2440,14 +2451,9 @@ class CurrentSassToolReferences:
                 assert browser_tools['schema_version'] == 1 and browser_tools['line'] == 'main'
                 assert browser_tools['role'] == role and browser_tools.get('previous') == previous_ref
                 assert browser_tools['source_scope_only'] is True and browser_tools['artifact_or_audit_admission_granted'] is False
-                main_menu_source = ref in (maintained_lazy_menu_ref, maintained_menu_readers_ref)
-                if main_menu_source:
-                    if ref == maintained_lazy_menu_ref:
-                        base, tip, bound = ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
-                            'cd3caf7ec32b28445119edccbc427c318cb62150', 417)
-                    else:
-                        base, tip, bound = ('c4a9fe854a4f009a619df1d3fa96e0eced511540',
-                            '21b3a736a957ed94b1f5ebdb5c63d06e0038d293', 420)
+                main_source = main_source_frames.get(ref['path'])
+                if main_source is not None:
+                    base, tip, bound = main_source
                     assert browser_tools['source_base'] == base and browser_tools['source_tip'] == tip
                     assert browser_tools['steps'][0]['parent'] == base
                     assert [step['commit'] for step in browser_tools['steps']] == browser_git(
@@ -2474,7 +2480,7 @@ class CurrentSassToolReferences:
                         _matches(current,after)
                         frame = frames.get(path)
                         if before is None:
-                            assert (main_menu_source or path in additions) and frame is None
+                            assert (main_source is not None or path in additions) and frame is None
                             assert not browser_git('ls-tree','--name-only',parent,'--',path)
                             frames[path] = (None,after,None,current,parent,[commit],{})
                         else:

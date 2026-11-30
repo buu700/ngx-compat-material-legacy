@@ -684,6 +684,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'f6b2a57b5c41e705391e3000dcc67e82b6ab0b8f6732d9dddf040e57b57b31e8',bytes:64992};
   const maintainedMenuReadersRef={path:'compatibility/rc/main-current-maintained-evidence-source-v16.json',
    sha256:'9dea1862afbf8fde748267ac0b32686dde07282b166fcda06ff64abad8a12ff0',bytes:7125};
+  const maintainedTypedAuditRef={path:'compatibility/rc/main-current-maintained-evidence-source-v17.json',
+   sha256:'2a8cf58421cd2c08b143c3fbea3b9d3fceb467ea2421ae35fe81a543911d7bc9',bytes:13779};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1987,7 +1989,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ]],
    [maintainedLazyMenuRef,'main lazy Menu historical release source evidence',null],
    [maintainedMenuReadersRef,'main current Menu readers and documentation evidence',null],
+   [maintainedTypedAuditRef,'main current retained audit scope evidence',null],
   ];
+  const mainSourceFrames=new Map([
+   [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
+   [maintainedMenuReadersRef,['c4a9fe854a4f009a619df1d3fa96e0eced511540','21b3a736a957ed94b1f5ebdb5c63d06e0038d293',420]],
+   [maintainedTypedAuditRef,['973b70af989d521fa5ba629a172abcd54f24b733','d7402faad7c217c60af4c05b8960913c97db783d',421]],
+  ]);
   const additions=new Set([
 
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v33.json',
@@ -2380,11 +2388,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.equal(packet.source_scope_only,true);
    assert.equal(packet.artifact_or_audit_admission_granted,false);
    assert.deepEqual(packet.previous,previousRef);
-   const mainMenuSource=ref===maintainedLazyMenuRef||ref===maintainedMenuReadersRef;
-   if(mainMenuSource){
-    const [base,tip,bound]=ref===maintainedLazyMenuRef?
-     ['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]:
-     ['c4a9fe854a4f009a619df1d3fa96e0eced511540','21b3a736a957ed94b1f5ebdb5c63d06e0038d293',420];
+   const mainSource=mainSourceFrames.get(ref);
+   if(mainSource){
+    const [base,tip,bound]=mainSource;
     assert.equal(packet.source_base,base);
     assert.equal(packet.source_tip,tip);
     assert.equal(packet.steps[0].parent,packet.source_base);
@@ -2410,7 +2416,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      matches(current,after);
      const frame=frames.get(path);
      if(before===null){
-      assert.ok((mainMenuSource||additions.has(path))&&!frame);
+      assert.ok((mainSource||additions.has(path))&&!frame);
       assert.equal(git('ls-tree','--name-only',parent,'--',path),'');
       frames.set(path,{before,after,current,base:parent,commits:[commit],comparisons:new Map()});
      }else{
