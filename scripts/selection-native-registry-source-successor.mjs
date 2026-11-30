@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 const SELF='scripts/selection-native-registry-source-successor.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const path='scripts/upstream-historical-behavior-evidence.mjs';
 const before={path,sha256:'2e3d0d372775457655239efabd3769ca3b8bd1e0de42333bd48f9926bf1c3044',bytes:20121};
@@ -50,22 +51,29 @@ export function selectionNativeRegistrySourceSuccessor({root,read=p=>readEvidenc
  const source=physical(currentPacket.path);exact(source,currentPacket);
  const terminal=JSON.parse(source);
  assert.equal(terminal.role,'retained-selection-current-metadata-source-successor');assert.equal(terminal.line,'main');
- const finish=(previous,anchor)=>{
+ const finish=(previous,anchor,end)=>{
   const transition=terminal.transitions.find(row=>row.before.path===previous.path);
   assert.deepEqual(transition?.before,previous);assert.equal(transition.after.path,previous.path);
-  const revisions=git(['log','--format=%H','--reverse',anchor+'..HEAD','--',previous.path]).toString().trim().split('\n');
+  const revisions=git(['log','--format=%H','--reverse',anchor+'..'+end,'--',previous.path]).toString().trim().split('\n');
   assert.deepEqual(revisions,transition.commits);
   const body=git(['show',terminal.source_commit+':'+previous.path]);
-  exact(body,transition.after);assert.ok(body.equals(physical(previous.path)));
+  exact(body,transition.after);
+  if(end==='HEAD')assert.ok(body.equals(physical(previous.path)));
   return transition.after;
  };
- const currentRegistry=finish(after,commit),currentProduct=finish(productImages.at(-1),terminalProductCommit);
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},currentRegistry,review,currentPacket,
+ const previousRegistry=finish(after,commit,terminal.source_commit);
+ const currentProduct=finish(productImages.at(-1),terminalProductCommit,'HEAD');
+ const menuRegistry=lazyMenuSourceTransition({physical,git},path);
+ assert.deepEqual(menuRegistry.before,previousRegistry);
+ assert.deepEqual(git(['log','--format=%H','--reverse',terminal.source_commit+'..HEAD','--',path])
+  .toString().trim().split('\n'),[menuRegistry.source_commit]);
+ const currentRegistry=menuRegistry.after;
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},currentRegistry,review,currentPacket,lazyMenuSourcePacket,
   {path:packagePath,sha256:hash(packageBytes),bytes:packageBytes.length},currentProduct];
  const assertCurrent=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const actual=physical(ref.path);exact(actual,ref);const supplied=read(ref.path);assert.ok(Buffer.isBuffer(supplied)&&supplied.equals(actual),'nonphysical native registry successor '+ref.path);assert.ok(actual.equals(physical(ref.path)));}};
  const qualify=ref=>{
   assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);const fields=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(fields);assert.ok(keys.every(key=>typeof key==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(fields,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
-  const images=fields.path.value===path?[before,after,currentRegistry]:fields.path.value===product?[...productImages,currentProduct]:null;if(!images)return null;const selected=images.find(value=>value.sha256===fields.sha256.value);assert.ok(selected,'unknown native registry/product predecessor');if(fields.bytes)assert.equal(fields.bytes.value,selected.bytes);assertCurrent();return {...images.at(-1)};
+  const images=fields.path.value===path?[before,after,previousRegistry,currentRegistry]:fields.path.value===product?[...productImages,currentProduct]:null;if(!images)return null;const selected=images.find(value=>value.sha256===fields.sha256.value);assert.ok(selected,'unknown native registry/product predecessor');if(fields.bytes)assert.equal(fields.bytes.value,selected.bytes);assertCurrent();return {...images.at(-1)};
  };
  assertCurrent();return {before:{...before},after:{...after},current_after:{...currentRegistry},bound:structuredClone(bound),qualify,assertCurrent,native_artifact_or_audit_admission_granted:false};
 }
