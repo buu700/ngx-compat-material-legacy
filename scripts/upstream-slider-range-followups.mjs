@@ -12,7 +12,8 @@ import {assertQualifiedProductSourcePopulation} from './tab-adapter-product-inve
 import {createRequire} from 'node:module';
 import {gunzipSync} from 'node:zlib';
 import {
-  analyzeSliderInputSubjects, MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION, MAIN_SLIDER_SELECT_MODAL_CONTINUATION,
+  analyzeSliderInputSubjects, MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION, MAIN_SLIDER_LAZY_MENU_CONTINUATION,
+  MAIN_SLIDER_SELECT_MODAL_CONTINUATION,
 } from './upstream-slider-input-scope.mjs';
 const ts = createRequire(import.meta.url)('typescript');
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -248,6 +249,7 @@ function matchesCurrentMainSliderScope(read, line, count, digest) {
     {path: 'compatibility/rc/main-current-slider-source-continuation-v2.json', sha256: 'fc17d87fc445bda3b828e0ab0dcbe2c100969d3ea7ec49daf9fd57b6e6c92200', bytes: 3363},
     MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION,
     MAIN_SLIDER_SELECT_MODAL_CONTINUATION,
+    MAIN_SLIDER_LAZY_MENU_CONTINUATION,
   ];
   let previous;
   let population = context.product_source_population_sha256;

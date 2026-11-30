@@ -194,8 +194,13 @@ function retainedMainBazelContext(body,analysis,observed,read,productPaths){
   assert.deepEqual(JSON.parse(checked(profile.report.path,profile.report.sha256)),body);
   const {files:oldFiles,product_paths:oldPaths,product_members:oldMembers,product_population_sha256:oldPopulation,...oldContext}=body.candidate_context;
   const {files,product_paths,product_members,product_population_sha256,...currentContext}=observed;
-  assert.deepEqual(currentContext,oldContext);
-  assert.deepEqual(files,oldFiles.map(ref=>{const selected=source.resolveReference(ref);assert.equal(selected?.kind,'current');return selected.reference;}));
+  const resolveCurrent = ref => {
+    const selected = source.resolveReference(ref);
+    assert.equal(selected?.kind, 'current');
+    return selected.reference;
+  };
+  assert.deepEqual(currentContext, {...oldContext, pack_module_graph: oldContext.pack_module_graph.map(resolveCurrent)});
+  assert.deepEqual(files, oldFiles.map(resolveCurrent));
   assert.deepEqual(product_members,source.products);assert.deepEqual(product_paths,source.products.map(ref=>ref.path));
   assert.equal(product_population_sha256,hash(JSON.stringify(source.products)));
   assert.equal(oldPaths.length,1142);assert.equal(oldMembers.length,1142);assert.equal(hash(JSON.stringify(oldMembers)),oldPopulation);

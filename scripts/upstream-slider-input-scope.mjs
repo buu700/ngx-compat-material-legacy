@@ -126,6 +126,12 @@ export const MAIN_SLIDER_SELECT_MODAL_CONTINUATION = {
   bytes: 1955,
 };
 
+export const MAIN_SLIDER_LAZY_MENU_CONTINUATION = {
+  path: 'compatibility/rc/main-current-slider-source-continuation-v5.json',
+  sha256: '77273aab925d938976b4503daf289154f387103d85d31b059ea77d9210d499ca',
+  bytes: 1955,
+};
+
 export function assertReviewedSliderInputSource(expected, actual, read, line) {
   const before = expected.product_source_population_sha256;
   const after = actual.product_source_population_sha256;
@@ -136,7 +142,8 @@ export function assertReviewedSliderInputSource(expected, actual, read, line) {
   let population = before;
   let previous;
   const current = new Map();
-  for (const ref of [MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION, MAIN_SLIDER_SELECT_MODAL_CONTINUATION]) {
+  for (const ref of [MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION, MAIN_SLIDER_SELECT_MODAL_CONTINUATION,
+    MAIN_SLIDER_LAZY_MENU_CONTINUATION]) {
     const raw = read(ref.path);
     assert.equal(raw.length, ref.bytes);
     assert.equal(hash(raw), ref.sha256);

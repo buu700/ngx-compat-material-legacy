@@ -118,6 +118,7 @@ export function verifyRetainedChipSourceBody(body, current, entry, read) {
   ['compatibility/rc/main-retained-chip-exclusion-reports-v3.json','373b1a5fb700f720c505c2bbc9ff0aa05edda251105b232b577656f053d95bf8'],
   ['compatibility/rc/main-retained-chip-exclusion-reports-v4.json','9d4c6eba38e9785a80d441e0da8c47b97623943c11961cb90c28017fd9f510a9'],
   ['compatibility/rc/main-retained-chip-exclusion-reports-v5.json','195c02d8660670aede3377ed00247971ad7c7236b9fc11a6482d771d89f6935d'],
+  ['compatibility/rc/main-retained-chip-exclusion-reports-v6.json','38e331785af865932a961714ec6c06b4c74df36f69b13d3657d0836761ee3e2b'],
  ]) {
   if (contextHash === report.current_context_sha256) break;
   const bytes = read(path);

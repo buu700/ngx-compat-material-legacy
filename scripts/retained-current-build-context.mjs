@@ -69,7 +69,8 @@ function createRetainedCurrentBuildContext({root,read,body,currentProductPaths})
   }
  }
  const changed=profile.inputs.filter(ref=>byPath.get(ref.path).sha256!==ref.sha256).map(ref=>ref.path).sort();
- const expectedChanges=new Set([...review.changed_main_context_inputs,'scripts/run-legacy-tests.mjs',...sources.updatedBuildInputs]);
+ const expectedChanges=new Set([...review.changed_main_context_inputs,'scripts/run-legacy-tests.mjs',
+  'scripts/pack-library.mjs',...sources.updatedBuildInputs]);
  assert.deepEqual(changed,[...expectedChanges].sort());
  assert.deepEqual(sources.products.map(ref=>ref.path),currentProductPaths);
  assert.ok(currentProductPaths.every(path=>!path.endsWith('.bazel')&&!path.endsWith('.bzl')&&!['WORKSPACE','.bazelrc'].includes(path.split('/').at(-1))));
