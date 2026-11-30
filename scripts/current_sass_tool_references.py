@@ -764,6 +764,8 @@ class CurrentSassToolReferences:
                 sha256='c1a6cc4385070c73ce8c6fa372e2c1898cc0fdf6d6975d797fb24fbf5f9c2ab8', bytes=10676)
             maintained_ordered_aggregate_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v20.json',
                 sha256='4a3a0ea321552d79c233075c4ce4df5bdc8b3297ecb2daf68e6185d15111c8e7', bytes=2348)
+            maintained_authored_roster_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v21.json',
+                sha256='a1d60e1ea24097ba44f311b2ea0be7c51384ddb07fc352f2a81940861e7427ac', bytes=2008)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2083,6 +2085,7 @@ class CurrentSassToolReferences:
                 (maintained_build_review_ref,'main current retained build review references',None),
                 (maintained_sass_readers_ref,'main current Sass verification readers',None),
                 (maintained_ordered_aggregate_ref,'main current ordered aggregate Sass source',None),
+                (maintained_authored_roster_ref,'main current authored dependency roster reader',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2097,6 +2100,8 @@ class CurrentSassToolReferences:
                     '5b6bdef3183739f7d9b979a37010b9bd3a49fb72', 422),
                 maintained_ordered_aggregate_ref['path']: ('35a61c5fcd8b2e39fb486956b1b2e3087e53c8d7',
                     '763540a676aae691424edb0cfb6f5544ed9847b4', 422),
+                maintained_authored_roster_ref['path']: ('83a6ffab9865e15f8c74975902559cf934090f32',
+                    '927157d23d6cdc0dc61cf895a2c18fb01b6783c7', 422),
             }
             additions = {
 
