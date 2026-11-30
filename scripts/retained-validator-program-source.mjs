@@ -123,11 +123,17 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  assert.deepEqual(buildContext.before,build.transition.after);
  assert.equal(git(['rev-list','--parents','-n','1',buildContext.source_commit]).toString().trim(),
   buildContext.source_commit+' '+buildContext.source_parent);
- assert.equal(git(['log','--format=%H',buildCommit+'..HEAD','--',buildContext.path]).toString().trim(),buildContext.source_commit);
+ const reviewedBuildCommit='405c051c6b94e907fa5fff762e091204c466fbff';
+ const reviewedBuild={path:buildContext.path,sha256:'8225b076fcb37cca1f5744d5286540998dd8f0798fd6839f66aaa2bc94d3fa87',
+  bytes:10857,blob_oid:'d20eca5c83348d29231e81c493456adf688c325d'};
+ assert.deepEqual(git(['log','--format=%H','--reverse',buildCommit+'..HEAD','--',buildContext.path]).toString().trim().split('\n'),
+  [buildContext.source_commit,reviewedBuildCommit]);
  verifyGit(buildContext.source_parent,[buildContext.before]);
  verifyGit(buildContext.source_commit,[buildContext.after,...currentReview.support]);
+ verifyGit(reviewedBuildCommit+'^',[buildContext.after]);
+ verifyGit(reviewedBuildCommit,[reviewedBuild]);
  const archivedBefore=new Map([...metadata.transitions,consolidation.transitions[1]].map(row=>[row.path,row.after]));
- const latestRefs=new Map([[buildContext.path,buildContext.after]]);
+ const latestRefs=new Map([[buildContext.path,reviewedBuild]]);
  const [identityPath, consolidationPath]=testLedgerPaths;
  const laterProgramImages=new Map([
   [identityPath,[
@@ -141,6 +147,10 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
     'cd4a17a7bc62931a5494f1d26fe94973ae953b44a2a7e73e4820466496dde57b',56180,'b7dc43edaca9388f902b6a44f3ea5ac3b8834436'],
    ['5148dbb65b604581cf80797ed2ae72d7e037de22','400fe062af600586b91de8c968abf5fa0c6efe91',
     '7656e6642e20561ce8b0f5fe54dcf8deabb0e8ea45821ee49f09b9f80d2e6749',57745,'51f7e715770f605c9472b02a329b1e6cf3b4b157'],
+   ['20799d47ebf678e2f5e7950350e6213a50ce1a22','16c5b4316d0f2d982c4a8a4be8625a5c243fecbb',
+    '88bac9508283aed6c3d6fcd1d7fcc05ffb92a26a0d80c844990ae0f25328c4ba',59198,'c67bdc86c526d98fd9f2adf36c6b82ede64e52ef'],
+   ['1bd478f0932ab1d458016445f51a8ace08dfb761','cebb19883a0ad94bcce088b7c725daebe5c0352b',
+    '297cb3ca6331f49909cc990881824a6e6072b083444be3bc62c7953eedb5af18',60752,'d0a295bcc9be86277da82b459f9e8d09e55eb7cc'],
   ]],
   [consolidationPath,[
    ['67ea248438ab9c47adaa65acacfb1ef2549d215e','66bb51eb2e93462e6b1981d4949081b2bdbcfa05',
@@ -151,12 +161,20 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
     'e201742da7f7b5fae478378a6cf97890261de1a26ff1d581b294fdd721709fd6',23160,'3b957d18483ea1b374b5f1dadb51e90df83bb0e0'],
    ['400fe062af600586b91de8c968abf5fa0c6efe91','7d3e8cf8e28db15e7f77615996587d1e08be8ef7',
     '64b01b468ddc13873b8c838da64dab929e3926a2bd33a4b05df8a4afc0bbe8d0',23356,'15414bcbb24da8b9d45ee7e7a419c0a36358661c'],
+   ['16c5b4316d0f2d982c4a8a4be8625a5c243fecbb','4a9f67046b90b51eb28f7739d990c236675fdc92',
+    'cafb96abe72917cae53bb667f8955cf28829ab8555ce982d4195733d8dc990ec',23547,'fbf04314057193483393c4e70f9873a64de1c7b0'],
+   [reviewedBuildCommit,'66e76226380d4036fdaa46a71d0e8d040fa45cb3',
+    '2d18aa933abbb7ffe9c8087ebbc2b46693848219e1978422d362f37d154172ad',24240,'03f48353ffa7c6bdd556f47a9fb0239423b15f87'],
   ]],
   [testImportPath,[
    ['05018c417c5aa897886b4c935db5c34771bab62b','67ea248438ab9c47adaa65acacfb1ef2549d215e',
     'd3fae7499c00e616b4a3724d55a0febc8de452fc25891bf95282ae75a6b41a53',21813,'2c4916508aaac930b429c2a6998c057cc8155e4f'],
    ['e7b6696e8dc79df68561699e942cd045ff2d701f','5da83fb15087bd75d97ce36f8cd79c31b2b89085',
     '86f418b0bf1168fbbbbde3413f2a3b8c5635b340b51327f57bbbfd6ff291c4ce',21875,'c8f59fae5fedc0ad8f7bd0a3ba2ffed886b54d0b'],
+   ['20799d47ebf678e2f5e7950350e6213a50ce1a22','16c5b4316d0f2d982c4a8a4be8625a5c243fecbb',
+    'c4feff3bd72f660f3eab959dc62506727de9ceeebf4d8075aad917e446d58faf',21936,'ab3f20f36ce2348a0aadf2370a7875b5f2c8605b'],
+   ['973b70af989d521fa5ba629a172abcd54f24b733',reviewedBuildCommit,
+    '633716a79151867ecb383a870db3698e8789aa10673eb46885f1b0b5f761222d',21982,'9eaa28a092fc91c689038c9ba0fe3ac80bb64089'],
   ]],
  ]);
  for(const {path,steps:previousSteps} of latest.programs){
@@ -184,6 +202,13 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
   }
   latestRefs.set(path,previous);
  }
+ const bazelPath=PATHS[2],bazelPrevious=packet.programs.find(row=>row.path===bazelPath).current;
+ const bazelCurrent={path:bazelPath,sha256:'7883bcc390bd35e4ae4027aaf1a94df777f21243d79cb8865bdeaf2d1f8135fb',
+  bytes:19154,blob_oid:'324a7a57f826f6e42f8fa2def33a40f40ad78f16'};
+ assert.equal(git(['log','--format=%H',CURRENT+'..HEAD','--',bazelPath]).toString().trim(),reviewedBuildCommit);
+ verifyGit(reviewedBuildCommit+'^',[bazelPrevious]);
+ verifyGit(reviewedBuildCommit,[bazelCurrent]);
+
  const bound=new Map(),identities=new Map();
  const add=ref=>{const normalized=clean(ref),prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,normalized);else bound.set(ref.path,normalized);};
  add({path:SELF,sha256:sha(image),bytes:image.length});add(PACKET);add(packet.source_input);
@@ -191,8 +216,14 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  for(const row of packet.programs){
   for(const role of ['before','intermediate','current'])assert.equal(row[role].path,row.path);
   const old=input.validation_code_subjects.filter(ref=>ref.path===row.path);assert.equal(old.length,1);assert.equal(old[0].sha256,row.before.sha256);
-  const known=new Map();for(const ref of [row.before,row.intermediate,row.current,...(row.path===consolidation.transitions[0].path?[consolidation.transitions[0].after]:[])]){const prior=known.get(ref.sha256);if(prior)assert.deepEqual(prior,clean(ref));else known.set(ref.sha256,clean(ref));}
-  const current=row.path===consolidation.transitions[0].path?consolidation.transitions[0].after:row.current;identities.set(row.path,{known,current:clean(current)});add(current);
+  const current = row.path === bazelPath ? bazelCurrent :
+   row.path === consolidation.transitions[0].path ? consolidation.transitions[0].after : row.current;
+  const known=new Map();
+  for(const ref of [row.before,row.intermediate,row.current,current]){
+   const prior=known.get(ref.sha256);
+   if(prior)assert.deepEqual(prior,clean(ref));else known.set(ref.sha256,clean(ref));
+  }
+  identities.set(row.path,{known,current:clean(current)});add(current);
  }
  for(const ref of packet.support)add(latestRefs.get(ref.path)??(ref.path===build.transition.path?build.transition.after:ref));
  add(CONTEXT_SUCCESSOR);add(CONTEXT_CONTINUATION);add(METADATA_CONTINUATION);add(BUILD_CONTINUATION);add(CONSOLIDATION_CONTINUATION);for(const row of consolidation.support)add(row.reference);
@@ -224,7 +255,7 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
   return {path:row.current.path,sha256:row.current.sha256,...(hasBytes?{bytes:row.current.bytes}:{})};
  };
  assertCurrent();return Object.freeze({
-  get bound(){return structuredClone([...bound.values()]);},get transitions(){return structuredClone(packet.programs.map(row=>({path:row.path,before:clean(row.before),intermediate:clean(row.intermediate),current:clean(row.path===consolidation.transitions[0].path?consolidation.transitions[0].after:row.current)})));},
+  get bound(){return structuredClone([...bound.values()]);},get transitions(){return structuredClone(packet.programs.map(row=>({path:row.path,before:clean(row.before),intermediate:clean(row.intermediate),current:identities.get(row.path).current})));},
   // Pure metadata selection only. The consumer must guard before and after
   // actual current reads. No historical code body/read capability is exposed.
   qualifyMetadata,assertCurrent,source_judgments_changed:0,current_read_route_returned:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed',
