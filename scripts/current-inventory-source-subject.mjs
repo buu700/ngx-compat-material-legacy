@@ -310,6 +310,21 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   before:menuContextBefore,
   after:{path:menuContextPath,sha256:'297cb3ca6331f49909cc990881824a6e6072b083444be3bc62c7953eedb5af18',bytes:60752},
  });
+ const menuCanonicalRef={path:'compatibility/rc/main-lazy-menu-canonical-readers-v1.json',
+  sha256:'90df3bf396b0e4e75be4ac3e52d3205be9cc1f6bea80434c70d049f4c91497b6',bytes:4428};
+ const menuCanonicalRaw=physical(menuCanonicalRef.path);
+ check(menuCanonicalRaw,menuCanonicalRef);
+ const menuCanonical=JSON.parse(menuCanonicalRaw);
+ assert.equal(menuCanonical.schema_version,1);
+ assert.equal(menuCanonical.line,'main');
+ assert.equal(menuCanonical.role,'Current inventory readers for the restored lazy Menu case');
+ assert.equal(menuCanonical.source_scope_only,true);
+ assert.equal(menuCanonical.artifact_or_audit_admission_granted,false);
+ const menuBidiPath='scripts/prepare-bidi-physical-epoch.mjs';
+ const [menuBidiProgram]=menuCanonical.programs.filter(step=>step.path===menuBidiPath);
+ assert.equal(menuBidiProgram.source_commit,'4074443132c7b6b99f6588719379ac94db1398ba');
+ assert.equal(menuCanonical.programs.length,7);
+ selectReviewPrograms.push(...menuCanonical.programs.filter(step=>step.path!==menuBidiPath));
  for(const step of selectReviewPrograms){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
@@ -615,8 +630,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const liveProgram=frozenPrograms.get(path);
   const maintainedFixtureCommit=path===maintainedFixturePath?maintainedFixtureStep.commit:undefined;
+  const menuProgram=path===menuBidiPath?menuBidiProgram:undefined;
   const history = [commit,...(authoredReview?authoredReviewCommits:[]),liveProgram?.source_commit,
-   dialogProgramCommit(path),inertProgramCommit(path),modalBidiProgramCommit(path),maintainedFixtureCommit].filter(Boolean);
+   dialogProgramCommit(path),inertProgramCommit(path),modalBidiProgramCommit(path),maintainedFixtureCommit,
+   menuProgram?.source_commit].filter(Boolean);
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -680,6 +697,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    archived.push(current);
    current={ref:maintainedFixtureUpdate.after,bytes:next};
   }
+  if(menuProgram){
+   const {source_commit,source_parent,before,after}=menuProgram;
+   assert.equal(git(['rev-list','--parents','-n','1',source_commit]).toString().trim(),
+    source_commit+' '+source_parent);
+   assert.deepEqual(before,current.ref);
+   assert.ok(equal(git(['show',source_parent+':'+path]),current.bytes));
+   const next=git(['show',source_commit+':'+path]);
+   check(next,after);
+   archived.push(current);
+   current={ref:after,bytes:next};
+  }
   assert.ok(equal(physical(path), current.bytes));
   tooltipProgramImages.set(path, {...step, oldBytes, bytes, current, archived});
  }
@@ -733,7 +761,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
       [successor && previousCommit, continued?.source_commit,
        ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : []),
        frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path),
-       modalBidiProgramCommit(path)].filter(Boolean).join('\n'));
+       modalBidiProgramCommit(path),path===menuBidiPath?menuBidiProgram.source_commit:undefined].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
       assert.ok(equal(continued.oldBytes, previousBytes));
@@ -991,6 +1019,27 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  ]);
  peerEvidence.push(menuRosterRef,...menuRosterStep.support);
  peerRoleTransitions.push(menuRosterStep);
+ const docsRosterRef={path:'compatibility/rc/main-current-release-documentation-roster-v1.json',
+  sha256:'b192656ce286c5a4d40c52c1367b8fe4f5dee75ff54f5e554da821c50d517cae',bytes:37582};
+ const docsRosterRaw=physical(docsRosterRef.path);
+ check(docsRosterRaw,docsRosterRef);
+ const docsRoster=JSON.parse(docsRosterRaw);
+ assert.equal(docsRoster.schema_version,1);
+ assert.equal(docsRoster.line,'main');
+ assert.equal(docsRoster.role,'Current authored-use roster for the reviewed release documentation');
+ assert.equal(docsRoster.source_scope_only,true);
+ assert.equal(docsRoster.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(docsRoster.previous,menuRosterRef);
+ const docsRosterStep=docsRoster.transition;
+ assert.equal(docsRosterStep.source_commit,'86b7965136749842080dbbbcb74b40594e9f2716');
+ assert.deepEqual(docsRosterStep.before,menuRosterStep.after);
+ assert.equal(docsRosterStep.rows.length,30);
+ assert.deepEqual(docsRosterStep.support,docsRosterStep.evidence);
+ assert.deepEqual(docsRosterStep.support.map(ref=>ref.path),[
+  'compatibility/f10/authored-use-reviews/main-current-release-documentation-source-v1.json',
+ ]);
+ peerEvidence.push(docsRosterRef,...docsRosterStep.support);
+ peerRoleTransitions.push(docsRosterStep);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
@@ -1723,7 +1772,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
   reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef,
-  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef,lazyMenuSourcePacket];
+  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef,lazyMenuSourcePacket,menuCanonicalRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
