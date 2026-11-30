@@ -53,6 +53,20 @@ const FORM_FIELD_REVIEW = {path: 'compatibility/f10/authored-use-reviews/main-cu
  sha256: 'a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84', bytes: 18611};
 const FORM_FIELD_RUNTIME = {path: 'compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json',
  sha256: '55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4', bytes: 10656};
+const MENU_SNAPSHOT = {
+ parent: '926d422f8f1778095d99e9bf7cedc8e889c5ffda', commit: 'bea41081a17bee8d2b6145200f6aa6a1c32385d4',
+ after: {path, sha256: '54df962fce9eaf405b750045b311c5021703bc3947b00db28d512b6dbd02ba6e', bytes: 783587},
+};
+const MENU_REVIEW = {path: 'compatibility/f10/authored-use-reviews/main-current-lazy-menu-timing-v1.json',
+ sha256: 'c839dca34103220a21c11fd3126ef35f1f6a4803b0074cb9014cd595ed755baf', bytes: 297307};
+const MENU_SOURCE = {path: 'projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts',
+ sha256: '2572209f33ca5fd69c3489b48f29e256e1cd38ad4d1420058a0647b5b7b0e687', bytes: 31354};
+const ACCESSIBILITY_SNAPSHOT = {
+ parent: 'ab56a6dc18552d933fda1e7bb33a095fad0e6da6', commit: '93598ab37a313b25b3629086e336141ec692449d',
+ after: {path, sha256: '71136d5c6b7383f2064a66b6be037a98246c8d607366212d5f7fe421834efc6d', bytes: 783587},
+};
+const ACCESSIBILITY_REVIEW = {path: 'compatibility/f10/authored-use-reviews/main-current-a11y-common-module-two-v3.json',
+ sha256: '68abb4425b0fee351559774a98ff995cf6341d5cfbadc6bc257f05003aed9c1d', bytes: 9309};
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const roleKey = row => JSON.stringify([row.file, row.module, row.symbol]);
@@ -174,7 +188,9 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const modalSourceProof=modalUpdates.find(row=>row.path==='compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json').after;
  assert.deepEqual(modalRoster.before,inertRoster.after);
  assert.ok(equal(git(['show',modalParent+':'+path]),inertRosterBytes));
- for(const ref of [modalRoster.after,modalReview,modalSourceProof]){
+ const modalRosterBytes = git(['show', modalCommit + ':' + path]);
+ check(modalRosterBytes, modalRoster.after);
+ for(const ref of [modalReview,modalSourceProof]){
   check(git(['show',modalCommit+':'+ref.path]),ref);
   check(physical(ref.path),ref);
  }
@@ -192,7 +208,8 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.ok(equal(physical(inertReview.path),inertReviewBytes));
  assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
   [...commits.map(([, id]) => id), TOOLTIP_SNAPSHOT.commit, COMMON_MODULE_SNAPSHOT.commit,
-   FORM_FIELD_SNAPSHOT.commit,AUTOCOMPLETE_SNAPSHOT.commit,'5d65d87382e933b3a89f2e3d6bb7bb619a087d6e',inertCommit,modalCommit].join('\n'));
+   FORM_FIELD_SNAPSHOT.commit,AUTOCOMPLETE_SNAPSHOT.commit,'5d65d87382e933b3a89f2e3d6bb7bb619a087d6e',
+   inertCommit,modalCommit,MENU_SNAPSHOT.commit,ACCESSIBILITY_SNAPSHOT.commit].join('\n'));
  const priorBytes = git(['show', select.transition.parent + ':' + path]);
  check(priorBytes, select.transition.before);
  const selectBytes = git(['show', select.transition.commit + ':' + path]);
@@ -678,8 +695,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   current_uses:liveRoster.current_uses,symbol_use_count:liveRoster.symbol_use_count,
   live_symbol_use_count:liveRoster.live_symbol_use_count,source_snapshot_history:liveRoster.source_snapshot_history},liveRoster);
 
- const CURRENT=modalRoster.after;
- const currentModalRoster=JSON.parse(physical(path));
+ const currentModalRoster=JSON.parse(modalRosterBytes);
  const modalDecisions=new Map(JSON.parse(physical(modalReview.path)).reviews.map(row=>[roleKey(row),row]));
  const changedSelectRoles=[];
  for(const [index,row] of currentModalRoster.symbol_uses.entries()){
@@ -709,6 +725,68 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.deepEqual({...currentModalRoster,symbol_uses:finalRoster.symbol_uses,
   source_snapshot_history:finalRoster.source_snapshot_history,
   current_source_population_sha256:finalRoster.current_source_population_sha256},finalRoster);
+
+ const continuedRoster = ({parent, commit, after}, previousCommit, previousBytes) => {
+  assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
+  git(['merge-base', '--is-ancestor', previousCommit, parent]);
+  assert.ok(equal(git(['show', parent + ':' + path]), previousBytes));
+  const bytes = git(['show', commit + ':' + path]);
+  check(bytes, after);
+  return bytes;
+ };
+ const menuRosterBytes = continuedRoster(MENU_SNAPSHOT, modalCommit, modalRosterBytes);
+ const menuRoster = JSON.parse(menuRosterBytes);
+ assert.equal(menuRoster.current_source_population_sha256,
+  'd87c1a7f1aac6ded24fbcbda076b0c6be60e0ad70c46d7165b0623099b35fcde');
+ assert.deepEqual({...menuRoster, current_source_population_sha256: currentModalRoster.current_source_population_sha256},
+  currentModalRoster);
+ const menuReviewBytes = git(['show', MENU_SNAPSHOT.commit + ':' + MENU_REVIEW.path]);
+ check(menuReviewBytes, MENU_REVIEW);
+ const menuReview = JSON.parse(menuReviewBytes);
+ assert.equal(menuReview.source_commit, 'e0105ebbbad1aac51dffc5cea264afc4bce972df');
+ git(['merge-base', '--is-ancestor', menuReview.source_commit, MENU_SNAPSHOT.parent]);
+ check(git(['show', menuReview.source_commit + ':' + MENU_SOURCE.path]), MENU_SOURCE);
+ check(git(['show', MENU_SNAPSHOT.commit + ':' + menuReview.transition.path]), menuReview.transition);
+ assert.equal(menuReview.status, 'reviewed');
+ assert.equal(menuReview.line, 'main');
+ assert.equal(menuReview.reviews.length, 41);
+ assert.ok(menuReview.reviews.every(row => 'projects/ngx-material-legacy/' + row.file === MENU_SOURCE.path
+  && row.candidate_source_sha256 === MENU_SOURCE.sha256));
+
+ const accessibilityBytes = continuedRoster(ACCESSIBILITY_SNAPSHOT, MENU_SNAPSHOT.commit, menuRosterBytes);
+ const accessibilityRoster = JSON.parse(accessibilityBytes);
+ assert.deepEqual({...accessibilityRoster, symbol_uses: menuRoster.symbol_uses}, menuRoster);
+ const accessibilityReviewBytes = git(['show', ACCESSIBILITY_SNAPSHOT.commit + ':' + ACCESSIBILITY_REVIEW.path]);
+ check(accessibilityReviewBytes, ACCESSIBILITY_REVIEW);
+ const accessibilityReview = JSON.parse(accessibilityReviewBytes);
+ assert.equal(accessibilityReview.status, 'reviewed');
+ assert.equal(accessibilityReview.line, 'main');
+ const previousAccessibilityBytes = git(['show', ACCESSIBILITY_SNAPSHOT.parent + ':' + accessibilityReview.prior_review.path]);
+ check(previousAccessibilityBytes, accessibilityReview.prior_review);
+ check(git(['show', ACCESSIBILITY_SNAPSHOT.commit + ':' + accessibilityReview.current_review.path]),
+  accessibilityReview.current_review);
+ const previousAccessibility = JSON.parse(previousAccessibilityBytes);
+ assert.deepEqual(accessibilityReview.reviews.map(roleKey), commonRoles);
+ assert.deepEqual(previousAccessibility.reviews.map(roleKey), commonRoles);
+ const refreshedCommonRoles = [];
+ for (const [index, row] of accessibilityRoster.symbol_uses.entries()) {
+  const prior = menuRoster.symbol_uses[index];
+  if (isDeepStrictEqual(row, prior)) continue;
+  const key = roleKey(row);
+  const decision = accessibilityReview.reviews.find(review => roleKey(review) === key);
+  assert.ok(decision);
+  assert.equal(decision.conclusion, previousAccessibility.reviews.find(review => roleKey(review) === key).conclusion);
+  assert.equal(decision.candidate_source_sha256, COMMON_MODULE_SOURCE.sha256);
+  assert.equal(row.candidate_source_sha256, COMMON_MODULE_SOURCE.sha256);
+  assert.deepEqual(prior.source_review, accessibilityReview.prior_review);
+  assert.deepEqual(decision.prior_source_review, prior.source_review);
+  assert.deepEqual(row.source_review, ACCESSIBILITY_REVIEW);
+  assert.deepEqual({...row, source_review: prior.source_review}, prior);
+  refreshedCommonRoles.push(key);
+ }
+ assert.equal(accessibilityRoster.symbol_uses.length, menuRoster.symbol_uses.length);
+ assert.deepEqual(refreshedCommonRoles, commonRoles);
+ const CURRENT = ACCESSIBILITY_SNAPSHOT.after;
 
  const olderBaseline=git(['show',inertParent+':'+inertBaseline.path]);
  const formerFocus='c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1';
@@ -750,6 +828,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   AUTOCOMPLETE_REVIEW,AUTOCOMPLETE_SOURCE,...autoBound,
   LIVE_REVIEW_CONTINUATION,...liveEvidence,DIALOG_INERT_REVIEW,inertReview,inertBaseline.after,...productRefs,
   modalPacketRef,modalReview,modalSourceProof,
+  MENU_SOURCE,MENU_REVIEW,menuReview.transition,ACCESSIBILITY_REVIEW,accessibilityReview.prior_review,accessibilityReview.current_review,
   ...formSource.bound, ...support]) {
   if (references.has(ref.path)) assert.deepEqual(references.get(ref.path), ref);
   else references.set(ref.path, {...ref});
@@ -760,7 +839,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const qualify=ref=>transaction(root,()=>{
   assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);
   const fields=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(fields);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(fields,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
-  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),tooltipRosterRef,commonRef,formRef,autoRef,liveRef,inertRoster.after,CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
+  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),tooltipRosterRef,commonRef,formRef,autoRef,liveRef,inertRoster.after,modalRoster.after,MENU_SNAPSHOT.after,CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
  });
  consume();return {before:{...BEFORE},after:{...CURRENT},bound:structuredClone(bound),assertCurrent,qualify,
   retirementCheckTransition: structuredClone(animation.baseline),
