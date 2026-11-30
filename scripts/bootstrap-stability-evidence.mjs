@@ -60,8 +60,8 @@ export function inspectBootstrapPreparation(read) {
 }
 const MAIN_BOOTSTRAP_SOURCE_BINDINGS = Object.freeze({
   path: 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
-  sha256: '0332234cd666c70e7245a77d3cee7e99605b6a42e5485af7de16dfa5fb67ab88',
-  bytes: 69347,
+  sha256: '3a7054a7130e3bcf8c54027a51e84a154e9ccae7d25b52bd62321e4760ce01c1',
+  bytes: 71707,
 });
 const MAIN_BOOTSTRAP_EVIDENCE = 'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json';
 const bootstrapEvidencePath = 'scripts/bootstrap-stability-evidence.mjs';

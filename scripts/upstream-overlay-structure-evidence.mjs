@@ -25,7 +25,7 @@ const fixture = relative(
   fileURLToPath(new URL('../testing/overlay-inherited/structure-consumer.mjs', import.meta.url)),
 );
 const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json';
-const reviewDigest = '3a970f97b5580cb2e7602922502ca777e2df8a0258dca26a55fe4683f27ecf0e';
+const reviewDigest = '4d40368b9346a80e4a65c4d56052d78d657e8d29b7ad15a75eda6d9d52e878b6';
 const graphDigest = 'f92452edc52b2f000780e96898d3e99d89a1181be685dadc894a204a9c9f7b38';
 const pageDigest = '6b28e27b8d874503c16d143e9c21a212da5cf5a979551ffee2a17a9c918452cd';
 const toolchain = 'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json';
