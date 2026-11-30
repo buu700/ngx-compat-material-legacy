@@ -39,7 +39,7 @@ if(body.line==='main'){
  assert.equal(entry.evidence_report,'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json');
  const roster=JSON.parse(read(entry.evidence_report));
  const current=roster.reviews.find(row=>row.sha===entry.sha);
- assert.equal(roster.historical_suite_cases,2347);
+ assert.equal(roster.historical_suite_cases,2348);
  assert.equal(roster.required_current_same_run_historical_execution,true);
  const currentProof=structuredClone(current.individual_proof);
  const liveMembers=new Map(source.bound.map(row=>[row.path,row]));

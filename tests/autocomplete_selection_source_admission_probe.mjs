@@ -24,7 +24,7 @@ const ledger=JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json')
 assert.equal(ledger.entries.length,1697);assert.equal(ledger.g11_claim,'not-passed');
 const currentPath='compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json';
 const currentRaw=source.line==='main'?read(currentPath):null;
-if(currentRaw)assert.equal(hash(currentRaw),'22f9d664a1a4cf2d83afa1edcf8102f64d50383acda739d6bc0b70e475fd095b');
+if(currentRaw)assert.equal(hash(currentRaw),'e169c7427fe9313af265fbf68450fd2c7dcfb7ccbbbdb538eaa00c7bbb47f3a0');
 const current=currentRaw?JSON.parse(currentRaw):null;
 const priorPath='compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v3.json';
 const priorRaw=current?read(priorPath):null;

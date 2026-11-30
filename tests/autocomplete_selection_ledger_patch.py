@@ -159,7 +159,7 @@ def verify_native_selection_successor(expected_before=None, root=ROOT):
             assert len(live_rows) == len(live['entries']) == 1697 and set(live_rows) == set(by_sha)
             review_path = 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json'
             roster = json.loads((root / review_path).read_bytes())
-            assert roster['historical_suite_cases'] == 2347
+            assert roster['historical_suite_cases'] == 2348
             assert roster['required_current_same_run_historical_execution'] is True
             reviewed = {row['sha']: row for row in roster['reviews']}
             for index, upstream_sha in enumerate(SHAS):

@@ -28,7 +28,7 @@ const rosterEpoch = liveMain ? 'main-historical-roster-v3' : undefined;
 const options = {line: liveMain ? 'main' : '21.x', epoch: rosterEpoch};
 const fullCases = liveMain ? 2348 : 2228;
 const rawReport = read(entry.evidence_report), reportBody = JSON.parse(rawReport);
-if(liveMain)assert.equal(hash(rawReport),'22f9d664a1a4cf2d83afa1edcf8102f64d50383acda739d6bc0b70e475fd095b');
+if(liveMain)assert.equal(hash(rawReport),'e169c7427fe9313af265fbf68450fd2c7dcfb7ccbbbdb538eaa00c7bbb47f3a0');
 const review = liveMain ? reportBody.reviews.find(row => row.sha === sha) : reportBody;
 const definition = historicalBehaviorRequirements(sha, options);
 const inspectSource = liveMain ? inspectRetainedEmptySelectionSource : inspectEmptySelectionSourceContext;
