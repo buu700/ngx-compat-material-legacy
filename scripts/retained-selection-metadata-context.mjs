@@ -23,7 +23,7 @@ const CURRENT_ADMISSION_TEST={path:'compatibility/rc/main-retained-selection-met
 const CURRENT_REGISTRY_IDENTITY={path:'compatibility/rc/main-retained-selection-metadata-context-v5.json',
   sha256:'4a52e3d16e34d2d78808a561a65308e4f9cf4e37ed82108f2e26484083e735f2',bytes:1035};
 const CURRENT_MATRIX={path:'compatibility/rc/main-retained-selection-metadata-context-v6.json',
-  sha256:'d2c935f309ac022b519306944bf772f09be55e5fa25fc382f68fb2da07bb0209',bytes:2525};
+  sha256:'ac3ea07a398224ce17436723cdcaaffe7d9aa32c1904c78ab08f8449d36410cf',bytes:3535};
 const BASE='92ee0d1cd06a939ed21d790d542fdfeae808c746';
 const loaded=judgments.autocompleteSelectionSourceJudgments,toString=Function.prototype.toString;
 const FUNCTION_SHA='d6022fba2f9b729749efa3b61fdacd31c8134defae074f0ec3964009b2d23292';
@@ -110,6 +110,8 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
     'testing/legacy-runner/historical-inventory.json',
     'scripts/upstream-historical-behavior-evidence.mjs',
     'scripts/selection-native-registry-source-successor.mjs',
+    'scripts/autocomplete-selection-native-subject.mjs',
+    'tests/autocomplete_selection_native_contract_probe.mjs',
   ]);
   assert.deepEqual(matrixStage.transitions[0].commits,[lazyMenuTimingCommit]);
   assert.deepEqual(matrixStage.transitions[0].after,lazyMenuMatrix);

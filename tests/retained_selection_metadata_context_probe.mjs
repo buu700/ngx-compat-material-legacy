@@ -30,6 +30,7 @@ assert.deepEqual(source.bound.filter(row=>expectedMembers.has(row.path)),live.cu
 assert.deepEqual(source.bound.filter(row=>!expectedMembers.has(row.path)).map(row=>row.path).sort(),[
  'compatibility/rc/current-inventory-late-support-source-v1.json',
  'compatibility/rc/main-autocomplete-noop-test-source-v1.json',
+ 'compatibility/rc/main-lazy-menu-historical-source-v1.json',
  'compatibility/rc/main-retained-selection-metadata-context-v2.json',
 ]);
 const packet=JSON.parse(physical('compatibility/rc/autocomplete-selection-ledger-successor.json'));
