@@ -268,6 +268,19 @@ class CurrentSpinnerSnackContract:
                 steps.append(dict(parent=select_step['parent'], commit=select_step['commit'],
                                   before=update['before'], after=update['after']))
 
+            menu_readers = json.loads(member(dict(
+                path='compatibility/rc/main-lazy-menu-sass-source-readers-v1.json',
+                sha256='8f040d383e4414b94f898e0905dcd0e9383ddab4816cd6fd9a1d51fc4f8a8f63', bytes=2563)))
+            assert menu_readers['schema_version'] == 1 and menu_readers['line'] == 'main'
+            assert menu_readers['role'] == 'Sass source readers after the lazy Menu repair'
+            assert menu_readers['source_scope_only'] is True and menu_readers['artifact_or_audit_admission_granted'] is False
+            assert [step['path'] for step in menu_readers['programs']] == expected_layout
+            for step in menu_readers['programs']:
+                steps = runtime_readers[step['path']]['steps']
+                assert step['before'] == steps[-1]['after']
+                steps.append(dict(parent=step['source_parent'], commit=step['source_commit'],
+                                  before=step['before'], after=step['after']))
+
             def current_runtime_reader(path, expected):
                 if path not in runtime_readers:
                     return expected

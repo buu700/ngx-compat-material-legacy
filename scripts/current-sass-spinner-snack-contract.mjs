@@ -244,6 +244,21 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     assert.deepEqual(before,prior.steps.at(-1).after);
     prior.steps.push({parent:selectStep.parent,commit:selectStep.commit,before,after});
    }
+   const menuReaders = JSON.parse(member({
+    path:'compatibility/rc/main-lazy-menu-sass-source-readers-v1.json',
+    sha256:'8f040d383e4414b94f898e0905dcd0e9383ddab4816cd6fd9a1d51fc4f8a8f63',bytes:2563,
+   }));
+   assert.equal(menuReaders.schema_version,1);
+   assert.equal(menuReaders.line,'main');
+   assert.equal(menuReaders.role,'Sass source readers after the lazy Menu repair');
+   assert.equal(menuReaders.source_scope_only,true);
+   assert.equal(menuReaders.artifact_or_audit_admission_granted,false);
+   assert.deepEqual(menuReaders.programs.map(step=>step.path),expectedLayout);
+   for (const {path,source_parent:parent,source_commit:commit,before,after} of menuReaders.programs) {
+    const prior=runtimeReaders.get(path);
+    assert.deepEqual(before,prior.steps.at(-1).after);
+    prior.steps.push({parent,commit,before,after});
+   }
    const currentRuntimeReader = (path, initial) => {
     const history = runtimeReaders.get(path);
     if (!history) return initial;
