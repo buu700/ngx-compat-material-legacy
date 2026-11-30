@@ -26,7 +26,7 @@ const entry = ledger.entries.find(row => row.sha === sha);
 const liveMain = entry.individual_proof.affected_branches[0] === 'main';
 const rosterEpoch = liveMain ? 'main-historical-roster-v3' : undefined;
 const options = {line: liveMain ? 'main' : '21.x', epoch: rosterEpoch};
-const fullCases = liveMain ? 2347 : 2228;
+const fullCases = liveMain ? 2348 : 2228;
 const rawReport = read(entry.evidence_report), reportBody = JSON.parse(rawReport);
 if(liveMain)assert.equal(hash(rawReport),'22f9d664a1a4cf2d83afa1edcf8102f64d50383acda739d6bc0b70e475fd095b');
 const review = liveMain ? reportBody.reviews.find(row => row.sha === sha) : reportBody;

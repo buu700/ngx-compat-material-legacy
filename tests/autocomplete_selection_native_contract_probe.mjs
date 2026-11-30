@@ -26,7 +26,7 @@ const packetPath='compatibility/rc/autocomplete-selection-native-contract-propos
 const raw=read(packetPath),packet=JSON.parse(raw),line=packet.line;
 const liveMain=line==='main';
 const rosterEpoch=liveMain?'main-historical-roster-v3':undefined;
-const fullCases=liveMain?2347:2236;
+const fullCases=liveMain?2348:2236;
 const mode=process.argv[3]??'selection';assert.ok(['selection','landscape'].includes(mode));
 assert.equal(hash(raw),{main:'f53ca24623f8876b28f6af99a4e2ad80ecc3934073aed5931fb59aa641a7d0e7',
   '21.x':'9807d4a66c303445a1af43a2c4bb66217b7391af9ee62ab33f290c3b9bb066ba'}[line]);

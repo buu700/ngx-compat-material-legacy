@@ -7,11 +7,11 @@ import {tmpdir} from 'node:os';
 import {retainedSelectionMetadataContext as make} from '../scripts/retained-selection-metadata-context.mjs';
 import {autocompleteSelectionSourceJudgments} from '../scripts/autocomplete-selection-source-judgment.mjs';
 const root=process.cwd(),physical=path=>readFileSync(join(root,path)),live=make({root,read:physical});
-assert.equal(live.bound.length,49);assert.equal(live.historicalMembers.length,34);assert.equal(live.currentMembers.length,40);
-assert.equal(live.historicalCaseIds.length,2236);assert.equal(live.currentCaseIds.length,2347);
+assert.equal(live.bound.length,50);assert.equal(live.historicalMembers.length,34);assert.equal(live.currentMembers.length,40);
+assert.equal(live.historicalCaseIds.length,2236);assert.equal(live.currentCaseIds.length,2348);
 assert.ok(live.historicalCaseIds.every(id=>live.currentCaseIds.includes(id)));
 live.historicalCaseIds.length=0;live.currentCaseIds.length=0;
-assert.equal(live.historicalCaseIds.length,2236);assert.equal(live.currentCaseIds.length,2347);
+assert.equal(live.historicalCaseIds.length,2236);assert.equal(live.currentCaseIds.length,2348);
 for(const ref of live.historicalMembers){
  const current=live.currentMembers.find(row=>row.path===ref.path);assert.deepEqual(live.qualifyMetadata(ref),current);
  assert.deepEqual(live.historicalMetadata(current),ref);
@@ -59,8 +59,8 @@ try{
 }finally{rmSync(scratch,{recursive:true,force:true});}
 assert.equal(live.historical_code_executed_or_exposed,false);assert.equal(live.source_judgments_changed,0);
 assert.equal(live.artifact_or_audit_admission_granted,false);assert.equal(live.g11_claim,'not-passed');
-console.log(JSON.stringify({result:'pass',historical_members:34,current_members:40,bound:49,cold_rejections:49,late_rejections:49,recoveries:49,
- historical_matrix_obligations:2236,current_matrix_obligations:2347,all_historical_matrix_obligations_retained:true,
+console.log(JSON.stringify({result:'pass',historical_members:34,current_members:40,bound:50,cold_rejections:50,late_rejections:50,recoveries:50,
+ historical_matrix_obligations:2236,current_matrix_obligations:2348,all_historical_matrix_obligations_retained:true,
  actual_source_bound_equal:true,unchanged_report_bodies:3,exact_historical_proof_projections:3,projected_member_occurrences:proofMembers,
  unknown_hash_rejected:true,wrong_length_rejected:true,accessor_not_invoked:true,proxy_not_invoked:true,public_metadata_isolated:true,
  physical_cross_member_mutation_rejected:true,historical_code_executed_or_exposed:false,artifact_or_audit_admission_granted:false}));

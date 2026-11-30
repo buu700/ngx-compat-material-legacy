@@ -21,6 +21,6 @@ class AutocompleteSelectionNativeContractTests(unittest.TestCase):
         self.assertEqual(result['individual_subjects'], 3)
         self.assertEqual(result['named_case_occurrences'], 9)
         self.assertEqual(result['unique_named_cases'], 6)
-        self.assertEqual(result['full_historical_cases'], 2347 if result['line'] == 'main' else 2236)
+        self.assertEqual(result['full_historical_cases'], 2348 if result['line'] == 'main' else 2236)
         self.assertEqual(result['synthetic_rejections'], 72)
         self.assertFalse(result['actual_browser_artifact_or_floor_executed'])

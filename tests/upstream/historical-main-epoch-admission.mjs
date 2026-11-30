@@ -55,6 +55,7 @@ const subjects = [
   'd5d468a29a2db4c0676c57d60bc8431ed4fd6e18',
   'db06fa8d8939d793f598bc3dbedc96a5a71c0db0',
 ];
+let negativeControls = 0;
 for (const sha of subjects) {
   const definition = historicalBehaviorRequirements(sha, options);
   const members = definition.members.map(p => ({path: p, sha256: hash(read(p))}));
@@ -129,9 +130,10 @@ for (const sha of subjects) {
       mutate();
       save();
       assert.equal(check().ok, false, `${sha}: ${name}`);
+      negativeControls++;
     }
   } finally {
     fixture.dispose();
   }
 }
-console.log(JSON.stringify({subjects: subjects.length, negative_controls: subjects.length * 11, fixture_only: true}));
+console.log(JSON.stringify({subjects: subjects.length, negative_controls: negativeControls, fixture_only: true}));

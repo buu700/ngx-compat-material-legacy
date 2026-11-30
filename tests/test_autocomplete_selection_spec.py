@@ -21,7 +21,7 @@ class AutocompleteSelectionSpecTests(unittest.TestCase):
         self.assertEqual(result['native_case_names_preserved'], 173)
         main = result['line'] == 'main'
         self.assertEqual(result['extended_cases'], [38, 40, 43, 47] if main else [37, 39, 42, 46])
-        self.assertEqual(result['global_case_identities'], 2347 if main else 2236)
+        self.assertEqual(result['global_case_identities'], 2348 if main else 2236)
         self.assertEqual(result['corruption_controls'], 11)
         self.assertEqual(result['source_reader_corruption_controls'], 14 if main else 32)
         self.assertFalse(result['actual_Angular_native_execution'])

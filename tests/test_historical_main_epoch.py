@@ -18,4 +18,4 @@ class HistoricalMainEpochTests(unittest.TestCase):
                                 cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-10000:])
         self.assertEqual(json.loads(result.stdout.strip().splitlines()[-1]),
-                         {'subjects': 7, 'negative_controls': 77, 'fixture_only': True})
+                         {'subjects': 7, 'negative_controls': 91, 'fixture_only': True})
