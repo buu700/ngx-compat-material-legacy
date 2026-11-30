@@ -969,6 +969,28 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(radioSortStep.support.map(ref=>ref.path),['compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json']);
  peerEvidence.push(radioSortRosterRef,...radioSortStep.support);
  peerRoleTransitions.push(radioSortStep);
+ const menuRosterRef={path:'compatibility/rc/main-current-lazy-menu-authored-source-v1.json',
+  sha256:'80426a9b82522c415eebe6068244a7ef02aca4987c615254af1d9a05768b9d33',bytes:53826};
+ const menuRosterRaw=physical(menuRosterRef.path);
+ check(menuRosterRaw,menuRosterRef);
+ const menuRoster=JSON.parse(menuRosterRaw);
+ assert.equal(menuRoster.schema_version,1);
+ assert.equal(menuRoster.line,'main');
+ assert.equal(menuRoster.role,'main current lazy Menu frozen authored roster');
+ assert.equal(menuRoster.source_scope_only,true);
+ assert.equal(menuRoster.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(menuRoster.previous,radioSortRosterRef);
+ const menuRosterStep=menuRoster.transition;
+ assert.equal(menuRosterStep.source_commit,'bea41081a17bee8d2b6145200f6aa6a1c32385d4');
+ assert.deepEqual(menuRosterStep.before,radioSortStep.after);
+ assert.equal(menuRosterStep.rows.length,41);
+ assert.ok(menuRosterStep.rows.every(row=>row.key[0]==='legacy-menu/internal/menu-trigger-base.ts'));
+ assert.deepEqual(menuRosterStep.support,menuRosterStep.evidence);
+ assert.deepEqual(menuRosterStep.support.map(ref=>ref.path),[
+  'compatibility/f10/authored-use-reviews/main-current-lazy-menu-timing-v1.json',
+ ]);
+ peerEvidence.push(menuRosterRef,...menuRosterStep.support);
+ peerRoleTransitions.push(menuRosterStep);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
