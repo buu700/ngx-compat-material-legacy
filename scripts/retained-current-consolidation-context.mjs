@@ -56,10 +56,18 @@ const CURRENT_IDENTITY_HISTORY = [
  {commit: '16c5b4316d0f2d982c4a8a4be8625a5c243fecbb',
   ref: {path: IDENTITY_CONTINUATION.path,
    sha256: '88bac9508283aed6c3d6fcd1d7fcc05ffb92a26a0d80c844990ae0f25328c4ba', bytes: 59198}},
+ {commit: 'cebb19883a0ad94bcce088b7c725daebe5c0352b',
+  ref: {path: IDENTITY_CONTINUATION.path,
+   sha256: '297cb3ca6331f49909cc990881824a6e6072b083444be3bc62c7953eedb5af18', bytes: 60752}},
 ];
 const CURRENT_FRAME_BUILD = {
  path: 'scripts/retained-current-build-context.mjs',
  sha256: '1414d5289510904a0ae82fd74b6d3f05baa27c8a6a20397fb2ac0952e6a5bdb1', bytes: 10827,
+};
+const CURRENT_BUILD = {
+ commit: '405c051c6b94e907fa5fff762e091204c466fbff',
+ ref: {path: CURRENT_FRAME_BUILD.path,
+  sha256: '8225b076fcb37cca1f5744d5286540998dd8f0798fd6839f66aaa2bc94d3fa87', bytes: 10857},
 };
 const COMMIT='768dfecc21b297e9c4d89940283c63c31a03dab2';
 const PROGRAMS=[
@@ -113,12 +121,6 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
    ...CURRENT_IDENTITY_HISTORY.map(step => step.commit)]);
  assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path),
   CURRENT_IDENTITY_HISTORY.at(-1).ref);
- const currentProgram = (ref, before) => {
-  assert.ok(git(['show', CURRENT_FRAME_COMMIT + '^:' + ref.path]).equals(before));
-  const committed = git(['show', CURRENT_FRAME_COMMIT + ':' + ref.path]);
-  assert.ok(member(ref.path, ref.sha256, ref.bytes).equals(committed));
-  return ref;
- };
  const programs = new Map();
  assert.deepEqual(continuation.programs.map(row=>row.path),PROGRAMS.map(ref=>ref.path));
  for(let i=0;i<PROGRAMS.length;i++){
@@ -158,9 +160,17 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
    assert.ok(member(row.path, finalRef.sha256, finalRef.bytes).equals(latest));
    programs.set(row.path,finalRef);
   } else if (row.path === CURRENT_FRAME_BUILD.path) {
-   assert.equal(git(['log', '--format=%H', continuation.source_commit + '..HEAD', '--', row.path]).toString().trim(),
-    CURRENT_FRAME_COMMIT);
-   programs.set(row.path, currentProgram(CURRENT_FRAME_BUILD, after));
+   assert.deepEqual(git(['log', '--format=%H', '--reverse', continuation.source_commit + '..HEAD', '--',
+    row.path]).toString().trim().split('\n'), [CURRENT_FRAME_COMMIT, CURRENT_BUILD.commit]);
+   assert.ok(git(['show', CURRENT_FRAME_COMMIT + '^:' + row.path]).equals(after));
+   const previous = git(['show', CURRENT_FRAME_COMMIT + ':' + row.path]);
+   assert.equal(sha(previous), CURRENT_FRAME_BUILD.sha256);
+   assert.equal(previous.length, CURRENT_FRAME_BUILD.bytes);
+   assert.ok(git(['show', CURRENT_BUILD.commit + '^:' + row.path]).equals(previous));
+   const committed = git(['show', CURRENT_BUILD.commit + ':' + row.path]);
+   const {path, sha256, bytes} = CURRENT_BUILD.ref;
+   assert.ok(member(path, sha256, bytes).equals(committed));
+   programs.set(row.path, CURRENT_BUILD.ref);
   } else {
    assert.ok(member(row.path,row.current.sha256,row.current.bytes).equals(after));
    programs.set(row.path, row.current);
