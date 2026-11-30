@@ -688,6 +688,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'2a8cf58421cd2c08b143c3fbea3b9d3fceb467ea2421ae35fe81a543911d7bc9',bytes:13779};
   const maintainedBuildReviewRef={path:'compatibility/rc/main-current-maintained-evidence-source-v18.json',
    sha256:'44c13aad653344766054088b40eef7c54b704ddf921673a468f726116818aa8e',bytes:2156};
+  const maintainedSassReadersRef={path:'compatibility/rc/main-current-maintained-evidence-source-v19.json',
+   sha256:'c1a6cc4385070c73ce8c6fa372e2c1898cc0fdf6d6975d797fb24fbf5f9c2ab8',bytes:10676};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1993,12 +1995,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedMenuReadersRef,'main current Menu readers and documentation evidence',null],
    [maintainedTypedAuditRef,'main current retained audit scope evidence',null],
    [maintainedBuildReviewRef,'main current retained build review references',null],
+   [maintainedSassReadersRef,'main current Sass verification readers',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
    [maintainedMenuReadersRef,['c4a9fe854a4f009a619df1d3fa96e0eced511540','21b3a736a957ed94b1f5ebdb5c63d06e0038d293',420]],
    [maintainedTypedAuditRef,['973b70af989d521fa5ba629a172abcd54f24b733','d7402faad7c217c60af4c05b8960913c97db783d',421]],
    [maintainedBuildReviewRef,['37ac8149da07a0e4ac793c3c66619eee4eb230e8','349e3f4a40ac1c4817892d5d704b58058a3ebfde',421]],
+   [maintainedSassReadersRef,['31754ab49113041c6f572af4f0c17d109e14f035','5b6bdef3183739f7d9b979a37010b9bd3a49fb72',422]],
   ]);
   const additions=new Set([
 
