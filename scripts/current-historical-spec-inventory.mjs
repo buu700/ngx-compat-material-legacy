@@ -55,10 +55,33 @@ const matrixBefore = {path: fullMatrixPath, sha256: '373500cac166c054945916e6639
 const matrixAfter = {path: fullMatrixPath, sha256: 'b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes: 636014};
 export const labelInputMatrixCommit = '4efbac88bb9f64fed6e77878d8258e18c34e1f50';
 export const labelInputCaseId = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-input/input.spec.ts#119';
+export const lazyMenuTimingCommit = 'e0105ebbbad1aac51dffc5cea264afc4bce972df';
+const lazyMenuTimingParent = 'dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e';
+const lazyMenuInventory = {
+  path, sha256: '623bd862352642a9d7a4e775155312cb09a995634972d65943ffbd0f8b455b45', bytes: 123263,
+};
+const lazyMenuSpec = {
+  path: 'projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
+  sha256: 'b12a87f367e3140224e73d459f43bf1d0d5f4664a6dda44e6f7fef0b5d1985f8', bytes: 145680,
+};
+export const lazyMenuMatrix = Object.freeze({
+  path: fullMatrixPath, sha256: 'b4fcc2328a540c246af995e77ce435abf9ce87460e34587a2f0df721d9bfdd7f', bytes: 636126,
+});
+export const lazyMenuCaseId = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-menu/menu.spec.ts#160';
 
 function match(bytes, ref) {
   assert.equal(hash(bytes), ref.sha256, ref.path);
   assert.equal(bytes.length, ref.bytes, ref.path);
+}
+
+function currentLazyMenuSource({physical, git}, previousBytes, after) {
+  assert.equal(git(['rev-list', '--parents', '-n', '1', lazyMenuTimingCommit]).toString().trim(),
+    lazyMenuTimingCommit + ' ' + lazyMenuTimingParent);
+  assert.ok(git(['show', lazyMenuTimingParent + ':' + after.path]).equals(previousBytes));
+  const actual = git(['show', lazyMenuTimingCommit + ':' + after.path]);
+  match(actual, after);
+  assert.ok(physical(after.path).equals(actual));
+  return actual;
 }
 
 export function currentLabelInputSource({physical, git}) {
@@ -87,12 +110,11 @@ export function currentLabelInputMatrix({physical, git}) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', labelInputMatrixCommit]).toString().trim(),
     labelInputMatrixCommit + ' ' + labelInputInventoryCommit);
   assert.equal(git(['log', '--format=%H', labelInputInventoryCommit + '..HEAD', '--', fullMatrixPath])
-    .toString().trim(), labelInputMatrixCommit);
+    .toString().trim(), lazyMenuTimingCommit + '\n' + labelInputMatrixCommit);
   const previousBytes = git(['show', labelInputInventoryCommit + ':' + fullMatrixPath]);
   const currentBytes = git(['show', labelInputMatrixCommit + ':' + fullMatrixPath]);
   match(previousBytes, matrixBefore);
   match(currentBytes, matrixAfter);
-  assert.ok(physical(fullMatrixPath).equals(currentBytes));
   const previous = JSON.parse(previousBytes), current = JSON.parse(currentBytes);
   const ids = value => value.checks.find(check => check.check_id === 'historical-legacy-artifact')
     .acceptance.cases_by_line.main['original-and-shared-cases'];
@@ -102,7 +124,16 @@ export function currentLabelInputMatrix({physical, git}) {
   assert.ok(currentIds[insert - 1].endsWith('/legacy-input/input.spec.ts#118'));
   currentIds.splice(insert, 1);
   assert.deepEqual(current, previous);
-  return {before: {...matrixBefore}, after: {...matrixAfter}, previousBytes, currentBytes};
+  const revisedBytes = currentLazyMenuSource({physical, git}, currentBytes, lazyMenuMatrix);
+  const revised = JSON.parse(revisedBytes);
+  const revisedIds = ids(revised);
+  const menu = revisedIds.indexOf(lazyMenuCaseId);
+  assert.ok(menu > 0);
+  assert.ok(revisedIds[menu - 1].endsWith('/legacy-menu/menu.spec.ts#159'));
+  revisedIds.splice(menu, 1);
+  assert.deepEqual(revised, JSON.parse(currentBytes));
+  return {before: {...matrixBefore}, after: {...lazyMenuMatrix}, previousBytes, currentBytes: revisedBytes,
+    labelIntermediate: {ref: {...matrixAfter}, bytes: currentBytes}};
 }
 
 export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
@@ -111,7 +142,7 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   const commit = historicalSpecInventoryCommit;
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   assert.deepEqual(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'),
-    [selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, commit]);
+    [lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, commit]);
   const previousBytes = git(['show', parent + ':' + path]), currentBytes = git(['show', commit + ':' + path]);
   for (const [bytes, ref] of [[previousBytes, before], [currentBytes, after]]) {
     assert.equal(hash(bytes), ref.sha256, path);
@@ -167,11 +198,13 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
 
   const dialogBytes = currentDialogInventory({physical, git, inputBytes: liveBytes});
   const selectBytes = currentSelectModalInventory({physical, git, dialogBytes});
+  const menuBytes = currentLazyMenuInventory({physical, git, selectBytes});
   const currentSources = sources.map(ref => ref.path === selectModalSpec.path ? {...selectModalSpec} : ref);
-  return {before: {...before}, after: {...selectModalInventory}, previousBytes, currentBytes: selectBytes,
+  return {before: {...before}, after: {...lazyMenuInventory}, previousBytes, currentBytes: menuBytes,
     intermediate: {ref: {...after}, bytes: currentBytes},
     inputIntermediate: {ref: {...inputInventory}, bytes: liveBytes},
-    sources: [...currentSources, input.after, {...dialogSpec}],
+    selectIntermediate: {ref: {...selectModalInventory}, bytes: selectBytes},
+    sources: [...currentSources, input.after, {...dialogSpec}, {...lazyMenuSpec}],
     helper: {path: helperPath, sha256: hash(image), bytes: image.length}};
 }
 
@@ -215,7 +248,6 @@ function currentSelectModalInventory({physical, git, dialogBytes}) {
   assert.ok(git(['show', selectModalInventoryParent + ':' + path]).equals(dialogBytes));
   const currentBytes = git(['show', commit + ':' + path]);
   match(currentBytes, selectModalInventory);
-  assert.ok(physical(path).equals(currentBytes));
 
   const previous = JSON.parse(dialogBytes);
   const current = JSON.parse(currentBytes);
@@ -223,6 +255,30 @@ function currentSelectModalInventory({physical, git, dialogBytes}) {
   const row = current.rows.find(row => row.candidate === specPath);
   assert.equal(prior.candidate_sha256, hash(priorSpec));
   assert.equal(row.candidate_sha256, selectModalSpec.sha256);
+  assert.equal(row.execution.bound_to_current_head, false);
+  assert.equal(row.execution.receipt, null);
+  const saved = row.prior_candidate_snapshots.pop();
+  assert.equal(saved.candidate_sha256, prior.candidate_sha256);
+  assert.equal(saved.adaptation, prior.adaptation);
+  assert.deepEqual(saved.execution, prior.execution);
+  assert.equal(saved.current_source_binding, false);
+  assert.ok(saved.reason);
+  row.candidate_sha256 = prior.candidate_sha256;
+  assert.deepEqual(current, previous);
+  return currentBytes;
+}
+
+function currentLazyMenuInventory({physical, git, selectBytes}) {
+  const currentBytes = currentLazyMenuSource({physical, git}, selectBytes, lazyMenuInventory);
+  const priorSpec = git(['show', lazyMenuTimingParent + ':' + lazyMenuSpec.path]);
+  currentLazyMenuSource({physical, git}, priorSpec, lazyMenuSpec);
+  assert.equal(git(['log', '--format=%H', lazyMenuTimingParent + '..HEAD', '--', lazyMenuSpec.path])
+    .toString().trim(), lazyMenuTimingCommit);
+  const previous = JSON.parse(selectBytes), current = JSON.parse(currentBytes);
+  const prior = previous.rows.find(row => row.candidate === lazyMenuSpec.path);
+  const row = current.rows.find(row => row.candidate === lazyMenuSpec.path);
+  assert.equal(prior.candidate_sha256, hash(priorSpec));
+  assert.equal(row.candidate_sha256, lazyMenuSpec.sha256);
   assert.equal(row.execution.bound_to_current_head, false);
   assert.equal(row.execution.receipt, null);
   const saved = row.prior_candidate_snapshots.pop();

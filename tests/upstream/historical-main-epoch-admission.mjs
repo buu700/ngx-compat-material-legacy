@@ -22,9 +22,12 @@ const epoch = MAIN_HISTORICAL_ROSTER_EPOCH;
 const options = {epoch, line: 'main'};
 const pointerId = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179';
 const pointerName = 'autocomplete hidden overlay pointer state > should release an empty group pane and restore inline pointer policy when options return';
+const lazyMenuId = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-menu/menu.spec.ts#160';
+const lazyMenuName = 'MatMenu > lazy rendering > should wait for the close animation to finish before considering the panel as closed';
 const roster = deriveHistoricalRoster(root);
-assert.equal(roster.ids.length + roster.discovery_negative_ids.length, 2347);
+assert.equal(roster.ids.length + roster.discovery_negative_ids.length, 2348);
 assert.equal(roster.cases.find(row => row.case_id === pointerId)?.full_name, pointerName);
+assert.equal(roster.cases.find(row => row.case_id === lazyMenuId)?.full_name, lazyMenuName);
 assert.equal(historicalRegressionRequirements(options).find(row => row.case_id === pointerId)?.full_name, pointerName);
 const archivedScopes = {scopes: HISTORICAL_BEHAVIOR_SHAS.map(sha => [sha, historicalBehaviorRequirements(sha)]),
   regressions: historicalRegressionRequirements()};
@@ -103,6 +106,7 @@ for (const sha of subjects) {
       proof: fixture.entry.individual_proof, request: fixture.request});
     const selected = () => observed.cases.find(row => row.case_id === definition.cases[0].case_id);
     const pointer = () => observed.cases.find(row => row.case_id === pointerId);
+    const lazyMenu = () => observed.cases.find(row => row.case_id === lazyMenuId);
     const controls = [
       ['omitted case', () => { observed.cases = observed.cases.filter(row => row.case_id !== definition.cases[0].case_id); }],
       ['duplicate case', () => observed.cases.push(structuredClone(observed.cases[0]))],
@@ -110,6 +114,8 @@ for (const sha of subjects) {
       ['renamed case', () => { selected().executed_full_name = 'wrong'; }],
       ['missing pointer', () => { observed.cases = observed.cases.filter(row => row.case_id !== pointerId); }],
       ['renamed pointer', () => { pointer().executed_full_name = 'wrong'; }],
+      ['missing lazy Menu case', () => { observed.cases = observed.cases.filter(row => row.case_id !== lazyMenuId); }],
+      ['renamed lazy Menu case', () => { lazyMenu().executed_full_name = 'wrong'; }],
       ['missing coordinator', () => { delete fixture.request.historicalExecution; }],
       ['failed packed consumer', () => { fixture.request.packedConsumerExecution.exit_code = 8; }],
       ['wrong line', () => { fixture.request.binding.source_line = '21.x'; }],

@@ -18,7 +18,8 @@ import {legacyChipBlurNativeOkay} from './legacy-chip-blur-native-contract.mjs';
 import {readCurrentChipFocusInputs} from './tab-adapter-product-inventory-context.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {deriveHistoricalRoster} from './historical-case-roster.mjs';
-import {currentHistoricalSpecInventory, currentLabelInputMatrix, labelInputCaseId} from './current-historical-spec-inventory.mjs';
+import {currentHistoricalSpecInventory, currentLabelInputMatrix, labelInputCaseId, lazyMenuCaseId}
+ from './current-historical-spec-inventory.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=d=>JSON.stringify(d,null,2)+'\n';
 const {foundationPath, originalsPath, nativeShas}=historicalScopeInputs();
 const foundationPins={main:'d9d949b47c3a0365cdc9a54fe667af0a9cec3538b2b88821d2d0e7ce8d7527dc','21.x':'827179d966d3c982ff0c825056f090224e2b6e7a1c179644bbf6901d0ed264b8'};
@@ -127,7 +128,8 @@ function retainedMainLifecycleContract(root,read){
  const matrix = JSON.parse(labelMatrix.currentBytes);
  const groups = matrix.checks.find(row => row.check_id === 'historical-legacy-artifact').acceptance.cases_by_line.main;
  const roster = deriveHistoricalRoster(root);
- assert.equal(roster.ids.filter(id => id !== labelInputCaseId).length, witness.positives);
+ const laterReviewedCases = new Set([labelInputCaseId, lazyMenuCaseId]);
+ assert.equal(roster.ids.filter(id => !laterReviewedCases.has(id)).length, witness.positives);
  assert.equal(roster.discovery_negative_ids.length, witness.negatives);
  assert.deepEqual(roster.ids, groups['original-and-shared-cases']);
  assert.deepEqual(roster.discovery_negative_ids, groups['discovery-negatives']);

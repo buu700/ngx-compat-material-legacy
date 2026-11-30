@@ -12,6 +12,8 @@ import {readEvidenceMember, validatePackedConsumerRun} from './upstream-packed-r
 import {CHIP_LIST_SOURCE,CHIP_LIST_REFERENCE,CHIP_LIST_ORIGINALS,inspectChipListFocusContract} from './chip-list-focus-contract.mjs';
 import {chipLifecycleHistoricalScopes,inspectChipLifecycleCurrentContract,validateChipLifecycleBrowserRun} from './upstream-chip-lifecycle-admission.mjs';
 
+import {lazyMenuCaseId, lazyMenuMatrix} from './current-historical-spec-inventory.mjs';
+
 export const HISTORICAL_BEHAVIOR_KIND = 'historical-required-individual-behavior';
 const checkId = 'historical-legacy-artifact';
 // Expansion requires reviewing this finite contract alongside its indexed names.
@@ -353,7 +355,16 @@ export function validateHistoricalBehavior({root, entry, proof, request}) {
     demand(object(execution) && execution.run_id === binding.run_id && execution.exit_code === 0
       && typeof execution.invocation_id === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,191}$/.test(execution.invocation_id),
     'missing successful coordinator-observed historical invocation');
-    const matrix = JSON.parse(readEvidenceMember(root, 'compatibility/rc/matrices/full-verify.json'));
+    const matrixBytes = readEvidenceMember(root, lazyMenuMatrix.path);
+    const matrix = JSON.parse(matrixBytes);
+    if (binding.source_line === 'main' && matrixBytes.length === lazyMenuMatrix.bytes &&
+        hash(matrixBytes) === lazyMenuMatrix.sha256) {
+      if (epoch === MAIN_HISTORICAL_ROSTER_EPOCH) historicalCount = 2348;
+      const lazyMenu = nativeCase('legacy-menu/menu.spec.ts', 160,
+        'MatMenu > lazy rendering > should wait for the close animation to finish before considering the panel as closed');
+      demand(lazyMenu.case_id === lazyMenuCaseId, 'wrong historical lazy Menu case mapping');
+      regressionCases = [...regressionCases, lazyMenu];
+    }
     const groups = matrix.checks.find(row => row.check_id === checkId)?.acceptance?.cases_by_line?.[binding.source_line];
     demand(object(groups) && Object.values(groups).every(Array.isArray), 'missing full historical matrix roster');
     const expected = Object.values(groups).flat();
