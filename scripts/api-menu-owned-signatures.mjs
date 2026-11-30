@@ -16,6 +16,8 @@ import {menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 import {exactMenuArtifact} from './api-menu-artifact.mjs';
 
 import {qualifyMenuCombinedClosure} from './api-menu-combined-signature-successor.mjs';
+import {API_MENU_LAZY_EXIT_SHA, MENU_LAZY_EXIT_DECLARATION_SHA, MENU_PRIOR_DECLARATION_SHA}
+ from './api-menu-lazy-exit-image.mjs';
 const req=createRequire(import.meta.url), hash=b=>createHash('sha256').update(b).digest('hex');
 const shapes={MAT_LEGACY_MENU_PANEL:'77d92fd00fb9a61a62310681d60a71f9ce7de6a40582e350943d98ed746a8f37',MatLegacyMenuPanel:'3bc100b697506f99f090575f7ebd6a2d4d642f92c0df3461760a8667ad4107be',MatLegacyMenuItem:'11b1e50dfdb99bbd00cc61a067f9d0b262edd43fec64452bdfc04defedd0056a'};
 const cases={MAT_LEGACY_MENU_PANEL:[["token MAT_MENU_PANEL 'MAT_MENU_PANEL'",null],[null,'const MAT_LEGACY_MENU_PANEL:InjectionToken<MatMenuPanel<any>>']],MatLegacyMenuPanel:[['public prop lazyContent:MatMenuContent?',null],[null,'public prop lazyContent:MatLegacyMenuContent?']],MatLegacyMenuItem:[[null,'public prop disableRipple:boolean'],[null,'public prop disabled:boolean']]};
@@ -40,18 +42,20 @@ void [disabled,ripple,content,token];`;
  host.fileExists=n=>n===virtual||exists(n);host.readFile=n=>n===virtual?text:read(n);host.getSourceFile=(n,v,...args)=>n===virtual?ts.createSourceFile(n,text,v,true):old(n,v,...args);
  const program=ts.createProgram([virtual],options,host);if(ts.getPreEmitDiagnostics(program).length)return false;
  const sources=closure({getSourceFiles:()=>program.getSourceFiles().filter(f=>f.fileName!==virtual)});
- return qualifyMenuCombinedClosure(combined?.profile==='combined-pseudo-disabled'?normalizePseudoCoreRows(sources,context):sources)&&menuHarnessClosureFingerprint(sources)===menuHarnessClosureFingerprint(expected);
+ return qualifyMenuCombinedClosure(combined?.profile==='combined-pseudo-disabled'?normalizePseudoCoreRows(sources,context):sources,combined)&&menuHarnessClosureFingerprint(sources)===menuHarnessClosureFingerprint(expected);
 }
 export function menuOwnedDeclarationProof(symbol,file,context,{transformSource}={}){
  try{
   if(!context?.referenceRoot||!exactMenuArtifact(context,context.packageRoot)||realpathSync(file.fileName)!==realpathSync(resolve(context.packageRoot,'types/ngx-compat-material-legacy-legacy-menu.d.ts'))||!readFileSync(file.fileName).equals(Buffer.from(file.text,'utf8')))return null;
   for(const [path,expected] of [['menu/menu-panel.ts','48ae888c7a12b733a45989cf0195bd42298203da9768e5354c31759004883b43'],['menu/menu-item.ts','cc176409b67585676aa97714145e5fad042a8ca7626c63a87527c5ed83372bd8'],['legacy-menu/menu-item.ts','70e16e9862f6b5c68ef4a32717c784017ab59c32cf4e7f3d2489d20985d5951c']])if(hash(readFileSync(join(context.referenceRoot,path)))!==expected)return null;
-  const id=symbol?.name;if(symbol.symbol_id!=='legacy-menu/primary/'+id||!shapes[id]||hash(JSON.stringify(symbol.shape))!==shapes[id]||hash(file.text)!=='b4a2b1f9ee08d6efb047d2a8a1622c9d112d66de44ba693dd8cf3862c291c88a')return null;
+  const combined=qualifyCombinedArtifactSubject(readFileSync(context.tarball),context.packageRoot);
+  const declarationSha=combined?.artifact_sha256===API_MENU_LAZY_EXIT_SHA?MENU_LAZY_EXIT_DECLARATION_SHA:MENU_PRIOR_DECLARATION_SHA;
+  const id=symbol?.name;if(symbol.symbol_id!=='legacy-menu/primary/'+id||!shapes[id]||hash(JSON.stringify(symbol.shape))!==shapes[id]||hash(file.text)!==declarationSha)return null;
   const ts=req('typescript');if(ts.version!=='6.0.3'||process.versions.node!=='24.22.3')return null;
   const options={strict:true,skipLibCheck:false,noEmit:true,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,target:ts.ScriptTarget.ES2022,types:[]},host=ts.createCompilerHost(options),old=host.getSourceFile.bind(host);
   host.getSourceFile=(name,...args)=>{const source=name===file.fileName?file:old(name,...args);if(!source||!transformSource)return source;const text=transformSource(name,source.text);return text===source.text?source:ts.createSourceFile(name,text,ts.ScriptTarget.Latest,true);};
   const program=ts.createProgram([file.fileName],options,host);if(ts.getPreEmitDiagnostics(program).length)return null;
-  const sources=closure(program),digest=menuHarnessClosureFingerprint(sources),combined=qualifyCombinedArtifactSubject(readFileSync(context.tarball),context.packageRoot);if(sources.length!==312||(combined?!qualifyMenuCombinedClosure(combined.profile==='combined-pseudo-disabled'?normalizePseudoCoreRows(sources,context):sources):digest!=='d1b38ebece42f6e11e89723071fac699f3ce268105134b26cf43709652522b68'))return null;
+  const sources=closure(program),digest=menuHarnessClosureFingerprint(sources);if(sources.length!==312||(combined?!qualifyMenuCombinedClosure(combined.profile==='combined-pseudo-disabled'?normalizePseudoCoreRows(sources,context):sources,combined):digest!=='d1b38ebece42f6e11e89723071fac699f3ce268105134b26cf43709652522b68'))return null;
   if(combined&&!menuStrictConsumer(ts,file,options,sources,context,combined))return null;
   const checker=program.getTypeChecker(),actual=program.getSourceFile(file.fileName),one=(pred)=>{const found=actual.statements.filter(pred);if(found.length!==1)throw Error('ambiguous declaration');return found[0];};
   const panel=one(n=>ts.isInterfaceDeclaration(n)&&n.name.text==='MatMenuPanel'),content=one(n=>ts.isClassDeclaration(n)&&n.name?.text==='MatLegacyMenuContent'),base=one(n=>ts.isClassDeclaration(n)&&n.name?.text==='_LegacyMenuItemBase'),item=one(n=>ts.isClassDeclaration(n)&&n.name?.text==='MatLegacyMenuItem');

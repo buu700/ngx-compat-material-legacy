@@ -13,12 +13,20 @@ import {join} from 'node:path';
 import {createRequire} from 'node:module';
 import {qualifyApiV8Archive as qualifyOldApiV8Archive} from './api-v8-artifact-successor.mjs';
 import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE_SHA,API_HINT_ID_FORM_MAP_SHA,API_HINT_ID_FORM_SOURCE_SHA} from './api-hint-id-artifact-successor.mjs';
+import {API_MENU_LAZY_EXIT_SHA,MENU_LAZY_EXIT_BUNDLE_SHA} from './api-menu-lazy-exit-image.mjs';
 
 const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 // Preserve earlier profiles; the v8 successor separately proves its exact image.
 export const MENU_TAR_SHA='a488b8b42440baa553650766a5c4a969458e7add843ff5d500aeb20913c74fc2';
 export const MENU_V7_TAR_SHA='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca';
+export function menuBundleShaForArtifact(context) {
+  if (context?.tarball && sha(readFileSync(context.tarball))===API_MENU_LAZY_EXIT_SHA) {
+    if (!exactMenuArtifact(context,context.packageRoot)) throw Error('unbound lazy Menu archive');
+    return MENU_LAZY_EXIT_BUNDLE_SHA;
+  }
+  return '214c9acfb791619edd0c61c78bf95848a936b2c5f1d9cb707b27112c2bcec926';
+}
 /** Every regular archive member must equal the corresponding physical file. */
 export function exactMenuArtifact(context,packageRoot){
  try{

@@ -7,6 +7,8 @@ import {combinedTarMembers, verifyExtractedCombinedMembers} from './api-combined
 import {priorReleasePackageMetadata} from './api-input-harness-contract.mjs';
 import {API_DIALOG_INERT_FOCUS_SHA, verifyDialogInertFocusMembers} from './api-dialog-inert-focus-image.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {API_MENU_LAZY_EXIT_SHA, MENU_LAZY_EXIT_ARCHIVE_BYTES, menuLazyExitPredecessor}
+  from './api-menu-lazy-exit-image.mjs';
 
 export const API_SELECT_MODAL_OWNERSHIP_SHA =
   '3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189';
@@ -27,7 +29,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const reference = (path, bytes) => ({path, bytes: bytes.length, sha256: hash(bytes)});
 
 function isSelectModalOwnershipImage(artifactHash) {
-  return artifactHash === API_SELECT_MODAL_OWNERSHIP_SHA || artifactHash === API_RC_METADATA_SHA;
+  return [API_SELECT_MODAL_OWNERSHIP_SHA, API_RC_METADATA_SHA, API_MENU_LAZY_EXIT_SHA].includes(artifactHash);
 }
 
 export function hasDialogInertFocusImage(artifactHash) {
@@ -74,7 +76,9 @@ export function qualifySelectModalOwnershipArchive(archive, packageRoot) {
     assert.ok(Buffer.isBuffer(archive));
     const artifactHash = hash(archive);
     assert.ok(isSelectModalOwnershipImage(artifactHash));
-    assert.equal(archive.length, artifactHash === API_RC_METADATA_SHA ? 1168679 : 1168715);
+    const menuTiming = artifactHash === API_MENU_LAZY_EXIT_SHA;
+    const releaseMetadata = menuTiming || artifactHash === API_RC_METADATA_SHA;
+    assert.equal(archive.length, menuTiming ? MENU_LAZY_EXIT_ARCHIVE_BYTES : releaseMetadata ? 1168679 : 1168715);
     const raw = readEvidenceMember(root, directory + '/transition.json');
     assert.equal(hash(raw), 'd5f3dcbb696eff118e458fc39e052911fb969756857d7905896d8b22641f362b');
     const packet = JSON.parse(raw);
@@ -91,9 +95,10 @@ export function qualifySelectModalOwnershipArchive(archive, packageRoot) {
     assert.equal(packet.source.after.sha256, SELECT_MODAL_OWNERSHIP_SOURCE_SHA);
     assert.deepEqual(reference(source, readEvidenceMember(root, source)), packet.source.after);
 
-    const files = combinedTarMembers(archive, packet.current.members);
+    let files = combinedTarMembers(archive, packet.current.members);
     if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
-    if (artifactHash === API_RC_METADATA_SHA) verifyReleaseMetadata(files);
+    if (menuTiming) files = menuLazyExitPredecessor(files, API_RC_METADATA_SHA);
+    if (releaseMetadata) verifyReleaseMetadata(files);
     assert.deepEqual(reference(declaration, files.get(declaration)), packet.unchanged_declaration);
     const prior = new Map(files);
     for (const [index, row] of packet.changed.entries()) {

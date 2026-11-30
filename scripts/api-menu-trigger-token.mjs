@@ -11,7 +11,7 @@ import {readFileSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {originalContextDi} from './api-original-factory-contexts.mjs';
-import {exactMenuArtifact,exactMenuPeer} from './api-menu-artifact.mjs';
+import {exactMenuArtifact,exactMenuPeer,menuBundleShaForArtifact} from './api-menu-artifact.mjs';
 import {menuTriggerReference} from './api-menu-reference.mjs';
 const req=createRequire(import.meta.url),hash=b=>createHash('sha256').update(b).digest('hex');
 export const MENU_TRIGGER='legacy-menu/primary/MatLegacyMenuTrigger';
@@ -25,7 +25,7 @@ export async function menuTriggerOwnedToken(symbol,param,loaded,peer,observed,pa
   if(realpathSync(createRequire(entry).resolve('@angular/material/menu'))!==realpathSync(req.resolve('@angular/material/menu')))return null;
   const actual=await import(pathToFileURL(entry).href),actualPeer=await import('@angular/material/menu');
   if(actual.MatLegacyMenuItem!==loaded.MatLegacyMenuItem||actual.MAT_LEGACY_MENU_PANEL!==loaded.MAT_LEGACY_MENU_PANEL||actualPeer.MatMenuItem!==peer.MatMenuItem||actualPeer.MAT_MENU_PANEL!==peer.MAT_MENU_PANEL)return null;
-  const source=sourceOverride??readFileSync(join(packageRoot,'fesm2022/ngx-compat-material-legacy-legacy-menu.mjs'),'utf8');if(hash(source)!=='214c9acfb791619edd0c61c78bf95848a936b2c5f1d9cb707b27112c2bcec926')return null;
+  const source=sourceOverride??readFileSync(entry,'utf8');if(hash(source)!==menuBundleShaForArtifact(artifactContext))return null;
   const ts=req('typescript'),sf=ts.createSourceFile('menu.mjs',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);if(sf.parseDiagnostics.length)return null;
   const cls=name=>{const a=sf.statements.filter(n=>ts.isClassDeclaration(n)&&n.name?.text===name);if(a.length!==1)throw Error('class');return a[0];};
   const base=cls('_LegacyMenuItemBase'),item=cls('MatLegacyMenuItem'),trigger=cls('_MatMenuTriggerBase');

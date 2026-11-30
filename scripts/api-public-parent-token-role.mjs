@@ -8,6 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import {MENU_TRIGGER_REFERENCE} from './api-menu-reference.mjs';
+import {menuBundleShaForArtifact} from './api-menu-artifact.mjs';
 import {originalCompilerFactoryContext,originalContextDi} from './api-original-factory-contexts.mjs';
 
 // Published16 factories refer to classes/tokens declared in the same FESM by
@@ -53,7 +54,7 @@ export function originalPublicParentTokenRole(symbol,param){
 }
 
 /** The emitted receipt must retain the exact authenticated role and flags. */
-export function publicParentTokenRoleObservationProblems(row){
+export function publicParentTokenRoleObservationProblems(row,artifactContext){
  if(!profiles[row?.symbol?.symbol_id]||row.factory_outcome!=='returned')return [];
  try{
   const params=originalContextDi(row.symbol.shape,row.runtime_context||{});
@@ -63,7 +64,7 @@ export function publicParentTokenRoleObservationProblems(row){
    assert.deepEqual(observed.public_parent_token_role,role,'public parent role receipt differs');
    if(row.symbol.symbol_id==='legacy-menu/primary/MatLegacyMenuTrigger'){
     const replacement=observed.owned_menu_item_replacement;
-    assert.deepEqual(replacement,{role:'approved-owned-menu-item-token-replacement',source_sha256:'214c9acfb791619edd0c61c78bf95848a936b2c5f1d9cb707b27112c2bcec926',historical_public_token:'@angular/material/menu#MatMenuItem',historical_reference:MENU_TRIGGER_REFERENCE,observed_owned_token:'_LegacyMenuItemBase',historical_identity_matched:false,owned_identity_matched:true,public_peer_distinct:true,legacy_panel_token_distinct:true,provider_aliases:['MatMenuItem','_LegacyMenuItemBase'],optional:true,self:true,skipSelf:false,host:false});
+    assert.deepEqual(replacement,{role:'approved-owned-menu-item-token-replacement',source_sha256:menuBundleShaForArtifact(artifactContext),historical_public_token:'@angular/material/menu#MatMenuItem',historical_reference:MENU_TRIGGER_REFERENCE,observed_owned_token:'_LegacyMenuItemBase',historical_identity_matched:false,owned_identity_matched:true,public_peer_distinct:true,legacy_panel_token_distinct:true,provider_aliases:['MatMenuItem','_LegacyMenuItemBase'],optional:true,self:true,skipSelf:false,host:false});
     assert.equal(observed.identity_matched,false);assert.equal(observed.observed_label,'_LegacyMenuItemBase');
    }else assert.equal(observed.identity_matched,true);
    assert.equal(observed.unresolved,false);
