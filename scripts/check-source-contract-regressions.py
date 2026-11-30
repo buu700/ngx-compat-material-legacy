@@ -21,6 +21,9 @@ COMMANDS = {'checker': ['node', 'tests/checker_reference_source_probe.mjs', '--m
 # Keep a bounded allowance for revalidating the same source after each fault suite.
 INSPECTION_TIMEOUT = 90 * 60
 FAULT_SUITE_TIMEOUT = 4 * 60 * 60
+# Each cold browser worker loads the retained source graph. Bound that pool
+# independently of the number of CPUs allocated to the full verifier.
+BROWSER_FAULT_CPU_LIMIT = 2
 # Imported functions are the real current semantic inspectors.  They use the
 # existing source owners, not historical program execution or fake authority.
 INSPECT = r'''
@@ -101,27 +104,43 @@ def validate_report(kind, report, baseline, line):
     return rows
 
 
-def run_child(cmd, root, timeout, input_text=None, on_start=None):
-    child = subprocess.Popen(cmd, cwd=root, env=child_env(), stdin=subprocess.PIPE if input_text is not None else subprocess.DEVNULL,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
-    if on_start is not None:
-        on_start()
+def kill_child_group(pid):
     try:
+        os.killpg(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def run_child(cmd, root, timeout, input_text=None, on_start=None, *, cpu_limit=None):
+    original_affinity = None
+    if cpu_limit is not None and hasattr(os, 'sched_getaffinity'):
+        affinity = os.sched_getaffinity(0)
+        if len(affinity) > cpu_limit:
+            os.sched_setaffinity(0, sorted(affinity)[:cpu_limit])
+            original_affinity = affinity
+    try:
+        child = subprocess.Popen(cmd, cwd=root, env=child_env(),
+                                 stdin=subprocess.PIPE if input_text is not None else subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    finally:
+        if original_affinity is not None:
+            os.sched_setaffinity(0, original_affinity)
+    try:
+        if on_start is not None:
+            on_start()
         stdout, stderr = child.communicate(input=input_text, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        # A source inspector can itself spawn Git. Kill the entire group before
-        # draining pipes so descendants cannot extend the deadline or escape.
-        try:
-            os.killpg(child.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+    except BaseException:
+        # Descendants can retain pipes after their coordinator exits.
+        kill_child_group(child.pid)
         child.communicate()
         raise
+    if child.returncode != 0:
+        kill_child_group(child.pid)
     return subprocess.CompletedProcess(cmd, child.returncode, stdout, stderr)
 
 
-def run_json(cmd, root, timeout, on_start=None):
-    child=run_child(cmd,root,timeout,on_start=on_start)
+def run_json(cmd, root, timeout, on_start=None, *, cpu_limit=None):
+    child=run_child(cmd,root,timeout,on_start=on_start,cpu_limit=cpu_limit)
     need(child.returncode==0, f'child failed ({child.returncode}): '+cmd[0]+' '+cmd[1]+' '+child.stderr[-2000:])
     return json.loads(child.stdout)
 
@@ -184,7 +203,8 @@ def main():
         invoked=[]
         try:
             before=inspect(kind,root); base=rows_by_path(before['bound']); need(before['report'].get('line')==line,'wrong baseline line')
-            result=run_json(COMMANDS[kind],root,FAULT_SUITE_TIMEOUT,on_start=lambda:invoked.append(True));validate_report(kind,result,before['bound'],line)
+            cpu_limit = BROWSER_FAULT_CPU_LIMIT if kind == 'browser' else None
+            result=run_json(COMMANDS[kind],root,FAULT_SUITE_TIMEOUT,on_start=lambda:invoked.append(True),cpu_limit=cpu_limit);validate_report(kind,result,before['bound'],line)
             need(all(result.get(k)==v for k,v in before['report'].items()),'full regression semantic report differs from baseline')
             after=inspect(kind,root);need(after['report']==before['report'] and rows_by_path(after['bound'])==base,'semantic report or source population changed during suite')
             need(head(root)==identity and source_line(root)==line,'source HEAD or line changed')

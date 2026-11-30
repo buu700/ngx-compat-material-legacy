@@ -6,6 +6,7 @@ import copy
 import importlib.util
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -53,6 +54,39 @@ class ValidatorTests(unittest.TestCase):
    self.assertEqual(m.child_env(),{'SAMPLE_SAFE':'yes'})
 
 class LifecycleAndEnvelopeTests(unittest.TestCase):
+ def assert_worker_stopped(self, pid):
+  stat = Path(f'/proc/{pid}/stat')
+  deadline = time.monotonic() + 2
+  while time.monotonic() < deadline:
+   try: state = stat.read_text().split(') ', 1)[1]
+   except FileNotFoundError: return
+   # The worker may be a zombie while its new parent reaps it.
+   if state.startswith('Z '): return
+   time.sleep(0.02)
+  try: os.kill(pid, signal.SIGKILL)
+  except ProcessLookupError: pass
+  self.fail('source child left its worker running')
+
+ def test_failed_child_retires_descendants_with_separate_pipes(self):
+  program = (
+   'import subprocess, sys; '
+   'worker = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], '
+   'stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); '
+   'print(worker.pid, flush=True); sys.exit(7)'
+  )
+  result = m.run_child([sys.executable, '-c', program], P.parent, 5)
+  self.assertEqual(result.returncode, 7)
+  self.assert_worker_stopped(int(result.stdout))
+
+ @unittest.skipUnless(hasattr(os, 'sched_getaffinity'), 'CPU affinity requires Linux')
+ def test_child_cpu_limit_preserves_launcher_affinity(self):
+  original = os.sched_getaffinity(0)
+  program = 'import json, os; print(json.dumps(sorted(os.sched_getaffinity(0))))'
+  result = m.run_child([sys.executable, '-c', program], P.parent, 5, cpu_limit=2)
+  self.assertEqual(result.returncode, 0, result.stderr)
+  self.assertEqual(json.loads(result.stdout), sorted(original)[:2])
+  self.assertEqual(os.sched_getaffinity(0), original)
+
  def test_timeout_kills_descendant_holding_output_pipe(self):
   with tempfile.TemporaryDirectory() as d:
    pidfile=Path(d)/'child.pid'
@@ -61,12 +95,7 @@ class LifecycleAndEnvelopeTests(unittest.TestCase):
    with self.assertRaises(subprocess.TimeoutExpired):
     m.run_child([sys.executable,'-c',program,str(pidfile)],Path(d),0.5)
    self.assertLess(time.monotonic()-start,5)
-   pid=int(pidfile.read_text())
-   stat=Path(f'/proc/{pid}/stat')
-   # An orphan may briefly be a zombie awaiting its new parent to reap it.
-   try: state=stat.read_text().split(') ',1)[1]
-   except FileNotFoundError: state='Z '
-   self.assertTrue(state.startswith('Z '))
+   self.assert_worker_stopped(int(pidfile.read_text()))
  def test_failure_envelope_does_not_claim_uninvoked_case(self):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d);out=root/'evidence'/m.CHECK/'nonce';out.mkdir(parents=True);(root/'reports').mkdir()
