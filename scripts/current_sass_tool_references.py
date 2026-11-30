@@ -758,6 +758,8 @@ class CurrentSassToolReferences:
                 sha256='9dea1862afbf8fde748267ac0b32686dde07282b166fcda06ff64abad8a12ff0', bytes=7125)
             maintained_typed_audit_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v17.json',
                 sha256='2a8cf58421cd2c08b143c3fbea3b9d3fceb467ea2421ae35fe81a543911d7bc9', bytes=13779)
+            maintained_build_review_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v18.json',
+                sha256='44c13aad653344766054088b40eef7c54b704ddf921673a468f726116818aa8e', bytes=2156)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2074,6 +2076,7 @@ class CurrentSassToolReferences:
                 (maintained_lazy_menu_ref,'main lazy Menu historical release source evidence',None),
                 (maintained_menu_readers_ref,'main current Menu readers and documentation evidence',None),
                 (maintained_typed_audit_ref,'main current retained audit scope evidence',None),
+                (maintained_build_review_ref,'main current retained build review references',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2082,6 +2085,8 @@ class CurrentSassToolReferences:
                     '21b3a736a957ed94b1f5ebdb5c63d06e0038d293', 420),
                 maintained_typed_audit_ref['path']: ('973b70af989d521fa5ba629a172abcd54f24b733',
                     'd7402faad7c217c60af4c05b8960913c97db783d', 421),
+                maintained_build_review_ref['path']: ('37ac8149da07a0e4ac793c3c66619eee4eb230e8',
+                    '349e3f4a40ac1c4817892d5d704b58058a3ebfde', 421),
             }
             additions = {
 
