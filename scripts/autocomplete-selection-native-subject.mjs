@@ -128,10 +128,18 @@ export function autocompleteSelectionNativeSubject({root,read=p=>readEvidenceMem
   assert.equal(hash(newHarness),harness.after.sha256);assert.equal(Buffer.byteLength(newHarness),harness.after.bytes);
   if(line==='main'){
     const harnessCommit='e803962b717e941e00a7cbd881afe29b7ff27ecc';
-    const activeHarness={path:harness.path,sha256:'f35b41e49cddd5b5304aa2054fa9f1f278f60839ed2245a40ac2f847d3283b7e',bytes:20782};
-    const committed=execFileSync('git',['--no-replace-objects','show',harnessCommit+':'+harness.path],
-      {cwd:root,env,maxBuffer:1024*1024});
-    assert.ok(committed.equals(member(activeHarness)));
+    const menuCommit='03cdcf42ceb2a390f8fe4707bc83a4745e9284e5';
+    const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,maxBuffer:1024*1024});
+    assert.equal(git('log','--format=%H',harnessCommit+'..HEAD','--',harness.path).toString().trim(),menuCommit);
+    const prior=git('show',harnessCommit+':'+harness.path);
+    assert.equal(hash(prior),'f35b41e49cddd5b5304aa2054fa9f1f278f60839ed2245a40ac2f847d3283b7e');
+    assert.ok(prior.equals(git('show',menuCommit+'^:'+harness.path)));
+    const current=git('show',menuCommit+':'+harness.path);
+    const oldCount='const fullCases=liveMain?2347:2236;';
+    assert.equal(prior.toString().split(oldCount).length,2);
+    assert.equal(current.toString(),prior.toString().replace(oldCount,'const fullCases=liveMain?2348:2236;'));
+    const activeHarness={path:harness.path,sha256:'afe53f267105846ad58052aa0e1385f26124eabcd12f28cd9f54e5a06aff4ff2',bytes:20782};
+    assert.ok(current.equals(member(activeHarness)));
   }else member({path:harness.path,...harness.after});
   assert.deepEqual(controls.subjects.map(row=>row.sha),SELECTION_NATIVE_SHAS);
   for(const [i,row]of controls.subjects.entries()){

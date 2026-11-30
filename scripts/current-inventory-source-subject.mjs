@@ -301,6 +301,15 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    }
   }
  }
+ const menuContextPath='scripts/retained-current-context-identity.mjs';
+ const menuContextBefore=selectReviewPrograms.findLast(row=>row.path===menuContextPath).after;
+ selectReviewPrograms.push({
+  path:menuContextPath,
+  source_parent:'1bd478f0932ab1d458016445f51a8ace08dfb761',
+  source_commit:'cebb19883a0ad94bcce088b7c725daebe5c0352b',
+  before:menuContextBefore,
+  after:{path:menuContextPath,sha256:'297cb3ca6331f49909cc990881824a6e6072b083444be3bc62c7953eedb5af18',bytes:60752},
+ });
  for(const step of selectReviewPrograms){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
