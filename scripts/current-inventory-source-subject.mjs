@@ -325,6 +325,21 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(menuBidiProgram.source_commit,'4074443132c7b6b99f6588719379ac94db1398ba');
  assert.equal(menuCanonical.programs.length,7);
  selectReviewPrograms.push(...menuCanonical.programs.filter(step=>step.path!==menuBidiPath));
+ const typedMenuRef={path:'compatibility/rc/main-lazy-menu-typed-audit-readers-v1.json',sha256:'eefd0874f8d1cfcd315b58601e90ecd1db068d33b90de42f99d2a3aae544ebaf',bytes:3251};
+ const typedMenuRaw=physical(typedMenuRef.path);
+ check(typedMenuRaw,typedMenuRef);
+ const typedMenu=JSON.parse(typedMenuRaw);
+ assert.equal(typedMenu.schema_version,1);
+ assert.equal(typedMenu.line,'main');
+ assert.equal(typedMenu.role,'Main retained build and test scope reader updates');
+ assert.equal(typedMenu.source_scope_only,true);
+ assert.equal(typedMenu.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(typedMenu.programs.map(step=>step.path),[
+  'scripts/retained-current-build-context.mjs','scripts/upstream-test-import-cleanup-evidence.mjs',
+  'scripts/upstream-bazel-build-scope.mjs','scripts/retained-current-consolidation-context.mjs',
+  'scripts/retained-validator-program-source.mjs',
+ ]);
+ selectReviewPrograms.push(...typedMenu.programs);
  for(const step of selectReviewPrograms){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
@@ -1772,7 +1787,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
   reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef,
-  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef,lazyMenuSourcePacket,menuCanonicalRef];
+  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef,lazyMenuSourcePacket,menuCanonicalRef,typedMenuRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
@@ -1895,7 +1910,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    prior.after=previousBytes;
   }else retainedBuildSupport.push(expected);
  }
- for(const ref of next.support){const historical=git(['show',next.support_commit+':'+ref.path]);check(historical,ref);const row=retainedImages.get(ref.path);if(row){assert.ok(historical.equals(row.before));check(physical(ref.path),row.update.after);}else assert.ok(historical.equals(physical(ref.path)));}
+ const nextSupport=next.support.map(ref=>{
+  const historical=git(['show',next.support_commit+':'+ref.path]);
+  check(historical,ref);
+  const row=retainedImages.get(ref.path);
+  const steps=activeProgramSteps.get(ref.path);
+  const previous=row?.before??steps?.[0].old??historical;
+  const current=row?.update.after??steps?.at(-1).after??ref;
+  assert.ok(equal(historical,previous),ref.path);
+  check(physical(ref.path),current);
+  return current;
+ });
 
  const lateRaw=physical(LATE_CONTINUATION.path);check(lateRaw,LATE_CONTINUATION);const late=JSON.parse(lateRaw);
  assert.equal(late.schema_version,1);assert.equal(late.role,'main-current-inventory-retained-source-routing');assert.equal(late.base_head,'9f794fdbe4ab6787a632193dec5c4650672bfec1');assert.equal(late.support_commit,late.base_head);assert.deepEqual(late.previous_packet,CONTINUATION);
@@ -2203,7 +2228,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(maintainedReadersRef.path,maintainedReadersRef);
  unique.set(menuRetainedReadersRef.path,menuRetainedReadersRef);
  unique.set(maintainedTestsRef.path,maintainedTestsRef);
- for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserSupport,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
+ for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserSupport,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...nextSupport,...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
  const bound=[...unique.values()];
