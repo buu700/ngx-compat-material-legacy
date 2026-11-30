@@ -752,6 +752,8 @@ class CurrentSassToolReferences:
                 sha256='d289627cc962fb1cf0ade98cf0cd10b21b70f4d879ff49f529d24293fef9679f', bytes=5089)
             maintained_full_seal_fixture_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v14.json',
                 sha256='dbd955958717617a91e52fc87b19a341863280d1440aface712dd9c18083f6f3', bytes=1553)
+            maintained_lazy_menu_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v15.json',
+                sha256='f6b2a57b5c41e705391e3000dcc67e82b6ab0b8f6732d9dddf040e57b57b31e8', bytes=64992)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2065,6 +2067,7 @@ class CurrentSassToolReferences:
                    'tests/typeahead_sealer_fixture.py',
                   ],
                 ]),
+                (maintained_lazy_menu_ref,'main lazy Menu historical release source evidence',None),
             )
             additions = {
 
@@ -2434,7 +2437,16 @@ class CurrentSassToolReferences:
                 assert browser_tools['schema_version'] == 1 and browser_tools['line'] == 'main'
                 assert browser_tools['role'] == role and browser_tools.get('previous') == previous_ref
                 assert browser_tools['source_scope_only'] is True and browser_tools['artifact_or_audit_admission_granted'] is False
-                assert [[row['path'] for row in step['updates']] for step in browser_tools['steps']] == paths
+                if ref == maintained_lazy_menu_ref:
+                    base, tip = browser_tools['source_base'], browser_tools['source_tip']
+                    assert base == 'dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e'
+                    assert tip == 'cd3caf7ec32b28445119edccbc427c318cb62150'
+                    assert browser_tools['steps'][0]['parent'] == base
+                    assert [step['commit'] for step in browser_tools['steps']] == browser_git(
+                        'rev-list','--first-parent','--reverse',base+'..'+tip).splitlines()
+                    assert browser_tools['inventory_bound_inputs'] == 417
+                else:
+                    assert [[row['path'] for row in step['updates']] for step in browser_tools['steps']] == paths
                 preceding = browser_tools['steps'][0]['parent']
                 if previous_tip:
                     browser_git('merge-base','--is-ancestor',previous_tip,preceding)
@@ -2454,7 +2466,7 @@ class CurrentSassToolReferences:
                         _matches(current,after)
                         frame = frames.get(path)
                         if before is None:
-                            assert path in additions and frame is None
+                            assert (ref == maintained_lazy_menu_ref or path in additions) and frame is None
                             assert not browser_git('ls-tree','--name-only',parent,'--',path)
                             frames[path] = (None,after,None,current,parent,[commit],{})
                         else:
@@ -4021,6 +4033,22 @@ class CurrentSassToolReferences:
             assert [ref['path'] for ref in radio_sort_step['support']] == [
                 'compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json']
             final_steps.append(radio_sort_step)
+            menu_roster = json.loads(self._member(dict(
+                path='compatibility/rc/main-current-lazy-menu-authored-source-v1.json',
+                sha256='80426a9b82522c415eebe6068244a7ef02aca4987c615254af1d9a05768b9d33', bytes=53826)))
+            assert menu_roster['schema_version'] == 1 and menu_roster['line'] == 'main'
+            assert menu_roster['role'] == 'main current lazy Menu frozen authored roster'
+            assert menu_roster['source_scope_only'] is True and menu_roster['artifact_or_audit_admission_granted'] is False
+            assert menu_roster['previous'] == radio_sort_roster_ref
+            menu_roster_step = menu_roster['transition']
+            assert menu_roster_step['source_commit'] == 'bea41081a17bee8d2b6145200f6aa6a1c32385d4'
+            assert menu_roster_step['before'] == radio_sort_step['after']
+            assert len(menu_roster_step['rows']) == 41
+            assert all(row['key'][0] == 'legacy-menu/internal/menu-trigger-base.ts' for row in menu_roster_step['rows'])
+            assert menu_roster_step['support'] == menu_roster_step['evidence']
+            assert [ref['path'] for ref in menu_roster_step['support']] == [
+                'compatibility/f10/authored-use-reviews/main-current-lazy-menu-timing-v1.json']
+            final_steps.append(menu_roster_step)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -4033,7 +4061,7 @@ class CurrentSassToolReferences:
                 _matches(images[step_parent, roster_path], step['before'])
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
-            assert previous_after == radio_sort_step['after']
+            assert previous_after == menu_roster_step['after']
             retained_bidi_commit = retained_bidi_step['source_commit']
             assert [row['key'] for row in retained_bidi_step['rows']] == [
                 ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
@@ -4063,7 +4091,7 @@ class CurrentSassToolReferences:
                             del normalized['source_review_history']
                     assert normalized == old
                 evidence = retained_bidi['evidence'] if step is retained_bidi_step else step['evidence']
-                if step in frozen_roster_steps or step in (authored_step, inert_roster_step, *modal_steps, radio_sort_step):
+                if step in frozen_roster_steps or step in (authored_step, inert_roster_step, *modal_steps, radio_sort_step, menu_roster_step):
                     refs = [*step['support'], *evidence]
                 else:
                     refs = [*step['support'], evidence]

@@ -680,6 +680,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'d289627cc962fb1cf0ade98cf0cd10b21b70f4d879ff49f529d24293fef9679f',bytes:5089};
   const maintainedFullSealFixtureRef={path:'compatibility/rc/main-current-maintained-evidence-source-v14.json',
    sha256:'dbd955958717617a91e52fc87b19a341863280d1440aface712dd9c18083f6f3',bytes:1553};
+  const maintainedLazyMenuRef={path:'compatibility/rc/main-current-maintained-evidence-source-v15.json',
+   sha256:'f6b2a57b5c41e705391e3000dcc67e82b6ab0b8f6732d9dddf040e57b57b31e8',bytes:64992};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1981,6 +1983,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'tests/typeahead_sealer_fixture.py',
     ],
    ]],
+   [maintainedLazyMenuRef,'main lazy Menu historical release source evidence',null],
   ];
   const additions=new Set([
 
@@ -2374,7 +2377,18 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.equal(packet.source_scope_only,true);
    assert.equal(packet.artifact_or_audit_admission_granted,false);
    assert.deepEqual(packet.previous,previousRef);
-   assert.deepEqual(packet.steps.map(step=>step.updates.map(row=>row.path)),paths);
+   if(ref===maintainedLazyMenuRef){
+    assert.equal(packet.source_base,'dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e');
+    assert.equal(packet.source_tip,'cd3caf7ec32b28445119edccbc427c318cb62150');
+    assert.equal(packet.steps[0].parent,packet.source_base);
+    assert.deepEqual(packet.steps.map(step=>step.commit),
+     git('rev-list','--first-parent','--reverse',packet.source_base+'..'+packet.source_tip).split('\n'));
+    assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
+    assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
+    assert.equal(packet.inventory_bound_inputs,417);
+    formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
+    formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
+   }else assert.deepEqual(packet.steps.map(step=>step.updates.map(row=>row.path)),paths);
    let preceding=packet.steps[0].parent;
    if(previousTip)git('merge-base','--is-ancestor',previousTip,preceding);
    for(const {parent,commit,updates} of packet.steps){
@@ -2389,7 +2403,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      matches(current,after);
      const frame=frames.get(path);
      if(before===null){
-      assert.ok(additions.has(path)&&!frame);
+      assert.ok((ref===maintainedLazyMenuRef||additions.has(path))&&!frame);
       assert.equal(git('ls-tree','--name-only',parent,'--',path),'');
       frames.set(path,{before,after,current,base:parent,commits:[commit],comparisons:new Map()});
      }else{
