@@ -14,11 +14,12 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {
  currentLabelInputSource, currentSelectModalTestSource, dialogCloseInventoryCommit,
- historicalSpecInventoryCommit, labelInputInventoryCommit, selectModalInventoryCommit,
+ historicalSpecInventoryCommit, labelInputInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit,
 } from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
+import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 
 const SELF='scripts/retained-current-context-identity.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-retained-current-context-v1.json',sha256:'d47e05229546ccceec4e84d6cdffc5a430a2db2a0b019094b491878a8645af60',bytes:1351942};
@@ -988,10 +989,34 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  identity(selectModal.source_before);
  latestRefs.set(selectBase,selectModal.source_after);
  add(SELECT_MODAL_SOURCE);
+ const packPath = 'scripts/pack-library.mjs';
+ const packCommit = 'dc48d8fee5d2a644d151e366fff816c96042f5e6';
+ const packParent = '5977611b7b146ee4a9346f05872d1aba8aaa3a21';
+ const packAfter = {path:packPath,sha256:'525efabad4bea5bbce314c61d69f8addd4f25663539e3ed280744ed493665f22',bytes:5395};
+ assert.equal(git(['rev-list','--parents','-n','1',packCommit]).toString().trim(),packCommit+' '+packParent);
+ assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',packPath]).toString().trim(),packCommit);
+ const packBefore = readLatest(packPath);
+ exact(git(['show',packParent+':'+packPath]),packBefore);
+ exact(git(['show',packCommit+':'+packPath]),packAfter);
+ identity(packBefore);
+ latestRefs.set(packPath,packAfter);
+ const menuPaths = [
+  'projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts',
+  'projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
+ ];
+ for (const path of menuPaths) {
+  const transition = lazyMenuSourceTransition({physical,git},path);
+  assert.equal(transition.source_commit,lazyMenuTimingCommit);
+  assert.deepEqual(clean(transition.before),readLatest(path));
+  assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',path]).toString().trim(),lazyMenuTimingCommit);
+  identity(transition.before);
+  latestRefs.set(path,transition.after);
+ }
+ add(lazyMenuSourcePacket);
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
    ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
-   selectBase]
+   selectBase, packPath, ...menuPaths]
    .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
@@ -1019,7 +1044,8 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
   assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim().split('\n'),
    currentSpecInventory
-    ? [selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, commit]
+    ? [lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
+       historicalSpecInventoryCommit, commit]
     : [commit]);
   identity(before);
   identity(after);
@@ -1027,6 +1053,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
    assert.deepEqual(after, inventory.before);
    identity(inventory.intermediate.ref);
    identity(inventory.inputIntermediate.ref);
+   identity(inventory.selectIntermediate.ref);
   }
   latestRefs.set(path, currentSpecInventory ? inventory.after : after);
  }

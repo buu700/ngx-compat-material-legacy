@@ -50,8 +50,19 @@ LABEL_INPUT_MATRIX_COMMIT = '4efbac88bb9f64fed6e77878d8258e18c34e1f50'
 LABEL_INPUT_MATRIX = dict(path='compatibility/rc/matrices/full-verify.json',
     sha256='b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes=636014)
 LABEL_INPUT_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-input/input.spec.ts#119'
+LAZY_MENU_TIMING_PARENT = 'dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e'
+LAZY_MENU_TIMING_COMMIT = 'e0105ebbbad1aac51dffc5cea264afc4bce972df'
+LAZY_MENU_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
+    sha256='623bd862352642a9d7a4e775155312cb09a995634972d65943ffbd0f8b455b45', bytes=123263)
+LAZY_MENU_SPEC = dict(path='projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
+    sha256='b12a87f367e3140224e73d459f43bf1d0d5f4664a6dda44e6f7fef0b5d1985f8', bytes=145680)
+LAZY_MENU_MATRIX = dict(path=LABEL_INPUT_MATRIX['path'],
+    sha256='b4fcc2328a540c246af995e77ce435abf9ce87460e34587a2f0df721d9bfdd7f', bytes=636126)
+LAZY_MENU_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-menu/menu.spec.ts#160'
+LAZY_MENU_SOURCE_PACKET = dict(path='compatibility/rc/main-lazy-menu-historical-source-v1.json',
+    sha256='481617cf80e8d68bc568ec89dbd4cb46c7da9432be666f08812675832267a25b', bytes=4873)
 SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
-    sha256='0f330daf1798882dc23295f56b398bc7c7caf7f1b4565422c4f7de98819346e3', bytes=13941)
+    sha256='993083feab432cad36cafdb0706f48c17e171ca5522cba643c46302658abea7e', bytes=17123)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
@@ -135,8 +146,6 @@ def _select_modal_inventory(root, git, before):
     _require(git('show', parent + ':' + path) == before)
     current = git('show', commit + ':' + path)
     _match(current, SELECT_MODAL_INVENTORY)
-    _require(_physical(root, path) == current)
-
     spec = SELECT_MODAL_SPEC['path']
     history = git('log', '--format=%H', SELECT_POSITIONING_SPEC_COMMIT + '..HEAD', '--', spec)
     _require(history.decode().splitlines() == SELECT_MODAL_SPEC_COMMITS)
@@ -158,6 +167,40 @@ def _select_modal_inventory(root, git, before):
     row['candidate_sha256'] = prior['candidate_sha256']
     _require(normalized == previous)
     return current
+
+
+def _lazy_menu_source(root, git, previous, ref):
+    path = ref['path']
+    commit, parent = LAZY_MENU_TIMING_COMMIT, LAZY_MENU_TIMING_PARENT
+    _require(git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
+    _require(git('show', parent + ':' + path) == previous)
+    current = git('show', commit + ':' + path)
+    _match(current, ref)
+    _require(_physical(root, path) == current)
+    return current
+
+
+def _lazy_menu_inventory(root, git, before):
+    current = _lazy_menu_source(root, git, before, LAZY_MENU_INVENTORY)
+    spec = LAZY_MENU_SPEC['path']
+    prior_spec = git('show', LAZY_MENU_TIMING_PARENT + ':' + spec)
+    _lazy_menu_source(root, git, prior_spec, LAZY_MENU_SPEC)
+    _require(git('log', '--format=%H', LAZY_MENU_TIMING_PARENT + '..HEAD', '--', spec)
+             .decode().splitlines() == [LAZY_MENU_TIMING_COMMIT])
+    previous, normalized = map(json.loads, (before, current))
+    prior = next(row for row in previous['rows'] if row['candidate'] == spec)
+    row = next(row for row in normalized['rows'] if row['candidate'] == spec)
+    _require(prior['candidate_sha256'] == _hash(prior_spec))
+    _require(row['candidate_sha256'] == LAZY_MENU_SPEC['sha256'])
+    _require(row['execution']['bound_to_current_head'] is False and row['execution']['receipt'] is None)
+    snapshot = row['prior_candidate_snapshots'].pop()
+    _require(snapshot['candidate_sha256'] == prior['candidate_sha256'])
+    _require(snapshot['adaptation'] == prior['adaptation'] and snapshot['execution'] == prior['execution'])
+    _require(snapshot['current_source_binding'] is False and bool(snapshot['reason']))
+    row['candidate_sha256'] = prior['candidate_sha256']
+    _require(normalized == previous)
+    return current
+
 
 _ACTIVE = {}
 
@@ -307,7 +350,7 @@ class CurrentToolMatrixSource:
         def tooltip_edge(row):
             path, parent, commit = row['path'], row['source_parent'], row['source_commit']
             _require(hint_git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
-            history = ([SELECT_MODAL_INVENTORY_COMMIT, DIALOG_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_COMMIT,
+            history = ([LAZY_MENU_TIMING_COMMIT, SELECT_MODAL_INVENTORY_COMMIT, DIALOG_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_COMMIT,
                         CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit])
             _require(hint_git('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == history)
             before, after = (hint_git('show', revision + ':' + path) for revision in (parent, commit))
@@ -420,16 +463,18 @@ class CurrentToolMatrixSource:
         _require(next_inventory == old_inventory)
         dialog_inventory = _dialog_inventory(self.root, hint_git, label_inventory)
         select_inventory = _select_modal_inventory(self.root, hint_git, dialog_inventory)
-        inventory_frame.update(after=select_inventory, last=SELECT_MODAL_INVENTORY)
+        menu_inventory = _lazy_menu_inventory(self.root, hint_git, select_inventory)
+        inventory_frame.update(after=menu_inventory, last=LAZY_MENU_INVENTORY,
+                               intermediate_refs=[SELECT_MODAL_INVENTORY])
         current_specs = [SELECT_MODAL_SPEC if ref['path'] == SELECT_MODAL_SPEC['path'] else ref
                          for ref in current_specs]
-        current_specs.append(DIALOG_SPEC)
+        current_specs.extend([DIALOG_SPEC, LAZY_MENU_SPEC])
         matrix_path = LABEL_INPUT_MATRIX['path']
         matrix_frame = frames[matrix_path]
         _require(hint_git('rev-list', '--parents', '-n', '1', LABEL_INPUT_MATRIX_COMMIT).decode().split()
                  == [LABEL_INPUT_MATRIX_COMMIT, LABEL_INPUT_INVENTORY_COMMIT])
         _require(hint_git('log', '--format=%H', LABEL_INPUT_INVENTORY_COMMIT + '..HEAD', '--', matrix_path)
-                 .decode().splitlines() == [LABEL_INPUT_MATRIX_COMMIT])
+                 .decode().splitlines() == [LAZY_MENU_TIMING_COMMIT, LABEL_INPUT_MATRIX_COMMIT])
         old_matrix = hint_git('show', LABEL_INPUT_INVENTORY_COMMIT + ':' + matrix_path)
         _require(old_matrix == matrix_frame['after'])
         label_matrix = hint_git('show', LABEL_INPUT_MATRIX_COMMIT + ':' + matrix_path)
@@ -441,7 +486,16 @@ class CurrentToolMatrixSource:
         _require(case_index > 0 and case_ids[case_index - 1].endswith('/legacy-input/input.spec.ts#118'))
         case_ids.pop(case_index)
         _require(next_matrix == json.loads(old_matrix))
-        matrix_frame.update(prior_last=matrix_frame['last'], last=LABEL_INPUT_MATRIX, after=label_matrix)
+        menu_matrix = _lazy_menu_source(self.root, hint_git, label_matrix, LAZY_MENU_MATRIX)
+        revised_matrix = json.loads(menu_matrix)
+        historical = next(check for check in revised_matrix['checks'] if check['check_id'] == 'historical-legacy-artifact')
+        case_ids = historical['acceptance']['cases_by_line']['main']['original-and-shared-cases']
+        case_index = case_ids.index(LAZY_MENU_CASE)
+        _require(case_index > 0 and case_ids[case_index - 1].endswith('/legacy-menu/menu.spec.ts#159'))
+        case_ids.pop(case_index)
+        _require(revised_matrix == json.loads(label_matrix))
+        matrix_frame.update(prior_last=matrix_frame['last'], last=LAZY_MENU_MATRIX, after=menu_matrix,
+                            intermediate_refs=[LABEL_INPUT_MATRIX])
         chip_execution_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
             sha256='95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes=1100)
         chip_execution_raw = _physical(self.root,chip_execution_ref['path'])
@@ -479,8 +533,19 @@ class CurrentToolMatrixSource:
         retained_commit, retained_parent = (retained_step[key] for key in ('commit','parent'))
         _require(hint_git('rev-list','--parents','-n','1',retained_commit).decode().split() ==
                  [retained_commit,retained_parent])
+        menu_raw = _physical(self.root, LAZY_MENU_SOURCE_PACKET['path'])
+        _match(menu_raw, LAZY_MENU_SOURCE_PACKET)
+        menu_packet = json.loads(menu_raw)
+        _require(menu_packet['schema_version'] == 1 and menu_packet['line'] == 'main')
+        _require(menu_packet['role'] == 'main lazy Menu historical case and source transition')
+        _require(menu_packet['source_scope_only'] is True and menu_packet['artifact_or_audit_admission_granted'] is False)
+        menu_step = menu_packet['steps'][1]
+        menu_commit, menu_parent = (menu_step[key] for key in ('commit','parent'))
+        menu_update, = [row for row in menu_step['updates'] if row['path'] == chip_path]
+        _require(menu_update['before'] == retained_update['after'] and menu_update['after']['path'] == chip_path)
+        _require(hint_git('rev-list','--parents','-n','1',menu_commit).decode().split() == [menu_commit,menu_parent])
         _require(hint_git('log','--format=%H','--reverse',chip_parent+'..HEAD','--',chip_path).decode().splitlines()
-                 == [chip_commit,history_commit,retained_commit])
+                 == [chip_commit,history_commit,retained_commit,menu_commit])
         before_chip, after_chip = (hint_git('show',revision+':'+chip_path) for revision in (chip_parent,chip_commit))
         _match(before_chip,chip_before)
         _match(after_chip,chip_after)
@@ -490,9 +555,13 @@ class CurrentToolMatrixSource:
         _require(hint_git('show',retained_parent+':'+chip_path) == current_history)
         retained_history = hint_git('show',retained_commit+':'+chip_path)
         _match(retained_history,retained_update['after'])
+        _require(hint_git('show',menu_parent+':'+chip_path) == retained_history)
+        menu_history = hint_git('show',menu_commit+':'+chip_path)
+        _match(menu_history,menu_update['after'])
         _require(chip_path not in frames)
-        frames[chip_path] = dict(before=before_chip,after=retained_history,first=chip_before,
-                                 prior_last=chip_after,intermediate_refs=[history_after],last=retained_update['after'])
+        frames[chip_path] = dict(before=before_chip,after=menu_history,first=chip_before,
+                                 prior_last=chip_after,intermediate_refs=[history_after,retained_update['after']],
+                                 last=menu_update['after'])
         for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''
@@ -517,7 +586,7 @@ class CurrentToolMatrixSource:
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, input_label_ref, chip_execution_ref, history_ref, retained_audit_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, input_label_ref, chip_execution_ref, history_ref, retained_audit_ref, LAZY_MENU_SOURCE_PACKET, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
         for ref in current_specs:
             prior = self._bound.setdefault(ref['path'], ref)
@@ -713,7 +782,7 @@ class CurrentToolMatrixSource:
             elif path == input['inventory_before']['path']:
                 _require(sha256 == input['inventory_before']['sha256']); old_member(input['inventory_after'])
             elif path == chip_path:
-                _require(sha256 == chip_before['sha256']); self._member(retained_update['after'])
+                _require(sha256 == chip_before['sha256']); self._member(menu_update['after'])
             else:
                 _require(_hash(self._read(path)) == sha256)
         historical_after = mt['after']

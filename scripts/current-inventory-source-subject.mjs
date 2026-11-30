@@ -18,8 +18,9 @@ import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-sour
 import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
 import {
  currentLabelInputMatrix, currentLabelInputSource, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit, labelInputMatrixCommit,
- selectModalInventoryCommit,
+ lazyMenuTimingCommit, selectModalInventoryCommit,
 } from './current-historical-spec-inventory.mjs';
+import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 const SELF='scripts/current-inventory-source-subject.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-current-inventory-source-routing-v2.json',sha256:'3815beb1e21779e54deaee5da2bf7bb316732e98a3dc9938ef6d2fdf18707280',bytes:24306};
 const CONTINUATION={path:'compatibility/rc/main-current-inventory-source-routing-v3.json',sha256:'d533e0e694d406ec9968b4748fb9da4a846a88df413fa800bae384403ea3402b',bytes:13219};
@@ -267,6 +268,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(retainedHistoricalUpdate.before,namedHistoricalUpdate.after);
  const retainedHistoricalProgram={...retainedHistoricalUpdate,
   source_parent:retainedHistoricalStep.parent,source_commit:retainedHistoricalStep.commit};
+ const lazyMenuHistoricalProgram=lazyMenuSourceTransition({physical,git},chipProgram.path);
+ assert.deepEqual(lazyMenuHistoricalProgram.before,retainedHistoricalProgram.after);
  const selectReviewRef={path:'compatibility/rc/main-current-select-retained-source-review-v1.json',
   sha256:'64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e',bytes:11642};
  const selectSassRef={path:'compatibility/rc/main-current-select-sass-integration-source-v1.json',
@@ -276,7 +279,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const liveAuditGuardRef={path:'compatibility/rc/main-current-live-audit-select-guard-v1.json',
   sha256:'70e9cd9c3faf86865d1835636b88e22e4bdd1c3138861fb73c2c58c33c9abc37',bytes:1114};
  const selectReviewPrograms=[...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,
-  retainedHistoricalProgram,...dialogPrograms,dialogProductProgram,
+  retainedHistoricalProgram,lazyMenuHistoricalProgram,...dialogPrograms,dialogProductProgram,
   dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...retainedBuildFramePrograms,...dialogSassPrograms,
   ...dialogDensityPrograms,...inertSassPrograms];
  const ownedProgramPaths=new Set(selectReviewPrograms.map(row=>row.path));
@@ -1689,7 +1692,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
   reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef,
-  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef];
+  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef,lazyMenuSourcePacket];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
@@ -1709,7 +1712,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  for(const ref of validatorCurrent.support){const committed=git(['show',validatorCurrent.source_commit+':'+ref.path]);check(committed,ref);assert.ok(physical(ref.path).equals(committed));}
  const metadataRef={path:'compatibility/rc/current-inventory-metadata-context-source-v1.json',sha256:'c19fe588e75301e4286b1a45d8454c98dffd666dfdad9f1fffd48cc7ecbca544',bytes:20031},metadataRaw=physical(metadataRef.path);check(metadataRaw,metadataRef);const metadata=JSON.parse(metadataRaw);
  assert.equal(metadata.schema_version,1);assert.equal(metadata.role,'current-inventory-metadata-context-source-successor');for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(metadata[key],value);assert.deepEqual(metadata.transitions.map(row=>row.path),[...retainedPaths,'testing/legacy-runner/historical-inventory.json']);assert.deepEqual(metadata.transitions.map(row=>row.source_commit),['a0b778d5b3268bb6cb218f0487b7ce5e28d6ac1f',...Array(3).fill('266129da55a620f1df8525654b4ce5827e0062ca'),'ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab']);assert.deepEqual(metadata.transitions.map(row=>row.source_parent),['42d16b15d9e852a9c959506f67046cf531faa6f4',...Array(3).fill('a0b778d5b3268bb6cb218f0487b7ce5e28d6ac1f'),'cd7830f9f2feeeb639ac0dd99efcd3dc610a22c2']);assert.deepEqual(metadata.transitions.map(row=>row.edits.length),[2,3,7,1,14]);assert.deepEqual(metadata.support.map(row=>row.path),['compatibility/rc/retained-validator-context-successor-a0b77.json']);const metadataImages=new Map();
- for(const update of metadata.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const previous=retainedImages.get(update.path);if(previous)assert.deepEqual(previous.update.after,update.before);else{assert.equal(update.path,'testing/legacy-runner/historical-inventory.json');assert.deepEqual(JSON.parse(anchorRaw).support.find(x=>x.path===update.path),update.before);assert.deepEqual(git(['log','--format=%H','--reverse',JSON.parse(anchorRaw).support_commit+'..HEAD','--',update.path]).toString().trim().split('\n'),[update.source_commit,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c','105e605b5af64f1226202b6e0c9c08d3757cfe5b',tooltipSource.transitions.at(-1).source_commit,historicalSpecInventoryCommit,labelInputInventoryCommit,dialogCloseInventoryCommit,selectModalInventoryCommit]);}const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(previous)assert.ok(before.equals(previous.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!retainedPaths.slice(1).includes(update.path)&&update.path!=='testing/legacy-runner/historical-inventory.json'&&!retainedBuildSteps.has(update.path))assert.ok(physical(update.path).equals(after));metadataImages.set(update.path,{update,before,after});if(previous){previous.additional={ref:{...update.before},bytes:Buffer.from(previous.after)};previous.update={...previous.update,after:{...update.after}};previous.after=after;}}
+ for(const update of metadata.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const previous=retainedImages.get(update.path);if(previous)assert.deepEqual(previous.update.after,update.before);else{assert.equal(update.path,'testing/legacy-runner/historical-inventory.json');assert.deepEqual(JSON.parse(anchorRaw).support.find(x=>x.path===update.path),update.before);assert.deepEqual(git(['log','--format=%H','--reverse',JSON.parse(anchorRaw).support_commit+'..HEAD','--',update.path]).toString().trim().split('\n'),[update.source_commit,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c','105e605b5af64f1226202b6e0c9c08d3757cfe5b',tooltipSource.transitions.at(-1).source_commit,historicalSpecInventoryCommit,labelInputInventoryCommit,dialogCloseInventoryCommit,selectModalInventoryCommit,lazyMenuTimingCommit]);}const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(previous)assert.ok(before.equals(previous.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!retainedPaths.slice(1).includes(update.path)&&update.path!=='testing/legacy-runner/historical-inventory.json'&&!retainedBuildSteps.has(update.path))assert.ok(physical(update.path).equals(after));metadataImages.set(update.path,{update,before,after});if(previous){previous.additional={ref:{...update.before},bytes:Buffer.from(previous.after)};previous.update={...previous.update,after:{...update.after}};previous.after=after;}}
  for(const ref of metadata.support){const committed=git(['show','266129da55a620f1df8525654b4ce5827e0062ca:'+ref.path]);check(committed,ref);assert.ok(physical(ref.path).equals(committed));}
  // Bind input and option metadata to their real committed regression-source
  // transitions while preserving all previous row histories and execution state.
@@ -1746,7 +1749,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  (inventoryState.intermediates ??= []).push({ref: tooltipInventory.before, bytes: inventoryState.after});
  inventoryState.intermediates.push({ref: tooltipInventory.after, bytes: tooltipInventoryNow});
  inventoryState.intermediates.push(tooltipSource.currentInventory.intermediate,
-  tooltipSource.currentInventory.inputIntermediate);
+  tooltipSource.currentInventory.inputIntermediate, tooltipSource.currentInventory.selectIntermediate);
  inventoryState.update = {...inventoryState.update, after: tooltipSource.currentInventory.after};
  inventoryState.after = tooltipSource.currentInventory.currentBytes;
  const metadataSupportPaths=['projects/ngx-material-legacy/legacy-input/input.spec.ts','projects/ngx-material-legacy/legacy-core/option/option.spec.ts','compatibility/rc/matrices/full-verify.json','tests/input_firstcheck_inventory_matrix_probe.mjs','tests/test_input_firstcheck_inventory_matrix.py','tests/option_plain_input_inventory_matrix_probe.mjs','tests/test_option_plain_input_inventory_matrix.py','tests/historical_eight_matrix_roster_probe.mjs','tests/test_historical_eight_matrix_roster.py'];assert.deepEqual(f9.metadata_support.map(r=>r.path),metadataSupportPaths);
@@ -1841,7 +1844,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  assert.deepEqual(matrix.update.after, labelMatrix.before);
  assert.ok(equal(matrix.after, labelMatrix.previousBytes));
- matrix.intermediates.push({ref: labelMatrix.before, bytes: labelMatrix.previousBytes});
+ matrix.intermediates.push({ref: labelMatrix.before, bytes: labelMatrix.previousBytes}, labelMatrix.labelIntermediate);
  matrix.update={...matrix.update, after:labelMatrix.after};
  matrix.after=labelMatrix.currentBytes;
  const lateProgramRaw = physical(LATE_PROGRAM_CONTINUATION.path);
@@ -1991,16 +1994,18 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(!lateImages.has(controlPath));
  lateImages.set(controlPath,{update:{path:controlPath,before:controlBefore,after:controlAfter},before:beforeControl,after:afterControl});
  const chipHistory=activeProgramSteps.get(chipUpdate.path);
- assert.equal(chipHistory.length,3);
- const [chipImages,namedHistoricalImages,retainedHistoricalImages]=chipHistory;
+ assert.equal(chipHistory.length,4);
+ const [chipImages,namedHistoricalImages,retainedHistoricalImages,lazyMenuHistoricalImages]=chipHistory;
  assert.ok(chipImages.current.equals(namedHistoricalImages.old));
  assert.ok(namedHistoricalImages.current.equals(retainedHistoricalImages.old));
+ assert.ok(retainedHistoricalImages.current.equals(lazyMenuHistoricalImages.old));
  assert.deepEqual(late.support.find(ref=>ref.path===chipUpdate.path),chipUpdate.before);
  assert.ok(!lateImages.has(chipUpdate.path));
- lateImages.set(chipUpdate.path,{update:{...chipUpdate,after:retainedHistoricalUpdate.after},
-  before:chipImages.old,after:retainedHistoricalImages.current,intermediates:[
+ lateImages.set(chipUpdate.path,{update:{...chipUpdate,after:lazyMenuHistoricalProgram.after},
+  before:chipImages.old,after:lazyMenuHistoricalImages.current,intermediates:[
    {ref:chipUpdate.after,bytes:chipImages.current},
    {ref:namedHistoricalUpdate.after,bytes:namedHistoricalImages.current},
+   {ref:retainedHistoricalUpdate.after,bytes:retainedHistoricalImages.current},
   ]});
  const maintainedReadersRef={path:'compatibility/rc/main-current-maintained-evidence-source-v1.json',
   sha256:'e955340321c8172c330f1a3580e86a42fb75af1f4c720255ca47d7731f240b84',bytes:40123};

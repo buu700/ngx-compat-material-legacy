@@ -8,6 +8,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {lazyMenuCaseId, lazyMenuMatrix, lazyMenuTimingCommit} from './current-historical-spec-inventory.mjs';
 import * as judgments from './autocomplete-selection-source-judgment.mjs';
 
 const SELF='scripts/retained-selection-metadata-context.mjs',image=readFileSync(fileURLToPath(import.meta.url));
@@ -21,6 +22,8 @@ const CURRENT_ADMISSION_TEST={path:'compatibility/rc/main-retained-selection-met
   sha256:'1130b91c806c4654bed75c33ec8f23812e7c4720c7e343cd97092d170e6d762d',bytes:1549};
 const CURRENT_REGISTRY_IDENTITY={path:'compatibility/rc/main-retained-selection-metadata-context-v5.json',
   sha256:'4a52e3d16e34d2d78808a561a65308e4f9cf4e37ed82108f2e26484083e735f2',bytes:1035};
+const CURRENT_MATRIX={path:'compatibility/rc/main-retained-selection-metadata-context-v6.json',
+  sha256:'d2c935f309ac022b519306944bf772f09be55e5fa25fc382f68fb2da07bb0209',bytes:2525};
 const BASE='92ee0d1cd06a939ed21d790d542fdfeae808c746';
 const loaded=judgments.autocompleteSelectionSourceJudgments,toString=Function.prototype.toString;
 const FUNCTION_SHA='d6022fba2f9b729749efa3b61fdacd31c8134defae074f0ec3964009b2d23292';
@@ -96,10 +99,24 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   assert.equal(registryIdentity.source_only,true);assert.equal(registryIdentity.artifact_or_audit_admission_granted,false);
   assert.deepEqual(registryIdentity.predecessor,CURRENT_ADMISSION_TEST);
   assert.deepEqual(registryIdentity.transitions.map(row=>row.before.path),['scripts/autocomplete-selection-native-subject.mjs']);
+  const matrixRaw=physical(CURRENT_MATRIX.path);check(matrixRaw,CURRENT_MATRIX);
+  const matrixStage=JSON.parse(matrixRaw);
+  assert.equal(matrixStage.schema_version,1);assert.equal(matrixStage.line,'main');
+  assert.equal(matrixStage.role,'retained-selection-current-matrix-source-successor');
+  assert.equal(matrixStage.source_only,true);assert.equal(matrixStage.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(matrixStage.predecessor,CURRENT_REGISTRY_IDENTITY);
+  assert.deepEqual(matrixStage.transitions.map(row=>row.before.path),[
+    lazyMenuMatrix.path,
+    'testing/legacy-runner/historical-inventory.json',
+    'scripts/upstream-historical-behavior-evidence.mjs',
+    'scripts/selection-native-registry-source-successor.mjs',
+  ]);
+  assert.deepEqual(matrixStage.transitions[0].commits,[lazyMenuTimingCommit]);
+  assert.deepEqual(matrixStage.transitions[0].after,lazyMenuMatrix);
   const priorMembers=new Map([...packet.current_source_members,...packet.support].map(ref=>[ref.path,clean(ref)]));
   const pathHistories=new Map(),transitionalIdentities=[];
   let start=BASE;
-  for(const stage of [successor,readers,admissionTest,registryIdentity]){
+  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage]){
     const terminal=stage.source_commit;
     assert.match(terminal,/^[a-f0-9]{40}$/);
     git(['merge-base','--is-ancestor',start,terminal]);git(['merge-base','--is-ancestor',terminal,'HEAD']);
@@ -133,7 +150,7 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   const before=new Map(),current=new Map(),known=new Map(),bound=new Map();
   const add=ref=>{const value=clean(ref),prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,value);else bound.set(ref.path,value);};
   const identity=ref=>{const values=known.get(ref.path)??new Map(),prior=values.get(ref.sha256);if(prior)assert.deepEqual(prior,clean(ref));else values.set(ref.sha256,clean(ref));known.set(ref.path,values);};
-  add({path:SELF,sha256:hash(image),bytes:image.length});add(PACKET);add(CURRENT_PACKET);add(CURRENT_READERS);add(CURRENT_ADMISSION_TEST);add(CURRENT_REGISTRY_IDENTITY);add(packet.usage);
+  add({path:SELF,sha256:hash(image),bytes:image.length});add(PACKET);add(CURRENT_PACKET);add(CURRENT_READERS);add(CURRENT_ADMISSION_TEST);add(CURRENT_REGISTRY_IDENTITY);add(CURRENT_MATRIX);add(packet.usage);
   for(const ref of packet.before_members){assert.ok(!before.has(ref.path));before.set(ref.path,clean(ref));identity(ref);}
   for(const ref of packet.current_source_members){
     assert.equal(ref.commit,BASE);assert.ok(!current.has(ref.path));
@@ -157,10 +174,18 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   };
   const historicalCaseIds=caseIds(before),currentCaseIds=caseIds(current);
   const previousCaseIds=caseIds(new Map(packet.current_source_members.map(ref=>[ref.path,ref])));
-  assert.equal(historicalCaseIds.length,2236);assert.equal(previousCaseIds.length,2334);assert.equal(currentCaseIds.length,2347);
+  const previousMatrix=matrixImages.get(matrixStage.transitions[0].before.sha256);
+  const currentMatrix=structuredClone(matrixImages.get(lazyMenuMatrix.sha256));
+  const menuGroup=currentMatrix.checks.find(row=>row.check_id==='historical-legacy-artifact')
+    .acceptance.cases_by_line.main['original-and-shared-cases'];
+  const menuIndex=menuGroup.indexOf(lazyMenuCaseId);
+  assert.ok(menuIndex>0&&menuGroup[menuIndex-1].endsWith('/legacy-menu/menu.spec.ts#159'));
+  menuGroup.splice(menuIndex,1);
+  assert.deepEqual(currentMatrix,previousMatrix);
+  assert.equal(historicalCaseIds.length,2236);assert.equal(previousCaseIds.length,2334);assert.equal(currentCaseIds.length,2348);
   const previousSet=new Set(previousCaseIds);
   assert.deepEqual(currentCaseIds.filter(id=>previousSet.has(id)),previousCaseIds);
-  assert.deepEqual(currentCaseIds.filter(id=>!previousSet.has(id)),successor.added_historical_case_ids);
+  assert.deepEqual(currentCaseIds.filter(id=>id!==lazyMenuCaseId&&!previousSet.has(id)),successor.added_historical_case_ids);
   const required=new Set(currentCaseIds);assert.ok(historicalCaseIds.every(id=>required.has(id)),'historical native matrix obligation dropped');
   const assertLoaded=()=>{assert.equal(judgments.autocompleteSelectionSourceJudgments,loaded);assert.equal(hash(toString.call(loaded)),readers.current_function_sha256);};
   const assertCurrent=()=>{

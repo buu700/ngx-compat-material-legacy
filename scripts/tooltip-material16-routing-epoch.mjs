@@ -12,7 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {
   currentHistoricalSpecInventory, dialogCloseInventoryCommit, historicalSpecInventoryCommit,
-  labelInputInventoryCommit, selectModalInventoryCommit,
+  labelInputInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit,
 } from './current-historical-spec-inventory.mjs';
 
 const sourcePath = 'scripts/tooltip-material16-routing-epoch.mjs';
@@ -65,7 +65,7 @@ export function mainTooltipRoutingSource(root) {
     assert.equal(git('rev-list', '--parents', '-n', '1', row.source_commit).toString().trim(),
       row.source_commit + ' ' + row.source_parent);
     const history = row === data.inventory_change
-      ? [selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
+      ? [lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
          historicalSpecInventoryCommit, row.source_commit]
       : [row.source_commit];
     assert.deepEqual(git('log', '--format=%H', row.source_parent + '..HEAD', '--', row.path).toString().trim().split('\n'),

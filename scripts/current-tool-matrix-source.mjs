@@ -11,9 +11,10 @@ import {fileURLToPath} from 'node:url';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentHistoricalSpecInventory, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit,
- selectModalInventoryCommit,
+ lazyMenuTimingCommit, selectModalInventoryCommit,
  currentLabelInputMatrix, currentLabelInputSource} from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
+import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 const SELF='scripts/current-tool-matrix-source.mjs',image=readFileSync(fileURLToPath(import.meta.url)),GIT_PATH=process.env.PATH;assert.equal(typeof GIT_PATH,'string');
 const hash=x=>createHash('sha256').update(x).digest('hex');
 export const currentToolMatrixSourceLoadedImage=Object.freeze({path:SELF,sha256:hash(image),bytes:image.length});
@@ -186,7 +187,8 @@ export function currentToolMatrixSource(options={}){
   const {path, source_parent: parent, source_commit: commit} = row;
   assert.equal(hintGit(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const history = row === tooltipInventory
-   ? [selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, commit]
+   ? [lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
+      historicalSpecInventoryCommit, commit]
    : [commit];
   assert.deepEqual(hintGit(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'), history);
   const before = hintGit(['show', parent + ':' + path]), after = hintGit(['show', commit + ':' + path]);
@@ -243,7 +245,7 @@ export function currentToolMatrixSource(options={}){
  assert.deepEqual(labelMatrixFrame.last, labelMatrix.before);
  assert.ok(labelMatrix.previousBytes.equals(labelMatrixFrame.after));
  Object.assign(labelMatrixFrame, {priorLast: labelMatrixFrame.last, last: labelMatrix.after,
-  after: labelMatrix.currentBytes});
+  after: labelMatrix.currentBytes, intermediateRefs: [labelMatrix.labelIntermediate.ref]});
  const chipExecutionRef={path:'compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
   sha256:'95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes:1100};
  const chipExecutionRaw=physicalLabels(chipExecutionRef.path);
@@ -283,8 +285,10 @@ export function currentToolMatrixSource(options={}){
  assert.equal(retainedUpdate.after.path,chipPath);
  assert.equal(hintGit(['rev-list','--parents','-n','1',retainedStep.commit]).toString().trim(),
   retainedStep.commit+' '+retainedStep.parent);
+ const menuRegistry=lazyMenuSourceTransition({physical:physicalLabels,git:hintGit},chipPath);
+ assert.deepEqual(menuRegistry.before,retainedUpdate.after);
  assert.deepEqual(hintGit(['log','--format=%H','--reverse',chipStep.parent+'..HEAD','--',chipPath])
-  .toString().trim().split('\n'),[chipStep.commit,historyStep.commit,retainedStep.commit]);
+  .toString().trim().split('\n'),[chipStep.commit,historyStep.commit,retainedStep.commit,menuRegistry.source_commit]);
  const beforeChip=hintGit(['show',chipStep.parent+':'+chipPath]),afterChip=hintGit(['show',chipStep.commit+':'+chipPath]);
  match(beforeChip,chipBefore);
  match(afterChip,chipAfter);
@@ -294,9 +298,10 @@ export function currentToolMatrixSource(options={}){
  assert.ok(hintGit(['show',retainedStep.parent+':'+chipPath]).equals(currentHistory));
  const retainedHistory=hintGit(['show',retainedStep.commit+':'+chipPath]);
  match(retainedHistory,retainedUpdate.after);
+ assert.ok(retainedHistory.equals(menuRegistry.old));
  assert.ok(!sourceFrames.has(chipPath));
- sourceFrames.set(chipPath,{before:beforeChip,after:retainedHistory,first:chipBefore,priorLast:chipAfter,
-  intermediateRefs:[historyAfter],last:retainedUpdate.after});
+ sourceFrames.set(chipPath,{before:beforeChip,after:menuRegistry.current,first:chipBefore,priorLast:chipAfter,
+  intermediateRefs:[historyAfter,retainedUpdate.after],last:menuRegistry.after});
  for(const frame of sourceFrames.values())match(readEvidenceMember(root,frame.last.path),frame.last);
  const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){const references=[frame.first,frame.priorLast,...(frame.intermediateRefs??[]),frame.last];assert.deepEqual(ref,references.find(row=>row?.sha256===ref.sha256));return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?currentField:t.after;};
  // Authenticate the complete named frame before any caller-provided callback.
@@ -304,7 +309,7 @@ export function currentToolMatrixSource(options={}){
  // physically bound separately below to avoid a circular hash.
  const rosterRef={path:'compatibility/rc/current-tool-matrix-live-frame-roster-v1.json',sha256:'a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4',bytes:7180};
  const rosterRaw=readEvidenceMember(root,rosterRef.path);match(rosterRaw,rosterRef);const roster=JSON.parse(rosterRaw);assert.equal(roster.schema_version,1);assert.equal(roster.role,'current-tool-matrix-live-frame-roster');assert.equal(roster.source_only,true);assert.equal(roster.refs.length,35);assert.equal(new Set(roster.refs.map(x=>x.path)).size,35);
- const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,currentInventory.helper,rosterRef,HINT_PACKET,MOTION_PACKET,autocompleteControlRef,inputLabelRef,chipExecutionRef,historyRef,retainedAuditRef,...formFieldPeerState.bound.filter(ref => ref.path !== change.path),WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
+ const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,currentInventory.helper,rosterRef,HINT_PACKET,MOTION_PACKET,autocompleteControlRef,inputLabelRef,chipExecutionRef,historyRef,retainedAuditRef,lazyMenuSourcePacket,...formFieldPeerState.bound.filter(ref => ref.path !== change.path),WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
  for (const ref of currentInventory.sources) {
   const prior = bound.get(ref.path);
   if (prior) assert.deepEqual(prior, ref);
@@ -376,7 +381,7 @@ export function currentToolMatrixSource(options={}){
  const newAt=newCases.indexOf(input.new_case.case_id);assert.ok(newAt>=0);predecessor.ids.splice(newAt,0,input.new_case.case_id);predecessor.cases.splice(newAt,0,input.new_case);predecessor.direct_cases++;assert.deepEqual(predecessor.ids,newCases);assert.equal(hash(JSON.stringify(predecessor)+'\n'),input.current_registry_sha256);
  const proof=review.named_source_rebindings.proof;assert.equal(proof.rows.length,19);assert.equal(proof.current_sha256,pointer.before.sha256);assert.equal(proof.path,pointer.after.path);
  const byId=new Map(prior.cases.map(row=>[row.case_id,row]));for(const row of proof.rows){assert.equal(row.source_body_match,true);assert.deepEqual(row.before_callback_sha256,row.after_callback_sha256);assert.equal(row.current_candidates.length,1);const priorRow=byId.get(row.current_candidates[0]);assert.ok(priorRow);assert.equal(priorRow.full_name,row.full_name);}
- for(const [path,sha256] of Object.entries(review.current_files)){if(path===packet.after.path){assert.equal(sha256,packet.after.sha256);oldMember(input.matrix_after);}else if(path===input.inventory_before.path){assert.equal(sha256,input.inventory_before.sha256);oldMember(input.inventory_after);}else if(path===chipPath){assert.equal(sha256,chipBefore.sha256);member(retainedUpdate.after);}else{const raw=read(path);assert.equal(hash(raw),sha256);}}
+ for(const [path,sha256] of Object.entries(review.current_files)){if(path===packet.after.path){assert.equal(sha256,packet.after.sha256);oldMember(input.matrix_after);}else if(path===input.inventory_before.path){assert.equal(sha256,input.inventory_before.sha256);oldMember(input.inventory_after);}else if(path===chipPath){assert.equal(sha256,chipBefore.sha256);member(menuRegistry.after);}else{const raw=read(path);assert.equal(hash(raw),sha256);}}
  const historicalAfter = final.structural_transitions[0].after;
  const historicalAfterBytes = historicalMember(historicalAfter);
  const currentMatrix = currentRef(historicalAfter);
