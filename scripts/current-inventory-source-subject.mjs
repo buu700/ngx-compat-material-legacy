@@ -340,6 +340,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   'scripts/retained-validator-program-source.mjs',
  ]);
  selectReviewPrograms.push(...typedMenu.programs);
+ const sassMenuRef={path:'compatibility/rc/main-lazy-menu-sass-verifier-readers-v1.json',
+  sha256:'24dfc50fc942f7a2a40e52862a9fd8dd7a47842ca81a01d36e82b99210937d06',bytes:9166};
+ const sassMenuRaw=physical(sassMenuRef.path);
+ check(sassMenuRaw,sassMenuRef);
+ const sassMenu=JSON.parse(sassMenuRaw);
+ assert.equal(sassMenu.schema_version,1);
+ assert.equal(sassMenu.line,'main');
+ assert.equal(sassMenu.role,'Current Sass verifier readers for the restored lazy Menu case');
+ assert.equal(sassMenu.source_scope_only,true);
+ assert.equal(sassMenu.artifact_or_audit_admission_granted,false);
+ assert.equal(sassMenu.programs.length,15);
+ const sassGatePaths=new Set(['scripts/sass-ordinary-control-gate.mjs','scripts/sass_ordinary_control_gate.py',
+  'scripts/sass-private-card-gate.mjs','scripts/sass_private_card_gate.py']);
+ for(const step of sassMenu.programs){
+  assert.ok(ownedProgramPaths.has(step.path)||sassGatePaths.has(step.path),step.path);
+ }
+ selectReviewPrograms.push(...sassMenu.programs);
  for(const step of selectReviewPrograms){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
@@ -1787,7 +1804,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
   reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef,
-  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef,lazyMenuSourcePacket,menuCanonicalRef,typedMenuRef];
+  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef,lazyMenuSourcePacket,menuCanonicalRef,typedMenuRef,sassMenuRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
