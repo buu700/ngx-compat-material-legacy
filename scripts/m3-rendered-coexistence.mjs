@@ -303,16 +303,20 @@ function pageReader() {
   return `(() => {
   const probes = ${JSON.stringify(PROBES)};
   const regions = ${JSON.stringify(REGIONS)};
+  const sheets = [...document.querySelectorAll('link[id^="sheet-"]')];
   window.__m3 = {
     use(ids) {
-      for (const link of document.querySelectorAll('link[id^="sheet-"]')) link.media = 'not all';
-      // Enable in the requested order by moving the links to the end of <head>.
-      for (const id of ids) {
-        const link = document.getElementById('sheet-' + id);
-        document.head.appendChild(link);
-        link.media = 'all';
+      const requested = ids.map((id) => 'sheet-' + id);
+      const enabled = sheets.filter((link) => requested.includes(link.id));
+      if (enabled.length !== requested.length || enabled.some((link, i) => link.id !== requested[i])) {
+        throw new Error('Unexpected stylesheet order for ' + requested.join(', '));
       }
-      return [...document.querySelectorAll('link[id^="sheet-"]')].filter((l) => l.media === 'all').map((l) => l.id);
+      // Keep links attached so switching themes does not restart stylesheet loading.
+      for (const link of sheets) link.media = enabled.includes(link) ? 'all' : 'not all';
+      return enabled.map((link) => link.id);
+    },
+    pendingStylesheets() {
+      return sheets.filter((link) => link.media === 'all' && !link.sheet?.cssRules.length).map((link) => link.id);
     },
     read() {
       const out = {};
@@ -369,6 +373,13 @@ export async function renderM3Coexistence({tarball, debugPort = 9336}) {
     const applied = {};
     for (const [config, ids] of Object.entries(CONFIGS)) {
       applied[config] = await evaluate(`window.__m3.use(${JSON.stringify(ids)})`);
+      const deadline = Date.now() + 10_000;
+      let pending = await evaluate('window.__m3.pendingStylesheets()');
+      while (pending.length && Date.now() < deadline) {
+        await sleep(50);
+        pending = await evaluate('window.__m3.pendingStylesheets()');
+      }
+      if (pending.length) throw new Error(`${config} stylesheets did not load: ${pending.join(', ')}`);
       await evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))');
       values[config] = await evaluate('window.__m3.read()');
     }
