@@ -1,3 +1,36 @@
+# @ngx-compat/material-legacy 22.0.0-rc.0
+
+This release candidate continues the legacy component APIs and Material 16.2.14
+M2 Sass contracts for Angular 22. Import legacy components from
+`@ngx-compat/material-legacy` and current components from `@angular/material`.
+
+## Compatibility
+
+- Angular, Angular Material and CDK 22.1.7 or later within major 22.
+- Node.js 22.22.3 or later in 22.x, 24.15.0 or later in 24.x, or 26.x.
+- RxJS 6.5.3 or later in 6.x, or 7.5.5 or later in 7.x.
+- The separate `@ngx-compat/material-legacy-migrate-cli` package supports Node.js
+  18 and newer and has no Angular peer dependencies.
+
+## Migration
+
+- From an older Angular workspace, preview edits with the bundled migration CLI
+  before upgrading. In an Angular 22 workspace, use the packaged schematic with
+  `--dry-run`. Review diagnostics before applying edits. See the
+  [migration guide](migration/README.md).
+- Legacy-only M2 styles can keep supported theme and mixin calls after changing
+  the Sass module URL. For an app that themes current Material with M3, use
+  `all-owned-component-themes` for the legacy M2 components. See the
+  [Sass contract](docs/03-sass-contract.md).
+- Owned legacy motion runs without Angular Animations. Review the
+  [motion provider migration](docs/05-migration.md) for noop motion, retained
+  application providers and direct trigger-recipe imports.
+- Review the [compatibility notes](README.md#compatibility-and-contribution) for
+  constructor changes, shared provider identities and known interactions with
+  current Material peers.
+
+<!-- CHANGELOG SPLIT MARKER -->
+
 <a name="16.2.14"></a>
 # 16.2.14 "silky-schematic" (2024-02-01)
 ### material

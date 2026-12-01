@@ -7,7 +7,7 @@ Sass under `styles/` and root `_index.scss` were copied from
 compatibility facade. Google copyright headers in individual files are
 retained. This package does not `@forward` current `@angular/material`.
 
-TypeScript entry points are stubs until component worksheets are ported.
+The TypeScript entry points began as stubs before the component ports.
 Historical `src/material/legacy-*` component mirrors that are fully owned under
 `projects/ngx-material-legacy/legacy-*` were narrow-deleted 2026-09-23
 (see `compatibility/inventories/src-legacy-mirror-delete-2026-09-23.json`).
