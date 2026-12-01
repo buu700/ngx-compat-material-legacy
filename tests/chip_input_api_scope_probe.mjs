@@ -7,11 +7,13 @@
  */
 /** Source and method protocols only. No Angular view, native, packed or floor qualification. */
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {dirname,join} from 'node:path';
+import {gunzipSync} from 'node:zlib';
 import {reviewKeycodeUses} from '../scripts/keycode-use-review.mjs';
 import {CHIP_INPUT_API_ORIGINALS,analyzeChipInputApiOriginals,chipInputApiSourceContext,readChipInputApiOriginals,readChipInputApiPrior,replayChipInputSeparator,replayChipInputList} from '../scripts/upstream-chip-input-api-scope.mjs';
 import {candidateProductSourcePaths} from '../scripts/upstream-candidate-source-evidence.mjs';
@@ -48,8 +50,39 @@ assert.throws(()=>chipInputApiSourceContext(read,[...paths,paths[0]].sort()));in
 assert.throws(()=>chipInputApiSourceContext(read,[...paths].reverse()));integrity++;
 // The old/tagged helper and both advertised minimum public keycode helpers are
 // authenticated by the unchanged keycode reviewer before their public imports.
-const dependency=await reviewKeycodeUses({root:process.cwd()}),models=[];
-for(const subject of dependency.subjects)models.push({subject,runtime:await import(pathToFileURL(join(subject.runtime_root,subject.public_entry)).href)});
+const recordedSubjects = JSON.parse(read('compatibility/rc/keycode-declaration-subjects.json'));
+const keycodeRoot = mkdtempSync(join(tmpdir(), 'ngx-chip-keycodes-'));
+const models = [];
+let dependency;
+try {
+  const subjectData = structuredClone(recordedSubjects);
+  assert.deepEqual(subjectData.subjects.map(subject => subject.line), ['original', 'main', '21.x']);
+  for (const subject of subjectData.subjects) {
+    const lineDirectory = subject.line.replace('.', '-');
+    const captured = join('compatibility/rc/key-manager-public-sources', lineDirectory, 'cdk');
+    subject.runtime_root = join(keycodeRoot, lineDirectory);
+    for (const member of subject.members) {
+      assert.ok(member.path.split('/').every(part => /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(part)));
+      const bytes = member.path === subject.public_types
+        ? read(subject.declaration_path)
+        : gunzipSync(read(join(captured, member.path.replaceAll('/', '--') + '.gz')));
+      assert.equal(bytes.length, member.bytes);
+      assert.equal(hash(bytes), member.sha256);
+      const target = join(subject.runtime_root, member.path);
+      mkdirSync(dirname(target), {recursive: true});
+      writeFileSync(target, bytes, {flag: 'wx'});
+    }
+  }
+  dependency = await reviewKeycodeUses({root: process.cwd(), subjectData});
+  for (const subject of dependency.subjects) {
+    const runtime = await import(pathToFileURL(join(subject.runtime_root, subject.public_entry)).href);
+    const recorded = recordedSubjects.subjects.find(item => item.line === subject.line);
+    models.push({subject: {...subject, runtime_root: recorded.runtime_root}, runtime});
+  }
+  dependency.subjects = models.map(model => model.subject);
+} finally {
+  rmSync(keycodeRoot, {recursive: true, force: true});
+}
 const tagInput=read(context.tagged_references[0].path).toString(),candidate=read(chipInput).toString(),originalModel=models.find(m=>m.subject.line==='original');
 function separatorCases(source,helper){
  const Replay=replayChipInputSeparator(source)(helper),receiver=new Replay(),out=[];
