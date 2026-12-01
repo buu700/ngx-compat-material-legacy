@@ -1203,7 +1203,7 @@ Missing or malformed descriptors cannot admit a changed checker. Ordinary exact
 frame checker bytes retain their original guard route. No historical program is
 executed or returned as current source.
 
-The main dependency checker has a committed reviewed body for the current npm sources and RC0 exception. This descriptor binds the exact npm profile and five private tool source dispositions it uses for current dependency evidence.
+The main dependency checker has a committed reviewed body for the current npm sources and RC0 exception. This descriptor binds the exact npm profile and private tool source dispositions it uses for current dependency evidence.
 
 <!-- npm-current-profile-checker-self-pin-v2 -->
 ```json
@@ -1212,14 +1212,14 @@ The main dependency checker has a committed reviewed body for the current npm so
   "line": "main",
   "profile": {
     "path": "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json",
-    "sha256": "77884155afa7b9794ad9d3068ec36f2311d586b58b2d5463005232e33d14bad2",
+    "sha256": "cf829087be26e6eb708632f0e53d3aca79cc3c4debe10a15ba10dff5b4342185",
     "bytes": 1874975,
-    "commit": "30af8b2e3e4850601ca7e0bf5db54456ec3872da"
+    "commit": "8bb622f814b1274a984b18807d421f9a6f518029"
   },
   "checker_body": {
-    "commit": "bee9d4ebde17dde2dc1681668c7dd010a89fad52",
-    "bytes": 170067,
-    "sha256": "11568ca4e7671433e16b831f4eb01e12abc242ce2f19f74e838c17867a78e661"
+    "commit": "f26a73287178e86c28e24b94984e0d79df3c85d1",
+    "bytes": 170173,
+    "sha256": "43cd0217a3bbe365ec8b829d8444860e57c3482ef656258465f8b790fda2e2de"
   },
   "brace_manifest": null
 }
