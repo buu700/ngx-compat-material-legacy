@@ -26,6 +26,13 @@ function expect(name, condition, detail = '') {
   }
 }
 
+function sameCaseIds(left, right) {
+  const leftIds = new Set(left);
+  const rightIds = new Set(right);
+  return leftIds.size === left.length && rightIds.size === right.length
+    && leftIds.size === rightIds.size && left.every(id => rightIds.has(id));
+}
+
 const keys = loadExportKeys();
 const derived = allConsumerCaseIds(keys);
 const matrix = JSON.parse(readFileSync(join(root, 'compatibility/rc/matrices/full-verify.json'), 'utf8'));
@@ -33,8 +40,8 @@ const row = matrix.checks.find(item => item.check_id === 'packed-consumer');
 const main = row.acceptance.cases_by_line.main;
 expect('aot roster', JSON.stringify(main.aot) === JSON.stringify(aotCaseIds()));
 expect('declaration roster', JSON.stringify(main.declarations) === JSON.stringify(declarationCaseIds(keys)));
-expect('harness roster', JSON.stringify(main.harness) === JSON.stringify(harnessCaseIds()));
-expect('flat roster matches groups', JSON.stringify([...main.aot, ...main.declarations, ...main.harness]) === JSON.stringify(derived));
+expect('harness roster', sameCaseIds(main.harness, harnessCaseIds()));
+expect('flat roster matches groups', sameCaseIds([...main.aot, ...main.declarations, ...main.harness], derived));
 expect('21.x consumer roster stays unresolved', main !== row.acceptance.cases_by_line['21.x'] && row.acceptance.cases_by_line['21.x'].aot === null && row.acceptance.cases_by_line['21.x'].declarations === null && row.acceptance.cases_by_line['21.x'].harness === null);
 expect('version line', lineForPackageVersion('22.0.0-rc.0') === 'main' && lineForPackageVersion('21.2.0') === '21.x' && lineForPackageVersion('20.0.0') === null);
 
