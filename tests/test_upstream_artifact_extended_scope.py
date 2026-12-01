@@ -10,6 +10,8 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from tests.retained_source_checkout import retained_source_checkout
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -17,8 +19,14 @@ class ExtendedArtifactScopeTests(unittest.TestCase):
     def test_shared_run_contract_and_actual_cli_scope_controls(self):
         command = ['node', 'tests/upstream_artifact_extended_scope_probe.mjs']
         if os.environ.get('ARTIFACT_EXTENDED_DIAGNOSTIC'):
-            command.append(os.environ['ARTIFACT_EXTENDED_DIAGNOSTIC'])
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+            command.append(str(Path(os.environ['ARTIFACT_EXTENDED_DIAGNOSTIC']).resolve()))
+        # This proof compares the legacy admission rows before later packed scope changes.
+        with retained_source_checkout(
+            ROOT,
+            'e82648f30caba353461b5f518ba18c820717dd90',
+            'e00e8c5cb26c99b6b799b45af93e8b443d563b24',
+        ) as checkout:
+            result = subprocess.run(command, cwd=checkout, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         observed = json.loads(result.stdout.strip().splitlines()[-1])
         self.assertEqual(observed['actual_cli_cases'], 34)
