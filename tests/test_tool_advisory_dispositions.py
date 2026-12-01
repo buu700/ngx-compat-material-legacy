@@ -10,6 +10,8 @@ import hashlib
 import importlib.util
 import json
 import shutil
+import subprocess
+import tarfile
 import tempfile
 import tomllib
 import unittest
@@ -21,47 +23,115 @@ eligibility = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(eligibility)
 
 
+# Restore the reviewed fixture inputs without executing historical programs.
+LEGACY_TOOL_EVIDENCE = "2ed2d5be4a7e7dc364c75e1318091a4980736f83"
+LEGACY_TOOL_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json"
+LEGACY_TOOL_PROFILE_SHA256 = "0cc2ce8ec97dbd06bf570643af39995718e9a3b896ba689d920d9bd39892c8b0"
+
+
+def historical_fixture(destination):
+    def archived(path):
+        return subprocess.check_output(
+            ["git", "--no-replace-objects", "show", f"{LEGACY_TOOL_EVIDENCE}:{path}"], cwd=ROOT
+        )
+
+    profile_path = LEGACY_TOOL_PROFILE_PATH
+    raw = archived(profile_path)
+    if hashlib.sha256(raw).hexdigest() != LEGACY_TOOL_PROFILE_SHA256:
+        raise ValueError("historical tool fixture profile changed")
+    profile = json.loads(raw)
+    review = json.loads(archived(profile["review"]["path"]))
+    branch = profile["lines"]["main"]
+    files = [row for key in ("source_files", "support_files", "input_files") for row in branch[key]]
+    evidence_paths = {
+        profile_path, profile["review"]["path"], eligibility.NPM_CURRENT_BRACE_MANIFEST_PATH,
+        "compatibility/toolchain-advisory-subjects.json", "compatibility/rc/tool-advisory-dispositions.json",
+        "compatibility/rc/tool-advisory-details-diagnostic.json", "compatibility/rc/tool-advisory-lookup-diagnostic.json",
+        "compatibility/vendored-sass-manifest.json", "compatibility/peers-22.proposed.json",
+        "compatibility/tooling-release-evidence.json", "compatibility/rc/dependency-dispositions",
+        "toolchain-lock.json", "SECURITY.md", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".npmrc",
+        "chainman.toml", "chainman.lock", "chainman/minimum-age-exceptions.toml",
+        "flake.nix", "nix/tool-sources.json", "scripts/check-dependency-eligibility.py",
+        "compatibility/rc/tool-advisory-triage", "reference/toolchain/pnpm-12.4.2",
+    }
+    vendor = json.loads(archived("compatibility/vendored-sass-manifest.json"))
+    evidence_paths.update(row["dest"] for row in vendor["files"])
+    evidence_paths.update(f"projects/ngx-material-legacy/styles/vendor/mdc/{name}/LICENSE" for name in vendor["packages"])
+    evidence_paths.update(row["path"] for row in review["semantic_review_refs"])
+    manifest = json.loads(archived("compatibility/rc/tool-advisory-triage/brace-profile-validation/manifest.json"))
+    evidence_paths.update(row["path"] for row in manifest["lines"]["main"]["source_inputs"])
+
+    sources = [(LEGACY_TOOL_EVIDENCE, evidence_paths), (branch["source_parent"], {row["path"] for row in files})]
+    for revision, paths in sources:
+        command = ["git", "--no-replace-objects", "archive", revision, "--", *sorted(paths)]
+        with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE) as child:
+            with tarfile.open(fileobj=child.stdout, mode="r|") as archive:
+                archive.extractall(destination, filter="data")
+            if child.wait() != 0:
+                raise ValueError("could not restore historical tool fixture")
+    for row in files:
+        payload = (destination / row["path"]).read_bytes()
+        if len(payload) != row["bytes"] or hashlib.sha256(payload).hexdigest() != row["sha256"]:
+            raise ValueError("historical fixture source changed: " + row["path"])
+
+
 class ToolAdvisoryDispositionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.archives = eligibility.tool_review_archives(json.loads((ROOT / "compatibility/toolchain-advisory-subjects.json").read_text()))
+        cls.fixture_root = ROOT
+        catalog_path = "compatibility/toolchain-advisory-subjects.json"
+        catalog = json.loads((ROOT / catalog_path).read_text())
+        if catalog["pnpm_source"]["commit"] == eligibility.MAIN_NATIVE_PNPM_12_21_COMMIT:
+            archive = tempfile.TemporaryDirectory()
+            cls.addClassCleanup(archive.cleanup)
+            cls.fixture_root = Path(archive.name)
+            historical_fixture(cls.fixture_root)
+            profile = patch.multiple(eligibility, NPM_CURRENT_PRIVATE_PROFILE_PATH=LEGACY_TOOL_PROFILE_PATH,
+                                     NPM_CURRENT_PRIVATE_PROFILE_SHA256=LEGACY_TOOL_PROFILE_SHA256)
+            profile.start()
+            cls.addClassCleanup(profile.stop)
+            catalog = json.loads((cls.fixture_root / catalog_path).read_text())
+        cls.archives = eligibility.tool_review_archives(catalog)
 
     def lookup(self):
-        result = json.loads((ROOT / "compatibility/rc/tool-advisory-lookup-diagnostic.json").read_text())
+        result = json.loads((self.fixture_root / "compatibility/rc/tool-advisory-lookup-diagnostic.json").read_text())
         result["cutoff"] = eligibility.datetime.now(eligibility.timezone.utc).isoformat()
         return result  # Replayed fixture, not this process's network lookup.
 
-    def classify(self, lookup=None, root=ROOT):
+    def classify(self, lookup=None, root=None):
+        root = self.fixture_root if root is None else root
         with patch.object(eligibility, "tool_review_archives", return_value=self.archives):
             return eligibility.classify_tool_findings(root, lookup or self.lookup())
 
     def copy_root(self, directory):
         root = Path(directory)
+        if self.fixture_root != ROOT:
+            return shutil.copytree(self.fixture_root, root, dirs_exist_ok=True)
         for name in ["compatibility/toolchain-advisory-subjects.json", "compatibility/rc/tool-advisory-dispositions.json",
                      "compatibility/rc/tool-advisory-details-diagnostic.json", "toolchain-lock.json", "SECURITY.md"]:
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, target)
+            shutil.copyfile(self.fixture_root / name, target)
         for name in ["compatibility/rc/tool-advisory-triage", "reference/toolchain/pnpm-12.4.2"]:
-            shutil.copytree(ROOT / name, root / name, dirs_exist_ok=True)
+            shutil.copytree(self.fixture_root / name, root / name, dirs_exist_ok=True)
         profile_path = eligibility.NPM_CURRENT_PRIVATE_PROFILE_PATH
-        profile = json.loads((ROOT / profile_path).read_text())
+        profile = json.loads((self.fixture_root / profile_path).read_text())
         for name in (profile_path, profile["review"]["path"]):
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, target)
-        version = json.loads((ROOT / "projects/ngx-material-legacy/package.json").read_text())["version"]
+            shutil.copyfile(self.fixture_root / name, target)
+        version = json.loads((self.fixture_root / "projects/ngx-material-legacy/package.json").read_text())["version"]
         line = "21.x" if version.startswith("21.") else "main"
         current = profile["lines"][line]
         for row in current["source_files"] + current["support_files"] + current["input_files"]:
             target = root / row["path"]
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / row["path"], target)
-        brace = json.loads((ROOT / "compatibility/rc/tool-advisory-triage/brace-profile-validation/manifest.json").read_text())
+            shutil.copyfile(self.fixture_root / row["path"], target)
+        brace = json.loads((self.fixture_root / "compatibility/rc/tool-advisory-triage/brace-profile-validation/manifest.json").read_text())
         for row in brace["lines"][line]["source_inputs"]:
             target = root / row["path"]
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / row["path"], target)
+            shutil.copyfile(self.fixture_root / row["path"], target)
         return root
 
     def reseal(self, root, changed_evidence=None):
@@ -90,9 +160,9 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
         self.assertEqual(len(private), 7)
         self.assertTrue(all(row["private_profile_evidence"]["source_files"] in {340, 362} for row in private))
         profile_path = eligibility.NPM_CURRENT_PRIVATE_PROFILE_PATH
-        raw = (ROOT / profile_path).read_bytes()
+        raw = (self.fixture_root / profile_path).read_bytes()
         profile = json.loads(raw)
-        version = json.loads((ROOT / "projects/ngx-material-legacy/package.json").read_text())["version"]
+        version = json.loads((self.fixture_root / "projects/ngx-material-legacy/package.json").read_text())["version"]
         current = profile["lines"]["21.x" if version.startswith("21.") else "main"]
         for row in private:
             binding = row["private_profile_evidence"]
@@ -107,7 +177,18 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
         brace = [row for row in private if row["rule_id"] == "npm-private-brace-inputs"]
         self.assertEqual(len(brace), 5)
         self.assertEqual({row["advisory_id"] for row in brace}, eligibility.TOOL_FINDING_SCOPES["npm/brace-expansion@5.0.7"][1])
-        self.assertTrue(all(row["private_profile_evidence"]["brace_validation"]["validation_candidates"] == 5 for row in brace))
+        if version.startswith("22."):
+            manifest_path = self.fixture_root / eligibility.NPM_CURRENT_BRACE_MANIFEST_PATH
+            manifest_bytes = manifest_path.read_bytes()
+            manifest = json.loads(manifest_bytes)
+            self.assertEqual(len(manifest["receipts"]), 5)
+            for row in brace:
+                validation = row["private_profile_evidence"]["brace_validation"]
+                self.assertEqual(validation["review_kind"], "current-main-static")
+                self.assertEqual(validation["manifest_sha256"], hashlib.sha256(manifest_bytes).hexdigest())
+                self.assertIs(validation["runtime_validation_claimed"], False)
+        else:
+            self.assertTrue(all(row["private_profile_evidence"]["brace_validation"]["validation_candidates"] == 5 for row in brace))
         self.assertEqual(lookup, before)
         aliases = [row["advisory_id"] for row in result["classified"] if row["subject_id"] == "crates.io/quinn-proto@0.11.14"]
         self.assertEqual(aliases, ["GHSA-4w2j-m93h-cj5j", "RUSTSEC-2026-0185"])
@@ -183,7 +264,7 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
                 path = root / "compatibility/rc/tool-advisory-dispositions.json"
                 if fault == "symlink":
                     path.unlink()
-                    path.symlink_to(ROOT / "compatibility/rc/tool-advisory-dispositions.json")
+                    path.symlink_to(self.fixture_root / "compatibility/rc/tool-advisory-dispositions.json")
                 else:
                     review = json.loads(path.read_text())
                     review["source_proof"]["path"] = "compatibility/rc/tool-advisory-triage/../tool-advisory-dispositions.json"
@@ -191,13 +272,13 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
                 self.assertTrue(self.classify(root=root)["errors"], fault)
 
     def test_real_declared_graph_changes_when_server_dev_edge_becomes_normal(self):
-        source = ROOT / "reference/toolchain/pnpm-12.4.2/triage-source"
+        source = self.fixture_root / "reference/toolchain/pnpm-12.4.2/triage-source"
         manifests = {}
         for path in source.rglob("Cargo.toml"):
             data = tomllib.loads(path.read_text())
             if "package" in data: manifests[data["package"]["name"]] = data
         workspace = tomllib.loads((source / "Cargo.toml").read_text())["workspace"]["dependencies"]
-        packages = tomllib.loads((ROOT / "reference/toolchain/pnpm-12.4.2/Cargo.lock").read_text())["package"]
+        packages = tomllib.loads((self.fixture_root / "reference/toolchain/pnpm-12.4.2/Cargo.lock").read_text())["package"]
         original = eligibility.declared_pnpm_cli_graph(packages, manifests, workspace)
         self.assertEqual(len(original["closure"]), 667)
         excluded = {("event-listener", "5.4.1"), ("h2", "0.3.27"), ("libsql-sqlite3-parser", "0.13.0")}
@@ -216,7 +297,7 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
             if disagreement:
                 results[packages.index(("ip-address", "10.2.0"))] = {"vulns": [{"id": "UNREVIEWED-TOOL-FINDING"}]}
             return 200, results, ""
-        packages = eligibility.lock_packages((ROOT / "pnpm-lock.yaml").read_text())
+        packages = eligibility.lock_packages((self.fixture_root / "pnpm-lock.yaml").read_text())
         if overlap: packages.append(("ip-address", "10.2.0"))
         if overlap_subject: packages.append(overlap_subject)
         with patch.object(eligibility, "tool_advisory_subjects", return_value=tool["inventory"]), \
@@ -228,8 +309,13 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
              patch.object(eligibility, "_node_publish_time", return_value=(aged, "")), \
              patch.object(eligibility, "assess_age_exceptions", return_value={"active": {}, "expired": [], "problems": []}), \
              patch.object(eligibility, "refresh_exception_patch_status"), \
+             patch.object(eligibility, "observe_main_braces_cve", return_value={
+                 "package": "@".join(eligibility.BRACES_RELEASE),
+                 "advisory": eligibility.BRACES_CVE,
+                 "result": "rejected",
+             }), \
              patch.object(eligibility, "_remediation_notes", return_value=[]):
-            return eligibility.perform_lookup(ROOT, now)
+            return eligibility.perform_lookup(self.fixture_root, now)
 
     def test_existing_producer_admits_complete_private_scope_without_hiding_raw_hits(self):
         live = self.producer()
@@ -237,7 +323,7 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
         self.assertEqual(len(live["tool_finding_dispositions"]["not_applicable"]), 31)
         self.assertNotIn("ip-address@10.2.0", live["unresolved"])
         self.assertEqual(live["unresolved"], [])
-        cases = eligibility.evaluate(ROOT, eligibility.datetime.now(eligibility.timezone.utc), lookup_performed=True, lookup=live)["cases"]
+        cases = eligibility.evaluate(self.fixture_root, eligibility.datetime.now(eligibility.timezone.utc), lookup_performed=True, lookup=live)["cases"]
         self.assertEqual(next(row["result"] for row in cases if row["case_id"].endswith("/unresolved-findings-block")), "pass")
 
     def test_workspace_overlap_and_disagreeing_queries_cannot_use_tool_disposition(self):
@@ -266,7 +352,7 @@ class ToolAdvisoryDispositionTests(unittest.TestCase):
                     helper.unlink()
                 else:
                     helper.unlink()
-                    helper.symlink_to(ROOT / "scripts/npm-tooling-options.mjs")
+                    helper.symlink_to(self.fixture_root / "scripts/npm-tooling-options.mjs")
                 result = self.classify(root=root)
                 self.assertTrue(result["errors"], fault)
                 self.assertEqual(result["not_applicable"], [], fault)
