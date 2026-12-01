@@ -9,6 +9,9 @@ import os
 from pathlib import Path
 import subprocess
 import unittest
+
+from tests.retained_source_checkout import retained_source_checkout
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -16,8 +19,14 @@ class ChipZoneUseReview(unittest.TestCase):
     def test_complete_current_chip_with_original_and_minimum_public_zones(self):
         command = ['node', '--max-old-space-size=640', 'tests/chip_zone_use_probe.mjs']
         if os.environ.get('NGX_CHIP_ZONE_USE_DIAGNOSTIC'):
-            command.append(os.environ['NGX_CHIP_ZONE_USE_DIAGNOSTIC'])
-        child = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=150)
+            command.append(str(Path(os.environ['NGX_CHIP_ZONE_USE_DIAGNOSTIC']).resolve()))
+        # The model compares the complete reviewed Chip source and its controls.
+        with retained_source_checkout(
+            ROOT,
+            '24656ff856ec8ff87a4cc2f00169c9d2e5baa04d',
+            '547b459e1b12b2e4d210a9b7be1313b2406efe67',
+        ) as checkout:
+            child = subprocess.run(command, cwd=checkout, capture_output=True, text=True, timeout=150)
         self.assertEqual(child.returncode, 0, (child.stdout + child.stderr)[-12000:])
         report = json.loads(child.stdout)
         self.assertEqual(report['source_imports'], 1)
