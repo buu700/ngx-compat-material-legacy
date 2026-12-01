@@ -1222,9 +1222,9 @@ MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
 }
 MAIN_NATIVE_PNPM_CURVE25519_ADVISORY = "RUSTSEC-2026-0620"
 MAIN_PRIVATE_NPM_GLOB_PROOF = {
-    "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v3.json",
-    "sha256": "165716a37fb6fdaa4377ad50c4c15669211ce72f318735a3294aecaa75156685",
-    "bytes": 19084,
+    "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v4.json",
+    "sha256": "440236a6ec52cf1e635b7a70c130e34ae5abff0cc0019413fe8d86775683788b",
+    "bytes": 20054,
 }
 
 
@@ -1277,6 +1277,7 @@ def main_private_npm_glob_dispositions(root: Path, inventory: dict) -> tuple[dic
         _tool_proof_bytes(npm_root, ref["path"], ref)
     expected = {
         ("npm/glob@13.0.6", "GHSA-3g3m-2fjr-6pw4"): "private-npm-glob-without-abort-signal",
+        ("npm/glob@13.0.6", "GHSA-qxr8-q827-836c"): "private-npm-glob-without-untrusted-ignore-patterns",
         ("npm/minimatch@10.2.5", "GHSA-g3hv-75wg-m249"): "private-npm-bounded-glob-patterns",
     }
     records = {(row["subject_id"], row["advisory_id"]): {**row, "modified": row["advisory_modified"]}
