@@ -696,6 +696,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'a1d60e1ea24097ba44f311b2ea0be7c51384ddb07fc352f2a81940861e7427ac',bytes:2008};
   const browserFaultWorkerLimitsRef={path:'compatibility/rc/main-current-maintained-evidence-source-v22.json',
    sha256:'28575ae90761f87bdf3eaa6e7383e9bca4049eddd8db13d8641fcdf595507198',bytes:1944};
+  const dependencyLockRef={path:'compatibility/rc/main-current-maintained-evidence-source-v23.json',
+   sha256:'716896a38615ed5274b16eef7a4327253902bc48660f11110071cbbb4fcfc313',bytes:2493};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2005,6 +2007,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedOrderedAggregateRef,'main current ordered aggregate Sass source',null],
    [maintainedAuthoredRosterRef,'main current authored dependency roster reader',null],
    [browserFaultWorkerLimitsRef,'main browser source worker limits',null],
+   [dependencyLockRef,'main dependency lock and inherited table evidence',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2015,6 +2018,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedOrderedAggregateRef,['35a61c5fcd8b2e39fb486956b1b2e3087e53c8d7','763540a676aae691424edb0cfb6f5544ed9847b4',422]],
    [maintainedAuthoredRosterRef,['83a6ffab9865e15f8c74975902559cf934090f32','927157d23d6cdc0dc61cf895a2c18fb01b6783c7',422]],
    [browserFaultWorkerLimitsRef,['36887b4661100b603e61bd8274ba78dd891b4a8f','0277fa6f70cb6fd5e68cd3d58b8ab094f8a63221',422]],
+   [dependencyLockRef,['90f8cc250c3fa44e0ad8747dc79b934096d894ef','92c2bead72e64f3295f9a81f69a81e224aa0ed02',422]],
   ]);
   const additions=new Set([
 
@@ -3181,7 +3185,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const images=gitImages(root,[{commit:previous,path},{commit:tableParent,path}]);
    matches(images.get(previous+':'+path),before);
    assert.ok(equalBytes(member(after),images.get(tableParent+':'+path)));
-   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',previous+'..HEAD','--',path])
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',previous+'..'+toolHistoryEnd(path),'--',path])
     .toString().trim().split('\n'),commits);
    assert.equal(hash(inventoryGit(['diff','--full-index','--no-ext-diff','--no-textconv',previous,tableParent,'--',path])),patch);
   }
