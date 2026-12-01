@@ -3185,7 +3185,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const images=gitImages(root,[{commit:previous,path},{commit:tableParent,path}]);
    matches(images.get(previous+':'+path),before);
    assert.ok(equalBytes(member(after),images.get(tableParent+':'+path)));
-   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',previous+'..'+toolHistoryEnd(path),'--',path])
+   const historyEnd=path==='pnpm-lock.yaml'?tableParent:'HEAD';
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',previous+'..'+historyEnd,'--',path])
     .toString().trim().split('\n'),commits);
    assert.equal(hash(inventoryGit(['diff','--full-index','--no-ext-diff','--no-textconv',previous,tableParent,'--',path])),patch);
   }

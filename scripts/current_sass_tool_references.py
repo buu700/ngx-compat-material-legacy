@@ -3223,8 +3223,9 @@ class CurrentSassToolReferences:
                 tool_images = _git_images(self.root,[dict(commit=revision,path=path) for revision in (tool_previous,table_parent)])
                 _matches(tool_images[tool_previous,path],before)
                 assert self._member(after) == tool_images[table_parent,path]
+                history_end = table_parent if path == 'pnpm-lock.yaml' else 'HEAD'
                 assert admission_git('log','--format=%H','--reverse',
-                    tool_previous+'..'+self._tool_history_end(path),'--',path).splitlines() == commits
+                    tool_previous+'..'+history_end,'--',path).splitlines() == commits
                 delta = admission_git('diff','--full-index','--no-ext-diff','--no-textconv',tool_previous,table_parent,'--',path)
                 assert hashlib.sha256(delta.encode()).hexdigest() == patch
             for table_program in table_verifier['programs']:
