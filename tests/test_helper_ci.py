@@ -196,6 +196,21 @@ class HelperCiTests(unittest.TestCase):
             moved = next(n for n in current.body if isinstance(n, ast.FunctionDef) and n.name == 'check_coherence')
             self.assertEqual([ast.dump(n) for n in moved.body], [ast.dump(n) for n in old_main.body[1:stop]])
         if coherence:
+            # Overlay lifecycle checks were added after the helper baseline.
+            fixture_dir = ROOT / 'scripts' / '..' / 'testing' / 'overlay-inherited'
+            overlay_checks = [
+                ['node', '--check', 'scripts/overlay-lifecycle-native-run.mjs'],
+                ['node', '--check', 'scripts/upstream-overlay-lifecycle-evidence.mjs'],
+                ['node', '--check', str(fixture_dir / 'lifecycle-consumer.mjs')],
+                ['node', '--check', str(fixture_dir / 'lifecycle-assertions.mjs')],
+            ]
+            select_check = ['node', 'scripts/check-select-panel-width.mjs']
+            self.assertEqual(expected.count(select_check), 1)
+            for check in overlay_checks:
+                self.assertNotIn(check, expected)
+            position = expected.index(select_check)
+            expected[position:position] = overlay_checks
+
             added = ['node', 'tests/legacy_external_artifact_resolution.mjs']
             anchor = ['node', 'scripts/fresh-artifact-negative-tests.mjs']
             self.assertEqual(expected.count(anchor), 1)
