@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "pnpm-native-12.21.0-curve25519-dalek-release-review",
+  "advisory": {
+    "id": "RUSTSEC-2026-0620",
+    "modified": "2026-11-29T16:45:02.223195Z",
+    "source": "https://raw.githubusercontent.com/rustsec/advisory-db/osv/crates/RUSTSEC-2026-0620.json",
+    "source_sha256": "d959c5e4933fcce77851c3ca498ac96b3dca8a6afcbad5cf231d99b9ef5fd317",
+    "package": {
+      "ecosystem": "crates.io",
+      "name": "curve25519-dalek",
+      "purl": "pkg:cargo/curve25519-dalek"
+    },
+    "affected_architectures": [
+      "x86_64"
+    ],
+    "backend": "AVX-512 IFMA",
+    "v4_1_3_requires_nightly": true,
+    "source_modified": "2026-11-29T16:41:36Z",
+    "osv_lookup_detail": {
+      "url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0620",
+      "sha256": "8a185a6751fe23ea92b445f31ca4622b3a569cd76276666d99069665e2eea779",
+      "modified": "2026-11-29T16:45:02.223195995Z"
+    }
+  },
+  "source_commit": "b8d388835f9a40ee1ac53fbc2d4b58c3ebfa5600",
+  "cargo_lock_sha256": "7949d675cfc038ab55501c31de8f902eb0e82b0a587fc841942e38499d490420",
+  "registry_attestation_sha256": "328ff75454ee9cdfda0704f1c4955eed417291eb2fe908cb1465835dd0933af1",
+  "attested_invocation": "https://github.com/pnpm/pnpm/actions/runs/43453985993/attempts/2",
+  "release_graph_sha256": "17c3fbd70a7974fccbefa89f39487af69f22b6f10e69a115ebda15d697f688e3",
+  "release_build": {
+    "compiler_channel": "stable",
+    "compiler_toolchain": "1.100.0",
+    "command": [
+      ".github/scripts/cross-build.sh",
+      "--locked",
+      "-p",
+      "pnpm-cli",
+      "--bin",
+      "pnpm",
+      "--release",
+      "--target=$TARGET"
+    ],
+    "gnulinux_target_rustflags": "-C force-unwind-tables=no",
+    "manually_enables_nightly_cfg": false,
+    "upstream_git_members": {
+      "rust-toolchain.toml": {
+        "blob": "ba885772334310a04e0e3c2413a22fcd329ccac4",
+        "sha256": "f76901e0078329724b4d7bc5993c267efc553a044299204fc472a8964ebfe309",
+        "bytes": 52
+      },
+      ".github/workflows/release.yml": {
+        "blob": "f9990ba81db1c359f66d2f4ea48850906b8301b4",
+        "sha256": "6963163a4fcd33eac7cd49ecee99d3eb8b4043ea1916de31e8758e1a797633bd",
+        "bytes": 88125
+      },
+      ".github/scripts/cross-build.sh": {
+        "blob": "43db1ab75fd16b57a82d653f9594df366613beda",
+        "sha256": "9d3de8287c19a3abea605d487ea406f468fb1a69d0cc8120d50e033a5f679d13",
+        "bytes": 852
+      },
+      ".cargo/config.toml": {
+        "blob": "7c1a80b2d372d98eafcd050005bf2a98232ce6ba",
+        "sha256": "37a3dd3e566b75ec2ed2fef5cb9c46e518df87cd0babe73611c57ac1876228fc",
+        "bytes": 983
+      },
+      ".github/actions/rust-release-target/action.yml": {
+        "blob": "de302d2091b4d445197a2245e00d856b9e7a5ac6",
+        "sha256": "d3585584f31d3b79e10a673bdead971ee65ec81070a81e1534bf2ef5e54b6f7f",
+        "bytes": 5715
+      },
+      ".github/actions/install-crates/action.yml": {
+        "blob": "5135aa966b7d501f23f865ca8a01109ea7af3778",
+        "sha256": "78e544a3b280ef35fa3ccc36794c54d7a78e80a5cc74c2812a6436a73a263b94",
+        "bytes": 1558
+      }
+    }
+  },
+  "release_executables": {
+    "x64": {
+      "sha256": "bd994d790972d26804c9db0a28089b6ec72367270349d3e8c2ce6ef28037d679",
+      "bytes": 64608904,
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "arm64": {
+      "sha256": "ea5e91cffafb8dd76e46b049f5306ad02b682538332b1cf9de3acdef1e421bd4",
+      "bytes": 50191400,
+      "target": "aarch64-unknown-linux-gnu"
+    }
+  },
+  "x64_compiler_observation": {
+    "compiler": "1.100.0 (0ef1bc386 2026-11-09)",
+    "elf_build_id": "147d42305f281082ddedfb0bb76e4f37834924bd",
+    "section": ".comment"
+  },
+  "locked_crates": {
+    "4.1.3": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+    "5.0.0": "b5eed333089e2e1c1ac8c6c0398e5e2497b4c9926ca6d0365ed1e099afa5bc23"
+  },
+  "crate_4_1_3_review": {
+    "registry_archive_bytes": 306017,
+    "registry_archive_sha256": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+    "compiler_emission": "rustc_version::Channel::Nightly",
+    "backend_guard": "#[cfg(nightly)]",
+    "source_members": {
+      "build.rs": {
+        "sha256": "c479ea95fa9cac8b3374564261c15cfcb110738ddcaa5e0852644b6083bd9189",
+        "bytes": 4872
+      },
+      "src/backend/mod.rs": {
+        "sha256": "0a9c9afa3e88ee691a344460b76078a884d7a3cc722223cc95e62f4de235379d",
+        "bytes": 9265
+      },
+      "src/backend/vector/mod.rs": {
+        "sha256": "3fce1ede5a2705640aaa9e509c3c38614cbb5b8882d943fc112b91d00cfdccbf",
+        "bytes": 489
+      }
+    }
+  },
+  "records": [
+    {
+      "subject_id": "crates.io/curve25519-dalek@4.1.3",
+      "rule_id": "native-pnpm-curve25519-dalek-backend-unavailable",
+      "reason": "The v4.1.3 AVX-512 IFMA backend is excluded from the stable x64 build. The separately pinned arm64 binary is outside the advisory architecture."
+    },
+    {
+      "subject_id": "crates.io/curve25519-dalek@5.0.0",
+      "rule_id": "native-release-graph-absent",
+      "reason": "The v5.0.0 coordinate occurs in the broader workspace lock and is absent from both pinned Linux pnpm-cli normal and build dependency graphs."
+    }
+  ]
+}

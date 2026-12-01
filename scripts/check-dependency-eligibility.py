@@ -753,7 +753,7 @@ def private_npm_source_paths(root: Path) -> set[str]:
 NPM_CURRENT_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json"
 # Sealed only after complete current source and command preconditions are reviewed.
 # An absent or unsealed profile fails closed during development.
-NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "ca4c57a8461ed4d8abd03c755979e8c8524f3731979860744096e985ab265082"
+NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "f528c30e6ac85b5e0284b4386ea752fcf1ca67ef27c09f3dd918a42b4328be0b"
 
 
 NPM_HISTORICAL_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v1.json"
@@ -1216,8 +1216,8 @@ MAIN_NATIVE_PNPM_12_21_PROOF = {
     "bytes": 99342,
 }
 MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
-    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v1.json",
-    "sha256": "51e36640a572910eafbad9f4a236fe7b39ad9f5388f66fb2a056e3f166f240ed",
+    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v2.json",
+    "sha256": "dcccccc7a519c2ff8432942017cccab9b1061d6c0bf1d60c0bc24688f02beb0a",
     "bytes": 5184,
 }
 MAIN_NATIVE_PNPM_CURVE25519_ADVISORY = "RUSTSEC-2026-0620"
