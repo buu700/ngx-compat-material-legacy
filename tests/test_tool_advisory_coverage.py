@@ -37,8 +37,8 @@ class ToolAdvisoryCoverageTests(unittest.TestCase):
         return raw, pin
 
     def fixture_lookup(self):
-        # Genuine archive/source census; empty advisory responses are test fixtures only.
-        inventory = json.loads((ROOT / "compatibility/rc/tool-advisory-census-diagnostic.json").read_text())
+        # The census records the pinned tools. Advisory responses here are synthetic.
+        inventory = json.loads((ROOT / "tests/fixtures/tool-advisory-current-census.json").read_text())
         return {"result": "queried", "http_status": 200, "error": "", "uncovered": [],
                 "cutoff": eligibility.datetime.now(eligibility.timezone.utc).isoformat(),
                 "expected_queries": len(inventory["queries"]), "inventory": inventory,
@@ -49,10 +49,10 @@ class ToolAdvisoryCoverageTests(unittest.TestCase):
         self.assertTrue(eligibility.tool_advisory_coverage_ok(ROOT, observed))
         inventory = observed["inventory"]
         self.assertEqual([(row["name"], len(row["manifests"])) for row in inventory["archives"]],
-                         [("npm", 144), ("pnpm", 22), ("@pnpm/exe.linux-x64", 1)])
-        self.assertEqual(inventory["cargo_populations"], {"registry": 765, "git": 1, "local": 108})
+                         [("npm", 144), ("pnpm", 23), ("@pnpm/exe.linux-x64", 1)])
+        self.assertEqual(inventory["cargo_populations"], {"registry": 804, "git": 9, "local": 130})
         ids = {row["id"] for row in observed["rows"]}
-        self.assertIn("npm/http-cache-semantics@4.2.0", ids)
+        self.assertIn("npm/http-cache-semantics@4.3.0", ids)
         self.assertTrue(any(key.startswith("crates.io/") for key in ids))
         self.assertTrue(any(key.startswith("git/node-semver@") for key in ids))
         self.assertTrue(any(key.startswith("git/pnpm@") for key in ids))
@@ -119,22 +119,28 @@ class ToolAdvisoryCoverageTests(unittest.TestCase):
 
     def test_full_producer_queries_tool_npm_ages_and_blocks_tool_findings(self):
         tool = self.fixture_lookup()
-        hit = next(row for row in tool["rows"] if row["id"] == "npm/http-cache-semantics@4.2.0")
+        coordinate = ("http-cache-semantics", "4.3.0")
+        hit = next(row for row in tool["rows"] if row["id"] == f"npm/{coordinate[0]}@{coordinate[1]}")
         hit["vulns"] = [{"id": "TEST-FINDING"}]
         tool["unresolved"] = [hit["id"]]
         now = eligibility.datetime.now(eligibility.timezone.utc)
         aged = now - eligibility.timedelta(days=30)
+        def advisory_batch(packages, capture=None):
+            rows = [{"vulns": hit["vulns"]} if pair == coordinate else {} for pair in packages]
+            return 200, rows, ""
+
         with patch.object(eligibility, "tool_advisory_subjects", return_value=tool["inventory"]), \
              patch.object(eligibility, "query_tool_advisories", return_value=tool), \
-             patch.object(eligibility, "_osv_batch", side_effect=lambda packages, capture=None: (200, [{} for _ in packages], "")), \
+             patch.object(eligibility, "_osv_batch", side_effect=advisory_batch), \
              patch.object(eligibility, "_npm_publish_time", return_value=(aged, "")) as ages, \
              patch.object(eligibility, "_node_publish_time", return_value=(aged, "")), \
              patch.object(eligibility, "assess_age_exceptions", return_value={"active": {}, "expired": [], "problems": []}), \
              patch.object(eligibility, "refresh_exception_patch_status"), \
              patch.object(eligibility, "_remediation_notes", return_value=[]):
             live = eligibility.perform_lookup(ROOT, now)
-        self.assertIn(unittest.mock.call("http-cache-semantics", "4.2.0", capture=unittest.mock.ANY), ages.call_args_list)
-        self.assertIn("tool:npm/http-cache-semantics@4.2.0", live["unresolved"])
+        self.assertIn(unittest.mock.call(*coordinate, capture=unittest.mock.ANY), ages.call_args_list)
+        self.assertFalse(any(item.startswith("tool-only advisory queries disagree:") for item in live["unresolved"]))
+        self.assertIn("tool:npm/http-cache-semantics@4.3.0", live["unresolved"])
         observed = eligibility.evaluate(ROOT, now, lookup_performed=True, lookup=live)
         cases = {row["case_id"]: row["result"] for row in observed["cases"]}
         self.assertEqual(cases["dependency-eligibility/locks-tools-maturity/toolchain-advisory-coverage"], "pass")
