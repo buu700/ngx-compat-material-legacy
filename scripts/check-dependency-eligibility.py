@@ -1211,8 +1211,8 @@ def tool_disposition_evidence(root: Path, review: dict) -> dict:
 
 MAIN_NATIVE_PNPM_12_21_COMMIT = "b8d388835f9a40ee1ac53fbc2d4b58c3ebfa5600"
 MAIN_NATIVE_PNPM_12_21_PROOF = {
-    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v1.json",
-    "sha256": "4bdd6f2b452452dd8f841240ea2d220685c3a80f4fe08b50bd5bc77873a0e101",
+    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v2.json",
+    "sha256": "17c3fbd70a7974fccbefa89f39487af69f22b6f10e69a115ebda15d697f688e3",
     "bytes": 99342,
 }
 MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
