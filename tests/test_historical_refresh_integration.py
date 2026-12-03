@@ -11,8 +11,11 @@ import subprocess
 import tempfile
 import unittest
 
+from tests.test_historical_source_replay import assert_current_replay
+
 ROOT = Path(__file__).resolve().parents[1]
-NODE = '/nix/store/w8jijs92barihdb0z54dsgq5szj2wd47-nodejs-24.21.0/bin/node'
+NODE = 'node'
+REFRESH_CHECKPOINT = 'a338fea62d6ef950e61ab893c7a45c8eb90da9fc'
 FILES = ('scripts/historical-source-replay.mjs', 'scripts/check-dependency-eligibility.py',
          'scripts/prepare-historical-replay-frame.py', 'scripts/prepare-main-private-npm-profile-v3.py',
          'tests/historical_replay_current_frame_successor_probe.mjs',
@@ -27,8 +30,7 @@ def canonical(value):
 class RefreshIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.temp = tempfile.TemporaryDirectory(prefix='ngx-refresh-private-')
-        cls.base = Path(cls.temp.name)
+        cls.base = Path(cls.enterClassContext(tempfile.TemporaryDirectory(prefix='ngx-refresh-private-')))
         cls.root = cls.base / 'repo'
         cls.env = {k: v for k, v in os.environ.items() if k not in {'GIT_DIR','GIT_WORK_TREE',
                    'GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'}}
@@ -36,14 +38,18 @@ class RefreshIntegration(unittest.TestCase):
                        GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0')
         subprocess.run(['git','clone','--shared','--quiet','--no-checkout',str(ROOT),str(cls.root)],
                        check=True, env=cls.env)
-        cls.git('checkout','--detach','--quiet','HEAD')
+        # Recreate the reviewed source A before constructing the registry B.
+        cls.git('merge-base', '--is-ancestor', REFRESH_CHECKPOINT, 'HEAD')
+        cls.git('checkout', '--detach', '--quiet', REFRESH_CHECKPOINT + '^')
         for name in FILES:
             target = cls.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, target)
+            target.write_bytes(cls.git('show', f'{REFRESH_CHECKPOINT}:{name}'))
         cls.git('add','--',*FILES)
         cls.commit('source A')
         a = cls.git('rev-parse','HEAD').decode().strip()
+        if cls.git('rev-parse', a + '^{tree}') != cls.git('rev-parse', REFRESH_CHECKPOINT + '^{tree}'):
+            raise ValueError('private source A differs from the recorded refresh inputs')
         listing = cls.git('ls-tree','-rz',a)
         path = cls.root / 'compatibility/rc/historical-source-replay-inputs.json'
         data = json.loads(path.read_bytes())
@@ -61,10 +67,6 @@ class RefreshIntegration(unittest.TestCase):
         cls.git('add','--',str(path.relative_to(cls.root)),str(helper.relative_to(cls.root)))
         cls.commit('fixture registry B')
         cls.b = cls.git('rev-parse','HEAD').decode().strip()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.temp.cleanup()
 
     @classmethod
     def git(cls,*args):
@@ -87,8 +89,7 @@ class RefreshIntegration(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(report['rejections'],9)
         self.assertEqual(report['registered_original_programs_preserved'],26)
-        subprocess.run(['python3','-m','unittest','tests.test_historical_source_replay'],
-                       cwd=self.root,env=self.env,capture_output=True,text=True,timeout=200,check=True)
+        assert_current_replay(self, self.root, env=self.env)
         self.run_node('''
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,unlinkSync,statSync} from 'node:fs';
