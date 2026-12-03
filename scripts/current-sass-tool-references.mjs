@@ -698,6 +698,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'28575ae90761f87bdf3eaa6e7383e9bca4049eddd8db13d8641fcdf595507198',bytes:1944};
   const dependencyLockRef={path:'compatibility/rc/main-current-maintained-evidence-source-v23.json',
    sha256:'716896a38615ed5274b16eef7a4327253902bc48660f11110071cbbb4fcfc313',bytes:2493};
+  const rc0HelperOverlayRef={path:'compatibility/rc/main-current-rc0-helper-and-overlay-source-v1.json',
+   sha256:'420176fb367adb55ce5d11ab13226c0aa05558ae1eb00a5b66d07ec595118c00',bytes:11844};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2008,6 +2010,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedAuthoredRosterRef,'main current authored dependency roster reader',null],
    [browserFaultWorkerLimitsRef,'main browser source worker limits',null],
    [dependencyLockRef,'main dependency lock and inherited table evidence',null],
+   [rc0HelperOverlayRef,'main RC0 helper and Overlay inventory source',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2019,6 +2022,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [maintainedAuthoredRosterRef,['83a6ffab9865e15f8c74975902559cf934090f32','927157d23d6cdc0dc61cf895a2c18fb01b6783c7',422]],
    [browserFaultWorkerLimitsRef,['36887b4661100b603e61bd8274ba78dd891b4a8f','0277fa6f70cb6fd5e68cd3d58b8ab094f8a63221',422]],
    [dependencyLockRef,['90f8cc250c3fa44e0ad8747dc79b934096d894ef','92c2bead72e64f3295f9a81f69a81e224aa0ed02',422]],
+   [rc0HelperOverlayRef,['28a7fcba398464bc6bcb762e13e0d6d9bdfb0e96','75e7af5c42b33a6cdbe78b458114e4c537a23482',423]],
   ]);
   const additions=new Set([
 
