@@ -699,7 +699,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const dependencyLockRef={path:'compatibility/rc/main-current-maintained-evidence-source-v23.json',
    sha256:'716896a38615ed5274b16eef7a4327253902bc48660f11110071cbbb4fcfc313',bytes:2493};
   const rc0HelperOverlayRef={path:'compatibility/rc/main-current-rc0-helper-and-overlay-source-v1.json',
-   sha256:'420176fb367adb55ce5d11ab13226c0aa05558ae1eb00a5b66d07ec595118c00',bytes:11844};
+   sha256:'519f688a914dcf9a7a3508df43ec2ad71900b4873c529386640082f693949c53',bytes:11844};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
