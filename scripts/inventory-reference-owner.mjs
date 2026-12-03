@@ -130,9 +130,10 @@ export function inventoryReferenceOwnerContext({root,read=path=>readCheckerOwner
  const tool=inventoryFiniteToolSuccessor({root,line,read});
  const bound=new Map([...rc.bound,...tool.bound].map(ref=>[ref.path,{...ref}]));
  let active=false;const idle=()=>assert.equal(active,false,'reentrant inventory owner consumption');
- // Finite main-only verify-lite successor: one newly added artifact test.
+ // Finite Main verify-lite successors for the external artifact and Overlay syntax cases.
  const liteBefore={path:'scripts/rc-verify-lite.py',sha256:'90c2c418accbebd3ad287c664b6ba3d7914669f47c6063f6c07dedc5e87f78c2',bytes:15859};
  const liteAfter={path:liteBefore.path,sha256:'f1368a97055e94ee653ae0f3cbf6ab8a12b851fefa9db41379149d0ddef3c01c',bytes:15922};
+ const overlayLite={path:liteBefore.path,sha256:'df6c3a0121987e89880947e61e26d99f963b1a0f4e538945a21779927f4f7247',bytes:16256};
  if(line==='main'){
   const parent='8470b8661cf134588e30e4c4c7c79ffff6a15a14',commit='c72d88c74944463d1fea960ae718fb30944818c9';
   const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};for(const key of Object.keys(env))if(key.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(key))delete env[key];
@@ -140,9 +141,22 @@ export function inventoryReferenceOwnerContext({root,read=path=>readCheckerOwner
   execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',commit,'HEAD'],{cwd:root,env});
   const before=original(root,parent,liteBefore.path),after=original(root,commit,liteAfter.path),needle='    [\"node\", \"scripts/fresh-artifact-negative-tests.mjs\"],\n',insert='    [\"node\", \"tests/legacy_external_artifact_resolution.mjs\"],\n';
   assert.equal(hash(before),liteBefore.sha256);assert.equal(before.length,liteBefore.bytes);assert.equal(hash(after),liteAfter.sha256);assert.equal(after.length,liteAfter.bytes);const text=before.toString('utf8');assert.equal(text.split(needle).length,2);assert.ok(Buffer.from(text.replace(needle,insert+needle)).equals(after));
+  const overlayParent='f6d958686cacc11ec05e6fae6ccd95a3bcce912b',overlayCommit='8ce46c1cdec0ca829d0e5d2f25dd2053620d88b1';
+  assert.equal(execFileSync('git',['--no-replace-objects','rev-list','--parents','-n','1',overlayCommit],{cwd:root,env,encoding:'utf8'}).trim(),overlayCommit+' '+overlayParent);
+  execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',overlayCommit,'HEAD'],{cwd:root,env});
+  assert.ok(original(root,overlayParent,liteAfter.path).equals(after),'Overlay verify-lite predecessor changed');
+  const overlay=original(root,overlayCommit,overlayLite.path);
+  assert.equal(hash(overlay),overlayLite.sha256);
+  assert.equal(overlay.length,overlayLite.bytes);
   const testPath='tests/legacy_external_artifact_resolution.mjs',test=original(root,commit,testPath);assert.equal(hash(test),'1fbe88d13b8c71789156186a4f4fa5b3836441108900939ae0adf1a753cbf85a');assert.equal(test.length,3732);assert.ok(test.equals(readEvidenceMember(root,testPath)));
  }
- const qualifyLite=ref=>line==='main'&&ref.path===liteBefore.path&&ref.sha256===liteBefore.sha256?(assert.equal(ref.bytes??liteBefore.bytes,liteBefore.bytes),liteAfter):ref;
+ const qualifyLite=ref=>{
+  if(line!=='main'||ref.path!==liteBefore.path)return ref;
+  const prior=[liteBefore,liteAfter].find(item=>item.sha256===ref.sha256);
+  if(!prior)return ref;
+  assert.equal(ref.bytes??prior.bytes,prior.bytes);
+  return overlayLite;
+ };
  const member=(path,expected)=>{
   idle();
   if(expected){const first=rc.qualify({path,sha256:expected})??{path,sha256:expected};expected=qualifyLite(tool.qualify(first)??first).sha256;}
