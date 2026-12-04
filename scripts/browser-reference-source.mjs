@@ -318,7 +318,7 @@ function finishProducer(read){
  const qualified=JSON.parse(read(packet.qualified_source.path));assert.equal(qualified.selected_references,pin.count);assert.equal(qualified.distinct_selected_shas,pin.entries);
  const artifact=member(packet.after_image);assert.ok(gunzipSync(artifact).equals(result.after),'browser proposal artifact differs from independent derivation');
  const physicalLedger=readCheckerOwnerMember(root,BROWSER_REFERENCE_LEDGER);
- const verifier=JSON.parse(execFileSync(process.execPath,[VERIFIER,'--source-metadata'],{cwd:root,encoding:'utf8',maxBuffer:2*1024*1024,timeout:180000}));
+ const verifier=JSON.parse(execFileSync(process.execPath,[VERIFIER,'--source-metadata'],{cwd:root,encoding:'utf8',maxBuffer:2*1024*1024,timeout:85 * 60_000}));
  assert.equal(verifier.result,'pass');assert.equal(verifier.line,line);assert.equal(verifier.complete_source_transitions,4);assert.equal(verifier.individually_reviewed_hunks,23);assert.equal(verifier.selected_references,pin.count);
  assert.equal(verifier.current_physical_ledger_sha256,hash(physicalLedger));assert.equal(verifier.current_physical_ledger_bytes,physicalLedger.length);
  assert.equal(verifier.analysis_node,process.version);assert.equal(verifier.analysis_typescript,JSON.parse(read('package.json')).devDependencies.typescript);

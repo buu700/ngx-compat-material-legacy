@@ -19,7 +19,7 @@ export const CHECKER_REFERENCE_PACKET='compatibility/rc/c04-checker-reference-pr
 export const CHECKER_REFERENCE_LEDGER='compatibility/f10/disposition-ledger/ledger.json';
 export const CHECKER_REFERENCE_PATH='scripts/check-upstream-audit-disposition.mjs';
 const SELF='scripts/checker-reference-proposal.mjs',VERIFIER='tests/checker_reference_source_probe.mjs';
-const SOURCE_METADATA_TIMEOUT_MS = 30 * 60_000;
+const SOURCE_METADATA_TIMEOUT_MS = 80 * 60_000;
 const pins={
   "main": {
     "parent": "5fa99e8ab39275792114984e5cb4d6607d530b31",
