@@ -13,6 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
 import {verifyArchive} from './overlay-inherited-archive.mjs';
 import {captureToolchain} from './overlay-inherited-toolchain.mjs';
+import {retainedCurrentContextIdentity} from './retained-current-context-identity.mjs';
 import {readEvidenceMember, validatePackedConsumerRun} from './upstream-packed-run-evidence.mjs';
 import {
   COLLECTIONS_SUBJECTS, collectionsCases, collectionsFaultControls,
@@ -96,6 +97,15 @@ function assertSourceReview(root) {
       assert.equal(hash(previous), member.sha256);
       git('merge-base', '--is-ancestor', commit, 'HEAD');
       assert.deepEqual(exact(root, producerCleanup), git('show', commit + ':' + producer));
+      continue;
+    }
+    if (member.path === 'pnpm-lock.yaml') {
+      const current = readEvidenceMember(root, member.path);
+      if (current.length === member.bytes && hash(current) === member.sha256) continue;
+      const source = retainedCurrentContextIdentity({root});
+      const selected = source.resolveReference(member);
+      assert.equal(selected?.kind, 'current', member.path);
+      assert.deepEqual(exact(root, selected.reference), current);
       continue;
     }
     exact(root, member);

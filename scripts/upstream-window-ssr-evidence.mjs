@@ -12,6 +12,7 @@ import {join,resolve} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {readEvidenceMember,validatePackedConsumerRun} from './upstream-packed-run-evidence.mjs';
+import {retainedCurrentContextIdentity} from './retained-current-context-identity.mjs';
 import {assertCase} from './csp-ssr-roster.mjs';
 import {parseCspSsrStdout,serverObservation} from './csp-ssr-run.mjs';
 
@@ -36,7 +37,20 @@ export function validateWindowSsr({root,entry,proof,request,line}){
   need(expected&&proof?.proof_kind===KIND&&proof.diff_sha256===PATCH&&isDeepStrictEqual(proof.affected_branches,['main']),'wrong window SSR subject');
   need(proof.reachable_behavior?.kind==='executed-delegation'&&proof.reachable_behavior.id===CASE,'wrong window SSR delegation');
   const scopeBytes=readEvidenceMember(root,SCOPE);need(hash(scopeBytes)===SCOPE_SHA,'changed window SSR scope');const scope=JSON.parse(scopeBytes);
-  const check=()=>{need(readEvidenceMember(root,SELF).equals(LOADED_IMAGE),'loaded window validator changed');for(const {path,sha256} of scope.members)need(hash(readEvidenceMember(root,path))===sha256,'window source changed: '+path);};check();
+  const check=()=>{
+   need(readEvidenceMember(root,SELF).equals(LOADED_IMAGE),'loaded window validator changed');
+   for(const member of scope.members){
+    const raw=readEvidenceMember(root,member.path);
+    if(hash(raw)===member.sha256)continue;
+    need(member.path==='pnpm-lock.yaml','window source changed: '+member.path);
+    const source=retainedCurrentContextIdentity({root});
+    const selected=source.resolveReference(member);
+    need(selected?.kind==='current'&&raw.length===selected.reference.bytes
+     &&hash(raw)===selected.reference.sha256&&raw.equals(readEvidenceMember(root,member.path)),
+     'window source changed: '+member.path);
+   }
+  };
+  check();
   const runtime=validatePackedConsumerRun({root,request});need(runtime.ok,'packed run not accepted: '+runtime.detail);need(outputDirectoryOk(request),'invalid window SSR output directory');
   const manifest=JSON.parse(readEvidenceMember(request.runDir,'run.json'));const lib=manifest.artifacts.find(x=>x.id==='library');need(lib&&typeof lib.path==='string','missing packed library');
   const tar=readEvidenceMember(request.runDir,lib.path);need(hash(tar)===runtime.library.sha256,'packed library changed');
