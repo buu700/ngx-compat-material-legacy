@@ -151,30 +151,58 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(helperCi.previous.path,'compatibility/rc/main-current-retained-helper-readers-v1.json');
  check(physical(helperCi.previous.path),helperCi.previous);
  const helperCiPaths=[['scripts/helper_ci.py','tests/test_helper_ci.py'],[paths[2]]];
- assert.equal(helperCi.steps.length,helperCiPaths.length);
- assert.equal(helperCi.steps.at(-1).commit,helperCi.source_tip);
- git(['merge-base','--is-ancestor',helperCi.source_tip,'HEAD']);
+ const helperBudgetRef={path:'compatibility/rc/main-current-helper-runtime-budgets-source-v1.json',
+  sha256:'af68c5c71e4880348b955ff3f01ddac8c23904940ba3f28e214b377c3197b2b1',bytes:3287};
+ const helperBudgetRaw=physical(helperBudgetRef.path);
+ check(helperBudgetRaw,helperBudgetRef);
+ const helperBudget=JSON.parse(helperBudgetRaw);
+ assert.equal(helperBudget.schema_version,1);
+ assert.equal(helperBudget.line,'main');
+ assert.equal(helperBudget.role,'main helper runtime budget source transitions');
+ assert.equal(helperBudget.source_scope_only,true);
+ assert.equal(helperBudget.historical_programs_executed,false);
+ assert.equal(helperBudget.artifact_or_audit_admission_granted,false);
+ assert.equal(helperBudget.previous.path,'compatibility/rc/main-current-historical-caller-readers-v1.json');
+ check(physical(helperBudget.previous.path),helperBudget.previous);
+ git(['merge-base','--is-ancestor',helperCi.source_tip,helperBudget.source_base]);
+ const helperBudgetPaths=[
+  ['.github/workflows/ci.yml','scripts/helper_ci.py','tests/test_helper_ci.py','tests/test_inventory_reference_owner.py'],
+  [paths[2]],
+ ];
  const helperCiSources=new Map();
- let helperCiParent=helperCi.source_base;
- for(const [index,{parent,commit,updates}] of helperCi.steps.entries()){
-  assert.equal(parent,helperCiParent);
-  assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
-  const filenames=helperCiPaths[index];
-  assert.deepEqual(updates.map(update=>update.path),filenames);
-  assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),
-   filenames.map(path=>'M\t'+path+'\n').join(''));
-  for(const {path,before,after} of updates){
-   assert.equal(before.path,path);
-   assert.equal(after.path,path);
-   const old=git(['show',parent+':'+path]),current=git(['show',commit+':'+path]);
-   check(old,before);
-   check(current,after);
-   assert.ok(equal(physical(path),current),'different physical helper CI source '+path);
-   assert.equal(git(['log','--format=%H','--reverse',helperCi.source_base+'..HEAD','--',path])
-    .toString().trim(),commit,'unexpected Main helper CI source history '+path);
-   helperCiSources.set(path,{before,after,old,current,commit});
+ for(const [frame,knownPaths] of [[helperCi,helperCiPaths],[helperBudget,helperBudgetPaths]]){
+  assert.equal(frame.steps.length,knownPaths.length);
+  assert.equal(frame.steps.at(-1).commit,frame.source_tip);
+  git(['merge-base','--is-ancestor',frame.source_tip,'HEAD']);
+  let preceding=frame.source_base;
+  for(const [index,{parent,commit,updates}] of frame.steps.entries()){
+   assert.equal(parent,preceding);
+   assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+   const filenames=knownPaths[index];
+   assert.deepEqual(updates.map(update=>update.path),filenames);
+   assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),
+    filenames.map(path=>'M\t'+path+'\n').join(''));
+   for(const {path,before,after} of updates){
+    assert.equal(before.path,path);
+    assert.equal(after.path,path);
+    const old=git(['show',parent+':'+path]),current=git(['show',commit+':'+path]);
+    check(old,before);
+    check(current,after);
+    const history=helperCiSources.get(path)??[];
+    if(history.length){
+     assert.deepEqual(history.at(-1).after,before);
+     assert.ok(equal(history.at(-1).current,old));
+    }
+    history.push({before,after,old,current,commit});
+    helperCiSources.set(path,history);
+   }
+   preceding=commit;
   }
-  helperCiParent=commit;
+ }
+ for(const [path,history] of helperCiSources){
+  assert.equal(git(['log','--format=%H','--reverse',helperCi.source_base+'..HEAD','--',path]).toString().trim(),
+   history.map(step=>step.commit).join('\n'),'unexpected Main helper CI source history '+path);
+  assert.ok(equal(physical(path),history.at(-1).current),'different physical helper CI source '+path);
  }
  const retainedHelperRaw=physical(retainedHelperRef.path);
  check(retainedHelperRaw,retainedHelperRef);
@@ -1369,8 +1397,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(git(['diff', '--name-only', '--no-renames', ownerRouting.parent, ownerRouting.commit])
   .toString().trim().split('\n'), ownerPaths);
  for (const path of ownerPaths) {
-  const successor=helperCiSources.get(path);
-  const history=successor?[ownerRouting.commit,successor.commit]:[ownerRouting.commit];
+  const successors=helperCiSources.get(path)??[];
+  const history=[ownerRouting.commit,...successors.map(step=>step.commit)];
   assert.equal(git(['log', '--format=%H', '--reverse', overlayCi.commit + '..HEAD', '--', path])
    .toString().trim(), history.join('\n'));
  }
@@ -1795,7 +1823,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const checkerCommits = [sassChecker.source_commit, overlaySealCommit,
   ...checkerSteps.map(({commit}) => commit)];
 
- for(const update of caller.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.deepEqual(git(['log','--format=%H','--reverse',update.source_parent+'..HEAD','--',update.path]).toString().trim().split('\n'),update.path==='scripts/inventory-reference-proposal.mjs'?[update.source_commit,'ecbb2126f24aab9eed97ba9082085c9c494787e9',selectLayoutPrograms.get(update.path).source_commit,...activeProgramSteps.get(update.path).map(row=>row.source_commit)]:update.path==='scripts/inventory-finite-tool-successor.mjs'?[update.source_commit,'6f134e962163d84257468e6539f1f2e4c9f539e2',overlayCi.commit,ownerRouting.commit,helperCiSources.get(paths[2]).commit]:update.path==='scripts/check-upstream-audit-disposition.mjs'?[update.source_commit,'d482c58c3fc2e342d736dfeaf091bbac844ec252',...checkerCommits]:update.path===individualScopePath?[update.source_commit,...individualScopeCommits]:update.path===repairPath?[update.source_commit,...repairEpochs.map(epoch=>epoch.commit)]:[update.source_commit]);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const oldRow=rows.get(update.path),windowRow=windowImages.get(update.path);if(oldRow)assert.deepEqual(oldRow.after,update.before);else if(windowRow)assert.deepEqual(windowRow.update.after,update.before);else assert.deepEqual(update.before,{path:'scripts/inventory-reference-proposal.mjs',sha256:'9d460ad966ad9d9aa46ee8057c2ca85ab14d9ecdef6b2437b0f38a924a3876d6',bytes:23989});const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(oldRow)assert.ok(before.equals(oldRow.images.get(update.before.sha256).bytes));if(windowRow)assert.ok(before.equals(windowRow.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!['scripts/inventory-reference-proposal.mjs','scripts/inventory-finite-tool-successor.mjs',checkerPath,individualScopePath,repairPath].includes(update.path))assert.ok(physical(update.path).equals(after));callerImages.set(update.path,{update,before,after});if(oldRow){oldRow.after={...update.after};oldRow.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}}
+ for(const update of caller.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.deepEqual(git(['log','--format=%H','--reverse',update.source_parent+'..HEAD','--',update.path]).toString().trim().split('\n'),update.path==='scripts/inventory-reference-proposal.mjs'?[update.source_commit,'ecbb2126f24aab9eed97ba9082085c9c494787e9',selectLayoutPrograms.get(update.path).source_commit,...activeProgramSteps.get(update.path).map(row=>row.source_commit)]:update.path==='scripts/inventory-finite-tool-successor.mjs'?[update.source_commit,'6f134e962163d84257468e6539f1f2e4c9f539e2',overlayCi.commit,ownerRouting.commit,...helperCiSources.get(paths[2]).map(step=>step.commit)]:update.path==='scripts/check-upstream-audit-disposition.mjs'?[update.source_commit,'d482c58c3fc2e342d736dfeaf091bbac844ec252',...checkerCommits]:update.path===individualScopePath?[update.source_commit,...individualScopeCommits]:update.path===repairPath?[update.source_commit,...repairEpochs.map(epoch=>epoch.commit)]:[update.source_commit]);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const oldRow=rows.get(update.path),windowRow=windowImages.get(update.path);if(oldRow)assert.deepEqual(oldRow.after,update.before);else if(windowRow)assert.deepEqual(windowRow.update.after,update.before);else assert.deepEqual(update.before,{path:'scripts/inventory-reference-proposal.mjs',sha256:'9d460ad966ad9d9aa46ee8057c2ca85ab14d9ecdef6b2437b0f38a924a3876d6',bytes:23989});const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(oldRow)assert.ok(before.equals(oldRow.images.get(update.before.sha256).bytes));if(windowRow)assert.ok(before.equals(windowRow.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!['scripts/inventory-reference-proposal.mjs','scripts/inventory-finite-tool-successor.mjs',checkerPath,individualScopePath,repairPath].includes(update.path))assert.ok(physical(update.path).equals(after));callerImages.set(update.path,{update,before,after});if(oldRow){oldRow.after={...update.after};oldRow.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}}
  const previousScope = callerImages.get(individualScopePath);
  const currentScope = verifiedCurrent(individualScopePath, previousScope.update.after,
   previousScope.after, individualScopeSteps);
@@ -1924,18 +1952,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   row.after={...update.after};
   row.images.set(update.after.sha256,{ref:{...update.after},bytes:current});
  }
- for(const [path,{before,after,old,current}] of helperCiSources){
-  const row=rows.get(path);
-  if(row){
-   assert.deepEqual(row.after,before);
-   assert.ok(equal(row.images.get(before.sha256).bytes,old));
-   row.after=after;
-   row.images.set(after.sha256,{ref:after,bytes:current});
-  }else{
-   rows.set(path,{before,after,images:new Map([
-    [before.sha256,{ref:before,bytes:old}],
-    [after.sha256,{ref:after,bytes:current}],
-   ])});
+ for(const [path,history] of helperCiSources){
+  for(const {before,after,old,current} of history){
+   const row=rows.get(path);
+   if(row){
+    assert.deepEqual(row.after,before);
+    assert.ok(equal(row.images.get(before.sha256).bytes,old));
+    row.after=after;
+    row.images.set(after.sha256,{ref:after,bytes:current});
+   }else{
+    rows.set(path,{before,after,images:new Map([
+     [before.sha256,{ref:before,bytes:old}],
+     [after.sha256,{ref:after,bytes:current}],
+    ])});
+   }
   }
  }
  const proposalRef={path:'compatibility/rc/current-inventory-proposal-source-ecbb-v1.json',sha256:'2eac47c7f9c05d586ab4c9c7c015bd7b3bfe917d54052ce2f35df2a2ae8871ab',bytes:2635},proposalRaw=physical(proposalRef.path);check(proposalRaw,proposalRef);const proposal=JSON.parse(proposalRaw);
@@ -2477,6 +2507,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const unique=new Map();
  unique.set(retainedHelperRef.path,retainedHelperRef);
  unique.set(helperCiRef.path,helperCiRef);
+ unique.set(helperBudgetRef.path,helperBudgetRef);
  for(const [path,history] of retainedHelperPrograms)unique.set(path,history.at(-1).after);
  unique.set(sourceVerificationGitImage.path, sourceVerificationGitImage);
  unique.set(overlayCiRef.path,overlayCiRef);
