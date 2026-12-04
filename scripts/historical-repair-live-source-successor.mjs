@@ -14,6 +14,7 @@ import {isDeepStrictEqual,types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentAuthoredTabSourceSuccessor} from './current-authored-tab-source-successor.mjs';
 import {currentInventorySourceSubject} from './current-inventory-source-subject.mjs';
+import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 const SELF='scripts/historical-repair-live-source-successor.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const refs=[{path:'compatibility/rc/historical-repair-live-signature-v1.json',sha256:'d27970b1fd18bd836dc9dcb0e0382fbc7fde0f568ab3f1738049364925519efa',bytes:8907},{path:'compatibility/rc/historical-repair-live-tab-v1.json',sha256:'0bc2de86807a4a84e2309e89bd8e9bac2111586fe2ddb8bc6780fa77c4c45a72',bytes:3444},{path:'compatibility/rc/historical-repair-live-form-v1.json',sha256:'5a3b9139f2916d38c8bce7d3305c284abd501df137ddec7c2d469d78ce17c268',bytes:4563},{path:'compatibility/rc/historical-repair-live-authored-v1.json',sha256:'e0b1e0c866e73f4f4c9913a9bfe6c464570fa3e59baa4de64b6bb8d2f0bd6dfe',bytes:1350},{path:'compatibility/rc/historical-repair-live-support-v1.json',sha256:'56143085774346f181a39979548a161cf5a046df09a8ad293d4ef4d90349f70c',bytes:10894}];
 const authoredEpochRef={path:'compatibility/rc/historical-repair-current-authored-epoch-v2.json',sha256:'e2eac35640d71702061190150125e0ec149d02c88ea520e23dba37813e568f31',bytes:10342};
@@ -414,15 +415,12 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const menuPath='projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts';
  const menuRole=roleKey({file:menuPath.slice('projects/ngx-material-legacy/'.length),
   module:'@angular/cdk/portal',symbol:'TemplatePortal'});
- const menuTransition=sourceRouting.bound.find(ref=>ref.path==='compatibility/rc/main-lazy-menu-historical-source-v1.json');
  const menuReview=sourceRouting.bound.find(ref=>ref.path==='compatibility/f10/authored-use-reviews/main-current-lazy-menu-timing-v1.json');
- assert.ok(menuTransition&&menuReview);
- const menuPacket=packet(menuTransition),menuDecision=packet(menuReview);
- const [menuStep]=menuPacket.steps;
- const menuCaller=menuStep.updates.find(update=>update.path===menuPath);
- assert.equal(menuDecision.source_commit,menuStep.commit);
- assert.deepEqual(menuDecision.transition,menuTransition);
- assert.deepEqual(sourceRouting.qualify(menuCaller.before),menuCaller.after);
+ assert.ok(menuReview);
+ const menuCaller=lazyMenuSourceTransition({physical,git},menuPath);
+ const menuDecision=packet(menuReview);
+ assert.equal(menuDecision.source_commit,menuCaller.source_commit);
+ assert.deepEqual(menuDecision.transition,lazyMenuSourcePacket);
  const menuDecisions=menuDecision.reviews.filter(row=>roleKey(row)===menuRole);
  assert.equal(menuDecisions.length,1);
  const continuedRoles=new Set();
@@ -467,8 +465,8 @@ export function historicalRepairLiveSourceSuccessor({root}){
    assert.deepEqual(current.prior_source_review,review);
    assert.equal(current.candidate_source_sha256,menuCaller.after.sha256);
    assert.equal(current.conclusion,priorCurrent.conclusion);
-   assert.ok(current.independent_evidence.some(ref=>isDeepStrictEqual(ref,menuTransition)));
-   assert.ok(row.source_review_history.some(item=>item.source_parent===menuStep.parent&&isDeepStrictEqual(item.prior_source_review,review)));
+   assert.ok(current.independent_evidence.some(ref=>isDeepStrictEqual(ref,lazyMenuSourcePacket)));
+   assert.ok(row.source_review_history.some(item=>item.source_parent===menuCaller.source_parent&&isDeepStrictEqual(item.prior_source_review,review)));
    add(menuCaller.after);
    continuedMenuRole=true;
   } else if (continued) {
