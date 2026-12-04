@@ -913,6 +913,26 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   member(ref);
   currentDocs.set(path,ref);
  }
+ const provenancePath = productRoot + 'SOURCE-PROVENANCE.md';
+ const provenanceCommit = '3e9260b288dc36cb3e723af64e435bd0cd9e9f9c';
+ const provenanceParent = '7fff92f575839a88fe58b869dbf4dc12ac4e2445';
+ const provenanceBefore = readLatest(provenancePath);
+ assert.equal(git(['rev-list','--parents','-n','1',provenanceCommit]).toString().trim(),
+  provenanceCommit + ' ' + provenanceParent);
+ assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',provenancePath]).toString().trim(),
+  provenanceCommit);
+ const provenancePrevious = git(['show',provenanceParent+':'+provenancePath]);
+ const provenanceCurrent = git(['show',provenanceCommit+':'+provenancePath]);
+ exact(provenancePrevious,provenanceBefore);
+ const beforeSentence = 'TypeScript entry points are stubs until component worksheets are ported.';
+ const afterSentence = 'The TypeScript entry points began as stubs before the component ports.';
+ const provenanceText = provenancePrevious.toString();
+ assert.equal(provenanceText.split(beforeSentence).length,2);
+ assert.ok(provenanceCurrent.equals(Buffer.from(provenanceText.replace(beforeSentence,afterSentence))));
+ const provenanceRef = {path:provenancePath,sha256:sha(provenanceCurrent),bytes:provenanceCurrent.length};
+ identity(provenanceBefore);
+ member(provenanceRef);
+ currentDocs.set(provenancePath,provenanceRef);
 
  const currentFrame = JSON.parse(member(CURRENT_BUILD_FRAME));
  add(CURRENT_BUILD_FRAME);
@@ -1016,7 +1036,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
    ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
-   selectBase, packPath, ...menuPaths]
+   selectBase, packPath, ...menuPaths, provenancePath]
    .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
