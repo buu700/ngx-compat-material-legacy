@@ -8,6 +8,7 @@
 /** Qualified source and finite individual-decision epochs; no native gate credit. */
 import assert from 'node:assert/strict';
 import {inventoryReferenceOwnerContext} from './inventory-reference-owner.mjs';
+import {currentAuthoredRosterRawRead} from './current-authored-roster-source.mjs';
 import {readFileSync,realpathSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -1045,18 +1046,28 @@ function epochBeforeInventoryReferenceLedger({root = process.cwd(), read = disk(
     current_native_packed_or_floor_or_g11_credit: false};
 }
 
+function inventoryCurrentRead(root,read){
+ const raw=currentAuthoredRosterRawRead({root,read});
+ // A registered roster reader can project both authored rosters for later
+ // comparisons. The Main inventory and retained source checks need live bytes.
+ if(raw!==read&&hash(raw(inputPath))===subjects.main.sha256)return raw;
+ return read;
+}
+
 /** Exact terminal inventory metadata successor; all prior source stages still execute. */
 export function preparePackedUpstreamLedger({root=process.cwd(),read=disk(root)}={}){
  read=packedUpstreamLedgerRawRead({root,read});
- const inventory=inventoryReferenceOwnerContext({root,read});
- bindInventorySourceRead(root,read,inventory);
+ const current=inventoryCurrentRead(root,read);
+ const inventory=inventoryReferenceOwnerContext({root,read:current});
+ bindInventorySourceRead(root,current,inventory);
  const prior=prepareBeforeInventoryReferenceLedger({root,read:inventory.metadataRead});
  return inventory.wrapPrepared(prior);
 }
 export function packedUpstreamLedgerEpoch({root=process.cwd(),read=disk(root)}={}){
  read=packedUpstreamLedgerRawRead({root,read});
- const inventory=inventoryReferenceOwnerContext({root,read});
- bindInventorySourceRead(root,read,inventory);
+ const current=inventoryCurrentRead(root,read);
+ const inventory=inventoryReferenceOwnerContext({root,read:current});
+ bindInventorySourceRead(root,current,inventory);
  const prior=epochBeforeInventoryReferenceLedger({root,read:inventory.metadataRead});
  const assertCurrent=()=>{inventory.assertCurrent();prior.assertCurrent();inventory.assertCurrent();};
  const historical=path=>{if(path!==ledgerPath)return read(path);assertCurrent();const value=prior.read(path);assertCurrent();return value;};
