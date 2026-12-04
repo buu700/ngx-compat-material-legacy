@@ -184,8 +184,32 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  check(physical(retainedLocalTimeout.previous.path),retainedLocalTimeout.previous);
  git(['merge-base','--is-ancestor',helperBudget.source_tip,retainedLocalTimeout.source_base]);
  const retainedLocalTimeoutPaths=[['tests/test_packed_upstream_ledger_epoch.py'],[paths[2]]];
+ const browserCheckerOwnerRef={path:'compatibility/rc/main-current-browser-checker-owner-ci-source-v1.json',
+  sha256:'a0dd853cf43be919d2cc00dd904b9b6f4c6443020835f47c159970f8c8802753',bytes:3830};
+ const browserCheckerOwnerRaw=physical(browserCheckerOwnerRef.path);
+ check(browserCheckerOwnerRaw,browserCheckerOwnerRef);
+ const browserCheckerOwner=JSON.parse(browserCheckerOwnerRaw);
+ assert.equal(browserCheckerOwner.schema_version,1);
+ assert.equal(browserCheckerOwner.line,'main');
+ assert.equal(browserCheckerOwner.role,'main browser and checker owner source and CI transitions');
+ assert.equal(browserCheckerOwner.source_scope_only,true);
+ assert.equal(browserCheckerOwner.historical_programs_executed,false);
+ assert.equal(browserCheckerOwner.artifact_or_audit_admission_granted,false);
+ assert.equal(browserCheckerOwner.previous.path,'compatibility/rc/main-current-retained-local-timeout-readers-v1.json');
+ check(physical(browserCheckerOwner.previous.path),browserCheckerOwner.previous);
+ git(['merge-base','--is-ancestor',retainedLocalTimeout.source_tip,browserCheckerOwner.source_base]);
+ const browserCheckerOwnerPaths=[
+  ['tests/browser_reference_owner_probe.mjs','tests/checker_reference_owner_probe.mjs',
+   'tests/test_browser_reference_owner.py','tests/test_checker_reference_owner.py'],
+  ['scripts/helper_ci.py','tests/test_helper_ci.py'],
+ ];
  const helperCiSources=new Map();
- for(const [frame,knownPaths] of [[helperCi,helperCiPaths],[helperBudget,helperBudgetPaths],[retainedLocalTimeout,retainedLocalTimeoutPaths]]){
+ for(const [frame,knownPaths] of [
+  [helperCi,helperCiPaths],
+  [helperBudget,helperBudgetPaths],
+  [retainedLocalTimeout,retainedLocalTimeoutPaths],
+  [browserCheckerOwner,browserCheckerOwnerPaths],
+ ]){
   assert.equal(frame.steps.length,knownPaths.length);
   assert.equal(frame.steps.at(-1).commit,frame.source_tip);
   git(['merge-base','--is-ancestor',frame.source_tip,'HEAD']);
@@ -2524,6 +2548,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(helperCiRef.path,helperCiRef);
  unique.set(helperBudgetRef.path,helperBudgetRef);
  unique.set(retainedLocalTimeoutRef.path,retainedLocalTimeoutRef);
+ unique.set(browserCheckerOwnerRef.path,browserCheckerOwnerRef);
  for(const [path,history] of retainedHelperPrograms)unique.set(path,history.at(-1).after);
  unique.set(sourceVerificationGitImage.path, sourceVerificationGitImage);
  unique.set(overlayCiRef.path,overlayCiRef);
