@@ -24,6 +24,15 @@ const CURRENT_REGISTRY_IDENTITY={path:'compatibility/rc/main-retained-selection-
   sha256:'4a52e3d16e34d2d78808a561a65308e4f9cf4e37ed82108f2e26484083e735f2',bytes:1035};
 const CURRENT_MATRIX={path:'compatibility/rc/main-retained-selection-metadata-context-v6.json',
   sha256:'ac3ea07a398224ce17436723cdcaaffe7d9aa32c1904c78ab08f8449d36410cf',bytes:3535};
+const PACKAGE_OUTPUT_STAGE={
+  source_commit:'3c28cd15a7c7e580cc5d643a45894ccdc43a341a',
+  source_tree:'5b3978e1d4101ce3b1090175e023aa576a864037',
+  transitions:[{
+    before:{path:'scripts/rc-verify.py',sha256:'48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc',bytes:103582},
+    after:{path:'scripts/rc-verify.py',sha256:'84dcf38ac6fd7b59709f2341077c987e3bd31bca1fc7f0331eb1e002d69568e1',bytes:103839},
+    commits:['3c28cd15a7c7e580cc5d643a45894ccdc43a341a'],
+  }],
+};
 const BASE='92ee0d1cd06a939ed21d790d542fdfeae808c746';
 const loaded=judgments.autocompleteSelectionSourceJudgments,toString=Function.prototype.toString;
 const FUNCTION_SHA='d6022fba2f9b729749efa3b61fdacd31c8134defae074f0ec3964009b2d23292';
@@ -118,7 +127,7 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   const priorMembers=new Map([...packet.current_source_members,...packet.support].map(ref=>[ref.path,clean(ref)]));
   const pathHistories=new Map(),transitionalIdentities=[];
   let start=BASE;
-  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage]){
+  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage,PACKAGE_OUTPUT_STAGE]){
     const terminal=stage.source_commit;
     assert.match(terminal,/^[a-f0-9]{40}$/);
     git(['merge-base','--is-ancestor',start,terminal]);git(['merge-base','--is-ancestor',terminal,'HEAD']);
