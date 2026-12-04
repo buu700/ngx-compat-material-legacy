@@ -291,6 +291,27 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['diff','--name-status','--no-renames',migrationContextStep.source_parent,migrationContextStep.source_commit]).toString(),
   'M\t'+migrationContextStep.path+'\n');
  retainedHelperSteps.push(migrationContextStep);
+
+ const confinedOutputContext={
+  "path": "scripts/retained-current-context-identity.mjs",
+  "source_parent": "3c28cd15a7c7e580cc5d643a45894ccdc43a341a",
+  "source_commit": "681c28ad6620f969314a8b8f23770dd63ab43fa2",
+  "before": {
+   "path": "scripts/retained-current-context-identity.mjs",
+   "sha256": "6100e42c993d9081b70d58376ce50472c3e211fe366f2923b5d66776cf79993b",
+   "bytes": 64866
+  },
+  "after": {
+   "path": "scripts/retained-current-context-identity.mjs",
+   "sha256": "874350a5fe5e3736e7f905c5f78439609563582f10a0d4cdb9373d35d7a8502d",
+   "bytes": 66381
+  }
+ };
+ assert.equal(git(['rev-list','--parents','-n','1',confinedOutputContext.source_commit]).toString().trim(),
+  confinedOutputContext.source_commit+' '+confinedOutputContext.source_parent);
+ assert.equal(git(['diff','--name-status','--no-renames',confinedOutputContext.source_parent,confinedOutputContext.source_commit]).toString(),
+  'M\t'+confinedOutputContext.path+'\n');
+ retainedHelperSteps.push(confinedOutputContext);
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
@@ -562,6 +583,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    '3a36c33aaed1f882bf236c163ab1a94d4db665a1','e752f834f9ae0c1dd9e56279678c79ed90b4ba47',
    '119e92fa111ca3d896f628469af77b7bf6de58ab96df5b8c604705820c24bf5e',28966],
+  ['scripts/retained-current-consolidation-context.mjs',
+   '681c28ad6620f969314a8b8f23770dd63ab43fa2','d01f1ab8016844253173bdb2e69d7f5883c250f6',
+   '02ba6161118b09d52232cbfbec46f12185e8456ce29cc22cf6caeeaf2194893d',25195],
+  ['scripts/retained-validator-program-source.mjs',
+   'd01f1ab8016844253173bdb2e69d7f5883c250f6','8a5fd988204ecca5e2fd73fb20f9e68934b19ee8',
+   'd8c7039b8bb1c15b3f22b2b043d44928df6486980edaf49244051ef9d7b55101',29392],
  ]){
   assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),'M\t'+path+'\n');
   selectReviewPrograms.push({path,source_parent:parent,source_commit:commit,
@@ -2410,8 +2437,85 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(browserCapture.base, late.support_commit);
  assert.deepEqual(browserCapture.before, late.support.find(ref => ref.path === browserCapture.path));
  assert.equal(browserCapture.after.path, browserCapture.path);
+ const confinedOutput={
+  "commit": "3c28cd15a7c7e580cc5d643a45894ccdc43a341a",
+  "parent": "12d9883c749e63b450176f214aaa113bdd464bda",
+  "verifier": {
+   "path": "scripts/rc-verify.py",
+   "sha256": "84dcf38ac6fd7b59709f2341077c987e3bd31bca1fc7f0331eb1e002d69568e1",
+   "bytes": 103839
+  },
+  "helper": {
+   "path": "scripts/run-output-paths.mjs",
+   "sha256": "bc56f433c904c70a5d78732500e3854f2cef72fa6f638dce682b4b8f9a937281",
+   "bytes": 2199
+  },
+  "members": [
+   {
+    "path": "scripts/pack-draft-run.mjs",
+    "before": {
+     "path": "scripts/pack-draft-run.mjs",
+     "sha256": "e0701341ddb0d703cf17e32919e8251d163dfd303a17eb1cf9b2c31b6c60eab2",
+     "bytes": 4910
+    },
+    "after": {
+     "path": "scripts/pack-draft-run.mjs",
+     "sha256": "86dff45ba2cf4c6d962bb08efab072be66c0d93c5bd93ab6655e7bd156f7002f",
+     "bytes": 4306
+    }
+   },
+   {
+    "path": "scripts/write-draft-run.mjs",
+    "before": {
+     "path": "scripts/write-draft-run.mjs",
+     "sha256": "89e7efdd1c55a2d7fa6e403c58e02107bf881ecc512200d811048d516e9f4408",
+     "bytes": 8337
+    },
+    "after": {
+     "path": "scripts/write-draft-run.mjs",
+     "sha256": "958ad4b26a64e60415fdd1595c7ca60e09dc96fcf4cecdc45afa566388ce5656",
+     "bytes": 7917
+    }
+   },
+   {
+    "path": "tests/test_fresh_pack_directory.py",
+    "before": {
+     "path": "tests/test_fresh_pack_directory.py",
+     "sha256": "89bf75bc18bb0811aed060e0bbecfa0734df0b519765fbd1208f2825a3fb4975",
+     "bytes": 2952
+    },
+    "after": {
+     "path": "tests/test_fresh_pack_directory.py",
+     "sha256": "5852900695ba7d9791f45575497b470ff6e47edb180b0ee5d31010613cdade0e",
+     "bytes": 4084
+    }
+   },
+   {
+    "path": "tests/test_rc_run_writer_and_sealer.py",
+    "before": {
+     "path": "tests/test_rc_run_writer_and_sealer.py",
+     "sha256": "9a66fbb8f6919f0d28fd7ee094513a6257ef00b696a5f9666399a7db4e0643dc",
+     "bytes": 32558
+    },
+    "after": {
+     "path": "tests/test_rc_run_writer_and_sealer.py",
+     "sha256": "4e32650967558ac44198b956acfe996ed292088e8e5b13deda3223648b184b6b",
+     "bytes": 34207
+    }
+   }
+  ]
+ };
+ assert.equal(git(['rev-list','--parents','-n','1',confinedOutput.commit]).toString().trim(),
+  confinedOutput.commit+' '+confinedOutput.parent);
+ git(['merge-base','--is-ancestor',confinedOutput.commit,'HEAD']);
+ const confinedOutputChanges=[
+  ...[confinedOutput.verifier.path,...confinedOutput.members.map(row=>row.path)].map(path=>'M\t'+path),
+  'A\t'+confinedOutput.helper.path,
+ ];
+ assert.deepEqual(git(['diff','--name-status','--no-renames',confinedOutput.parent,confinedOutput.commit])
+  .toString().trim().split('\n').sort(),confinedOutputChanges.sort());
  assert.deepEqual(git(['log', '--format=%H', '--reverse', browserCapture.base + '..HEAD', '--', browserCapture.path])
-  .toString().trim().split('\n'), browserCapture.commits);
+  .toString().trim().split('\n'), [...browserCapture.commits,confinedOutput.commit]);
  const browserCaptureCommit = browserCapture.commits.at(-1);
  assert.equal(git(['rev-list', '--parents', '-n', '1', browserCaptureCommit]).toString().trim(),
   browserCaptureCommit + ' ' + browserCapture.source_parent);
@@ -2420,7 +2524,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  check(browserCaptureBefore, browserCapture.before);
  check(browserCaptureAfter, browserCapture.after);
  assert.ok(equal(browserCaptureBefore, git(['show', browserCapture.source_parent + ':' + browserCapture.path])));
- assert.ok(equal(browserCaptureAfter, physical(browserCapture.path)));
+ assert.ok(equal(browserCaptureAfter,git(['show',confinedOutput.parent+':'+browserCapture.path])));
+ const confinedVerifier=git(['show',confinedOutput.commit+':'+browserCapture.path]);
+ check(confinedVerifier,confinedOutput.verifier);
+ assert.ok(equal(confinedVerifier,physical(browserCapture.path)));
  assert.deepEqual(browserCapture.support.map(ref => ref.path), [
   'compatibility/rc/fixed-report-catalog.json', 'scripts/browser-matrix-acceptance.mjs',
   'tests/test_rc_verify_evidence_integration.py',
@@ -2449,7 +2556,21 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   return current;
  });
  assert.ok(!lateImages.has(browserCapture.path));
- lateImages.set(browserCapture.path, {update: browserCapture, before: browserCaptureBefore, after: browserCaptureAfter});
+ lateImages.set(browserCapture.path,{
+  update:{...browserCapture,after:confinedOutput.verifier},before:browserCaptureBefore,after:confinedVerifier,
+  intermediates:[{ref:browserCapture.after,bytes:browserCaptureAfter}],
+ });
+ check(git(['show',confinedOutput.commit+':'+confinedOutput.helper.path]),confinedOutput.helper);
+ check(physical(confinedOutput.helper.path),confinedOutput.helper);
+ for(const member of confinedOutput.members){
+  assert.equal(git(['log','--format=%H',confinedOutput.parent+'..HEAD','--',member.path]).toString().trim(),confinedOutput.commit);
+  const before=git(['show',confinedOutput.parent+':'+member.path]),after=git(['show',confinedOutput.commit+':'+member.path]);
+  check(before,member.before);
+  check(after,member.after);
+  assert.ok(equal(after,physical(member.path)));
+  assert.ok(!lateImages.has(member.path));
+  lateImages.set(member.path,{update:member,before,after});
+ }
  const autocompleteControlRef={path:'compatibility/rc/qualification/api-autocomplete-control-state-v1/transition.json',
   sha256:'73ae712bb60c5e1a16bce099cbf553ab6f32d8ca1a6c7f808fbb7231b83e8d31',bytes:2887};
  const autocompleteControlRaw=physical(autocompleteControlRef.path);
@@ -2590,6 +2711,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  for(const {update,before,after,intermediate,intermediates} of callerImages.values()){if(update.path==='scripts/historical-repair-live-source-successor.mjs'||update.path==='scripts/inventory-finite-tool-successor.mjs')continue;const row=rows.get(update.path);if(row){assert.deepEqual(row.after,update.before);assert.ok(equal(row.images.get(update.before.sha256).bytes,before));if(intermediate)row.images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])row.images.set(item.ref.sha256,item);row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}else{const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);if(intermediate)images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}}
  const unique=new Map();
  unique.set(retainedHelperRef.path,retainedHelperRef);
+ unique.set(confinedOutput.helper.path,confinedOutput.helper);
  unique.set(helperCiRef.path,helperCiRef);
  unique.set(helperBudgetRef.path,helperBudgetRef);
  unique.set(retainedLocalTimeoutRef.path,retainedLocalTimeoutRef);
