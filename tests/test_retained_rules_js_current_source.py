@@ -15,8 +15,8 @@ class RetainedRulesJsCurrentSourceTests(unittest.TestCase):
         self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
         report = json.loads(child.stdout)
         self.assertEqual((report['individual_source_exclusions'], report['original_file_occurrences'], report['original_hunks']), (3, 135, 195))
-        self.assertEqual((report['historical_members'], report['current_members'], report['bound']), (1142, 1123, 1223))
-        self.assertEqual((report['cold_rejections'], report['late_rejections'], report['recoveries']), (13, 13, 13))
+        self.assertEqual((report['historical_members'], report['current_members'], report['bound']), (1142, 1123, 1226))
+        self.assertEqual((report['cold_rejections'], report['late_rejections'], report['recoveries']), (16, 16, 16))
         for field in ['fresh_complete_analysis_equal', 'public_metadata_isolated', 'historical_source_callback_rejected',
                       'physical_cross_member_mutation_rejected', 'peer_mutation_rejected', 'retired_member_reintroduction_rejected']:
             self.assertTrue(report[field], field)

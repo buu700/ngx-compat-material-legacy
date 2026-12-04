@@ -8,7 +8,7 @@ import {retainedRulesJsBuildCurrentSource as make} from '../scripts/retained-rul
 const root=process.cwd(),physical=path=>readFileSync(join(root,path)),live=make({root,read:physical});
 live.assertFresh();
 const proposal=live.proposal,current=live.currentProposal;
-assert.equal(live.refs.length,1223);
+assert.equal(live.refs.length,1226);
 assert.equal(proposal.candidate_context.product_member_count,1142);
 assert.equal(current.candidate_context.product_member_count,1123);
 assert.deepEqual(current.analysis,proposal.analysis);
@@ -29,6 +29,7 @@ const targets=[
  'compatibility/rc/upstream-rules-js-build-subjects.json.gz',
  'scripts/upstream_rules_js_build_scope.py',
  '.bazelrc','BUILD.bazel','WORKSPACE','scripts/pack-library.mjs',
+ 'pnpm-lock.yaml','pnpm-workspace.yaml','projects/ngx-material-legacy/SOURCE-PROVENANCE.md',
  'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',hintAllocator,...vendorDocuments,
 ];
 for(const target of targets){
@@ -64,7 +65,7 @@ try{
  assert.throws(()=>scope.assertCurrent());rmSync(retired);scope.assertCurrent();
 }finally{rmSync(scratch,{recursive:true,force:true});}
 console.log(JSON.stringify({result:'pass',individual_source_exclusions:3,original_file_occurrences:135,original_hunks:195,
- historical_members:1142,current_members:1123,bound:1223,cold_rejections:targets.length,late_rejections:targets.length,recoveries:targets.length,
+ historical_members:1142,current_members:1123,bound:live.refs.length,cold_rejections:targets.length,late_rejections:targets.length,recoveries:targets.length,
  fresh_complete_analysis_equal:true,public_metadata_isolated:true,historical_source_callback_rejected:true,
  physical_cross_member_mutation_rejected:true,peer_mutation_rejected:true,retired_member_reintroduction_rejected:true,
  runtime_artifact_floor_or_security_qualification:false,g11_claim:live.g11_claim}));
