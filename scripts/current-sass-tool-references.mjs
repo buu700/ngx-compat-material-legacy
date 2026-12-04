@@ -710,6 +710,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'15876014d6aaaff46ff78aac2a743ef4f40317f6db242f094648d2e97e14a407',bytes:3689};
   const inventoryGitLaunchRef={path:'compatibility/rc/main-current-inventory-git-launch-source-v1.json',
    sha256:'ab1508353e1fcd55f439728c877cb8472816669e9db2a1754f6ce8bac045d720',bytes:1746};
+  const retainedHelperReadersRef={path:'compatibility/rc/main-current-retained-helper-readers-v1.json',
+   sha256:'75388b5f9d068836871869ca194d947607782d8e489a3ea62604b7fe28cef4c6',bytes:9984};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2024,6 +2026,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [ownerSourceDeadlinesRef,'main checker and browser source metadata deadlines',null],
    [inventoryOwnerRuntimeRef,'main inventory owner routing and helper transition',null],
    [inventoryGitLaunchRef,'main inventory source Git launch',null],
+   [retainedHelperReadersRef,'main retained helper source reader transitions',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2039,6 +2042,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [ownerSourceDeadlinesRef,['02bab791bf8e361b30b9cc385636fbdbfd93b04d','f4c1abd16e692c9baa6019f21e07846b4d6f67fb',423]],
    [inventoryOwnerRuntimeRef,['7efe0636d612bf418a90a2e89fbb6c36853b1852','c6f1f337fa1bf06b03efcaa9a2f2999f9be8b989',424]],
    [inventoryGitLaunchRef,['9d1953c935299ecc6b9f64c3d1fd76e58e0d207a','ec1d34a576e0e38628612dd8ad3801f530ed430a',425]],
+   [retainedHelperReadersRef,['c192ceed4040eb36fe433daf9d6a3c511c895a55','aacb9e887a841fd9fd4480916d16757309802643',430]],
   ]);
   const additions=new Set([
 
