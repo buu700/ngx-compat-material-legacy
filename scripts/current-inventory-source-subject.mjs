@@ -542,6 +542,18 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   'scripts/retained-validator-program-source.mjs',
  ]);
  selectReviewPrograms.push(...typedMenu.programs);
+ for(const [path,parent,commit,sha256,bytes] of [
+  ['scripts/retained-current-consolidation-context.mjs',
+   '23fe4b4f9bb6d46b3f90a7b76220fe8042b63bcc','9af1fb6474943709f51fda0038d1782f897cd89b',
+   '04b8a9c9632b0637b2e013770eb1fbb83da04f01c0a499662f9cdf51fbaa89d1',24813],
+  ['scripts/retained-validator-program-source.mjs',
+   '9af1fb6474943709f51fda0038d1782f897cd89b','84aa71c2d3c9d45c3756af468c897f5ac01d9482',
+   'ed34662cdfe53705358f490f5bbe8d7b47d5f2b5dbcd90afdd3d370a24acead4',28540],
+ ]){
+  assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),'M\t'+path+'\n');
+  selectReviewPrograms.push({path,source_parent:parent,source_commit:commit,
+   before:selectReviewPrograms.findLast(step=>step.path===path).after,after:{path,sha256,bytes}});
+ }
  const sassMenuRef={path:'compatibility/rc/main-lazy-menu-sass-verifier-readers-v1.json',
   sha256:'24dfc50fc942f7a2a40e52862a9fd8dd7a47842ca81a01d36e82b99210937d06',bytes:9166};
  const sassMenuRaw=physical(sassMenuRef.path);
