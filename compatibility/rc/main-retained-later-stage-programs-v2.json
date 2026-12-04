@@ -1,0 +1,772 @@
+{
+  "schema_version": 1,
+  "role": "main-retained-later-stage-current-program-history",
+  "source_line": "main",
+  "source_head": "62cc6ff716c2942b0930bd73a848507ce28d2439",
+  "previous": {
+    "path": "compatibility/rc/main-retained-later-stage-programs-v1.json",
+    "sha256": "364c06bcc14b5b5128b4d6cb7a88fb375f13aad4acbac10e75be08c46c503777",
+    "bytes": 26250,
+    "blob_oid": "414a799035ac49923b04761423bc9acb8c1873f0",
+    "base_commit": "44bff3e976968eb2316a26a9735e217107864785"
+  },
+  "reviews": [
+    {
+      "path": "scripts/upstream-candidate-source-evidence.mjs",
+      "steps": [
+        {
+          "parent": "69f3b50c4f2352a9cf886023c9d8f9384dac75d7",
+          "commit": "16d813c667e6e0a40462a95cf5550feddb9dbc1f",
+          "before": {
+            "path": "scripts/upstream-candidate-source-evidence.mjs",
+            "sha256": "128d26d6c5a4e485abac1dd6589e14976ef2691d256d9f3896167b071a9a01de",
+            "bytes": 5382,
+            "blob_oid": "6932ab34b096c1fe1605a5a0d2424fc97c6d799c"
+          },
+          "after": {
+            "path": "scripts/upstream-candidate-source-evidence.mjs",
+            "sha256": "d2d4295aa4f85a9b153d1a897602e869eb9216d7f02aeae488a2f590a4f808ab",
+            "bytes": 6110,
+            "blob_oid": "3e657885b5a9ca0263753642821141b72d9240b1"
+          },
+          "edits": [
+            {
+              "offset": 3253,
+              "before": "",
+              "after": "    // Optional closed current-source population: all paths and all bytes are\n    // bound by source_members; a new, removed, or renamed file fails closed.\n    if (Object.hasOwn(proof, 'source_population')) {\n      if (proof.proof_kind !== 'individual-contextual-source-review' ||\n          proof.source_population !== 'all-candidate-product-sources') return false;\n      const paths = productPaths();\n      if (!Array.isArray(paths) || !paths.length || new Set(paths).size !== paths.length) return false;\n      const bound = proof.source_members.map(ref => ref.path).sort();\n      const current = [...paths].sort();\n      if (bound.length !== current.length || bound.some((path, i) => path !== current[i])) return false;\n    }\n"
+            }
+          ]
+        }
+      ],
+      "loaded_function_sha256": "2143eed0d0a9f5e1539f6e966d9e66beaf31ab761abcb073851f2344ead01aa6"
+    },
+    {
+      "path": "scripts/autocomplete-selection-spec-subject.mjs",
+      "steps": [
+        {
+          "parent": "28ba520f58aea6d9d3153c5086dd3a0891dc6f02",
+          "commit": "b791f31ed28557c897587a80564639383427bb5b",
+          "before": {
+            "path": "scripts/autocomplete-selection-spec-subject.mjs",
+            "sha256": "c49c1f6aa605524f40f28a14279c66ba13fa5090047b5baa36a07c12366c9376",
+            "bytes": 11465,
+            "blob_oid": "0c69c0fbcb3c1e4135e8a49bb21dba1d60b8e770"
+          },
+          "after": {
+            "path": "scripts/autocomplete-selection-spec-subject.mjs",
+            "sha256": "63c62a50efe0d08960b6fb4fd76c710de7ae427a44304af6d0aba1b896f633fc",
+            "bytes": 11622,
+            "blob_oid": "6bb017875f93cf46d8f7d95bb2710188d2d331fc"
+          },
+          "edits": [
+            {
+              "offset": 6465,
+              "before": "",
+              "after": "    current_predecessor:successor?.motion_before,\n"
+            },
+            {
+              "offset": 9510,
+              "before": "      const found=[spec.before,spec.after,spec.current_after].find(r=>r.sha256===ref.sha256);assert.ok(found);\n",
+              "after": "      const found=[spec.before,spec.after,spec.current_predecessor,spec.current_after].find(r=>r?.sha256===ref.sha256);assert.ok(found);\n"
+            },
+            {
+              "offset": 10822,
+              "before": "  const publicSpec={...spec,before:{...spec.before},after:{...spec.after},current_after:{...spec.current_after},packet:structuredClone(spec.packet),bound:structuredClone(spec.bound)};\n",
+              "after": "  const publicSpec={...spec,before:{...spec.before},after:{...spec.after},current_after:{...spec.current_after},\n    current_predecessor:spec.current_predecessor&&{...spec.current_predecessor},packet:structuredClone(spec.packet),bound:structuredClone(spec.bound)};\n"
+            }
+          ]
+        },
+        {
+          "parent": "d0043125248c7f4a270db58bd987006408217ae5",
+          "commit": "b9a6c99ed3f30ae065e0c775abaa095976f0ced1",
+          "before": {
+            "path": "scripts/autocomplete-selection-spec-subject.mjs",
+            "sha256": "63c62a50efe0d08960b6fb4fd76c710de7ae427a44304af6d0aba1b896f633fc",
+            "bytes": 11622,
+            "blob_oid": "6bb017875f93cf46d8f7d95bb2710188d2d331fc"
+          },
+          "after": {
+            "path": "scripts/autocomplete-selection-spec-subject.mjs",
+            "sha256": "bddbbb49437fb24686cbf55a49504d01c6669b604dc0a14ba41712bc47d68906",
+            "bytes": 11797,
+            "blob_oid": "cee59e9fcade7db55062c06df66826e0b1eb1563"
+          },
+          "edits": [
+            {
+              "offset": 6515,
+              "before": "",
+              "after": "    test_setup_predecessor:successor?.motion_after,\n"
+            },
+            {
+              "offset": 9560,
+              "before": "      const found=[spec.before,spec.after,spec.current_predecessor,spec.current_after].find(r=>r?.sha256===ref.sha256);assert.ok(found);\n",
+              "after": "      const found=[spec.before,spec.after,spec.current_predecessor,spec.test_setup_predecessor,spec.current_after].find(r=>r?.sha256===ref.sha256);assert.ok(found);\n"
+            },
+            {
+              "offset": 11011,
+              "before": "    current_predecessor:spec.current_predecessor&&{...spec.current_predecessor},packet:structuredClone(spec.packet),bound:structuredClone(spec.bound)};\n",
+              "after": "    current_predecessor:spec.current_predecessor&&{...spec.current_predecessor},\n    test_setup_predecessor:spec.test_setup_predecessor&&{...spec.test_setup_predecessor},\n    packet:structuredClone(spec.packet),bound:structuredClone(spec.bound)};\n"
+            }
+          ]
+        }
+      ],
+      "loaded_function_sha256": "7f1853340c72e6091258b8d8db9b6545c63cd418384579615f591cd1ec8512f1"
+    },
+    {
+      "path": "scripts/autocomplete-selection-native-subject.mjs",
+      "steps": [
+        {
+          "parent": "3608ca2dab80da823123997c64550235b5a92d31",
+          "commit": "1bd61cb257656d863ccbe107da25a6693e1d104b",
+          "before": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "409ba33d4c14ff61d352e263e0c1b0ae984eee0066a40e6d3ccb70cc11b8912c",
+            "bytes": 12879,
+            "blob_oid": "b8d0abb36e5d4f5f4659d9c6e487e44b01c72ed4"
+          },
+          "after": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "9ef0291080a1e97173d3469d0ed1293323843880949f9b63a246478ff61f68f3",
+            "bytes": 13035,
+            "blob_oid": "7a4fd258a13003fd9a2dfaf06acc39aa4fbb075e"
+          },
+          "edits": [
+            {
+              "offset": 9250,
+              "before": "  assert.equal(controls.line,line);assert.equal(controls.node,process.version);assert.equal(controls.typescript,ts.version);\n",
+              "after": "  assert.equal(controls.line,line);\n  if(line==='main'){\n    assert.equal(hash(controlsRaw),'bd843d0df70036f9cf8670588e6b9e539e565b3ab97e140c5ea3c8ac13289a3d');\n    assert.equal(controls.node,'v24.21.0');\n  }else assert.equal(controls.node,process.version);\n  assert.equal(controls.typescript,ts.version);\n"
+            },
+            {
+              "offset": 11527,
+              "before": "    const known=[registryBefore,registryAfter,...(registry?[registry.after]:[])].find(value=>value.sha256===ref.sha256);assert.ok(known,'unqualified earlier native registry reference');\n",
+              "after": "    if(registry)return registry.qualify(ref);\n    const known=[registryBefore,registryAfter].find(value=>value.sha256===ref.sha256);assert.ok(known,'unqualified earlier native registry reference');\n"
+            },
+            {
+              "offset": 11779,
+              "before": "    registry?.assertCurrent();return {path:ref.path,...(registry?.after??registryAfter)};\n",
+              "after": "    return {path:ref.path,...registryAfter};\n"
+            },
+            {
+              "offset": 12475,
+              "before": "  assertCurrent();return {line,packet:structuredClone(packet),before:{...registryBefore},after:{...registryAfter},current_after:{...(registry?.after??registryAfter)},\n",
+              "after": "  assertCurrent();return {line,packet:structuredClone(packet),before:{...registryBefore},after:{...registryAfter},current_after:{...(registry?.current_after??registryAfter)},\n"
+            }
+          ]
+        },
+        {
+          "parent": "e803962b717e941e00a7cbd881afe29b7ff27ecc",
+          "commit": "7cab8325c5f55443953b67ea8f6165acda6341db",
+          "before": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "9ef0291080a1e97173d3469d0ed1293323843880949f9b63a246478ff61f68f3",
+            "bytes": 13035,
+            "blob_oid": "7a4fd258a13003fd9a2dfaf06acc39aa4fbb075e"
+          },
+          "after": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "e7afa6fca585c8941755740b16fc1bf57114345ce06e6d8f481129450b811842",
+            "bytes": 13463,
+            "blob_oid": "5f056d498457c4988a768706ef396adaec65eb55"
+          },
+          "edits": [
+            {
+              "offset": 11183,
+              "before": "  member({path:harness.path,...harness.after});\n",
+              "after": "  if(line==='main'){\n    const harnessCommit='e803962b717e941e00a7cbd881afe29b7ff27ecc';\n    const activeHarness={path:harness.path,sha256:'f35b41e49cddd5b5304aa2054fa9f1f278f60839ed2245a40ac2f847d3283b7e',bytes:20782};\n    const committed=execFileSync('git',['--no-replace-objects','show',harnessCommit+':'+harness.path],\n      {cwd:root,env,maxBuffer:1024*1024});\n    assert.ok(committed.equals(member(activeHarness)));\n  }else member({path:harness.path,...harness.after});\n"
+            }
+          ]
+        },
+        {
+          "parent": "85d8040902387674cc34337ef184ea93508db1b0",
+          "commit": "a9ccf1e66e699132233d695ae9b998fbb60f22b3",
+          "before": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "e7afa6fca585c8941755740b16fc1bf57114345ce06e6d8f481129450b811842",
+            "bytes": 13463,
+            "blob_oid": "5f056d498457c4988a768706ef396adaec65eb55"
+          },
+          "after": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "7a0fefee1780e350c1a56b0f88fb2693bee20b64beb756252249571b9c544479",
+            "bytes": 13549,
+            "blob_oid": "6608e55fe418574865ff8d272426ab65fe1a56ae"
+          },
+          "edits": [
+            {
+              "offset": 12136,
+              "before": "",
+              "after": "    const known=[registryBefore,registryAfter].find(value=>value.sha256===ref.sha256);\n    if(known){\n      if(ref.bytes!==undefined)assert.equal(ref.bytes,known.bytes);\n      registry?.assertCurrent();\n      return {path:ref.path,...(registry?.current_after??registryAfter)};\n    }\n"
+            },
+            {
+              "offset": 12182,
+              "before": "    const known=[registryBefore,registryAfter].find(value=>value.sha256===ref.sha256);assert.ok(known,'unqualified earlier native registry reference');\n    if(ref.bytes!==undefined)assert.equal(ref.bytes,known.bytes);\n    return {path:ref.path,...registryAfter};\n",
+              "after": "    assert.fail('unqualified earlier native registry reference');\n"
+            }
+          ]
+        },
+        {
+          "parent": "03cdcf42ceb2a390f8fe4707bc83a4745e9284e5",
+          "commit": "207b03f61aae467dd5ac38e12f4cb6655326b803",
+          "before": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "7a0fefee1780e350c1a56b0f88fb2693bee20b64beb756252249571b9c544479",
+            "bytes": 13549,
+            "blob_oid": "6608e55fe418574865ff8d272426ab65fe1a56ae"
+          },
+          "after": {
+            "path": "scripts/autocomplete-selection-native-subject.mjs",
+            "sha256": "6ec2c2617d6e1eb9cf6cd43ad15f3cb8c1cc05ee1a95af062b5de672a4013ff2",
+            "bytes": 14212,
+            "blob_oid": "388600837e399b51e300f6d478f6ac1c5e4aa8fa"
+          },
+          "edits": [
+            {
+              "offset": 11272,
+              "before": "    const activeHarness={path:harness.path,sha256:'f35b41e49cddd5b5304aa2054fa9f1f278f60839ed2245a40ac2f847d3283b7e',bytes:20782};\n    const committed=execFileSync('git',['--no-replace-objects','show',harnessCommit+':'+harness.path],\n      {cwd:root,env,maxBuffer:1024*1024});\n    assert.ok(committed.equals(member(activeHarness)));\n",
+              "after": "    const menuCommit='03cdcf42ceb2a390f8fe4707bc83a4745e9284e5';\n    const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,maxBuffer:1024*1024});\n    assert.equal(git('log','--format=%H',harnessCommit+'..HEAD','--',harness.path).toString().trim(),menuCommit);\n    const prior=git('show',harnessCommit+':'+harness.path);\n    assert.equal(hash(prior),'f35b41e49cddd5b5304aa2054fa9f1f278f60839ed2245a40ac2f847d3283b7e');\n    assert.ok(prior.equals(git('show',menuCommit+'^:'+harness.path)));\n    const current=git('show',menuCommit+':'+harness.path);\n    const oldCount='const fullCases=liveMain?2347:2236;';\n    assert.equal(prior.toString().split(oldCount).length,2);\n    assert.equal(current.toString(),prior.toString().replace(oldCount,'const fullCases=liveMain?2348:2236;'));\n    const activeHarness={path:harness.path,sha256:'afe53f267105846ad58052aa0e1385f26124eabcd12f28cd9f54e5a06aff4ff2',bytes:20782};\n    assert.ok(current.equals(member(activeHarness)));\n"
+            }
+          ]
+        }
+      ],
+      "loaded_function_sha256": "a53ec49cadb1920e64571e33fe52f1734d18a76389d11ce74488e639b371fc4a"
+    },
+    {
+      "path": "scripts/upstream-individual-evidence-scope.mjs",
+      "steps": [
+        {
+          "parent": "69f3b50c4f2352a9cf886023c9d8f9384dac75d7",
+          "commit": "16d813c667e6e0a40462a95cf5550feddb9dbc1f",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "aedc1ad2fce5320e868d7271f1af9ff107c849af4ad005c2eb9b8ac630d91eb0",
+            "bytes": 9228,
+            "blob_oid": "0030ccc7a77c4f7f4e9fc66beb85c64f7441aa93"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "ad0be590edc1fa0a3536d0df8772b4a15ac0d1c7584bc8b1b0c338400c52873e",
+            "bytes": 9514,
+            "blob_oid": "49303962470830a9feac9bf1c0203779a78b1d72"
+          },
+          "edits": [
+            {
+              "offset": 7435,
+              "before": "  if(Object.keys(proof).some(k=>!['proof_kind','source_conclusion_only','execution_claim','source_members','diff_sha256','review_depth','affected_branches','decision'].includes(k)))return false;\n",
+              "after": "  if(Object.keys(proof).some(k=>!['proof_kind','source_conclusion_only','execution_claim','source_members','source_population','diff_sha256','review_depth','affected_branches','decision'].includes(k)))return false;\n"
+            },
+            {
+              "offset": 8175,
+              "before": "    ||!isDeepStrictEqual(review.source_members,proof.source_members))return false;\n",
+              "after": "    ||!isDeepStrictEqual(review.source_members,proof.source_members)\n    ||(Object.hasOwn(proof,'source_population') && (proof.source_population!=='all-candidate-product-sources'\n      ||review.source_population!==proof.source_population))\n    ||(!Object.hasOwn(proof,'source_population') && Object.hasOwn(review,'source_population')))return false;\n"
+            }
+          ]
+        },
+        {
+          "parent": "5699d6e556b2f248f80eae9460d41fd24d0fc371",
+          "commit": "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "ad0be590edc1fa0a3536d0df8772b4a15ac0d1c7584bc8b1b0c338400c52873e",
+            "bytes": 9514,
+            "blob_oid": "49303962470830a9feac9bf1c0203779a78b1d72"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "9fe6bf06ca747cc59c39202e7a27fc079b3a5c503eef91f4bad9f3f71bd9d16e",
+            "bytes": 9551,
+            "blob_oid": "f581ff9a46245608b87c4bca43291ba04bfff69d"
+          },
+          "edits": [
+            {
+              "offset": 4444,
+              "before": "",
+              "after": "  \"main-window-table-ssr-inherited\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "5959376779dd1fcce209c6077c0afb3b7e466865",
+          "commit": "4efde3a09297b36e126e547417a945bfd5709149",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "9fe6bf06ca747cc59c39202e7a27fc079b3a5c503eef91f4bad9f3f71bd9d16e",
+            "bytes": 9551,
+            "blob_oid": "f581ff9a46245608b87c4bca43291ba04bfff69d"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "552199b7d1b6221ee34c3eada11a3e7724f25f1dd7d193e162a5889576a3b437",
+            "bytes": 9589,
+            "blob_oid": "095ed4d3a8000bb26debb30f839b610a0a282ee0"
+          },
+          "edits": [
+            {
+              "offset": 4376,
+              "before": "",
+              "after": "  \"main-datepicker-inherited-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "627117c94bcaf659e5d00f37d1c1c795e05eb1ab",
+          "commit": "62e23abfb582f4327694c2e5b19340fbeab5e353",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "552199b7d1b6221ee34c3eada11a3e7724f25f1dd7d193e162a5889576a3b437",
+            "bytes": 9589,
+            "blob_oid": "095ed4d3a8000bb26debb30f839b610a0a282ee0"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "9d5b970a873f3c6b6f2527fc0b9a53b9c72dd2bba0fcc7d7f3d03a78364c72f2",
+            "bytes": 9625,
+            "blob_oid": "b3afd8a76e2d871887489c16414cf0be719fa1df"
+          },
+          "edits": [
+            {
+              "offset": 4449,
+              "before": "",
+              "after": "  \"main-overlay-structural-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "c1b007e1b8eac1b4d89449a6e2363876bd354a46",
+          "commit": "2f098d408ebda06808c0006629d74d54f4df7a1d",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "9d5b970a873f3c6b6f2527fc0b9a53b9c72dd2bba0fcc7d7f3d03a78364c72f2",
+            "bytes": 9625,
+            "blob_oid": "b3afd8a76e2d871887489c16414cf0be719fa1df"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "76cd6e0dc931b134314ada89df2116f28fd1b6b2afcfd32b6a6dad70e93a6c01",
+            "bytes": 9659,
+            "blob_oid": "a28fd65297d5ff1a742894fe4a03b9f0997ac530"
+          },
+          "edits": [
+            {
+              "offset": 4485,
+              "before": "",
+              "after": "  \"main-portal-lifecycle-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "9812429446be25d035124c71f34bb84f9e8cce33",
+          "commit": "c5737f5b72b3a72550db906e98159eda07c57e02",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "76cd6e0dc931b134314ada89df2116f28fd1b6b2afcfd32b6a6dad70e93a6c01",
+            "bytes": 9659,
+            "blob_oid": "a28fd65297d5ff1a742894fe4a03b9f0997ac530"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "614b6c8b48332e8be19902f806d970db0270bc14a3e55935a4c8341a3f2e4d96",
+            "bytes": 9693,
+            "blob_oid": "87d26e8cdb0525c81ea2ad869fa54f6254f97189"
+          },
+          "edits": [
+            {
+              "offset": 4552,
+              "before": "",
+              "after": "  \"main-table-cell-roles-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "50434c0edbee36fcd90cb78dc6ad089b1ba14d35",
+          "commit": "d6ce5d95c975ad4fc1e5c102b666c93457e88cd9",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "614b6c8b48332e8be19902f806d970db0270bc14a3e55935a4c8341a3f2e4d96",
+            "bytes": 9693,
+            "blob_oid": "87d26e8cdb0525c81ea2ad869fa54f6254f97189"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "0d0c16d6fab99f75f4456fd0da3bf85aec1a36a7d9297a38347919221e2d2c35",
+            "bytes": 9730,
+            "blob_oid": "32f68e4f87c8a78e3fd477fb62413ba1efa5ed3b"
+          },
+          "edits": [
+            {
+              "offset": 4586,
+              "before": "",
+              "after": "  \"main-key-manager-signals-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "7c58ad9be9d88c05b66267ed510e7fd9e6e21f19",
+          "commit": "cdba086129c656734043536b51ceb0a458fb1d0e",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "0d0c16d6fab99f75f4456fd0da3bf85aec1a36a7d9297a38347919221e2d2c35",
+            "bytes": 9730,
+            "blob_oid": "32f68e4f87c8a78e3fd477fb62413ba1efa5ed3b"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "b96ff51546b3bd69ebbc8ec8d9c0756984f246c010573de4cdf2952bda9beac6",
+            "bytes": 9759,
+            "blob_oid": "6297c57527c966e3a92152dfbde5a0bd91eb9f12"
+          },
+          "edits": [
+            {
+              "offset": 4623,
+              "before": "",
+              "after": "  \"main-focus-traps-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "727b1ed5a59c75c1ec556deb65ac9addce608808",
+          "commit": "4254f2689cf77d156e392823e28d8162073eaa1c",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "b96ff51546b3bd69ebbc8ec8d9c0756984f246c010573de4cdf2952bda9beac6",
+            "bytes": 9759,
+            "blob_oid": "6297c57527c966e3a92152dfbde5a0bd91eb9f12"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "e1e59db2e3b775257553a6a2bbd02b675e9d3bc1355f1b79a8508eadd27351f1",
+            "bytes": 9794,
+            "blob_oid": "2d240d742883d2c776fc1c8159938aac963f066a"
+          },
+          "edits": [
+            {
+              "offset": 4652,
+              "before": "",
+              "after": "  \"main-tree-roving-focus-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "0525adab177dfa44b99b3db181a0fb528974f673",
+          "commit": "0f1b1746c7bff04994606fbe0a0055b015a3c5cb",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "e1e59db2e3b775257553a6a2bbd02b675e9d3bc1355f1b79a8508eadd27351f1",
+            "bytes": 9794,
+            "blob_oid": "2d240d742883d2c776fc1c8159938aac963f066a"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "1865b0ec5e12bc7a30627d0f6c218b0aff11c1b9a45ab3b3cdbdd7260ce2f451",
+            "bytes": 9831,
+            "blob_oid": "b48d8f4d7492e5636d5d0b15d1034050d3b6b966"
+          },
+          "edits": [
+            {
+              "offset": 4687,
+              "before": "",
+              "after": "  \"main-table-sticky-layout-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "429360ad7716b5e25424c7a7ad4f2d34b9ab5ace",
+          "commit": "092dcd1005f9cc51925b90abd6ab4d16d03932c0",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "1865b0ec5e12bc7a30627d0f6c218b0aff11c1b9a45ab3b3cdbdd7260ce2f451",
+            "bytes": 9831,
+            "blob_oid": "b48d8f4d7492e5636d5d0b15d1034050d3b6b966"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "c7484047b75cf64ca73dd51be36e49e94bac67cbb85e8172732212458bc3895f",
+            "bytes": 9872,
+            "blob_oid": "893f28955ad882135dba09ab91e8e2f949cd3f8f"
+          },
+          "edits": [
+            {
+              "offset": 4724,
+              "before": "",
+              "after": "  \"main-peer-interactive-styles-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "6ae8a1e900d7add67c58b297002cbaaca61e0975",
+          "commit": "9cff980a6ebf7bdb4cd2c31e0531442c54c09a6a",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "c7484047b75cf64ca73dd51be36e49e94bac67cbb85e8172732212458bc3895f",
+            "bytes": 9872,
+            "blob_oid": "893f28955ad882135dba09ab91e8e2f949cd3f8f"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "e375df2c2e24963ad285dbac4dd1f5efc5fe1fd4739c6f42a2391f419a8591ce",
+            "bytes": 9906,
+            "blob_oid": "f5c00629cfa674966a6e29e091af6e0c05b38f1c"
+          },
+          "edits": [
+            {
+              "offset": 4519,
+              "before": "",
+              "after": "  \"main-peer-collections-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "a3c62cedf9938a8c8a0549a3a436a91004d36b8a",
+          "commit": "5799b6516a1702942534f7cdeabe809ca7ffe851",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "e375df2c2e24963ad285dbac4dd1f5efc5fe1fd4739c6f42a2391f419a8591ce",
+            "bytes": 9906,
+            "blob_oid": "f5c00629cfa674966a6e29e091af6e0c05b38f1c"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "69023f65c3a3c432d4d13e08bb50a64d66030897aecdb2eccdd5180299a9cefd",
+            "bytes": 9944,
+            "blob_oid": "7637276f0531f38caefed01811e1c30e014efa81"
+          },
+          "edits": [
+            {
+              "offset": 4414,
+              "before": "",
+              "after": "  \"main-sort-focused-disable-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "08ce30dc5bd650eef7e2101a7ad646ab31ca6c23",
+          "commit": "73da51787ee589d0987555d085cbb6c89e78b5c9",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "69023f65c3a3c432d4d13e08bb50a64d66030897aecdb2eccdd5180299a9cefd",
+            "bytes": 9944,
+            "blob_oid": "7637276f0531f38caefed01811e1c30e014efa81"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "adc0fe01f63ac36fb8e28d75372f8072627549bff309b3f55c6d4589ba2e2dc7",
+            "bytes": 9977,
+            "blob_oid": "2fa48399e38f51998e179f641495b49aed402c6b"
+          },
+          "edits": [
+            {
+              "offset": 4695,
+              "before": "",
+              "after": "  \"main-input-inherited-native\",\n"
+            }
+          ]
+        },
+        {
+          "parent": "14f806900463da47b6dd5bd6b3cc362397f413b7",
+          "commit": "492861f486e2965775e4ac55b32ca677bd10141f",
+          "before": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "adc0fe01f63ac36fb8e28d75372f8072627549bff309b3f55c6d4589ba2e2dc7",
+            "bytes": 9977,
+            "blob_oid": "2fa48399e38f51998e179f641495b49aed402c6b"
+          },
+          "after": {
+            "path": "scripts/upstream-individual-evidence-scope.mjs",
+            "sha256": "8828e10f3b3c4943e4a7de9e04462dca10e9871f4a1cdac54a2e31673a8c09f5",
+            "bytes": 10012,
+            "blob_oid": "dd8969ce0b26cff057d4538e3b7819b4fab45c67"
+          },
+          "edits": [
+            {
+              "offset": 4487,
+              "before": "",
+              "after": "  \"main-overlay-lifecycle-native\",\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/autocomplete-current-spec-source-successor.mjs",
+      "steps": [
+        {
+          "parent": "28ba520f58aea6d9d3153c5086dd3a0891dc6f02",
+          "commit": "b791f31ed28557c897587a80564639383427bb5b",
+          "before": {
+            "path": "scripts/autocomplete-current-spec-source-successor.mjs",
+            "sha256": "1679a61ffc4ec0ce385a689574be5b997037ab87a61d735bf42a0e0304375225",
+            "bytes": 4028,
+            "blob_oid": "710585dc2dc26038e14bdb4f79dafab1c3295427"
+          },
+          "after": {
+            "path": "scripts/autocomplete-current-spec-source-successor.mjs",
+            "sha256": "5563a4ed436cadeb66127f41b070acbb98c4748df06b833d29510c0a2ec81b98",
+            "bytes": 6133,
+            "blob_oid": "bbaf412df456f6ce67ec8ccb76b816e42add61f9"
+          },
+          "edits": [
+            {
+              "offset": 830,
+              "before": "",
+              "after": "const MOTION_PACKET={path:'compatibility/rc/current-inventory-late-support-source-v1.json',\n sha256:'cf19e719030b095b1c4a932ae6f158f7ff9afdb9f6c1ebb88c88562fff12e296',bytes:4879};\nconst MOTION_COMMIT='ceb5ab6ff0b910436768384a622299f4b01d2da3';\n"
+            },
+            {
+              "offset": 3282,
+              "before": " assert.deepEqual(expected,packet.after);assert.equal(expected.sha256,'b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6');assert.ok(physical(path).equals(prior));\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...expected}];\n const assertCurrent=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),provided=read(ref.path);assert.ok(Buffer.isBuffer(provided)&&before.equals(provided),'nonphysical current autocomplete source');check(before,ref);assert.ok(before.equals(physical(ref.path)));}assert.ok(physical(SELF).equals(image));};\n assertCurrent();return {before:{...packet.before},after:{...expected},bound:structuredClone(bound),assertCurrent};\n",
+              "after": " assert.deepEqual(expected,packet.after);\n assert.equal(expected.sha256,'b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6');\n const motionRaw=physical(MOTION_PACKET.path);\n check(motionRaw,MOTION_PACKET);\n const motion=JSON.parse(motionRaw);\n assert.equal(motion.schema_version,1);\n assert.equal(motion.role,'current-inventory-late-support-source-successor');\n assert.equal(motion.source_only,true);\n assert.equal(motion.historical_programs_executed,false);\n assert.equal(motion.artifact_or_audit_admission_granted,false);\n assert.equal(motion.g11_claim,'not-passed');\n const matches=motion.transitions.filter(step=>step.path===path);\n assert.equal(matches.length,1);\n const step=matches[0];\n assert.equal(step.source_commit,MOTION_COMMIT);\n assert.equal(step.after.path,path);\n assert.deepEqual(step.before,expected);\n assert.equal(git(['rev-list','--parents','-n','1',MOTION_COMMIT]).toString().trim(),\n  MOTION_COMMIT+' '+step.source_parent);\n assert.equal(git(['log','--format=%H',packet.base_head+'..HEAD','--',path]).toString().trim(),MOTION_COMMIT);\n const before=git(['show',step.source_parent+':'+path]);\n const after=git(['show',MOTION_COMMIT+':'+path]);\n assert.ok(before.equals(prior));\n const providerLine='      providers: [LEGACY_NOOP_ANIMATIONS],\\n';\n const marker=Buffer.from(\"describe('autocomplete content-query lifecycle', () => {\\n  beforeEach(async () => {\\n    await TestBed.configureTestingModule({\\n      imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],\\n\");\n const start=before.indexOf(marker);\n assert.ok(start>=0);\n assert.equal(before.indexOf(marker,start+1),-1);\n const offset=start+marker.length;\n assert.deepEqual(step.edits,[{offset,before:'',after:providerLine}]);\n assert.ok(Buffer.concat([before.subarray(0,offset),Buffer.from(providerLine),before.subarray(offset)]).equals(after));\n check(after,step.after);\n assert.ok(physical(path).equals(after));\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...MOTION_PACKET},{...step.after}];\n const assertCurrent=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),provided=read(ref.path);assert.ok(Buffer.isBuffer(provided)&&before.equals(provided),'nonphysical current autocomplete source');check(before,ref);assert.ok(before.equals(physical(ref.path)));}\n  for(const ref of bound)check(physical(ref.path),ref);\n  assert.ok(physical(SELF).equals(image));};\n assertCurrent();return {before:{...packet.before},motion_before:{...expected},after:{...step.after},bound:structuredClone(bound),assertCurrent};\n"
+            }
+          ]
+        },
+        {
+          "parent": "d0043125248c7f4a270db58bd987006408217ae5",
+          "commit": "b9a6c99ed3f30ae065e0c775abaa095976f0ced1",
+          "before": {
+            "path": "scripts/autocomplete-current-spec-source-successor.mjs",
+            "sha256": "5563a4ed436cadeb66127f41b070acbb98c4748df06b833d29510c0a2ec81b98",
+            "bytes": 6133,
+            "blob_oid": "bbaf412df456f6ce67ec8ccb76b816e42add61f9"
+          },
+          "after": {
+            "path": "scripts/autocomplete-current-spec-source-successor.mjs",
+            "sha256": "dfe8364e9829f926d85cb5f1ed43bd1c12b1a2262d96cd5160a904cde540d4dc",
+            "bytes": 8211,
+            "blob_oid": "54499894998151501dfb4b2d83adce1837cc2a1d"
+          },
+          "edits": [
+            {
+              "offset": 1010,
+              "before": "",
+              "after": "const NOOP_PACKET = {path: 'compatibility/rc/main-autocomplete-noop-test-source-v1.json',\n sha256: '0d4427b863595f505d7cdaf8fc7a6fe1fa648eb7f3df2e98dacd332e8d0f437a', bytes: 1238};\n"
+            },
+            {
+              "offset": 1400,
+              "before": "",
+              "after": "\nexport function verifyAutocompleteNoopTestSource({physical, git, expected}) {\n const check = (bytes, ref) => assert.deepEqual({sha256: hash(bytes), bytes: bytes.length},\n  {sha256: ref.sha256, bytes: ref.bytes});\n const raw = physical(NOOP_PACKET.path);\n check(raw, NOOP_PACKET);\n const proof = JSON.parse(raw);\n assert.equal(proof.schema_version, 1);\n assert.equal(proof.role, 'main-autocomplete-owned-noop-test-source');\n assert.equal(proof.line, 'main');\n assert.equal(proof.source_only, true);\n assert.equal(proof.g11_claim, 'not-passed');\n assert.deepEqual(proof.prior, MOTION_PACKET);\n assert.deepEqual(proof.before, expected);\n assert.equal(proof.after.path, path);\n assert.equal(git(['rev-list', '--parents', '-n', '1', proof.commit]).toString().trim(),\n  proof.commit + ' ' + proof.parent);\n git(['merge-base', '--is-ancestor', proof.commit, 'HEAD']);\n const before = git(['show', proof.parent + ':' + path]), after = git(['show', proof.commit + ':' + path]);\n check(before, proof.before);\n check(after, proof.after);\n const edits = [\n  {before: \"import {NoopAnimationsModule} from '@angular/platform-browser/animations';\\n\", after: ''},\n  {before: 'imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],',\n   after: 'imports: [CommonModule, MatLegacyAutocompleteModule],'},\n ];\n assert.deepEqual(proof.edits, edits.map(edit => ({offset: before.indexOf(edit.before), ...edit})));\n let replay = before.toString();\n for (const edit of edits) {\n  assert.equal(replay.split(edit.before).length, 2);\n  replay = replay.replace(edit.before, edit.after);\n }\n assert.ok(after.equals(Buffer.from(replay)));\n assert.ok(physical(path).equals(after));\n return {commit: proof.commit, after: proof.after, bytes: after, receipt: {...NOOP_PACKET}};\n}\n\n"
+            },
+            {
+              "offset": 4488,
+              "before": " assert.equal(git(['log','--format=%H',packet.base_head+'..HEAD','--',path]).toString().trim(),MOTION_COMMIT);\n",
+              "after": ""
+            },
+            {
+              "offset": 5414,
+              "before": " assert.ok(physical(path).equals(after));\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...MOTION_PACKET},{...step.after}];\n",
+              "after": " const noop = verifyAutocompleteNoopTestSource({physical, git, expected: step.after});\n assert.deepEqual(git(['log','--format=%H','--reverse',packet.base_head+'..HEAD','--',path]).toString().trim().split('\\n'),\n  [MOTION_COMMIT, noop.commit]);\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...MOTION_PACKET},noop.receipt,noop.after];\n"
+            },
+            {
+              "offset": 5985,
+              "before": " assertCurrent();return {before:{...packet.before},motion_before:{...expected},after:{...step.after},bound:structuredClone(bound),assertCurrent};\n",
+              "after": " assertCurrent();return {before:{...packet.before},motion_before:{...expected},motion_after:{...step.after},\n  after:{...noop.after},bound:structuredClone(bound),assertCurrent};\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/selection-native-registry-source-successor.mjs",
+      "steps": [
+        {
+          "parent": "3608ca2dab80da823123997c64550235b5a92d31",
+          "commit": "1bd61cb257656d863ccbe107da25a6693e1d104b",
+          "before": {
+            "path": "scripts/selection-native-registry-source-successor.mjs",
+            "sha256": "db4609415a96c859288f3bb924b915d08ceacea534bbb7556ad73b15e3708ab9",
+            "bytes": 6003,
+            "blob_oid": "6db1943e666da9508836866d3d934f1c04cf9f43"
+          },
+          "after": {
+            "path": "scripts/selection-native-registry-source-successor.mjs",
+            "sha256": "b47341d1578b926c888a4b2027a9a152fce4de71e2296016b9e3caf1fd20559e",
+            "bytes": 7092,
+            "blob_oid": "0335719ac3aa62634e70b24643a8f5b1851b3918"
+          },
+          "edits": [
+            {
+              "offset": 1065,
+              "before": "",
+              "after": "const currentPacket={path:'compatibility/rc/main-retained-selection-metadata-context-v2.json',\n sha256:'78f1369c883b6dd8f505878ff557e07d8cacc9108274cb7d153564c6d6cb8147',bytes:8825};\n"
+            },
+            {
+              "offset": 3192,
+              "before": " exact(git(['show',parent+':'+path]),before);const current=git(['show',commit+':'+path]);exact(current,after);assert.ok(current.equals(physical(path)));\n",
+              "after": " exact(git(['show',parent+':'+path]),before);exact(git(['show',commit+':'+path]),after);\n"
+            },
+            {
+              "offset": 3962,
+              "before": " assert.deepEqual(git(['log','--format=%H',base+'..HEAD','--',product]).toString().trim().split('\\n'),productSteps.map(row=>row[1]).reverse());\n",
+              "after": " const terminalProductCommit=productSteps.at(-1)[1];\n assert.deepEqual(git(['log','--format=%H',base+'..'+terminalProductCommit,'--',product]).toString().trim().split('\\n'),productSteps.map(row=>row[1]).reverse());\n"
+            },
+            {
+              "offset": 4397,
+              "before": " assert.ok(git(['show',productSteps.at(-1)[1]+':'+product]).equals(physical(product)));\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...after},{...review},{path:packagePath,sha256:hash(packageBytes),bytes:packageBytes.length},{...productImages.at(-1)}];\n",
+              "after": " const source=physical(currentPacket.path);exact(source,currentPacket);\n const terminal=JSON.parse(source);\n assert.equal(terminal.role,'retained-selection-current-metadata-source-successor');assert.equal(terminal.line,'main');\n const finish=(previous,anchor)=>{\n  const transition=terminal.transitions.find(row=>row.before.path===previous.path);\n  assert.deepEqual(transition?.before,previous);assert.equal(transition.after.path,previous.path);\n  const revisions=git(['log','--format=%H','--reverse',anchor+'..HEAD','--',previous.path]).toString().trim().split('\\n');\n  assert.deepEqual(revisions,transition.commits);\n  const body=git(['show',terminal.source_commit+':'+previous.path]);\n  exact(body,transition.after);assert.ok(body.equals(physical(previous.path)));\n  return transition.after;\n };\n const currentRegistry=finish(after,commit),currentProduct=finish(productImages.at(-1),terminalProductCommit);\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},currentRegistry,review,currentPacket,\n  {path:packagePath,sha256:hash(packageBytes),bytes:packageBytes.length},currentProduct];\n"
+            },
+            {
+              "offset": 5466,
+              "before": "  const images=fields.path.value===path?[before,after]:fields.path.value===product?productImages:null;if(!images)return null;const selected=images.find(value=>value.sha256===fields.sha256.value);assert.ok(selected,'unknown native registry/product predecessor');if(fields.bytes)assert.equal(fields.bytes.value,selected.bytes);assertCurrent();return {...images.at(-1)};\n",
+              "after": "  const images=fields.path.value===path?[before,after,currentRegistry]:fields.path.value===product?[...productImages,currentProduct]:null;if(!images)return null;const selected=images.find(value=>value.sha256===fields.sha256.value);assert.ok(selected,'unknown native registry/product predecessor');if(fields.bytes)assert.equal(fields.bytes.value,selected.bytes);assertCurrent();return {...images.at(-1)};\n"
+            },
+            {
+              "offset": 5838,
+              "before": " assertCurrent();return {before:{...before},after:{...after},bound:structuredClone(bound),qualify,assertCurrent,native_artifact_or_audit_admission_granted:false};\n",
+              "after": " assertCurrent();return {before:{...before},after:{...after},current_after:{...currentRegistry},bound:structuredClone(bound),qualify,assertCurrent,native_artifact_or_audit_admission_granted:false};\n"
+            }
+          ]
+        },
+        {
+          "parent": "55d6833021a33448f1cb0c616f469976584d9b86",
+          "commit": "1bd478f0932ab1d458016445f51a8ace08dfb761",
+          "before": {
+            "path": "scripts/selection-native-registry-source-successor.mjs",
+            "sha256": "b47341d1578b926c888a4b2027a9a152fce4de71e2296016b9e3caf1fd20559e",
+            "bytes": 7092,
+            "blob_oid": "0335719ac3aa62634e70b24643a8f5b1851b3918"
+          },
+          "after": {
+            "path": "scripts/selection-native-registry-source-successor.mjs",
+            "sha256": "c6fde3e08c1c4b7878795d2dc8fad610ff374a9fd7a7c1f6436854a2cbb2efbb",
+            "bytes": 7625,
+            "blob_oid": "69a4ed357486ed6883b0051a05048c19bb82cc23"
+          },
+          "edits": [
+            {
+              "offset": 490,
+              "before": "",
+              "after": "import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';\n"
+            },
+            {
+              "offset": 4815,
+              "before": " const finish=(previous,anchor)=>{\n",
+              "after": " const finish=(previous,anchor,end)=>{\n"
+            },
+            {
+              "offset": 5033,
+              "before": "  const revisions=git(['log','--format=%H','--reverse',anchor+'..HEAD','--',previous.path]).toString().trim().split('\\n');\n",
+              "after": "  const revisions=git(['log','--format=%H','--reverse',anchor+'..'+end,'--',previous.path]).toString().trim().split('\\n');\n"
+            },
+            {
+              "offset": 5275,
+              "before": "  exact(body,transition.after);assert.ok(body.equals(physical(previous.path)));\n",
+              "after": "  exact(body,transition.after);\n  if(end==='HEAD')assert.ok(body.equals(physical(previous.path)));\n"
+            },
+            {
+              "offset": 5386,
+              "before": " const currentRegistry=finish(after,commit),currentProduct=finish(productImages.at(-1),terminalProductCommit);\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},currentRegistry,review,currentPacket,\n",
+              "after": " const previousRegistry=finish(after,commit,terminal.source_commit);\n const currentProduct=finish(productImages.at(-1),terminalProductCommit,'HEAD');\n const menuRegistry=lazyMenuSourceTransition({physical,git},path);\n assert.deepEqual(menuRegistry.before,previousRegistry);\n assert.deepEqual(git(['log','--format=%H','--reverse',terminal.source_commit+'..HEAD','--',path])\n  .toString().trim().split('\\n'),[menuRegistry.source_commit]);\n const currentRegistry=menuRegistry.after;\n const bound=[{path:SELF,sha256:hash(image),bytes:image.length},currentRegistry,review,currentPacket,lazyMenuSourcePacket,\n"
+            },
+            {
+              "offset": 6484,
+              "before": "  const images=fields.path.value===path?[before,after,currentRegistry]:fields.path.value===product?[...productImages,currentProduct]:null;if(!images)return null;const selected=images.find(value=>value.sha256===fields.sha256.value);assert.ok(selected,'unknown native registry/product predecessor');if(fields.bytes)assert.equal(fields.bytes.value,selected.bytes);assertCurrent();return {...images.at(-1)};\n",
+              "after": "  const images=fields.path.value===path?[before,after,previousRegistry,currentRegistry]:fields.path.value===product?[...productImages,currentProduct]:null;if(!images)return null;const selected=images.find(value=>value.sha256===fields.sha256.value);assert.ok(selected,'unknown native registry/product predecessor');if(fields.bytes)assert.equal(fields.bytes.value,selected.bytes);assertCurrent();return {...images.at(-1)};\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source_only": true,
+  "historical_programs_executed": false,
+  "original_usage_packets_rewritten": false,
+  "source_judgments_changed": 0,
+  "artifact_or_audit_admission_granted": false,
+  "g11_claim": "not-passed"
+}
