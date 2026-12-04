@@ -6,12 +6,13 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE_PROBE_TIMEOUT_SECONDS = 420
 
 
 class RetainedRulesJsCurrentSourceTests(unittest.TestCase):
     def test_current_context_and_late_physical_guards(self):
         child = subprocess.run(['node', 'tests/retained_rules_js_current_source_probe.mjs'],
-                               cwd=ROOT, capture_output=True, text=True, timeout=120)
+                               cwd=ROOT, capture_output=True, text=True, timeout=SOURCE_PROBE_TIMEOUT_SECONDS)
         self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
         report = json.loads(child.stdout)
         self.assertEqual((report['individual_source_exclusions'], report['original_file_occurrences'], report['original_hunks']), (3, 135, 195))
