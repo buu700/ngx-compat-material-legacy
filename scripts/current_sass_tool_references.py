@@ -780,6 +780,8 @@ class CurrentSassToolReferences:
                 sha256='ab1508353e1fcd55f439728c877cb8472816669e9db2a1754f6ce8bac045d720', bytes=1746)
             retained_helper_readers_ref = dict(path='compatibility/rc/main-current-retained-helper-readers-v1.json',
                 sha256='75388b5f9d068836871869ca194d947607782d8e489a3ea62604b7fe28cef4c6', bytes=9984)
+            helper_ci_readers_ref = dict(path='compatibility/rc/main-current-helper-ci-readers-v1.json',
+                sha256='9d8a88007240d93a67bb4e491f07c10afb22576ce8982684a267ffc9db748cda', bytes=4912)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2107,6 +2109,7 @@ class CurrentSassToolReferences:
                 (inventory_owner_runtime_ref,'main inventory owner routing and helper transition',None),
                 (inventory_git_launch_ref,'main inventory source Git launch',None),
                 (retained_helper_readers_ref,'main retained helper source reader transitions',None),
+                (helper_ci_readers_ref,'main helper CI source reader transitions',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2137,6 +2140,8 @@ class CurrentSassToolReferences:
                     'ec1d34a576e0e38628612dd8ad3801f530ed430a', 425),
                 retained_helper_readers_ref['path']: ('c192ceed4040eb36fe433daf9d6a3c511c895a55',
                     'aacb9e887a841fd9fd4480916d16757309802643', 430),
+                helper_ci_readers_ref['path']: ('94d842ad2b53c3899048c6a35bd8db163a76d777',
+                    '6ee7304a57cb180567d006e2094a166d20c58eaa', 433),
             }
             additions = {
 

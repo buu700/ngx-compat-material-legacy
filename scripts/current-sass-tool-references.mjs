@@ -721,6 +721,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'ab1508353e1fcd55f439728c877cb8472816669e9db2a1754f6ce8bac045d720',bytes:1746};
   const retainedHelperReadersRef={path:'compatibility/rc/main-current-retained-helper-readers-v1.json',
    sha256:'75388b5f9d068836871869ca194d947607782d8e489a3ea62604b7fe28cef4c6',bytes:9984};
+  const helperCiReadersRef={path:'compatibility/rc/main-current-helper-ci-readers-v1.json',
+   sha256:'9d8a88007240d93a67bb4e491f07c10afb22576ce8982684a267ffc9db748cda',bytes:4912};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2036,6 +2038,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [inventoryOwnerRuntimeRef,'main inventory owner routing and helper transition',null],
    [inventoryGitLaunchRef,'main inventory source Git launch',null],
    [retainedHelperReadersRef,'main retained helper source reader transitions',null],
+   [helperCiReadersRef,'main helper CI source reader transitions',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2052,6 +2055,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [inventoryOwnerRuntimeRef,['7efe0636d612bf418a90a2e89fbb6c36853b1852','c6f1f337fa1bf06b03efcaa9a2f2999f9be8b989',424]],
    [inventoryGitLaunchRef,['9d1953c935299ecc6b9f64c3d1fd76e58e0d207a','ec1d34a576e0e38628612dd8ad3801f530ed430a',425]],
    [retainedHelperReadersRef,['c192ceed4040eb36fe433daf9d6a3c511c895a55','aacb9e887a841fd9fd4480916d16757309802643',430]],
+   [helperCiReadersRef,['94d842ad2b53c3899048c6a35bd8db163a76d777','6ee7304a57cb180567d006e2094a166d20c58eaa',433]],
   ]);
   const additions=new Set([
 
