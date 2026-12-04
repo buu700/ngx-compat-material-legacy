@@ -14,13 +14,15 @@ import subprocess
 import time
 import unittest
 
+from scripts.helper_ci import MAIN_LONG_CHILD_TIMEOUT_SECONDS
+
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = 'tests/packed_upstream_ledger_epoch_probe.mjs'
 LINE = '21.x' if json.loads((ROOT/'projects/ngx-material-legacy/package.json').read_bytes())['version'].startswith('21.') else 'main'
 # A phase retains every original cold invocation and success-then-corruption
 # lifetime. Full execution is mandatory in this test; focused CLI phases are
 # iteration evidence only. No earlier phase result is loaded or reused.
-RETAINED_LEDGER_PHASE_TIMEOUT_SECONDS = 1800 if LINE == '21.x' else 180
+RETAINED_LEDGER_PHASE_TIMEOUT_SECONDS = 1800 if LINE == '21.x' else MAIN_LONG_CHILD_TIMEOUT_SECONDS
 PARTITION = 'compatibility/rc/c04-retained-ledger-phases-partition.json'
 SOURCE_PARENT = '73502c213fc4ee25c4a160cd2f7d9ca94851dde3'
 ORIGINAL_PROBE_SHA256 = '023a3ca283c4f197cd0fede864a96a098cf81cdd94bdb15659d71e0436ae3f8c'
