@@ -798,6 +798,8 @@ class CurrentSassToolReferences:
                 sha256='515937e18ff40b09067175eb07559e912995db61d45cf37aa7834057c9b2c98d', bytes=5425)
             migration_animation_reexport_readers_ref = dict(path='compatibility/rc/main-current-cyph-animation-reexport-readers-v1.json',
                 sha256='6ffe5586ca0266a5ccb4786d088eeb1e5e4ffb233f740269143b1b5dfbf61ae2', bytes=6907)
+            package_output_readers_ref = dict(path='compatibility/rc/main-current-package-output-readers-v1.json',
+                sha256='99d26942324f5888edb7d1fbc7a162fae6aaad053f9aeb57c0fa3ec6daea7783', bytes=8127)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2134,6 +2136,7 @@ class CurrentSassToolReferences:
                 (retained_autocomplete_landscape_readers_ref,'main retained Autocomplete landscape source reader transitions',None),
                 (retained_disposition_readers_ref,'main retained disposition source reader transitions',None),
                 (migration_animation_reexport_readers_ref,'main migration animation re-export source reader transitions',None),
+                (package_output_readers_ref,'main package archive verification and draft output source',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2182,6 +2185,8 @@ class CurrentSassToolReferences:
                     '14c526064ce7f3325a4c20e576fa34870811df1f', 443),
                 migration_animation_reexport_readers_ref['path']: ('81674571484ee31409454b5329ad01a9369ac755',
                     '9ce21974286660e94fb3bd55dabe9d31ddac3fea', 443),
+                package_output_readers_ref['path']: ('6c4aead3ae40ee2b09d0c846f18c1b6b9824dcda',
+                    '1d8e8d384c445e498f8b522802c19ffcba648e0c', 448),
             }
             additions = {
 
