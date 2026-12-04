@@ -135,6 +135,55 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(packet.schema_version,1);assert.equal(packet.role,'main-current-inventory-source-routing');assert.equal(packet.base_head,'54aa9b85bdd38c1ebb93ce2eeaeee34f39161cc0');assert.equal(packet.source_scope_only,true);assert.equal(packet.historical_programs_executed,false);assert.equal(packet.historical_packets_rewritten,false);assert.equal(packet.artifact_or_audit_admission_granted,false);assert.equal(packet.g11_claim,'not-passed');assert.deepEqual(packet.updates.map(row=>row.path),paths);
  const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
  const git=(args,input)=>execSourceGit(['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,input,maxBuffer:(input===undefined?8:32)*1024*1024});git(['merge-base','--is-ancestor',packet.base_head,'HEAD']);
+ const retainedHelperRef={path:'compatibility/rc/main-current-retained-helper-source-v1.json',
+  sha256:'6dd2ab95a5267e08143c3a3cc1564cf46c5abf8275e2236519e89e88145db3f5',bytes:8732};
+ const retainedHelperRaw=physical(retainedHelperRef.path);
+ check(retainedHelperRaw,retainedHelperRef);
+ const retainedHelper=JSON.parse(retainedHelperRaw);
+ assert.equal(retainedHelper.schema_version,1);
+ assert.equal(retainedHelper.line,'main');
+ assert.equal(retainedHelper.role,'main retained helper source transitions');
+ assert.equal(retainedHelper.source_scope_only,true);
+ assert.equal(retainedHelper.historical_programs_executed,false);
+ assert.equal(retainedHelper.artifact_or_audit_admission_granted,false);
+ assert.equal(retainedHelper.previous.path,'compatibility/rc/main-current-inventory-git-launch-source-v1.json');
+ check(physical(retainedHelper.previous.path),retainedHelper.previous);
+ assert.equal(retainedHelper.steps.length,9);
+ assert.equal(retainedHelper.steps[0].parent,retainedHelper.source_base);
+ assert.equal(retainedHelper.steps.at(-1).commit,retainedHelper.source_tip);
+ git(['merge-base','--is-ancestor',retainedHelper.source_tip,'HEAD']);
+ const retainedHelperSteps=[];
+ for(const [index,step] of retainedHelper.steps.entries()){
+  const {parent,commit,updates}=step;
+  if(index)assert.equal(parent,retainedHelper.steps[index-1].commit);
+  assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+  assert.deepEqual(git(['diff','--name-status','--no-renames',parent,commit]).toString().trim().split('\n'),
+   updates.map(row=>'M\t'+row.path));
+  for(const row of updates){
+   assert.equal(row.before.path,row.path);
+   assert.equal(row.after.path,row.path);
+   retainedHelperSteps.push({...row,source_parent:parent,source_commit:commit});
+  }
+ }
+ const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
+  {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
+ ]));
+ const retainedHelperPrograms=new Map();
+ for(const step of retainedHelperSteps){
+  const {path,before,after,source_parent:parent,source_commit:commit}=step;
+  const old=retainedHelperBlobs.get(parent+':'+path),current=retainedHelperBlobs.get(commit+':'+path);
+  check(old,before);
+  check(current,after);
+  const history=retainedHelperPrograms.get(path)??[];
+  if(history.length)assert.deepEqual(history.at(-1).after,before);
+  retainedHelperPrograms.set(path,[...history,{...step,old,current}]);
+ }
+ assert.equal(retainedHelperPrograms.size,7);
+ for(const [path,history] of retainedHelperPrograms){
+  assert.deepEqual(git(['log','--format=%H','--reverse',retainedHelper.source_base+'..HEAD','--',path])
+   .toString().trim().split('\n'),history.map(step=>step.source_commit));
+  assert.ok(equal(physical(path),history.at(-1).current),path);
+ }
  const currentBatchProgramsRef={path:'compatibility/rc/main-current-retained-and-sass-programs-v1.json',
   sha256:'cee5c8cbb2230aa9a707e575d21ce435585f3110f532103f2b08df0b727a9f0f',bytes:9254};
  const currentBatchRaw=physical(currentBatchProgramsRef.path);
@@ -391,6 +440,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.ok(ownedProgramPaths.has(step.path)||sassGatePaths.has(step.path),step.path);
  }
  selectReviewPrograms.push(...sassMenu.programs);
+ selectReviewPrograms.push(...retainedHelperPrograms.get(menuContextPath));
  const programBlobs = readHistoricalBlobs(git, selectReviewPrograms.flatMap(step => [
   {commit: step.source_parent, path: step.path},
   {commit: step.source_commit, path: step.path},
@@ -2122,7 +2172,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.equal(update.after.path, path);
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const {update:next,source:nextSource}=nextPrograms.get(path)??{};
-  const acceptedHistory = next ? [...commits,nextSource.commit] : commits;
+  const continuation = (next ? [{...next,source_parent:nextSource.parent,source_commit:nextSource.commit}] : [])
+   .concat(retainedHelperPrograms.get(path)??[]);
+  const acceptedHistory = [...commits,...continuation.map(step=>step.source_commit)];
   assert.deepEqual(git(['log', '--format=%H', '--reverse', base + '..HEAD', '--', path]).toString().trim().split('\n'), acceptedHistory);
   const before = git(['show', base + ':' + path]);
   const after = git(['show', commit + ':' + path]);
@@ -2130,19 +2182,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   check(after, update.after);
   assert.ok(equal(before, git(['show', parent + ':' + path])));
   assert.ok(!lateImages.has(path));
-  if (next) {
-   assert.deepEqual(next.before, update.after);
-   assert.equal(next.after.path, path);
-   assert.ok(equal(git(['show', nextSource.parent + ':' + path]), after));
-   const newest = git(['show', nextSource.commit + ':' + path]);
-   check(newest, next.after);
-   assert.ok(equal(physical(path), newest));
-   lateImages.set(path, {update: {...update, after: next.after}, before, after: newest,
-    intermediates: [{ref: update.after, bytes: after}]});
-  } else {
-   assert.ok(equal(physical(path), after));
-   lateImages.set(path, {update, before, after});
+  let ref=update.after,current=after;
+  const intermediates=[];
+  for(const step of continuation){
+   assert.deepEqual(step.before,ref);
+   assert.equal(step.after.path,path);
+   const previous=step.old??git(['show',step.source_parent+':'+path]);
+   assert.ok(equal(previous,current));
+   intermediates.push({ref,bytes:current});
+   current=step.current??git(['show',step.source_commit+':'+path]);
+   check(current,step.after);
+   ref=step.after;
   }
+  assert.ok(equal(physical(path),current));
+  lateImages.set(path,{update:{...update,after:ref},before,after:current,intermediates});
  }
  const browserCaptureRef = {path: 'compatibility/rc/main-browser-report-capture-source-v1.json',
   sha256: '5ef2d8e3e1d3db4ea52091832193491adf4004a0ccb8d095036762d47f92fa15', bytes: 1559};
@@ -2338,6 +2391,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const metadataInventory=metadataImages.get('testing/legacy-runner/historical-inventory.json');assert.equal(rows.has(metadataInventory.update.path),false);const inventoryImages=new Map([[metadataInventory.update.before.sha256,{ref:{...metadataInventory.update.before},bytes:Buffer.from(metadataInventory.before)}],[metadataInventory.update.after.sha256,{ref:{...metadataInventory.update.after},bytes:Buffer.from(metadataInventory.after)}]]);for(const item of metadataInventory.intermediates??[])inventoryImages.set(item.ref.sha256,item);rows.set(metadataInventory.update.path,{before:{...metadataInventory.update.before},after:{...metadataInventory.update.after},images:inventoryImages});
  for(const {update,before,after,intermediate,intermediates} of callerImages.values()){if(update.path==='scripts/historical-repair-live-source-successor.mjs'||update.path==='scripts/inventory-finite-tool-successor.mjs')continue;const row=rows.get(update.path);if(row){assert.deepEqual(row.after,update.before);assert.ok(equal(row.images.get(update.before.sha256).bytes,before));if(intermediate)row.images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])row.images.set(item.ref.sha256,item);row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}else{const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);if(intermediate)images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}}
  const unique=new Map();
+ unique.set(retainedHelperRef.path,retainedHelperRef);
+ for(const [path,history] of retainedHelperPrograms)unique.set(path,history.at(-1).after);
  unique.set(sourceVerificationGitImage.path, sourceVerificationGitImage);
  unique.set(overlayCiRef.path,overlayCiRef);
  unique.set(ownerRoutingRef.path,ownerRoutingRef);
