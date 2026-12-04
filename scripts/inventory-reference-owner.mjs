@@ -18,12 +18,13 @@ import {prepareInventoryReferenceSourceMetadata,INVENTORY_REFERENCE_LEDGER as LE
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {readHistoricalContractRepairOwnerMember} from './historical-contract-repair-readers.mjs';
 import {inventoryFiniteToolSuccessor} from './inventory-finite-tool-successor.mjs';
-import {currentInventorySourceSubject} from './current-inventory-source-subject.mjs';
+import {createSourceReaderPreflight} from './source-reader-preflight.mjs';
 const PATH='scripts/inventory-reference-owner.mjs',OWNER='scripts/packed-upstream-ledger-epoch.mjs';
 const PACKET='compatibility/rc/c04-inventory-owner-inputs.json';
 const PINS={"main":"97db675e4fda1c6dd4a7f056159bd47e2aa963dddb9dff3da1af537ae062d15a","21.x":"0d9dfac3813a6dc60644a090a2173ce56eaed1bcbdb32c2be29ce53f32413cdc"};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
 const historicalMetadataReaders=new WeakSet();
+const mainReaderPreflight=createSourceReaderPreflight(readHistoricalContractRepairOwnerMember);
 function original(root,parent,path){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
@@ -125,9 +126,11 @@ if report['result']!='pass':sys.stderr.write(log.getvalue());sys.exit(1)
 export function inventoryReferenceOwnerContext({root,read=path=>readCheckerOwnerMember(root,path)}={}){
  const version=JSON.parse(read('projects/ngx-material-legacy/package.json')).version;
  const line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
- const sourceRouting=line==='main'?currentInventorySourceSubject({root,read}):null;
+ const preflight=line==='main'?mainReaderPreflight:null;
+ preflight?.assertPhysical(root,read);
  const rc=inventoryRcAcceptanceSourceSuccessor({root,read});
  const tool=inventoryFiniteToolSuccessor({root,line,read});
+ const {sourceRouting}=tool;
  const bound=new Map([...rc.bound,...tool.bound].map(ref=>[ref.path,{...ref}]));
  let active=false;const idle=()=>assert.equal(active,false,'reentrant inventory owner consumption');
  // Finite Main verify-lite successors for the external artifact and Overlay syntax cases.
@@ -232,6 +235,7 @@ export function inventoryReferenceOwnerContext({root,read=path=>readCheckerOwner
  // independently derived after-image maps to its qualified predecessor.
  const sweep=()=>{for(const ref of bound.values()){const raw=readHistoricalContractRepairOwnerMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'physical inventory owner input '+ref.path);assert.equal(raw.length,ref.bytes);}};
  const assertCurrent=()=>{idle();active=true;try{sweep();
+  preflight?.assertPhysical(root,read);
   tool.assertCurrent();rc.assertCurrent();source.assertCurrent();checker.assertCurrent();browser.assertCurrent();assertPhysicalCI();
   for(const ref of bound.values()){const actual=readHistoricalContractRepairOwnerMember(root,ref.path),raw=read(ref.path);assert.ok(Buffer.isBuffer(raw)&&actual.equals(raw),'nonphysical inventory owner input '+ref.path);assert.ok(actual.equals(readHistoricalContractRepairOwnerMember(root,ref.path)),'inventory owner input changed during callback '+ref.path);assert.equal(hash(actual),ref.sha256,'late inventory owner input '+ref.path);assert.equal(actual.length,ref.bytes);}
   browser.assertSurfacePhysical();browser.assertFormPhysical();rc.assertPhysical();sweep();}finally{active=false;}
@@ -264,8 +268,10 @@ export function inventoryReferenceOwnerContext({root,read=path=>readCheckerOwner
    prior_metadata_assert_current:assertPrior,assertCurrent:assertPrior}));
  }
  assertCurrent();const currentWorkflowTests=verifyCurrentWorkflow(root,tool.workflow);assertCurrent();
+ const references=[...bound.values()];
+ preflight?.remember(root,read,references);
  historicalMetadataReaders.add(metadataRead);
  return {line,metadataRead,wrapPrepared,assertCurrent,applied,checker,browser,metadata_entries:packet.metadata_entries,current_workflow_tests:structuredClone(currentWorkflowTests),
-  before:Buffer.from(source.before),after:Buffer.from(source.after),bound:structuredClone([...bound.values()]),
+  before:Buffer.from(source.before),after:Buffer.from(source.after),bound:structuredClone(references),
   canonical_dispositions_changed:0,current_native_packed_or_floor_or_g11_credit:false};
 }
