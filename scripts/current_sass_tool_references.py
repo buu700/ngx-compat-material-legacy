@@ -802,6 +802,8 @@ class CurrentSassToolReferences:
                 sha256='99d26942324f5888edb7d1fbc7a162fae6aaad053f9aeb57c0fa3ec6daea7783', bytes=8127)
             cli_artifact_identity_readers_ref = dict(path='compatibility/rc/main-current-cli-artifact-identity-readers-v1.json',
                 sha256='770b50722934df9e63898db740c4d18ad812ad1552f3a0e698b36743a4bedd18', bytes=2489)
+            eligible_checker_readers_ref = dict(path='compatibility/rc/main-current-eligible-checker-readers-v1.json',
+                sha256='8979bb1151cc1b005ddb4409a45d706dd7f695237096456392901ceeb981dfd9', bytes=1596)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2140,6 +2142,7 @@ class CurrentSassToolReferences:
                 (migration_animation_reexport_readers_ref,'main migration animation re-export source reader transitions',None),
                 (package_output_readers_ref,'main package archive verification and draft output source',None),
                 (cli_artifact_identity_readers_ref,'main canonical migration CLI archive source',None),
+                (eligible_checker_readers_ref,'main reviewed eligible dependency checker source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2192,6 +2195,8 @@ class CurrentSassToolReferences:
                     '1d8e8d384c445e498f8b522802c19ffcba648e0c', 448),
                 cli_artifact_identity_readers_ref['path']: ('49ae840cec39cb33cb2d7915c07824ec16e0b5df',
                     '7481db2ca53f7aab36fdf11266f014434711a5dd', 448),
+                eligible_checker_readers_ref['path']: ('0b4908a8ff781a26a9139017ea8322b7ccb74144',
+                    'c880ca4d79fd24f51ad2014c098b5c7c5b967e2a', 448),
             }
             additions = {
 
@@ -2610,9 +2615,30 @@ class CurrentSassToolReferences:
                     preceding = commit
                 previous_tip = preceding
                 previous_ref = ref
+            self._member(dict(path='scripts/eligible-dependency-checker-source.mjs',
+                              sha256='bb0bea1fafb08d7969a127f5bd9d32c00fab1f105badc4571b23cf493023b101',bytes=5038))
+            checker_helper = self._member(dict(path='scripts/eligible_dependency_checker_source.py',
+                sha256='6b40e9885f0739df1241b97b8a520c4ece60c2e8cc195f4cedc80f77ccafe3bc',bytes=4779))
             for path, frame in frames.items():
-                before, _, _, current, base, commits, _ = frame
-                assert browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines() == commits
+                before, after, old, current, base, commits, comparisons = frame
+                observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()
+                if path == 'scripts/check-dependency-eligibility.py' and len(observed) > len(commits):
+                    assert observed[:len(commits)] == commits
+                    namespace = {}
+                    exec(compile(checker_helper,'scripts/eligible_dependency_checker_source.py','exec'),namespace)
+
+                    def blob(commit, member):
+                        return _git_images(self.root,[dict(commit=commit,path=member)])[commit,member]
+
+                    images, parents = namespace['eligible_dependency_checker_source'](
+                        browser_git,blob,current,observed[len(commits):])
+                    for image, parent in zip(images,parents,strict=True):
+                        comparisons[after['sha256']] = (after,current,parent)
+                        after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
+                        current = image
+                    commits = observed
+                    frame = (before,after,old,current,base,commits,comparisons)
+                assert observed == commits
                 assert self._read(path) == current
                 if before is not None:
                     self._verifier_sass_readers[path] = frame

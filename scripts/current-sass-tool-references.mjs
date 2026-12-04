@@ -15,6 +15,7 @@ import {createRequire} from 'node:module';
 import {isDeepStrictEqual, types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {execSourceGit, sourceVerificationGitImage} from './source-verification-git.mjs';
+import {checkerPath,eligibleDependencyCheckerSource} from './eligible-dependency-checker-source.mjs';
 import * as planner from './canonical-source-guard-plan.mjs';
 const {composeCanonicalSourceGuards}=planner;
 
@@ -743,6 +744,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'99d26942324f5888edb7d1fbc7a162fae6aaad053f9aeb57c0fa3ec6daea7783',bytes:8127};
   const cliArtifactIdentityReadersRef={path:'compatibility/rc/main-current-cli-artifact-identity-readers-v1.json',
    sha256:'770b50722934df9e63898db740c4d18ad812ad1552f3a0e698b36743a4bedd18',bytes:2489};
+  const eligibleCheckerReadersRef={path:'compatibility/rc/main-current-eligible-checker-readers-v1.json',
+   sha256:'8979bb1151cc1b005ddb4409a45d706dd7f695237096456392901ceeb981dfd9',bytes:1596};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2069,6 +2072,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [migrationAnimationReexportReadersRef,'main migration animation re-export source reader transitions',null],
    [packageOutputReadersRef,'main package archive verification and draft output source',null],
    [cliArtifactIdentityReadersRef,'main canonical migration CLI archive source',null],
+   [eligibleCheckerReadersRef,'main reviewed eligible dependency checker source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2096,6 +2100,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [migrationAnimationReexportReadersRef,['81674571484ee31409454b5329ad01a9369ac755','9ce21974286660e94fb3bd55dabe9d31ddac3fea',443]],
    [packageOutputReadersRef,['6c4aead3ae40ee2b09d0c846f18c1b6b9824dcda','1d8e8d384c445e498f8b522802c19ffcba648e0c',448]],
    [cliArtifactIdentityReadersRef,['49ae840cec39cb33cb2d7915c07824ec16e0b5df','7481db2ca53f7aab36fdf11266f014434711a5dd',448]],
+   [eligibleCheckerReadersRef,['0b4908a8ff781a26a9139017ea8322b7ccb74144','c880ca4d79fd24f51ad2014c098b5c7c5b967e2a',448]],
   ]);
   const additions=new Set([
 
@@ -2544,8 +2549,27 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    previousTip=preceding;
    previousRef=ref;
   }
+  for(const ref of [
+   {path:'scripts/eligible-dependency-checker-source.mjs',
+    sha256:'bb0bea1fafb08d7969a127f5bd9d32c00fab1f105badc4571b23cf493023b101',bytes:5038},
+   {path:'scripts/eligible_dependency_checker_source.py',
+    sha256:'6b40e9885f0739df1241b97b8a520c4ece60c2e8cc195f4cedc80f77ccafe3bc',bytes:4779},
+  ]) member(ref);
   for(const [path,frame] of frames){
-   assert.deepEqual(git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n'),frame.commits);
+   const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
+   if(path===checkerPath && observed.length>frame.commits.length){
+    assert.deepEqual(observed.slice(0,frame.commits.length),frame.commits);
+    const commits=observed.slice(frame.commits.length);
+    const blob=(commit,path)=>gitImages(root,[{commit,path}]).get(commit+':'+path);
+    const {images,parents}=eligibleDependencyCheckerSource({git,blob,previous:frame.current,commits});
+    for(const [i,current] of images.entries()){
+     frame.comparisons.set(frame.after.sha256,{ref:frame.after,bytes:frame.current,commit:parents[i]});
+     frame.after={path,sha256:createHash('sha256').update(current).digest('hex'),bytes:current.length};
+     frame.current=current;
+    }
+    frame.commits=observed;
+   }
+   assert.deepEqual(observed,frame.commits);
    assert.ok(equalBytes(read(path),frame.current));
    if(frame.before!==null)verifierSassReaders.set(path,frame);
   }
