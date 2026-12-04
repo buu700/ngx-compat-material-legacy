@@ -16,7 +16,7 @@ import {menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 import {exactMenuArtifact} from './api-menu-artifact.mjs';
 
 import {qualifyMenuCombinedClosure} from './api-menu-combined-signature-successor.mjs';
-import {API_MENU_LAZY_EXIT_SHA, MENU_LAZY_EXIT_DECLARATION_SHA, MENU_PRIOR_DECLARATION_SHA}
+import {hasMenuLazyExitImage, MENU_LAZY_EXIT_DECLARATION_SHA, MENU_PRIOR_DECLARATION_SHA}
  from './api-menu-lazy-exit-image.mjs';
 const req=createRequire(import.meta.url), hash=b=>createHash('sha256').update(b).digest('hex');
 const shapes={MAT_LEGACY_MENU_PANEL:'77d92fd00fb9a61a62310681d60a71f9ce7de6a40582e350943d98ed746a8f37',MatLegacyMenuPanel:'3bc100b697506f99f090575f7ebd6a2d4d642f92c0df3461760a8667ad4107be',MatLegacyMenuItem:'11b1e50dfdb99bbd00cc61a067f9d0b262edd43fec64452bdfc04defedd0056a'};
@@ -49,7 +49,7 @@ export function menuOwnedDeclarationProof(symbol,file,context,{transformSource}=
   if(!context?.referenceRoot||!exactMenuArtifact(context,context.packageRoot)||realpathSync(file.fileName)!==realpathSync(resolve(context.packageRoot,'types/ngx-compat-material-legacy-legacy-menu.d.ts'))||!readFileSync(file.fileName).equals(Buffer.from(file.text,'utf8')))return null;
   for(const [path,expected] of [['menu/menu-panel.ts','48ae888c7a12b733a45989cf0195bd42298203da9768e5354c31759004883b43'],['menu/menu-item.ts','cc176409b67585676aa97714145e5fad042a8ca7626c63a87527c5ed83372bd8'],['legacy-menu/menu-item.ts','70e16e9862f6b5c68ef4a32717c784017ab59c32cf4e7f3d2489d20985d5951c']])if(hash(readFileSync(join(context.referenceRoot,path)))!==expected)return null;
   const combined=qualifyCombinedArtifactSubject(readFileSync(context.tarball),context.packageRoot);
-  const declarationSha=combined?.artifact_sha256===API_MENU_LAZY_EXIT_SHA?MENU_LAZY_EXIT_DECLARATION_SHA:MENU_PRIOR_DECLARATION_SHA;
+  const declarationSha=hasMenuLazyExitImage(combined?.artifact_sha256)?MENU_LAZY_EXIT_DECLARATION_SHA:MENU_PRIOR_DECLARATION_SHA;
   const id=symbol?.name;if(symbol.symbol_id!=='legacy-menu/primary/'+id||!shapes[id]||hash(JSON.stringify(symbol.shape))!==shapes[id]||hash(file.text)!==declarationSha)return null;
   const ts=req('typescript');if(ts.version!=='6.0.3'||process.versions.node!=='24.22.3')return null;
   const options={strict:true,skipLibCheck:false,noEmit:true,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,target:ts.ScriptTarget.ES2022,types:[]},host=ts.createCompilerHost(options),old=host.getSourceFile.bind(host);
