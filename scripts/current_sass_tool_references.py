@@ -806,6 +806,8 @@ class CurrentSassToolReferences:
                 sha256='8979bb1151cc1b005ddb4409a45d706dd7f695237096456392901ceeb981dfd9', bytes=1596)
             retained_stage_program_readers_ref = dict(path='compatibility/rc/main-current-retained-stage-program-readers-v1.json',
                 sha256='f45a1df3217d7a11c52e94432f2be89d9f258f78f3c98dc94e385d7ec0155d9d', bytes=3574)
+            live_ledger_projection_readers_ref = dict(path='compatibility/rc/main-current-live-ledger-projection-readers-v1.json',
+                sha256='8d38ecbf6886077538d5da94d5d26966f6aa727a4c19323110e41aef14274f0d', bytes=2107)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2146,6 +2148,7 @@ class CurrentSassToolReferences:
                 (cli_artifact_identity_readers_ref,'main canonical migration CLI archive source',None),
                 (eligible_checker_readers_ref,'main reviewed eligible dependency checker source history',None),
                 (retained_stage_program_readers_ref,'main current retained stage program sources',None),
+                (live_ledger_projection_readers_ref,'main live ledger projection source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2202,6 +2205,8 @@ class CurrentSassToolReferences:
                     'c880ca4d79fd24f51ad2014c098b5c7c5b967e2a', 448),
                 retained_stage_program_readers_ref['path']: ('62cc6ff716c2942b0930bd73a848507ce28d2439',
                     'ffccb1f7483eb9647c889ee054bcba7d5bfd1fe7', 449),
+                live_ledger_projection_readers_ref['path']: ('184451b64af5d12746b8d6d66681b1ba4adb8b68',
+                    '3bd5730afa71a1f1af0fbe493ea10cac432c24ce', 449),
             }
             additions = {
 
