@@ -2630,6 +2630,26 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(menuRetained.source_scope_only,true);
  assert.equal(menuRetained.artifact_or_audit_admission_granted,false);
  assert.deepEqual(menuRetained.previous,maintainedReadersRef);
+ const retainedStagePacket={path:'compatibility/rc/main-retained-later-stage-programs-v2.json',
+  sha256:'2a650b29be9a5db1409a997a8c82d8d6bb6c69da754dc34555e1cd408503386e',bytes:46765};
+ const retainedStageParent='62cc6ff716c2942b0930bd73a848507ce28d2439';
+ const retainedStageCommit='35106e7422611096c2cbea4bddd1a45ee76bef61';
+ const retainedStagePrograms=[
+  {path:'scripts/retained-later-stage-program-source.mjs',
+   sha256:'5579358978a9bb8a132161eecbe4a81252470c1d707e465630336e88b192fe57',bytes:11674},
+  {path:'tests/retained_later_stage_program_source_probe.mjs',
+   sha256:'d34961cc4130a288595e6868c8f000b9d3deb2d64fb35580d64e60eba1b7ac60',bytes:4597},
+  {path:'tests/test_retained_later_stage_program_source.py',
+   sha256:'5e27ef17abb9cb6edea9a890061544265df8d1149fa52b2b836646bc75a3cb26',bytes:1333},
+ ];
+ assert.equal(git(['rev-list','--parents','-n','1',retainedStageCommit]).toString().trim(),retainedStageCommit+' '+retainedStageParent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',retainedStageParent,retainedStageCommit]).toString().trim().split('\n'),
+  ['A\t'+retainedStagePacket.path,...retainedStagePrograms.map(ref=>'M\t'+ref.path)]);
+ const retainedStageRaw=physical(retainedStagePacket.path);
+ check(retainedStageRaw,retainedStagePacket);
+ assert.ok(equal(retainedStageRaw,git(['show',retainedStageCommit+':'+retainedStagePacket.path])));
+ const retainedStageStep={parent:retainedStageParent,commit:retainedStageCommit,
+  updates:retainedStagePrograms.map(after=>({path:after.path,before:late.support.find(ref=>ref.path===after.path),after}))};
  const maintainedReaderPaths=[
   'scripts/autocomplete-selection-native-subject.mjs',
   'scripts/selection-native-registry-source-successor.mjs',
@@ -2640,11 +2660,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   'scripts/autocomplete-landscape-source-judgment.mjs',
   'tests/retained_selection_metadata_context_probe.mjs',
   'tests/test_retained_selection_metadata_context.py',
+  ...retainedStagePrograms.map(ref=>ref.path),
  ];
  for(const path of maintainedReaderPaths){
   const before=late.support.find(ref=>ref.path===path);
   assert.ok(before&&!lateImages.has(path));
-  const changes=[...maintainedReaders.steps,...menuRetained.steps].flatMap(({parent,commit,updates})=>
+  const changes=[...maintainedReaders.steps,...menuRetained.steps,retainedStageStep].flatMap(({parent,commit,updates})=>
    updates.filter(update=>update.path===path).map(update=>({parent,commit,...update})));
   assert.ok(changes.length);
   assert.deepEqual(changes[0].before,before);
@@ -2734,6 +2755,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(retainedAuditRef.path,retainedAuditRef);
  unique.set(maintainedReadersRef.path,maintainedReadersRef);
  unique.set(menuRetainedReadersRef.path,menuRetainedReadersRef);
+ unique.set(retainedStagePacket.path,retainedStagePacket);
  unique.set(maintainedTestsRef.path,maintainedTestsRef);
  for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserSupport,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...nextSupport,...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
