@@ -31,6 +31,9 @@ class ProgressCspAdmissionTests(unittest.TestCase):
         self.assertEqual(report['semantic_progress_controls'], 100)
         self.assertEqual(report['actual_CLI_controls'], 18)
         self.assertEqual(report['source_corruptions_rejected'], 10)
+        if report['line'] == 'main':
+            self.assertEqual(report['synthetic_main_ledger_rejections'], 16)
+            self.assertEqual(report['synthetic_main_reader_controls'], 16)
         self.assertTrue(report['complete_actual_browser_writer_used'])
         self.assertFalse(report['actual_native_packed_or_floor_executed'])
 

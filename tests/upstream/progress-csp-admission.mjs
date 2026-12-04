@@ -7,7 +7,7 @@
  */
 /** Actual reader/writer/CLI with synthetic native results, never qualification. */
 import assert from 'node:assert/strict';
-import {readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, renameSync, symlinkSync, unlinkSync} from 'node:fs';
+import {existsSync, readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, renameSync, symlinkSync, unlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve, join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -52,6 +52,7 @@ for (const mode of ['determinate', 'buffer', 'query', 'indeterminate']) {
   if (mode !== 'buffer') badProgress.push(p => {p.modes[mode].dots_present = true;});
 }
 let helperCases = 0, cliCases = 0, semanticCases = 0;
+let mainLedgerRejections = 0, mainReaderCases = 0;
 for (const sha of PROGRESS_CSP_SHAS) assert.ok(requiresProgressCsp({sha}, {}));
 assert.ok(requiresProgressCsp({}, {proof_kind: PROGRESS_CSP_KIND})); assert.ok(requiresProgressCsp({}, {progress_csp_behavior: null}));
 assert.equal(requiresProgressCsp({}, {}), false); assert.equal(progressCspRequirements('unknown'), null);
@@ -156,6 +157,12 @@ for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
     const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('RC_')));
     function cli(name, mutate, expected, rawBrowser) {
       reset(); mutate?.(); save(); f.runPut('seed.json', {commits: [{sha}], fixture_only: true}); f.runPut('ledger.json', {entries: [f.entry], g11_claim: 'not-passed', fixture_only: true});
+      if (main && expected !== 2) {
+        assert.ok(requiresProgressCsp(f.entry, f.entry.individual_proof));
+        const reading = check();
+        assert.equal(reading.ok, expected, name + ': ' + reading.detail);
+        mainReaderCases++;
+      }
       const output = join(f.runDir, 'cli-' + name + '.json'), env = {...environment, RC_CHECK_ID: 'upstream-audit-disposition', RC_RUN_ID: f.request.runId,
         RC_INVOCATION_ID: 'synthetic-upstream', RC_EVIDENCE_BINDING: JSON.stringify(f.request.binding), RC_ASSERTION_OUTPUT_DIR: upstreamOut,
         RC_UPSTREAM_PACKED_CONSUMER: JSON.stringify(f.request.packedConsumerExecution),
@@ -163,8 +170,16 @@ for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
       const child = spawnSync(process.execPath, [join(f.root, 'scripts/check-upstream-audit-disposition.mjs'), '--admission', '--line', line,
         '--seed', join(f.runDir, 'seed.json'), '--ledger', join(f.runDir, 'ledger.json'), '--symbols', join(f.root, 'symbols.json'),
         '--current-symbols', join(f.root, 'current.json'), '--report', output], {cwd: f.root, env, encoding: 'utf8', timeout: 30000});
-      if (expected === 2) {assert.equal(child.status, 2); assert.match(child.stderr, /RC_UPSTREAM_BROWSER_MATRIX is not JSON/);}
-      else {assert.ok([0, 1].includes(child.status), child.stderr); const detail = JSON.parse(readFileSync(output));
+      if (expected === 2) {
+        assert.equal(child.status, 2);
+        assert.match(child.stderr, /RC_UPSTREAM_BROWSER_MATRIX is not JSON/);
+        assert.equal(existsSync(output), false);
+      } else if (main) {
+        assert.equal(child.status, 2, child.stderr);
+        assert.match(child.stderr, /coordinated main requires the live ledger/);
+        assert.equal(existsSync(output), false);
+        mainLedgerRejections++;
+      } else {assert.ok([0, 1].includes(child.status), child.stderr); const detail = JSON.parse(readFileSync(output));
         assert.equal(child.status === 0, expected, name + ': ' + child.stderr + JSON.stringify(detail.artifact_behavior_evidence));
         assert.equal(detail.g11_claim, 'not-passed'); assert.equal(detail.authored_use_review_evidence.insufficient, 0);
         if (expected) {assert.equal(detail.artifact_behavior_evidence[0].invocation_id, 'synthetic-browser');
@@ -300,6 +315,7 @@ function inspectSourceContext(sourceRoot, readMember) {
 }
 const output = {schema_version: 1, line, subjects: 2, full_packed_roster: 106, full_browser_roster: 912,
   helper_controls: helperCases, semantic_progress_controls: semanticCases, actual_CLI_controls: cliCases, source_corruptions_rejected: sourceCases,
+  synthetic_main_ledger_rejections: mainLedgerRejections, synthetic_main_reader_controls: mainReaderCases,
   complete_actual_browser_writer_used: true, runtime_results_synthetic: true, actual_native_packed_or_floor_executed: false,
   new_runtime_or_authored_use_closures: 0, g11_claim: 'not-passed'};
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(output, null, 2) + '\n', {flag: 'wx'});
