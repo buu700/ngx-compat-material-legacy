@@ -252,6 +252,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  check(projectionCurrent,projectionAfter);
  helperCiSources.set(projectionPath,[{before:projectionBefore,after:projectionAfter,old:projectionOld,
   current:projectionCurrent,commit:projectionCommit}]);
+ const probeParent='169bdf6a0d87c28e4f3eae98b539f08f697a9d70';
+ const probeCommit='52d3f3cb303b0762f2a2c3cbcb2e6ace126db5ac';
+ const probeUpdates=[
+  ['tests/browser_reference_owner_probe.mjs','53f369d0fef0af99031ecc5cee2dd7b92a42810529bf5219ea93e33988605799',10977],
+  ['tests/checker_reference_owner_probe.mjs','8b7554e3b08a4ca7d5159e30c858c7e9583fcf5c4c72f2c9b8674564f3c01855',11256],
+ ];
+ assert.equal(git(['rev-list','--parents','-n','1',probeCommit]).toString().trim(),probeCommit+' '+probeParent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',probeParent,probeCommit]).toString().trim().split('\n'),
+  probeUpdates.map(([path])=>'M\t'+path));
+ for(const [path,sha256,bytes] of probeUpdates){
+  const history=helperCiSources.get(path),before=history.at(-1).after,after={path,sha256,bytes};
+  const old=git(['show',probeParent+':'+path]),current=git(['show',probeCommit+':'+path]);
+  assert.ok(equal(old,history.at(-1).current));
+  check(old,before);
+  check(current,after);
+  history.push({before,after,old,current,commit:probeCommit});
+ }
  for(const [path,history] of helperCiSources){
   assert.equal(git(['log','--format=%H','--reverse',helperCi.source_base+'..HEAD','--',path]).toString().trim(),
    history.map(step=>step.commit).join('\n'),'unexpected Main helper CI source history '+path);
