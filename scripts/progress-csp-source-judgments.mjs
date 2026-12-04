@@ -16,7 +16,7 @@ import {dirname, resolve} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {PROGRESS_CSP_KIND, progressCspRequirements} from './upstream-progress-csp-evidence.mjs';
-import {historicalBehaviorRequirements} from './upstream-historical-behavior-evidence.mjs';
+import {HISTORICAL_BEHAVIOR_KIND,historicalBehaviorRequirements} from './upstream-historical-behavior-evidence.mjs';
 import {candidateProductSourcePaths} from './upstream-candidate-source-evidence.mjs';
 import {individualReviewScopeOk} from './upstream-individual-evidence-scope.mjs';
 import {stripProgressCspIntegration, precedingHistoricalContextMember} from '../tests/upstream/progress-csp-source-context.mjs';
@@ -162,7 +162,10 @@ export function inspectProgressCspJudgments({root = rootDefault, readMember} = {
     writes.set(docPath, json(review)); current.evidence_report = docPath;
     current.source_check = {kind: 'individual-source-reviewed-runtime-required', diff_sha256: review.diff_sha256, patch_path: review.patch_file, evidence_report_sha256: hash(writes.get(docPath))};
     current.progress_csp_source_context = {inputs: {path: inputPath, sha256: hash(input)}, source_proof: {path: proofPath, sha256: hash(proofBytes)}, prior_source_review: priorRef};
-    assert.ok(individualReviewScopeOk({entry: current, proof: current.individual_proof, body: review, review, requiresIndividual: true, claimsBehavior: true}));
+    const specialized = current.individual_proof.proof_kind === (profile ? PROGRESS_CSP_KIND : HISTORICAL_BEHAVIOR_KIND);
+    assert.ok(specialized);
+    assert.ok(individualReviewScopeOk({entry: current, proof: current.individual_proof, body: review, review,
+      requiresIndividual: true, claimsBehavior: true, specialized}));
     entries.push(current); decisions.push({sha: current.sha, evidence_report: docPath, sha256: hash(writes.get(docPath)), actual_runtime_qualified: false});
   }
   return {proof, writes, entries, prior_entries: prior.entries, decisions};

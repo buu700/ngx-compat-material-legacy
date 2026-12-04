@@ -8,7 +8,8 @@
 /** Actual reader/writer/CLI with synthetic native results, never qualification. */
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {readFileSync, mkdirSync, writeFileSync, renameSync, symlinkSync, unlinkSync} from 'node:fs';
+import {readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, renameSync, symlinkSync, unlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {resolve, join, relative, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
@@ -22,7 +23,12 @@ import {qualifyRelease} from '../../scripts/browser-matrix-acceptance.mjs';
 import * as rosterModule from '../../scripts/browser-matrix-roster.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), read = path => readFileSync(join(root, path));
 const ts = createRequire(import.meta.url)('typescript');
-const judgments = inspectProgressCspJudgments({root, readMember: path => readIdentityPredecessor(path, read)}), line = judgments.proof.line;
+const main = JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('22.');
+const {judgments, sourceCases} = main
+  ? inspectMainArchivedSource()
+  : inspectSourceContext(root, path => readIdentityPredecessor(path, read));
+const line = judgments.proof.line;
+const liveEntries = main ? JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json')).entries : null;
 const definitionSource = ts.createSourceFile('browser.mjs', read('scripts/browser-matrix-acceptance.mjs').toString(), ts.ScriptTarget.Latest, true);
 const writer = definitionSource.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'runAcceptance').getText(definitionSource).replace(/^export /, '');
 let progress;
@@ -49,15 +55,25 @@ for (const mode of ['determinate', 'buffer', 'query', 'indeterminate']) {
   badProgress.push(p => {delete p.modes[mode];}, p => {p.modes[mode].present = false;});
   if (mode !== 'buffer') badProgress.push(p => {p.modes[mode].dots_present = true;});
 }
-let helperCases = 0, cliCases = 0, sourceCases = 0, semanticCases = 0;
+let helperCases = 0, cliCases = 0, semanticCases = 0;
 for (const sha of PROGRESS_CSP_SHAS) assert.ok(requiresProgressCsp({sha}, {}));
 assert.ok(requiresProgressCsp({}, {proof_kind: PROGRESS_CSP_KIND})); assert.ok(requiresProgressCsp({}, {progress_csp_behavior: null}));
 assert.equal(requiresProgressCsp({}, {}), false); assert.equal(progressCspRequirements('unknown'), null);
 const escaped = progressCspRequirements(PROGRESS_CSP_SHAS[0]); escaped.members.length = 0; escaped.runtimes.length = 0;
 assert.ok(progressCspRequirements(PROGRESS_CSP_SHAS[0]).members.length > 0); assert.equal(progressCspRequirements(PROGRESS_CSP_SHAS[0]).runtimes.length, 2);
 for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
-  const entry = structuredClone(judgments.entries.find(row => row.sha === sha)), review = JSON.parse(judgments.writes.get(entry.evidence_report));
-  entry.individual_proof.progress_csp_behavior.source_members.find(row => row.path === 'scripts/check-upstream-audit-disposition.mjs').sha256 = hash(read('scripts/check-upstream-audit-disposition.mjs'));
+  const entry = structuredClone((liveEntries ?? judgments.entries).find(row => row.sha === sha));
+  const reportBytes = liveEntries ? read(entry.evidence_report) : judgments.writes.get(entry.evidence_report);
+  const review = JSON.parse(reportBytes);
+  if (liveEntries) {
+    assert.equal(hash(reportBytes), entry.source_check.evidence_report_sha256);
+    assert.deepEqual(review.individual_proof, entry.individual_proof);
+    const members = entry.individual_proof.progress_csp_behavior.source_members;
+    assert.deepEqual(members.map(member => member.path), progressCspRequirements(sha).members);
+    for (const member of members) assert.equal(hash(read(member.path)), member.sha256, member.path);
+  } else {
+    entry.individual_proof.progress_csp_behavior.source_members.find(row => row.path === 'scripts/check-upstream-audit-disposition.mjs').sha256 = hash(read('scripts/check-upstream-audit-disposition.mjs'));
+  }
   // Existing fixture accepts an explicit member list before its fake use census.
   entry.individual_proof.artifact_behavior = {source_members: entry.individual_proof.progress_csp_behavior.source_members};
   const f = createFixture(root, {entry, review}); delete f.entry.individual_proof.artifact_behavior;
@@ -211,20 +227,63 @@ for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
     }
   } finally {f.dispose();}
 }
-for (const [path, mutate] of [
-  ['compatibility/rc/progress-csp-admission-inputs.json', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
-  ['compatibility/rc/progress-csp-admission-prior.json.gz', bytes => Buffer.concat([bytes, Buffer.from('defect')])],
-  ['compatibility/rc/progress-csp-admission-peer-fesm2022--progress-bar.mjs.gz', bytes => Buffer.concat([bytes, Buffer.from('defect')])],
-  ['compatibility/rc/progress-csp-admission-cf3506adf1af1556d705dbb651e7e96a7141b81d.diff', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
-  ['projects/ngx-material-legacy/legacy-progress-bar/progress-bar.html', bytes => Buffer.concat([bytes, Buffer.from('<!-- defect -->')])],
-  ['scripts/check-upstream-audit-disposition.mjs', bytes => Buffer.from(bytes.toString().replace('if (requiresHistoricalBehavior(entry, proof))', 'if (false)'))],
-  ['scripts/rc-verify.py', bytes => Buffer.from(bytes.toString().replace("ACTIVE_RUN.exit_codes.get('historical-legacy-artifact')", '0'))],
-  ['tests/upstream/historical-behavior-admission.mjs', bytes => Buffer.from(bytes.toString().replace('assert.equal(namedCases, 7)', 'assert.equal(namedCases, 0)'))],
-  ['scripts/upstream-artifact-behavior-evidence.mjs', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
-  ['compatibility/rc/chip-menu-tooltip-admission-guard-change.json', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
-]) {
-  const original = readIdentityPredecessor(path, read), changed = mutate(original); assert.notDeepEqual(changed, original);
-  assert.throws(() => inspectProgressCspJudgments({root, readMember: target => target === path ? changed : readIdentityPredecessor(target, read)}), undefined, path); sourceCases++;
+function inspectMainArchivedSource() {
+  const sourceCommit = '56ba5ab801caca63c9c906318a420d60422affa7';
+  const sourceTree = '3f564000213a05caa5ceffbd26ec95b3e5339728';
+  const product = 'projects/ngx-material-legacy';
+  const proofPath = 'compatibility/rc/progress-csp-admission-source-proof.json';
+  const bidiPacket = 'compatibility/rc/bidi-isolated-packed-source-inputs.json';
+  const currentInputs = new Set([bidiPacket, JSON.parse(read(bidiPacket)).prior.path,
+    'scripts/upstream-browser-run-evidence.mjs']);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  Object.assign(env, {GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0'});
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0', '-c',
+    'maintenance.auto=0', ...args], {cwd: root, env, maxBuffer: 64 * 1024 * 1024});
+  git('merge-base', '--is-ancestor', sourceCommit, 'HEAD');
+  assert.equal(git('rev-parse', sourceCommit + '^{tree}').toString().trim(), sourceTree);
+  const archive = mkdtempSync(join(tmpdir(), 'ngx-progress-csp-source-'));
+  try {
+    const input = git('archive', '--format=tar', sourceCommit, '--', product);
+    execFileSync('tar', ['-x', '-f', '-', '-C', archive], {input});
+    writeFileSync(join(archive, '.git'), 'gitdir: ' + git('rev-parse', '--absolute-git-dir').toString().trim() + '\n');
+    const sources = new Map();
+    const readArchive = path => {
+      assert.ok(path && !path.startsWith('/') && !path.split('/').some(part => part === '..'));
+      if (path.startsWith(product + '/')) return readFileSync(join(archive, path));
+      if (currentInputs.has(path)) return read(path);
+      if (!sources.has(path)) sources.set(path, git('show', sourceCommit + ':' + path));
+      return Buffer.from(sources.get(path));
+    };
+    const result = inspectSourceContext(archive, readArchive);
+    assert.ok(result.judgments.writes.get(proofPath).equals(readArchive(proofPath)));
+    return result;
+  } finally {
+    rmSync(archive, {recursive: true, force: true});
+  }
+}
+
+function inspectSourceContext(sourceRoot, readMember) {
+  const judgments = inspectProgressCspJudgments({root: sourceRoot, readMember});
+  const sourceMutants = [
+    ['compatibility/rc/progress-csp-admission-inputs.json', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
+    ['compatibility/rc/progress-csp-admission-prior.json.gz', bytes => Buffer.concat([bytes, Buffer.from('defect')])],
+    ['compatibility/rc/progress-csp-admission-peer-fesm2022--progress-bar.mjs.gz', bytes => Buffer.concat([bytes, Buffer.from('defect')])],
+    ['compatibility/rc/progress-csp-admission-cf3506adf1af1556d705dbb651e7e96a7141b81d.diff', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
+    ['projects/ngx-material-legacy/legacy-progress-bar/progress-bar.html', bytes => Buffer.concat([bytes, Buffer.from('<!-- defect -->')])],
+    ['scripts/check-upstream-audit-disposition.mjs', bytes => Buffer.from(bytes.toString().replace('if (requiresHistoricalBehavior(entry, proof))', 'if (false)'))],
+    ['scripts/rc-verify.py', bytes => Buffer.from(bytes.toString().replace("ACTIVE_RUN.exit_codes.get('historical-legacy-artifact')", '0'))],
+    ['tests/upstream/historical-behavior-admission.mjs', bytes => Buffer.from(bytes.toString().replace('assert.equal(namedCases, 7)', 'assert.equal(namedCases, 0)'))],
+    ['scripts/upstream-artifact-behavior-evidence.mjs', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
+    ['compatibility/rc/chip-menu-tooltip-admission-guard-change.json', bytes => Buffer.concat([bytes, Buffer.from('\n')])],
+  ];
+  for (const [path, mutate] of sourceMutants) {
+    const original = readMember(path), changed = mutate(original);
+    assert.notDeepEqual(changed, original);
+    assert.throws(() => inspectProgressCspJudgments({
+      root: sourceRoot, readMember: target => target === path ? changed : readMember(target),
+    }), undefined, path);
+  }
+  return {judgments, sourceCases: sourceMutants.length};
 }
 const output = {schema_version: 1, line, subjects: 2, full_packed_roster: 106, full_browser_roster: 912,
   helper_controls: helperCases, semantic_progress_controls: semanticCases, actual_CLI_controls: cliCases, source_corruptions_rejected: sourceCases,
