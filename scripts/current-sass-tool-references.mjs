@@ -741,6 +741,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'6ffe5586ca0266a5ccb4786d088eeb1e5e4ffb233f740269143b1b5dfbf61ae2',bytes:6907};
   const packageOutputReadersRef={path:'compatibility/rc/main-current-package-output-readers-v1.json',
    sha256:'99d26942324f5888edb7d1fbc7a162fae6aaad053f9aeb57c0fa3ec6daea7783',bytes:8127};
+  const cliArtifactIdentityReadersRef={path:'compatibility/rc/main-current-cli-artifact-identity-readers-v1.json',
+   sha256:'770b50722934df9e63898db740c4d18ad812ad1552f3a0e698b36743a4bedd18',bytes:2489};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2066,6 +2068,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedDispositionReadersRef,'main retained disposition source reader transitions',null],
    [migrationAnimationReexportReadersRef,'main migration animation re-export source reader transitions',null],
    [packageOutputReadersRef,'main package archive verification and draft output source',null],
+   [cliArtifactIdentityReadersRef,'main canonical migration CLI archive source',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2092,6 +2095,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedDispositionReadersRef,['cad4384d31a8f61938056ca7bf574f3a340d8ab7','14c526064ce7f3325a4c20e576fa34870811df1f',443]],
    [migrationAnimationReexportReadersRef,['81674571484ee31409454b5329ad01a9369ac755','9ce21974286660e94fb3bd55dabe9d31ddac3fea',443]],
    [packageOutputReadersRef,['6c4aead3ae40ee2b09d0c846f18c1b6b9824dcda','1d8e8d384c445e498f8b522802c19ffcba648e0c',448]],
+   [cliArtifactIdentityReadersRef,['49ae840cec39cb33cb2d7915c07824ec16e0b5df','7481db2ca53f7aab36fdf11266f014434711a5dd',448]],
   ]);
   const additions=new Set([
 

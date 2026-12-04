@@ -800,6 +800,8 @@ class CurrentSassToolReferences:
                 sha256='6ffe5586ca0266a5ccb4786d088eeb1e5e4ffb233f740269143b1b5dfbf61ae2', bytes=6907)
             package_output_readers_ref = dict(path='compatibility/rc/main-current-package-output-readers-v1.json',
                 sha256='99d26942324f5888edb7d1fbc7a162fae6aaad053f9aeb57c0fa3ec6daea7783', bytes=8127)
+            cli_artifact_identity_readers_ref = dict(path='compatibility/rc/main-current-cli-artifact-identity-readers-v1.json',
+                sha256='770b50722934df9e63898db740c4d18ad812ad1552f3a0e698b36743a4bedd18', bytes=2489)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2137,6 +2139,7 @@ class CurrentSassToolReferences:
                 (retained_disposition_readers_ref,'main retained disposition source reader transitions',None),
                 (migration_animation_reexport_readers_ref,'main migration animation re-export source reader transitions',None),
                 (package_output_readers_ref,'main package archive verification and draft output source',None),
+                (cli_artifact_identity_readers_ref,'main canonical migration CLI archive source',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2187,6 +2190,8 @@ class CurrentSassToolReferences:
                     '9ce21974286660e94fb3bd55dabe9d31ddac3fea', 443),
                 package_output_readers_ref['path']: ('6c4aead3ae40ee2b09d0c846f18c1b6b9824dcda',
                     '1d8e8d384c445e498f8b522802c19ffcba648e0c', 448),
+                cli_artifact_identity_readers_ref['path']: ('49ae840cec39cb33cb2d7915c07824ec16e0b5df',
+                    '7481db2ca53f7aab36fdf11266f014434711a5dd', 448),
             }
             additions = {
 
