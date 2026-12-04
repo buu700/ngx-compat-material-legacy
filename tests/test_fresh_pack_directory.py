@@ -12,6 +12,28 @@ class FreshPackDirectory(unittest.TestCase):
             out=Path(temp)/'new';r=self.invoke(out)
             self.assertEqual(r.returncode,1,r.stderr);self.assertIn('before ng-packagr',r.stderr)
             self.assertEqual(list(out.iterdir()),[])
+    def test_linked_parent_is_refused_before_the_pack_starts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scratch=Path(temp)
+            physical=scratch/'physical'
+            physical.mkdir()
+            alias=scratch/'alias'
+            alias.symlink_to(physical,target_is_directory=True)
+            result=self.invoke(alias/'new')
+            self.assertEqual(result.returncode,2,result.stderr)
+            self.assertIn('Unsafe run directory',result.stderr)
+            self.assertEqual(list(physical.iterdir()),[])
+    def test_resolves_the_configured_temp_base_before_creating_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scratch=Path(temp)
+            physical=scratch/'physical'
+            physical.mkdir()
+            alias=scratch/'temp-base'
+            alias.symlink_to(physical,target_is_directory=True)
+            result=self.invoke(alias/'new',TMPDIR=str(alias))
+            self.assertEqual(result.returncode,1,result.stderr)
+            self.assertIn('before ng-packagr',result.stderr)
+            self.assertEqual(list((physical/'new').iterdir()),[])
     def test_old_or_unrelated_content_is_never_erased(self):
         for name in ['library.tgz','pack-meta.json','run.json','reports/old.json','unrelated.txt']:
             with self.subTest(name=name),tempfile.TemporaryDirectory() as temp:

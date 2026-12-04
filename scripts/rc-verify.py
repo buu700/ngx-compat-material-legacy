@@ -475,7 +475,7 @@ def parse_args(argv: list[str]) -> tuple[Path, str]:
             if i + 1 >= len(argv) or argv[i + 1].startswith("-"):
                 fail(f"{arg} requires a value")
             if arg == "--out":
-                out = (ROOT / argv[i + 1]).resolve() if not Path(argv[i + 1]).is_absolute() else Path(argv[i + 1])
+                out = ROOT / argv[i + 1]
             else:
                 line = argv[i + 1]
             i += 2
@@ -487,6 +487,22 @@ def parse_args(argv: list[str]) -> tuple[Path, str]:
     if line not in ("main", "21.x"):
         fail("--line must be main or 21.x")
     return out, line
+
+
+def run_output_directory(requested: Path) -> Path:
+    path = Path(os.path.abspath(requested))
+    artifacts = ROOT / 'artifacts'
+    temp = Path(tempfile.gettempdir()).absolute()
+    physical_temp = temp.resolve(strict=True)
+    if path != artifacts:
+        for logical, physical in ((artifacts, artifacts), (temp, physical_temp), (physical_temp, physical_temp)):
+            if path == logical or not path.is_relative_to(logical):
+                continue
+            predicted = physical / path.relative_to(logical)
+            if predicted.resolve() != predicted:
+                fail(f'--out must use physical run directories: {path}')
+            return predicted
+    fail('--out must be a subdirectory of artifacts/ or the process temp directory')
 
 
 def typeahead_execution_attestation(active):
@@ -1577,24 +1593,11 @@ def main() -> int:
         print('verify: matrix structure valid; no product checks executed')
         return 0
     out_dir, line = parse_args(sys.argv[1:])
+    out_dir = run_output_directory(out_dir)
     check_inventory_source_bindings(
         json.loads((ROOT / "testing/legacy-runner/historical-inventory.json").read_text()),
         json.loads((ROOT / "testing/legacy-runner/historical-specs.json").read_text()))
-    out_dir = out_dir.resolve()
-    allowed_bases = ((ROOT / "artifacts").resolve(), Path(tempfile.gettempdir()).resolve())
-    allowed = False
-    for base in allowed_bases:
-        try:
-            relative_out = out_dir.relative_to(base)
-            if str(relative_out) == '.':
-                continue
-            allowed = True
-            break
-        except ValueError:
-            continue
-    if not allowed:
-        fail("--out must be under artifacts/ or the process temp directory")
-    if out_dir.exists() and any(out_dir.iterdir()):
+    if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
         fail(f"--out must be an empty or nonexisting directory: {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
 

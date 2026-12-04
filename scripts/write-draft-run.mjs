@@ -9,10 +9,10 @@
  */
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {constants, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {dirname, isAbsolute, join, relative, resolve} from 'node:path';
+import {constants, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {draftRunDirectory, draftRunFile, draftRunInputs, relativeRunFile} from './run-output-paths.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const matrixPath = join(root, 'compatibility/rc/matrices/pack-draft.json');
@@ -45,17 +45,6 @@ function parseArgs(argv) {
   return {outDir, line, tarball};
 }
 
-function allowedOut(dir) {
-  const resolved = resolve(dir);
-  const artifacts = resolve(root, 'artifacts');
-  const relArtifacts = relative(artifacts, resolved);
-  const underArtifacts =
-    relArtifacts !== '' && !relArtifacts.startsWith('..') && !isAbsolute(relArtifacts);
-  const relTmp = relative(resolve(tmpdir()), resolved);
-  const underTmp = relTmp !== '' && !relTmp.startsWith('..') && !isAbsolute(relTmp);
-  return underArtifacts || underTmp;
-}
-
 function git(args) {
   // Retained audit evidence makes the complete index larger than Node's 1 MiB default.
   const res = spawnSync('git', args, {cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024});
@@ -83,16 +72,17 @@ function sha256File(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
 }
 
-const {outDir, line, tarball} = parseArgs(process.argv.slice(2));
-if (existsSync(join(outDir, 'run.json'))) fail('Refusing to overwrite an existing run manifest');
-if (!allowedOut(outDir)) {
-  fail('--out must be a subdirectory of artifacts/ or the system temp directory');
+const {outDir: requestedOut, line, tarball: requestedTarball} = parseArgs(process.argv.slice(2));
+let outDir, tarballRel, library;
+try {
+  outDir = draftRunDirectory(root, requestedOut);
+  tarballRel = relativeRunFile(requestedOut, requestedTarball);
+  library = draftRunFile(outDir, tarballRel);
+} catch (error) {
+  fail(error.message);
 }
-if (!existsSync(tarball)) fail(`Missing tarball: ${tarball}`);
-const tarballRel = relative(outDir, tarball);
-if (tarballRel.startsWith('..') || isAbsolute(tarballRel)) {
-  fail('The tarball must sit inside the run directory');
-}
+const runPath = join(outDir, 'run.json');
+if (lstatSync(runPath, {throwIfNoEntry: false})) fail('Refusing to overwrite an existing run manifest');
 if (!existsSync(matrixPath)) fail(`Missing check matrix: ${matrixPath}`);
 
 const commit = git(['rev-parse', 'HEAD']).trim();
@@ -129,8 +119,6 @@ if (process.env.RC_CHECK_ID === 'pack-library') {
   }
   runId = selected;
 }
-
-const artifactStat = statSync(tarball);
 
 const manifest = {
   schema_version: 1,
@@ -177,26 +165,26 @@ const manifest = {
     {
       id: 'library',
       path: tarballRel,
-      bytes: artifactStat.size,
-      sha256: sha256File(tarball),
+      bytes: library.info.size,
+      sha256: sha256File(library.path),
     },
     ...(() => {
       const cliRel = 'migration/dist/ngx-compat-material-legacy-migrate-cli-22.0.0-rc.0.tgz';
       const cliPath = join(root, cliRel);
-      if (!existsSync(cliPath)) return [];
+      if (!lstatSync(cliPath, {throwIfNoEntry: false})) return [];
       // All artifact paths in run.json are relative to this run, including
       // the separately identified CLI. Do not point at a repository-relative
       // path that becomes missing or ambiguous after CI artifact transport.
       const runCliRel = 'inputs/migrate-cli.tgz';
-      const runCliPath = join(outDir, runCliRel);
-      mkdirSync(dirname(runCliPath), {recursive: true});
-      copyFileSync(cliPath, runCliPath, constants.COPYFILE_EXCL);
-      const st = statSync(runCliPath);
+      const inputs = draftRunInputs(outDir);
+      mkdirSync(inputs, {recursive: true});
+      copyFileSync(draftRunFile(root, cliRel).path, join(inputs, 'migrate-cli.tgz'), constants.COPYFILE_EXCL);
+      const bundled = draftRunFile(outDir, runCliRel);
       return [{
         id: 'migrate-cli',
         path: runCliRel,
-        bytes: st.size,
-        sha256: sha256File(runCliPath),
+        bytes: bundled.info.size,
+        sha256: sha256File(bundled.path),
         source_path: cliRel,
         note: 'Committed peer-light CLI copy; its build/source qualification is a separate migration obligation.',
       }];
@@ -218,6 +206,5 @@ const manifest = {
   },
 };
 
-mkdirSync(outDir, {recursive: true});
-writeFileSync(join(outDir, 'run.json'), JSON.stringify(manifest, null, 2) + '\n');
+writeFileSync(runPath, JSON.stringify(manifest, null, 2) + '\n', {flag: 'wx'});
 console.log(`Wrote draft ${runId} artifact sha256=${manifest.artifacts[0].sha256}`);

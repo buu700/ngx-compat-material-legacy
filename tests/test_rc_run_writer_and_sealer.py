@@ -106,7 +106,7 @@ class WriterFixture(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'scripts').mkdir()
-        for name in ('write-draft-run.mjs', 'seal-draft-run.mjs'):
+        for name in ('write-draft-run.mjs', 'seal-draft-run.mjs', 'run-output-paths.mjs'):
             shutil.copy2(ROOT / 'scripts' / name, self.root / 'scripts' / name)
         write_json(self.root / 'compatibility/rc/matrices/pack-draft.json', {
             'schema_version': 1, 'id': 'pack-draft', 'checks': [{'check_id': 'packed-consumer', 'required': True}]})
@@ -179,6 +179,25 @@ class WriterSealerTests(WriterFixture):
         result = self.invoke('write-draft-run.mjs', '--tarball', str(self.tarball), '--line', 'main', '--out', str(self.run_dir))
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.run_path.read_bytes(), old)
+
+    def test_writer_requires_an_independent_artifact_file(self):
+        os.link(self.tarball, self.run_dir / 'copy.tgz')
+        result = self.invoke('write-draft-run.mjs', '--tarball', str(self.tarball),
+                             '--line', 'main', '--out', str(self.run_dir))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('linked or non-regular run file', result.stderr)
+        self.assertFalse(self.run_path.exists())
+
+    def test_writer_requires_a_physical_cli_inputs_directory(self):
+        physical = self.run_dir / 'spare-inputs'
+        physical.mkdir()
+        (self.run_dir / 'inputs').symlink_to(physical, target_is_directory=True)
+        result = self.invoke('write-draft-run.mjs', '--tarball', str(self.tarball),
+                             '--line', 'main', '--out', str(self.run_dir))
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Unsafe run directory', result.stderr)
+        self.assertFalse(self.run_path.exists())
+        self.assertEqual(list(physical.iterdir()), [])
 
     def test_slice_seal_still_works_and_leaves_admission_pending(self):
         run = self.write_run()
@@ -573,6 +592,16 @@ fs.writeFileSync(path.join(out,'pack-meta.json'),JSON.stringify({line,tarball:'l
         self.assertEqual(result.returncode,2,result.stdout+result.stderr)
         self.assertIn('does not match this checkout',result.stderr)
         self.assertFalse((self.out/'library.tgz').exists())
+
+    def test_coordinator_requires_physical_output_before_prepack(self):
+        physical = self.root / 'artifacts/other-output'
+        physical.mkdir()
+        self.out.parent.joinpath('alias').symlink_to(physical, target_is_directory=True)
+        self.out = self.out.parent / 'alias' / 'nested'
+        result = self.coordinator()
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn('--out must use physical run directories', result.stderr)
+        self.assertEqual(list(physical.iterdir()), [])
 
 
 if __name__ == '__main__':
