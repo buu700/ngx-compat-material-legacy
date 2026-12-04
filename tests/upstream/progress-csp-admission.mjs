@@ -32,7 +32,10 @@ find(JSON.parse(read('compatibility/rc/progress-color-native-checkpoints.json'))
 const life = {lifecycle: ['FADING_IN', 'VISIBLE', 'FADING_OUT', 'HIDDEN'], connected: [true, true, true, false]};
 const positive = {found: true, ripple_display: 'none', focus_display: 'block', submenu_fill: 'rgb(0, 0, 0)', canvas_color: 'rgb(0, 0, 0)', ...life,
   negative: {found: true, ripple_display: 'block', focus_display: 'none', submenu_fill: 'rgb(8, 9, 10)'},
-  fallback: {initial_state: 'FADING_IN', initial_connected: true, final_state: 'HIDDEN', final_connected: false, wait_completed: true}};
+  fallback: {initial_state: 'FADING_IN', initial_connected: true, final_state: 'HIDDEN', final_connected: false, wait_completed: true},
+  persistent: {initial_state: 'FADING_IN', initial_connected: true, visible_state: 'VISIBLE', visible_connected: true,
+    visible_wait_completed: true, dismissed_state: 'FADING_OUT', dismissed_connected: true,
+    final_state: 'HIDDEN', final_connected: false, hidden_wait_completed: true}};
 const contrast = {normal: {found: true, media_active: false, class_active: false, ripple_display: 'block', focus_display: 'none', submenu_fill: 'rgb(1, 2, 3)', ...life},
   historical_class: {...structuredClone(positive), media_active: false, class_active: true},
   forced_colors: {...structuredClone(positive), media_active: true, class_active: false}};
@@ -105,6 +108,9 @@ for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
         negative(runtime + '-raw-' + field, () => {raw(runtime)[field] = value;}, /native identity/);
       negative(runtime + '-missing-raw', () => {delete observation.closeout_diagnostics[runtime].observation;}, /native identity/);
       negative(runtime + '-core', () => {raw(runtime).core_high_contrast.forced_colors.fallback.final_connected = true;}, /insufficient .* observations/);
+      negative(runtime + '-persistent-core-ripple', () => {
+        raw(runtime).core_high_contrast.forced_colors.persistent.dismissed_state = 'VISIBLE';
+      }, /insufficient .* observations/);
       for (const [field, value] of [['status', 'not-run'], ['exit_code', 1], ['artifact_bound', false], ['runtime_passed', false],
         ['acceptance_credit', true], ['progress_csp_passed', false], ['core_high_contrast_passed', false], ['report', 'reports/foreign.json']])
         negative(runtime + '-summary-' + field, () => {observation.closeout_diagnostics[runtime][field] = value;}, /native diagnostic/);
