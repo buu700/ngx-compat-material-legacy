@@ -2716,13 +2716,31 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(equal(retainedStageRaw,git(['show',retainedStageCommit+':'+retainedStagePacket.path])));
  const retainedStageStep={parent:retainedStageParent,commit:retainedStageCommit,
   updates:retainedStagePrograms.map(after=>({path:after.path,before:late.support.find(ref=>ref.path===after.path),after}))};
+ const selectionMetadataPath='scripts/retained-selection-metadata-context.mjs';
+ const landscapeProgramsPath='scripts/retained-landscape-program-source.mjs';
+ const selectionOutputSteps=[{
+  parent:'f6262858d8569a4ac9f055fb68a8945a78ecd4b1',commit:'1c065f9bacc8d86530662dd32645b31deb4cc148',
+  updates:[{
+   path:selectionMetadataPath,
+   before:{path:selectionMetadataPath,sha256:'ee6e91625307260b24b0a53ff4cbfedd2da5d2852fef80101ac60f73b52e074f',bytes:17694},
+   after:{path:selectionMetadataPath,sha256:'28a98fb5012413a916e63cbd07147d7f3958bbe95d5c8b3e61322ec4a51d131d',bytes:18203},
+  }],
+ },{
+  parent:'1c065f9bacc8d86530662dd32645b31deb4cc148',commit:'8fab2f65c051ce160421495afbbe95ea45a018e7',
+  updates:[{
+   path:landscapeProgramsPath,
+   before:{path:landscapeProgramsPath,sha256:'fcaa116f2865804bb2ef730810ec9b3bd0f1a9fbbf17e3ae36764c39a024641a',bytes:10115},
+   after:{path:landscapeProgramsPath,sha256:'2ff17b6b18655f924d91ddb1fe4212c14282fd8d7850ba7db0384ffd8e4d1336',bytes:10161},
+  }],
+ }];
+ const readerSteps=[...maintainedReaders.steps,...menuRetained.steps,retainedStageStep,...selectionOutputSteps];
  const maintainedReaderPaths=[
   'scripts/autocomplete-selection-native-subject.mjs',
   'scripts/selection-native-registry-source-successor.mjs',
-  'scripts/retained-selection-metadata-context.mjs',
+  selectionMetadataPath,
   'tests/autocomplete_selection_native_contract_probe.mjs',
   'scripts/autocomplete-selection-source-judgment.mjs',
-  'scripts/retained-landscape-program-source.mjs',
+  landscapeProgramsPath,
   'scripts/autocomplete-landscape-source-judgment.mjs',
   'tests/retained_selection_metadata_context_probe.mjs',
   'tests/test_retained_selection_metadata_context.py',
@@ -2731,7 +2749,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  for(const path of maintainedReaderPaths){
   const before=late.support.find(ref=>ref.path===path);
   assert.ok(before&&!lateImages.has(path));
-  const changes=[...maintainedReaders.steps,...menuRetained.steps,retainedStageStep].flatMap(({parent,commit,updates})=>
+  const changes=readerSteps.flatMap(({parent,commit,updates})=>
    updates.filter(update=>update.path===path).map(update=>({parent,commit,...update})));
   assert.ok(changes.length);
   assert.deepEqual(changes[0].before,before);
