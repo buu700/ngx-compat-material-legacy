@@ -1537,8 +1537,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   after:{path:repairPath,sha256:'747a1dcd2d478b50a7fac7006fee94db5e3b0562a0f4044788fe997edbf89ad5',bytes:40606},
   support:[],
  };
+ const dialogSelectEvidenceRepair = {
+  parent:'6aa658dcbb054d0611831bdd5509181de927781e',
+  commit:'0f1f439138f4c48513cbd8f8ac33db8c89d321c9',
+  before:dialogSelectCallerRepair.after,
+  after:{path:repairPath,sha256:'9e4d66002fa2288ca383b17b48bc87f7facb5390c985f67ae401ce81c7ed4228',bytes:42209},
+  support:[],
+ };
  const repairEpochs = [repair, latestRepair, retainedRepair, callerRepair, binaryRepair, a11yRepair,
-  formFieldRepair,labelRepair,a11yFormFieldRepair,inertDialogRepair,dialogPortalRepair,dialogSelectCallerRepair];
+  formFieldRepair,labelRepair,a11yFormFieldRepair,inertDialogRepair,dialogPortalRepair,dialogSelectCallerRepair,
+  dialogSelectEvidenceRepair];
  const sassCheckerRef = {path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
   sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601};
  const sassCheckerRaw = physical(sassCheckerRef.path);
@@ -1804,7 +1812,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   currentRepair = after;
  }
  assert.ok(equal(physical(repairPath), currentRepair));
- previousRepair.update = {...previousRepair.update, after: dialogSelectCallerRepair.after};
+ previousRepair.update = {...previousRepair.update, after: dialogSelectEvidenceRepair.after};
  previousRepair.after = currentRepair;
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
