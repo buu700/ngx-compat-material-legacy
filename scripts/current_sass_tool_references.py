@@ -804,6 +804,8 @@ class CurrentSassToolReferences:
                 sha256='770b50722934df9e63898db740c4d18ad812ad1552f3a0e698b36743a4bedd18', bytes=2489)
             eligible_checker_readers_ref = dict(path='compatibility/rc/main-current-eligible-checker-readers-v1.json',
                 sha256='8979bb1151cc1b005ddb4409a45d706dd7f695237096456392901ceeb981dfd9', bytes=1596)
+            retained_stage_program_readers_ref = dict(path='compatibility/rc/main-current-retained-stage-program-readers-v1.json',
+                sha256='3386d35e869941c424ee86a74e72f08021088f8e4b502d932d9fe7cc7b46af77', bytes=3574)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2143,6 +2145,7 @@ class CurrentSassToolReferences:
                 (package_output_readers_ref,'main package archive verification and draft output source',None),
                 (cli_artifact_identity_readers_ref,'main canonical migration CLI archive source',None),
                 (eligible_checker_readers_ref,'main reviewed eligible dependency checker source history',None),
+                (retained_stage_program_readers_ref,'main current retained stage program sources',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2197,6 +2200,8 @@ class CurrentSassToolReferences:
                     '7481db2ca53f7aab36fdf11266f014434711a5dd', 448),
                 eligible_checker_readers_ref['path']: ('0b4908a8ff781a26a9139017ea8322b7ccb74144',
                     'c880ca4d79fd24f51ad2014c098b5c7c5b967e2a', 448),
+                retained_stage_program_readers_ref['path']: ('62cc6ff716c2942b0930bd73a848507ce28d2439',
+                    'ffccb1f7483eb9647c889ee054bcba7d5bfd1fe7', 449),
             }
             additions = {
 
