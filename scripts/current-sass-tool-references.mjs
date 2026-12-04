@@ -723,6 +723,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'75388b5f9d068836871869ca194d947607782d8e489a3ea62604b7fe28cef4c6',bytes:9984};
   const helperCiReadersRef={path:'compatibility/rc/main-current-helper-ci-readers-v1.json',
    sha256:'9d8a88007240d93a67bb4e491f07c10afb22576ce8982684a267ffc9db748cda',bytes:4912};
+  const historicalDialogSelectA11yReadersRef={path:'compatibility/rc/main-current-historical-caller-readers-v1.json',
+   sha256:'d4c6e41ece15bd1dcd4239edf4d6eae42f51cfc1269f4885147dd7579429ab15',bytes:6315};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2039,6 +2041,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [inventoryGitLaunchRef,'main inventory source Git launch',null],
    [retainedHelperReadersRef,'main retained helper source reader transitions',null],
    [helperCiReadersRef,'main helper CI source reader transitions',null],
+   [historicalDialogSelectA11yReadersRef,'main historical caller source reader transitions',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2056,6 +2059,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [inventoryGitLaunchRef,['9d1953c935299ecc6b9f64c3d1fd76e58e0d207a','ec1d34a576e0e38628612dd8ad3801f530ed430a',425]],
    [retainedHelperReadersRef,['c192ceed4040eb36fe433daf9d6a3c511c895a55','aacb9e887a841fd9fd4480916d16757309802643',430]],
    [helperCiReadersRef,['94d842ad2b53c3899048c6a35bd8db163a76d777','6ee7304a57cb180567d006e2094a166d20c58eaa',433]],
+   [historicalDialogSelectA11yReadersRef,['5d53a885936b5840582891b9f13ed961ef390f1f','1a774b5aa752f8c05d9a30bf4bf115d62abaeabd',433]],
   ]);
   const additions=new Set([
 
