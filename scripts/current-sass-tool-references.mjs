@@ -752,6 +752,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'8d38ecbf6886077538d5da94d5d26966f6aa727a4c19323110e41aef14274f0d',bytes:2107};
   const liveLedgerProbeReadersRef={path:'compatibility/rc/main-current-live-ledger-projection-probe-readers-v1.json',
    sha256:'5ddfc268ed046622ce99b9b27fac7a21cd07017146c0077a4239c458e810af06',bytes:2624};
+  const packedLedgerRosterReadersRef={path:'compatibility/rc/main-current-packed-ledger-roster-readers-v1.json',
+   sha256:'f2fc1a84b60f71bc10ca4458f01dd8b86a1927c951f1324a4ff85af09dfe02fc',bytes:2127};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2082,6 +2084,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedStageProgramReadersRef,'main current retained stage program sources',null],
    [liveLedgerProjectionReadersRef,'main live ledger projection source history',null],
    [liveLedgerProbeReadersRef,'main live ledger owner probe source history',null],
+   [packedLedgerRosterReadersRef,'main packed ledger roster reader source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2113,6 +2116,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedStageProgramReadersRef,['62cc6ff716c2942b0930bd73a848507ce28d2439','ffccb1f7483eb9647c889ee054bcba7d5bfd1fe7',449]],
    [liveLedgerProjectionReadersRef,['184451b64af5d12746b8d6d66681b1ba4adb8b68','3bd5730afa71a1f1af0fbe493ea10cac432c24ce',449]],
    [liveLedgerProbeReadersRef,['169bdf6a0d87c28e4f3eae98b539f08f697a9d70','159f9b58e9778d72c069cee4681dfa62773780f6',449]],
+   [packedLedgerRosterReadersRef,['07dbfec67774179b6724d1390673b5a40ae208c4','4f9fe4402ae05ca7d000243d2334897da6dfe010',449]],
   ]);
   const additions=new Set([
 
