@@ -135,6 +135,18 @@ class PackedUpstreamLedgerEpochTests(unittest.TestCase):
         self.assertEqual((ROOT/PROBE).read_bytes()[:size],original[:size])
         self.assertEqual(digest(original[:size]),partition['preserved_prefix']['sha256'])
         fragments=dict(re.findall(r'// BEGIN retained original ([a-z-]+)\n(.*?)\n// END retained original \1',current,re.S))
+        if LINE=='main':
+            comparison_calls={
+                'before-state':('const before = ', 'before',
+                    'packedUpstreamLedgerEpoch({root, read: path => path === ledgerPath ? prepared.before : read(path)});'),
+                'previous-state':('const previousComplete=', 'before-selection',
+                    'packedUpstreamLedgerEpoch({root,read:p=>p===ledgerPath?prepared.selection_native_stage.before:read(p)});'),
+            }
+            for name,(assignment,frame,original_call) in comparison_calls.items():
+                current_call=(assignment+"line==='main'\n"
+                    f" ? comparePackedUpstreamLedgerFrame({{root,read,frame:'{frame}'}})\n : "+original_call)
+                self.assertEqual(fragments[name].count(current_call),1)
+                fragments[name]=fragments[name].replace(current_call,assignment+original_call)
         self.assertEqual(fragments,partition['fragments'])
         self.assertEqual(len(fragments),24 if LINE=='21.x' else 22)
         ranges=[(0,len(original[:size].decode()))]

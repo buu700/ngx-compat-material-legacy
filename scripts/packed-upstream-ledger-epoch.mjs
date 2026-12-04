@@ -984,21 +984,23 @@ function prepareBeforeInventoryReferenceLedger({root = process.cwd(), read = dis
 }
 
 /** A before-image is available only for this exact, continuously checked ledger. */
-function epochBeforeInventoryReferenceLedger({root = process.cwd(), read = disk(root)} = {}) {
+function epochBeforeInventoryReferenceLedger({root = process.cwd(), read = disk(root), comparison} = {}) {
   read = packedUpstreamLedgerRawRead({root, read});
   const prepared = prepareBeforeInventoryReferenceLedger({root, read});
-  const current = hash(read(ledgerPath)), beforeHash = hash(prepared.before), afterHash = hash(prepared.after);
+  const observed = hash(read(ledgerPath)), beforeHash = hash(prepared.before), afterHash = hash(prepared.after);
   const canonicalHash=hash(prepared.canonical_after),nativeSelectionHash=hash(prepared.selection_native_stage.after);
   const noticeMetadataHash=prepared.sass_notice_metadata_stage?hash(prepared.sass_notice_metadata_stage.after):null;
   const historicalWrapperHash=hash(prepared.historical_wrapper_metadata_stage.after);
-  const selectionApplied=[nativeSelectionHash,noticeMetadataHash,historicalWrapperHash,canonicalHash].includes(current);
   const testingHash=prepared.testing_api_stage?hash(prepared.testing_api_stage.after):null;
   const sassHash=hash(prepared.sass_stage.after);
   const rulesHash=hash(prepared.rules_js_stage.after);
   const summaryHash=hash(prepared.summary_stage.after);
   const landscapeHash=hash(prepared.autocomplete_landscape_stage.after);
   const nativeSpecHash=hash(prepared.native_spec_metadata_stage.after);
-  assert.ok([beforeHash,afterHash,testingHash,sassHash,rulesHash,summaryHash,landscapeHash,nativeSpecHash,nativeSelectionHash,noticeMetadataHash,historicalWrapperHash,canonicalHash].includes(current),'unqualified canonical upstream ledger');
+  assert.ok([beforeHash,afterHash,testingHash,sassHash,rulesHash,summaryHash,landscapeHash,nativeSpecHash,nativeSelectionHash,noticeMetadataHash,historicalWrapperHash,canonicalHash].includes(observed),'unqualified canonical upstream ledger');
+  if(comparison==='before-selection')assert.ok(prepared.selection_native_stage.before.equals(prepared.native_spec_metadata_stage.after));
+  const current=comparison==='before'?beforeHash:comparison==='before-selection'?nativeSpecHash:observed;
+  const selectionApplied=[nativeSelectionHash,noticeMetadataHash,historicalWrapperHash,canonicalHash].includes(current);
   const applied = current !== beforeHash;
   const assertCurrent = () => {
     prepared.sass_stage.assertExternal();
@@ -1015,12 +1017,12 @@ function epochBeforeInventoryReferenceLedger({root = process.cwd(), read = disk(
       'projects/ngx-material-legacy'], {cwd: root, encoding: 'utf8'}).trim().split('\n').sort();
     assert.deepEqual(population, prepared.population, 'late current product population change');
     assert.equal(pythonVersion(), prepared.analysis_python_version, 'late source-analysis Python change');
-    assert.equal(hash(read(ledgerPath)), current, 'late canonical upstream ledger change');
+    assert.equal(hash(read(ledgerPath)), observed, 'late canonical upstream ledger change');
     prepared.retained_current_source_guard();
   };
   const historical = path => {
     if (path !== ledgerPath) return read(path);
-    assertCurrent(); return applied ? Buffer.from(prepared.before) : read(path);
+    assertCurrent(); return applied || comparison ? Buffer.from(prepared.before) : read(path);
   };
   readers.set(historical, {root, raw: read});
   return {line: prepared.line, read: historical, raw: read, assertCurrent, applied,
@@ -1063,18 +1065,29 @@ export function preparePackedUpstreamLedger({root=process.cwd(),read=disk(root)}
  const prior=prepareBeforeInventoryReferenceLedger({root,read:inventory.metadataRead});
  return inventory.wrapPrepared(prior);
 }
-export function packedUpstreamLedgerEpoch({root=process.cwd(),read=disk(root)}={}){
+function packedUpstreamLedgerView({root=process.cwd(),read=disk(root),comparison}={}){
  read=packedUpstreamLedgerRawRead({root,read});
  const current=inventoryCurrentRead(root,read);
  const inventory=inventoryReferenceOwnerContext({root,read:current});
+ if(comparison){assert.equal(inventory.line,'main');assert.equal(inventory.applied,true);}
  bindInventorySourceRead(root,current,inventory);
- const prior=epochBeforeInventoryReferenceLedger({root,read:inventory.metadataRead});
+ const prior=epochBeforeInventoryReferenceLedger({root,read:inventory.metadataRead,comparison});
  const assertCurrent=()=>{inventory.assertCurrent();prior.assertCurrent();inventory.assertCurrent();};
  const historical=path=>{if(path!==ledgerPath)return read(path);assertCurrent();const value=prior.read(path);assertCurrent();return value;};
  readers.set(historical,{root:root,raw:read});assertCurrent();
+ const inventoryApplied=comparison===undefined&&inventory.applied;
  return {...prior,read:historical,raw:read,assertCurrent,
-  inventory_reference_metadata_applied:inventory.applied,
-  inventory_reference_metadata_entries:inventory.applied?inventory.metadata_entries:0,
-  inventory_reference_metadata_source_references:inventory.applied?inventory.metadata_entries:0,
+  inventory_reference_metadata_applied:inventoryApplied,
+  inventory_reference_metadata_entries:inventoryApplied?inventory.metadata_entries:0,
+  inventory_reference_metadata_source_references:inventoryApplied?inventory.metadata_entries:0,
   current_native_packed_or_floor_or_g11_credit:false};
+}
+export function packedUpstreamLedgerEpoch({root,read}={}){
+ return packedUpstreamLedgerView({root,read});
+}
+
+/** Compare a reconstructed Main frame while the physical ledger stays guarded. */
+export function comparePackedUpstreamLedgerFrame({root,read,frame}={}){
+ assert.ok(frame==='before'||frame==='before-selection','unknown retained ledger comparison frame');
+ return packedUpstreamLedgerView({root,read,comparison:frame});
 }

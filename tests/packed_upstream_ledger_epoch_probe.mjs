@@ -25,6 +25,8 @@ const ledgerPath = 'compatibility/f10/disposition-ledger/ledger.json';
 const owner = 'scripts/snack-dom-source-context.mjs';
 const style = 'projects/ngx-material-legacy/styles/button/_button-theme.scss';
 const input = JSON.parse(read(inputPath)), cases = [], rejected = [];
+
+import {comparePackedUpstreamLedgerFrame} from '../scripts/packed-upstream-ledger-epoch.mjs';
 // Phase selection affects this test's orchestration only. Every cold owner call
 // and every late-success-then-corruption lifetime below remains unchanged.
 const line=JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('21.')?'21.x':'main';
@@ -83,11 +85,19 @@ cases.push('only-one-historical-ledger-projected-all-current-product-code-and-re
 function phase_before_state(){
  const prepared=getPrepared();
 // BEGIN retained original before-state
-const before = packedUpstreamLedgerEpoch({root, read: path => path === ledgerPath ? prepared.before : read(path)});
+const before = line==='main'
+ ? comparePackedUpstreamLedgerFrame({root,read,frame:'before'})
+ : packedUpstreamLedgerEpoch({root, read: path => path === ledgerPath ? prepared.before : read(path)});
 assert.equal(before.applied, false); assert.deepEqual(before.projected_metadata_paths, []);
 assert.equal(before.read(ledgerPath).equals(prepared.before), true);
 cases.push('unapplied-exact-before-state-does-not-claim-admission-or-project-product');
 // END retained original before-state
+ if(line==='main'){
+  assert.equal(before.raw,read);
+  assert.ok(before.raw(ledgerPath).equals(read(ledgerPath)));
+  assert.equal(before.inventory_reference_metadata_applied,false);
+  assert.throws(()=>comparePackedUpstreamLedgerFrame({root,read,frame:'canonical'}),/unknown retained ledger comparison frame/);
+ }
 }
 function phase_public_reader_metadata(){
  const prepared=getPrepared();
@@ -357,13 +367,20 @@ cases.push('three-complete-selection-source-decisions-and-eleven-exact-registry-
 function phase_previous_state(){
  const prepared=getPrepared();
 // BEGIN retained original previous-state
-const previousComplete=packedUpstreamLedgerEpoch({root,read:p=>p===ledgerPath?prepared.selection_native_stage.before:read(p)});
+const previousComplete=line==='main'
+ ? comparePackedUpstreamLedgerFrame({root,read,frame:'before-selection'})
+ : packedUpstreamLedgerEpoch({root,read:p=>p===ledgerPath?prepared.selection_native_stage.before:read(p)});
 assert.equal(previousComplete.selection_native_decisions_applied,0);assert.equal(previousComplete.selection_native_registry_digests_applied,0);
 assert.equal(previousComplete.individual_decisions_applied,input.line==='21.x'?17:10);
 assert.equal(previousComplete.native_spec_source_digests_applied,3);
 assert.equal(previousComplete.read(landscapeRegistry).equals(read(landscapeRegistry)),true);
 cases.push('earlier-exact-complete-metadata-state-cannot-claim-new-selection-admissions');
 // END retained original previous-state
+ if(line==='main'){
+  assert.equal(previousComplete.raw,read);
+  assert.ok(previousComplete.raw(ledgerPath).equals(read(ledgerPath)));
+  assert.equal(previousComplete.inventory_reference_metadata_applied,false);
+ }
 }
 function originalSummary(frameCount=null){const prepared=getPrepared(),epoch=getEpoch();
 // BEGIN retained original report-summary
