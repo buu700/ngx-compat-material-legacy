@@ -816,6 +816,8 @@ class CurrentSassToolReferences:
                 sha256='e2bc301bd9fb76055f3d0bdbe49e847568254b5fb07a88d5997b875e190064ee', bytes=1441)
             roster_comparison_readers_ref = dict(path='compatibility/rc/main-current-authored-roster-comparison-readers-v1.json',
                 sha256='3346acb5d715fc3dc552a4c4850454b02058083be346ed1bc05887a8562cd38b', bytes=2805)
+            retained_frame_comparison_readers_ref = dict(path='compatibility/rc/main-current-retained-historical-frames-readers-v1.json',
+                sha256='fa22c4a96220d6c421d72217a46e471619d926fcdadc72cc091fc518a25eee0f', bytes=3179)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2161,6 +2163,7 @@ class CurrentSassToolReferences:
                 (packed_ledger_roster_readers_ref,'main packed ledger roster reader source history',None),
                 (roster_planner_readers_ref,'main authored roster guard planner source history',None),
                 (roster_comparison_readers_ref,'main current authored roster comparison source history',None),
+                (retained_frame_comparison_readers_ref,'main retained historical ledger comparison source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2227,6 +2230,8 @@ class CurrentSassToolReferences:
                     'e2c32744afbda6f65756a7ee4a1d087ef53dc5bc', 449),
                 roster_comparison_readers_ref['path']: ('62cb4401566a26049093bc20891e282050e35c97',
                     '0f8e95e72252ab74a3c6eb2cd85186d0f21833d2', 449),
+                retained_frame_comparison_readers_ref['path']: ('2882579baebded230daf4311fbce49b3fc1ce498',
+                    '6e27938d6b65a3b5298c5938e773db3c7e988a53', 449),
             }
             additions = {
 
