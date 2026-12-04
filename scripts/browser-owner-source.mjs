@@ -13,9 +13,11 @@ import {join,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {historicalContractRepairReaderSubject} from './historical-contract-repair-readers.mjs';
+import {createSourceReaderPreflight} from './source-reader-preflight.mjs';
 const PATH='scripts/browser-owner-source.mjs',INPUTS='compatibility/rc/c04-browser-owner-inputs.json';
 const PINS={"main":"d22d4c657197ee2640dd1079861e54fde35e55b9091b7d44f4e024d4b37b46cb","21.x":"710201dd63bfb326485cd2933a9747d53f54b2cf833c47ce332816b0e0db526a"};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
+const mainReaderPreflight=createSourceReaderPreflight(readBrowserOwnerMember);
 export function readBrowserOwnerMember(root,path){
  if(['node_modules/typescript/lib/typescript.js','node_modules/typescript/package.json'].includes(path)){
   const base=realpathSync(join(root,'node_modules/typescript')),file=realpathSync(join(base,path.slice('node_modules/typescript/'.length)));
@@ -30,6 +32,8 @@ function original(root,commit,path){
 }
 export function browserOwnerSourceSubject({root,read=path=>readBrowserOwnerMember(root,path)}={}){
  const version=JSON.parse(read('projects/ngx-material-legacy/package.json')).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
+ const preflight=line==='main'?mainReaderPreflight:null;
+ preflight?.assertPhysical(root,read);
  const repairs=historicalContractRepairReaderSubject({root,read});
  const bound=new Map(repairs.bound.map(ref=>[ref.path,{...ref}])),member=ref=>{
   ref=repairs.qualify(ref)??ref;
@@ -68,5 +72,8 @@ export function browserOwnerSourceSubject({root,read=path=>readBrowserOwnerMembe
  const assertCurrent=()=>{repairs.assertCurrent();for(const ref of bound.values()){
   const raw=read(ref.path);assert.equal(hash(raw),ref.sha256,'late browser owner tool '+ref.path);assert.equal(raw.length,ref.bytes);assert.ok(raw.equals(readBrowserOwnerMember(root,ref.path)));
  }};
- assertCurrent();return {line,packet:structuredClone(packet),bound:structuredClone([...bound.values()]),qualifyReference,comparisonBytes,assertCurrent,canonical_frame_admission_granted:false,old_program_executed:false,current_native_or_full_audit_credit:false};
+ assertCurrent();
+ const references=[...bound.values()];
+ preflight?.remember(root,read,references);
+ return {line,packet:structuredClone(packet),bound:structuredClone(references),qualifyReference,comparisonBytes,assertCurrent,canonical_frame_admission_granted:false,old_program_executed:false,current_native_or_full_audit_credit:false};
 }
