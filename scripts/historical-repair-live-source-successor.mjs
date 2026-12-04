@@ -15,7 +15,9 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentAuthoredTabSourceSuccessor} from './current-authored-tab-source-successor.mjs';
 import {currentInventorySourceSubject} from './current-inventory-source-subject.mjs';
 import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
+import {retainedLandscapeProgramSource} from './retained-landscape-program-source.mjs';
 const SELF='scripts/historical-repair-live-source-successor.mjs',image=readFileSync(fileURLToPath(import.meta.url));
+const landscapeJudgment='scripts/autocomplete-landscape-source-judgment.mjs';
 const refs=[{path:'compatibility/rc/historical-repair-live-signature-v1.json',sha256:'d27970b1fd18bd836dc9dcb0e0382fbc7fde0f568ab3f1738049364925519efa',bytes:8907},{path:'compatibility/rc/historical-repair-live-tab-v1.json',sha256:'0bc2de86807a4a84e2309e89bd8e9bac2111586fe2ddb8bc6780fa77c4c45a72',bytes:3444},{path:'compatibility/rc/historical-repair-live-form-v1.json',sha256:'5a3b9139f2916d38c8bce7d3305c284abd501df137ddec7c2d469d78ce17c268',bytes:4563},{path:'compatibility/rc/historical-repair-live-authored-v1.json',sha256:'e0b1e0c866e73f4f4c9913a9bfe6c464570fa3e59baa4de64b6bb8d2f0bd6dfe',bytes:1350},{path:'compatibility/rc/historical-repair-live-support-v1.json',sha256:'56143085774346f181a39979548a161cf5a046df09a8ad293d4ef4d90349f70c',bytes:10894}];
 const authoredEpochRef={path:'compatibility/rc/historical-repair-current-authored-epoch-v2.json',sha256:'e2eac35640d71702061190150125e0ec149d02c88ea520e23dba37813e568f31',bytes:10342};
 const retainedProductRef={path:'compatibility/rc/historical-repair-retained-product-signature-source-v1.json',
@@ -44,6 +46,7 @@ export function qualifyHistoricalLiveAuthored(ref,authoredTab,oldest,sweep){
 }
 export function historicalRepairLiveSourceSuccessor({root}){
  const physical=p=>readEvidenceMember(root,p),bound=new Map(),authoredTab=currentAuthoredTabSourceSuccessor({root}),sourceRouting=currentInventorySourceSubject({root});
+ const landscape=retainedLandscapeProgramSource({root});
  const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
  const git=args=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:8*1024*1024});
  const continuationRef={path:'compatibility/rc/historical-repair-live-physical-continuation-v1.json',sha256:'d7fdc4bfb4b5c3495b489244fc053d9b1de724a50602ec543d084418e033c2c4',bytes:15237},continuationRaw=physical(continuationRef.path);exact(continuationRaw,continuationRef);const continuation=JSON.parse(continuationRaw);
@@ -147,7 +150,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const project=ref=>{const history=histories.get(ref.path);if(!history)return null;const step=history.group.steps.find(s=>s.before.sha256===ref.sha256||s.after.sha256===ref.sha256);assert.ok(step,'unknown live continuation source');const known=step.before.sha256===ref.sha256?step.before:step.after;assert.deepEqual(ref,known);return history.group.steps.at(-1).after;};
  const comparison=ref=>{const history=histories.get(ref.path);if(!history)return physical(ref.path);project(ref);return Buffer.from(history.images.get(ref.sha256));};
  const add=historical=>{const ref=authoredTab.qualify(historical)??project(historical)??historical;const prior=bound.get(ref.path);if(prior){assert.deepEqual(prior,ref);return;}const bytes=physical(ref.path);exact(bytes,ref);bound.set(ref.path,{...ref});};
- add({path:SELF,sha256:hash(image),bytes:image.length});for(const r of refs)add(r);add(authoredEpochRef);add(continuationRef);add(fieldChecksRef);for(const ref of [...authoredTab.bound,...sourceRouting.bound])add(ref);
+ add({path:SELF,sha256:hash(image),bytes:image.length});for(const r of refs)add(r);add(authoredEpochRef);add(continuationRef);add(fieldChecksRef);for(const ref of [...authoredTab.bound,...sourceRouting.bound,...landscape.bound])add(ref);
  add(peerStateRef);
  add(retiredFieldRef);
  add(labelRef);
@@ -489,6 +492,29 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const authoredEpoch=JSON.parse(physical(authoredEpochRef.path));assert.equal(authoredEpoch.schema_version,1);assert.equal(authoredEpoch.role,'historical-repair-current-authored-epoch-v2-successor');assert.equal(authoredEpoch.source_parent,'252689f364aee65c5d755d4b16e91987f6e305a5');assert.equal(authoredEpoch.source_commit,'197d8ebb6527dff53e716bc08c63bb5afab8d054');assert.equal(authoredEpoch.source_only,true);assert.equal(authoredEpoch.historical_programs_executed,false);assert.equal(authoredEpoch.artifact_or_audit_admission_granted,false);assert.equal(authoredEpoch.g11_claim,'not-passed');assert.deepEqual(authoredEpoch.transitions.map(x=>x.path),['scripts/authored-additional-use-baseline.mjs','compatibility/f10/authored-dependency-current-dispositions.json']);assert.deepEqual(authoredEpoch.transitions[0].before,support.transitions[0].steps.at(-1).after);for(const ref of authoredEpoch.support){add(ref);assert.ok(same(git(['show',authoredEpoch.source_commit+':'+ref.path]),comparison(ref)),'authored committed support differs '+ref.path);}for(const step of authoredEpoch.transitions){const images=transition(authoredEpoch.source_parent,authoredEpoch.source_commit,step.before,step.after,step.edits);const current=authoredTab.qualify(step.after);add(step.after);if(current){assert.deepEqual(step.after,authoredTab.before);exact(images.next,authoredTab.before);exact(physical(step.path),current);}else assert.ok(same(images.next,comparison(step.after)));}
  const transitions=[...retainedProductTransitions,...callerTransitions,{before:earlySignature.before,after:signature.steps[1].after,accepted:[earlySignature.before,signature.steps[0].before,signature.steps[0].after,signature.steps[1].after]},{before:tab.before,after:project(tab.after),accepted:[tab.before,tab.after,...histories.get(tab.after.path).group.steps.map(s=>s.after)]},{before:f.before,after:project(f.after),accepted:[f.before,f.after,...histories.get(f.after.path).group.steps.map(s=>s.after)]},{before:authored.before,after:authored.after,accepted:[authored.before,authored.after]},...support.transitions.map(row=>{const successor=authoredEpoch.transitions.find(x=>x.path===row.path);return {before:row.steps[0].before,after:project(successor?.after??row.steps.at(-1).after)??successor?.after??row.steps.at(-1).after,accepted:[row.steps[0].before,...row.steps.map(step=>step.after),...(successor?[successor.after]:[]),...(histories.get(row.path)?.group.steps.map(s=>s.after)??[])]};}),{before:authoredEpoch.transitions[1].before,after:authoredTab.after,accepted:[authoredEpoch.transitions[1].before,authoredEpoch.transitions[1].after,authoredTab.after]},...sourceRouting.transitions.map(row=>({...row,accepted:[row.before,row.after]}))];
  const sweep=()=>{authoredTab.assertCurrent();for(const r of bound.values())exact(physical(r.path),r);};
- const qualify=ref=>{assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);const d=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(d);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(d,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const descriptor of Object.values(d))assert.ok(Object.hasOwn(descriptor,'value')&&descriptor.enumerable);const path=d.path.value,row=transitions.find(x=>x.before.path===path);if(!row)return null;if(path===authoredTab.before.path)return qualifyHistoricalLiveAuthored(ref,authoredTab,authoredEpoch.transitions[1].before,sweep);const prior=row.accepted.find(x=>x.sha256===d.sha256.value);assert.ok(prior,'unknown live source identity');if(d.bytes)assert.equal(d.bytes.value,prior.bytes);sweep();return {path,sha256:row.after.sha256,...(d.bytes?{bytes:row.after.bytes}:{})};};
+ const qualify=ref=>{
+  assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);
+  const d=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(d);
+  assert.ok(keys.every(k=>typeof k==='string'));
+  assert.deepEqual(keys.sort(),Object.hasOwn(d,'bytes')?['bytes','path','sha256']:['path','sha256']);
+  for(const descriptor of Object.values(d))assert.ok(Object.hasOwn(descriptor,'value')&&descriptor.enumerable);
+  const path=d.path.value,row=transitions.find(x=>x.before.path===path);
+  if(!row)return null;
+  if(path===authoredTab.before.path)return qualifyHistoricalLiveAuthored(ref,authoredTab,authoredEpoch.transitions[1].before,sweep);
+  if(path===landscapeJudgment){
+   // The Autocomplete selection packet predates the inventory reader's first
+   // landscape image. The landscape owner authenticates that earlier identity.
+   const current=landscape.qualifyMetadata(ref);
+   assert.deepEqual(current,{path,sha256:row.after.sha256,...(d.bytes?{bytes:row.after.bytes}:{})});
+   landscape.assertCurrent();
+   sweep();
+   return current;
+  }
+  const prior=row.accepted.find(x=>x.sha256===d.sha256.value);
+  assert.ok(prior,'unknown live source identity');
+  if(d.bytes)assert.equal(d.bytes.value,prior.bytes);
+  sweep();
+  return {path,sha256:row.after.sha256,...(d.bytes?{bytes:row.after.bytes}:{})};
+ };
  sweep();return {bound:[...bound.values()].map(r=>({...r})),qualify,assertPhysical:sweep,signatureBefore:signature.steps[0].before,signatureAfter:signature.steps[1].after,tabBefore:tab.before,tabAfter:project(tab.after),formBefore:f.before,formAfter:project(f.after)};
 }
