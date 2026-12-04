@@ -170,7 +170,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    check(old,before);
    check(current,after);
    assert.ok(equal(physical(path),current),'different physical helper CI source '+path);
-   helperCiSources.set(path,{before,after,old,current});
+   assert.equal(git(['log','--format=%H','--reverse',helperCi.source_base+'..HEAD','--',path])
+    .toString().trim(),commit,'unexpected Main helper CI source history '+path);
+   helperCiSources.set(path,{before,after,old,current,commit});
   }
   helperCiParent=commit;
  }
@@ -1367,8 +1369,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(git(['diff', '--name-only', '--no-renames', ownerRouting.parent, ownerRouting.commit])
   .toString().trim().split('\n'), ownerPaths);
  for (const path of ownerPaths) {
+  const successor=helperCiSources.get(path);
+  const history=successor?[ownerRouting.commit,successor.commit]:[ownerRouting.commit];
   assert.equal(git(['log', '--format=%H', '--reverse', overlayCi.commit + '..HEAD', '--', path])
-   .toString().trim(), ownerRouting.commit);
+   .toString().trim(), history.join('\n'));
  }
  const callerRef={path:'compatibility/rc/current-inventory-caller-source-595-v1.json',sha256:'e4434a04abdf1ec385a919967d8302729b708c037aae33081a397106a4ad34cc',bytes:31361},callerRaw=physical(callerRef.path);check(callerRaw,callerRef);const caller=JSON.parse(callerRaw);
  assert.equal(caller.schema_version,1);assert.equal(caller.role,'current-inventory-caller-source-successor');for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(caller[key],value);assert.deepEqual(caller.transitions.map(row=>row.path),['scripts/historical-repair-live-source-successor.mjs','scripts/inventory-reference-proposal.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/upstream-individual-evidence-scope.mjs','scripts/inventory-finite-tool-successor.mjs']);assert.deepEqual(caller.transitions.map(row=>row.source_commit),['5959376779dd1fcce209c6077c0afb3b7e466865','5959376779dd1fcce209c6077c0afb3b7e466865','4efde3a09297b36e126e547417a945bfd5709149','4efde3a09297b36e126e547417a945bfd5709149','13801025c266396ff0129fe90a751bea7848ab98']);assert.deepEqual(caller.transitions.map(row=>row.source_parent),['ba462bb008c86f5ceea217b99dd683dd17e065d4','ba462bb008c86f5ceea217b99dd683dd17e065d4','5959376779dd1fcce209c6077c0afb3b7e466865','5959376779dd1fcce209c6077c0afb3b7e466865','4efde3a09297b36e126e547417a945bfd5709149']);assert.deepEqual(caller.transitions.map(row=>row.edits.length),[5,1,3,1,3]);const callerImages=new Map();
