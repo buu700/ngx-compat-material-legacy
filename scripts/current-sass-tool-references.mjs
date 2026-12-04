@@ -702,6 +702,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'519f688a914dcf9a7a3508df43ec2ad71900b4873c529386640082f693949c53',bytes:11844};
   const ownerSourceDeadlinesRef={path:'compatibility/rc/main-current-owner-source-metadata-deadlines-v1.json',
    sha256:'bbf4aa5001cbdaaf650df573652d3982ccc36428029af9926c4c40937add5fa4',bytes:1933};
+  const inventoryOwnerRuntimeRef={path:'compatibility/rc/main-current-inventory-owner-runtime-source-v1.json',
+   sha256:'15876014d6aaaff46ff78aac2a743ef4f40317f6db242f094648d2e97e14a407',bytes:3689};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2014,6 +2016,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [dependencyLockRef,'main dependency lock and inherited table evidence',null],
    [rc0HelperOverlayRef,'main RC0 helper and Overlay inventory source',null],
    [ownerSourceDeadlinesRef,'main checker and browser source metadata deadlines',null],
+   [inventoryOwnerRuntimeRef,'main inventory owner routing and helper transition',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2027,6 +2030,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [dependencyLockRef,['90f8cc250c3fa44e0ad8747dc79b934096d894ef','92c2bead72e64f3295f9a81f69a81e224aa0ed02',422]],
    [rc0HelperOverlayRef,['28a7fcba398464bc6bcb762e13e0d6d9bdfb0e96','75e7af5c42b33a6cdbe78b458114e4c537a23482',423]],
    [ownerSourceDeadlinesRef,['02bab791bf8e361b30b9cc385636fbdbfd93b04d','f4c1abd16e692c9baa6019f21e07846b4d6f67fb',423]],
+   [inventoryOwnerRuntimeRef,['7efe0636d612bf418a90a2e89fbb6c36853b1852','c6f1f337fa1bf06b03efcaa9a2f2999f9be8b989',424]],
   ]);
   const additions=new Set([
 
