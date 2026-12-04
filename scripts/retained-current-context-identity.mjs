@@ -861,8 +861,9 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const verifierPath = 'scripts/rc-verify.py';
  const verifierChanges = ['19308f3c9b9606eeb00d1f7021b82a393e01fb06',
   '63b4d9502d3c112d870b14dcbd9a4fe7de18edba', 'ef2525263a4fb0750d2754f23acdf7aa3254ed89'];
+ const confinedOutputCommit = '3c28cd15a7c7e580cc5d643a45894ccdc43a341a';
  assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut + '..HEAD', '--', verifierPath])
-  .toString().trim().split('\n'), verifierChanges);
+  .toString().trim().split('\n'), [...verifierChanges, confinedOutputCommit]);
  const verifierCommit = verifierChanges.at(-1);
  const verifierBefore = git(['show', verifierCommit + '^:' + verifierPath]);
  exact(verifierBefore, readLatest(verifierPath));
@@ -872,7 +873,12 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const verifierText = verifierBefore.toString();
  assert.equal(verifierText.split(anchor).length, 2);
  assert.ok(verifierBytes.equals(Buffer.from(verifierText.replace(anchor, anchor + statement))));
- const verifierRef = {path: verifierPath, sha256: sha(verifierBytes), bytes: verifierBytes.length};
+ assert.ok(git(['show', confinedOutputCommit + '^:' + verifierPath]).equals(verifierBytes));
+ identity({path: verifierPath, sha256: sha(verifierBytes), bytes: verifierBytes.length});
+ const verifierRef = {path: verifierPath, sha256: '84dcf38ac6fd7b59709f2341077c987e3bd31bca1fc7f0331eb1e002d69568e1',
+  bytes: 103839};
+ exact(git(['show', confinedOutputCommit + ':' + verifierPath]), verifierRef);
+ member(verifierRef);
  const repositionedTests = selectPositioning ? [selectPositioning.transition.path] : [];
  const inputLabel = currentLabelInputSource({physical, git});
  assert.deepEqual(readLatest(inputLabel.before.path), inputLabel.before);
@@ -1061,10 +1067,29 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  exact(git(['show',migrationCommit+':'+migrationPath]),migrationAfter);
  identity(migrationBefore);
  latestRefs.set(migrationPath,migrationAfter);
+ const confinedPackPrograms = [
+  {path:'scripts/pack-draft-run.mjs',sha256:'86dff45ba2cf4c6d962bb08efab072be66c0d93c5bd93ab6655e7bd156f7002f',bytes:4306},
+  {path:'scripts/write-draft-run.mjs',sha256:'958ad4b26a64e60415fdd1595c7ca60e09dc96fcf4cecdc45afa566388ce5656',bytes:7917},
+ ];
+ for (const after of confinedPackPrograms) {
+  const before = readLatest(after.path);
+  exact(git(['show',confinedOutputCommit+'^:'+after.path]),before);
+  exact(git(['show',confinedOutputCommit+':'+after.path]),after);
+  assert.equal(git(['log','--format=%H',confinedOutputCommit+'^..HEAD','--',after.path]).toString().trim(),
+   confinedOutputCommit);
+  identity(before);
+  latestRefs.set(after.path,after);
+ }
+ const confinedOutputPaths = {path:'scripts/run-output-paths.mjs',
+  sha256:'bc56f433c904c70a5d78732500e3854f2cef72fa6f638dce682b4b8f9a937281',bytes:2199};
+ exact(git(['show',confinedOutputCommit+':'+confinedOutputPaths.path]),confinedOutputPaths);
+ member(confinedOutputPaths);
+ add(confinedOutputPaths);
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
    ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
-   selectBase, packPath, ...menuPaths, provenancePath, workflowPath, migrationPath]
+   selectBase, packPath, ...menuPaths, provenancePath, workflowPath, migrationPath,
+   ...confinedPackPrograms.map(ref=>ref.path)]
    .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
@@ -1196,7 +1221,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   get inputs(){return structuredClone(inputs.map(clean));},
   get updatedBuildInputs(){
    return [...currentFrame.updated_tool_inputs,productRoot+'ng-package.json',...OVERLAY_LIFECYCLE_SYNTAX.paths,
-    workflowPath];
+    workflowPath,...confinedPackPrograms.map(ref=>ref.path)];
   },
   get beforeContexts(){return structuredClone(packet.before_contexts.map(profile=>({report:profile.report,products:profile.products.map(clean),inputs:profile.inputs.map(clean),retired_paths:profile.retired_paths,added_paths:profile.added_paths})));},
   // Pure finite descriptor lookup. A caller must bracket consumption with the
