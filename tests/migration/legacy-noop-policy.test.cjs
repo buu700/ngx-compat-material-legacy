@@ -25,6 +25,17 @@ migrated(moduleOf('Legacy, Other.withConfig({disableAnimations:false}), Browser.
 migrated(moduleOf('Legacy, Browser.withConfig({disableAnimations:true}), Other.withConfig({disableAnimations:false})'));
 assert.doesNotMatch(accepted(moduleOf('Legacy, Other.withConfig({disableAnimations:true}), Browser.withConfig({disableAnimations:false})')),/provide:\s*Mode/);
 assert.doesNotMatch(accepted(moduleOf('Legacy, Browser.withConfig({disableAnimations:false}), Other.withConfig({disableAnimations:true})')),/provide:\s*Mode/);
+const browserReexport=`${header}@Module({exports:[Legacy, Browser], imports:[Browser, Legacy]}) class App {}`;
+const reexportMigrated=accepted(browserReexport);
+assert.equal(reexportMigrated,browserReexport.replace('@angular/material/legacy-select','@ngx-compat/material-legacy/legacy-select'));
+assert.equal(rewrite(reexportMigrated).changed,false);
+for(const metadata of [
+  'imports:[Legacy], exports:[Browser]',
+  'imports:[Legacy, Browser], exports:[wrap(Browser)]',
+  'imports:[Legacy, Browser], exports:[Browser], exports:[Legacy]',
+  '...settings, imports:[Legacy, Browser], exports:[Browser]',
+  'imports:[Legacy, Noop, Browser], exports:[Browser]',
+])blocked(`${header}@Module({${metadata}}) class App {}`);
 blocked(moduleOf('Legacy, Browser.withConfig({disableAnimations:true && flag})'));
 blocked(moduleOf('Legacy, Browser.withConfig({disableAnimations:false ? true : flag})'));
 blocked(moduleOf('Legacy, Browser.withConfig({disableAnimations:true, disableAnimations:false})'));

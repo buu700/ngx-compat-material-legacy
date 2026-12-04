@@ -491,12 +491,12 @@ function scopedLegacyNoopPlan(source, masked, flags, workspace) {
     if(opaqueField && knownInBody)return {edits:[],diagnostic:'legacy-noop-policy: known animation provider inside or beside a non-array imports/providers expression requires manual injector review.'};
     // Repeated top-level metadata fields can silently override an earlier
     // array. Reject rather than attributing effective order to the first one.
-    const fields={imports:0,providers:0};let fieldLevel=0;
+    const fields={imports:0,providers:0,exports:0};let fieldLevel=0;
     for(let k=1;k<body.length-1;k++){
       const c=body[k];if(c==='{'||c==='['||c==='(')fieldLevel++;
       else if(c==='}'||c===']'||c===')')fieldLevel--;
       else if(fieldLevel===0 && (k===0||!/[^\W]/.test(body[k-1]))){
-        const match=/^(imports|providers)\s*:/.exec(body.slice(k));
+        const match=/^(imports|providers|exports)\s*:/.exec(body.slice(k));
         if(match)fields[match[1]]++;
       }
     }
@@ -518,6 +518,8 @@ function scopedLegacyNoopPlan(source, masked, flags, workspace) {
       return true;
     };
     const metadataItems=items(moduleImports),providerItems=items(providers);
+    const directModuleExports=decorator && !objectSpread && fields.imports===1 && fields.exports===1
+      ? items(array('exports')) : [];
     for(const ref of noopRefs){
       const exact=metadataItems.filter(item=>new RegExp('^(?:'+ref+')$').test(item.code)).concat(
         providerItems.filter(item=>importProviders.some(p=>new RegExp('^(?:'+p+')\\s*\\(\\s*(?:'+ref+')\\s*\\)$').test(item.code))));
@@ -528,8 +530,14 @@ function scopedLegacyNoopPlan(source, masked, flags, workspace) {
       if(!perOccurrence(ref,exact))return {edits:[],diagnostic:'legacy-noop-policy: a noop provider producer is wrapped or otherwise ambiguous; review the injector manually.'};
     }
     for(const ref of browserRefs){
-      const exact=metadataItems.filter(item=>new RegExp('^(?:'+ref+')(?:\\s*\\.\\s*withConfig\\s*\\().*').test(item.code) || new RegExp('^(?:'+ref+')$').test(item.code)).concat(
+      const direct=new RegExp('^(?:'+ref+')$');
+      const exact=metadataItems.filter(item=>new RegExp('^(?:'+ref+')(?:\\s*\\.\\s*withConfig\\s*\\().*').test(item.code) || direct.test(item.code)).concat(
         providerItems.filter(item=>importProviders.some(p=>new RegExp('^(?:'+p+')\\s*\\(\\s*(?:'+ref+')\\s*\\)$').test(item.code)) || new RegExp('^(?:'+ref+')\\s*\\.\\s*withConfig\\s*\\(').test(item.code)));
+      // A module imported and re-exported directly by the same NgModule
+      // retains its existing application animation provider.
+      if(metadataItems.some(item=>direct.test(item.code))){
+        exact.push(...directModuleExports.filter(item=>direct.test(item.code)));
+      }
       if(!perOccurrence(ref,exact))return {edits:[],diagnostic:'legacy-noop-policy: a BrowserAnimationsModule producer is wrapped or otherwise ambiguous; review the injector manually.'};
     }
     for(const ref of browserFunctions){
