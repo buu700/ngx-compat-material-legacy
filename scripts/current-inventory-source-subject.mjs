@@ -271,6 +271,19 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    retainedHelperSteps.push({...row,source_parent:parent,source_commit:commit});
   }
  }
+ const retainedWorkflowPath='scripts/retained-current-context-identity.mjs';
+ const retainedWorkflowParent='cad4384d31a8f61938056ca7bf574f3a340d8ab7';
+ const retainedWorkflowCommit='4817b00f3b82ac00ea9b38deb9e533d0b7ead1cf';
+ const retainedWorkflowAfter={
+  path:retainedWorkflowPath,sha256:'9a16a7604d55bd6d5f028847a57e5419612a0c7644ac3426d77bd36cf202841c',bytes:63965,
+ };
+ assert.equal(git(['rev-list','--parents','-n','1',retainedWorkflowCommit]).toString().trim(),
+  retainedWorkflowCommit+' '+retainedWorkflowParent);
+ assert.equal(git(['diff','--name-status','--no-renames',retainedWorkflowParent,retainedWorkflowCommit]).toString(),
+  'M\t'+retainedWorkflowPath+'\n');
+ retainedHelperSteps.push({path:retainedWorkflowPath,after:retainedWorkflowAfter,
+  before:retainedHelperSteps.findLast(step=>step.path===retainedWorkflowPath).after,
+  source_parent:retainedWorkflowParent,source_commit:retainedWorkflowCommit});
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
