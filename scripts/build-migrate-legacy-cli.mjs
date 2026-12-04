@@ -9,7 +9,8 @@
  * npm pack tarballs are not bit-reproducible across hosts (mtime/uid), so
  * --verify checks:
  *   1) committed tarball sha256 == recorded sha256
- *   2) rebuilt package/ contents match a recorded content_sha256 (sorted file hashes)
+ *   2) rebuilt package/ contents match the recorded content identity
+ *   3) the archive contains exactly the rebuilt files and an executable CLI entry point
  *
  * Usage:
  *   node scripts/build-migrate-legacy-cli.mjs           # rebuild + write hash record
@@ -18,6 +19,7 @@
  */
 
 import {npmToolingOptions} from './npm-tooling-options.mjs';
+import {extractPackageArchive} from './safe-package-extract.mjs';
 import {
   cpSync,
   existsSync,
@@ -28,8 +30,11 @@ import {
   writeFileSync,
   chmodSync,
   statSync,
+  mkdtempSync,
+  realpathSync,
 } from 'node:fs';
 import {createHash} from 'node:crypto';
+import {tmpdir} from 'node:os';
 import {dirname, join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
@@ -225,40 +230,45 @@ function verify() {
   }
   console.log('OK  committed tarball sha256', tarballHash);
 
-  // Rebuild package into a temp dir and compare content identity
-  const tmpPkg = join(distDir, '.verify-package');
-  assemblePackage(tmpPkg);
-  const {sha256: contentHash, files} = contentSha256(tmpPkg);
-  rmSync(tmpPkg, {recursive: true, force: true});
-
-  if (!prev.content_sha256) {
-    console.error('Record missing content_sha256; re-run build without --verify to refresh.');
-    process.exit(1);
-  }
-  if (contentHash !== prev.content_sha256) {
-    console.error('Package content_sha256 mismatch (engine/template drift):');
-    console.error('  recorded:', prev.content_sha256);
-    console.error('  rebuilt :', contentHash);
-    console.error('  files   :', files.join(', '));
-    process.exit(1);
-  }
-  console.log('OK  content_sha256', contentHash);
-  console.log('OK  engines', JSON.stringify(prev.engines));
-
   if (JSON.stringify(prev.engines) !== JSON.stringify(ENGINES)) {
-    console.error('Engines mismatch:', prev.engines, 'vs', ENGINES);
-    process.exit(1);
+    throw new Error(`CLI engines differ from the recorded engines: ${JSON.stringify(prev.engines)}`);
   }
 
-  // Smoke committed package/bin if present
-  const binPath = join(pkgDir, 'bin/migrate-legacy.js');
-  if (existsSync(binPath)) {
+  const scratch = mkdtempSync(join(realpathSync(tmpdir()), 'ngx-migrate-cli-verify-'));
+  try {
+    const rebuilt = join(scratch, 'rebuilt');
+    assemblePackage(rebuilt);
+    const {sha256: contentHash, files} = contentSha256(rebuilt);
+    if (contentHash !== prev.content_sha256 || JSON.stringify(files) !== JSON.stringify(prev.content_files)) {
+      throw new Error(`Rebuilt CLI contents differ from the recorded identity: ${contentHash}`);
+    }
+    const packed = extractPackageArchive(artifactAbs, join(scratch, 'packed'), {
+      maxFiles: 1000,
+      maxBytes: 10 * 1024 * 1024,
+    });
+    if (JSON.stringify(listFilesRecursive(packed)) !== JSON.stringify(files)) {
+      throw new Error('CLI archive file list differs from the rebuilt package');
+    }
+    for (const path of files) {
+      if (!readFileSync(join(packed, path)).equals(readFileSync(join(rebuilt, path)))) {
+        throw new Error(`CLI archive member differs from the rebuilt package: ${path}`);
+      }
+    }
+
+    const binPath = join(packed, 'bin/migrate-legacy.js');
+    if (!(statSync(binPath).mode & 0o111)) {
+      throw new Error('CLI archive bin is not executable');
+    }
     const help = spawnSync(process.execPath, [binPath, '--help'], {encoding: 'utf8'});
     if (help.status !== 0) {
       console.error(help.stderr || help.stdout);
-      throw new Error('bundled CLI --help failed');
+      throw new Error('CLI archive --help failed');
     }
-    console.log('OK  bundled bin --help');
+    console.log('OK  content_sha256', contentHash);
+    console.log('OK  archive members, executable bin and --help');
+    console.log('OK  engines', JSON.stringify(prev.engines));
+  } finally {
+    rmSync(scratch, {recursive: true, force: true});
   }
 }
 
