@@ -262,6 +262,30 @@ export function historicalRepairLiveSourceSuccessor({root}){
  }
  const liveA11ySteps = new Map(liveA11y.steps.map(step => [step.before.path, step]));
  const formFieldA11ySteps = new Map(formFieldA11y.steps.map(step => [step.before.path, step]));
+ const dialogSelectA11y = {
+  path:'scripts/a11y-caller-contracts.mjs',
+  parent:'368d2f234535e1e01118c0836b0dae4a62a7ccc2',
+  commit:'3c2c33aec3a0bbdb80f876135f68e5db286786b4',
+  sha256:'9b571348b18c88b4bff7d75322465f400b0419b03ad187465c9dc3fd03753354',
+  bytes:17168,
+  patch_sha256:'88ea7a3e8bc8c7c5099be0bbb2986a02ffa56fb6efabad467cac4197163ecd70',
+ };
+ const dialogSelectRef = {
+  path:'compatibility/rc/a11y-caller-current-source-continuation-main-v4.json',
+  sha256:'2a06a887131785f08e505eceda5c17a3cc68aa6a36d2aadc296ad12b6b7f83ef',bytes:2125,
+ };
+ assert.equal(git(['rev-list','--parents','-n','1',dialogSelectA11y.commit]).toString().trim(),
+  dialogSelectA11y.commit+' '+dialogSelectA11y.parent);
+ git(['merge-base','--is-ancestor',formFieldA11y.commit,dialogSelectA11y.parent]);
+ git(['merge-base','--is-ancestor',dialogSelectA11y.commit,'HEAD']);
+ exact(git(['show',dialogSelectA11y.commit+':'+dialogSelectRef.path]),dialogSelectRef);
+ add(dialogSelectRef);
+ const dialogSelectPacket=JSON.parse(physical(dialogSelectRef.path));
+ assert.equal(dialogSelectPacket.schema_version,1);
+ assert.equal(dialogSelectPacket.line,'main');
+ assert.equal(dialogSelectPacket.role,'a11y-current-dialog-and-select-source-successor');
+ const priorDialogSelect=formFieldA11y.support[0];
+ assert.deepEqual(dialogSelectPacket.predecessor,{path:priorDialogSelect.path,sha256:priorDialogSelect.sha256});
  const blobId = raw => createHash('sha1').update('blob ' + raw.length + '\0').update(raw).digest('hex');
  const callerTransitions = callers.steps.map(({path, parent, commit, before, after, patch_sha256}) => {
   assert.equal(before.path, path);
@@ -295,11 +319,24 @@ export function historicalRepairLiveSourceSuccessor({root}){
    const current = formFieldA11ySteps.get(path);
    assert.deepEqual(current.before, latest.after);
    assert.equal(current.after.path, path);
-   assert.equal(git(['log', '--format=%H', formFieldA11y.parent + '..HEAD', '--', path]).toString().trim(), formFieldA11y.commit);
+   const history=[formFieldA11y.commit];
+   const continued=path===dialogSelectA11y.path;
+   if(continued)history.push(dialogSelectA11y.commit);
+   assert.equal(git(['log','--format=%H','--reverse',formFieldA11y.parent+'..HEAD','--',path])
+    .toString().trim(),history.join('\n'));
    exact(git(['show', formFieldA11y.parent + ':' + path]), current.before);
    exact(git(['show', formFieldA11y.commit + ':' + path]), current.after);
    assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv',
     formFieldA11y.parent, formFieldA11y.commit, '--', path])), current.patch_sha256);
+   if(continued){
+    const next=identity(dialogSelectA11y);
+    exact(git(['show',dialogSelectA11y.parent+':'+path]),current.after);
+    exact(git(['show',dialogSelectA11y.commit+':'+path]),next);
+    assert.equal(hash(git(['diff','--binary','--full-index','--no-ext-diff','--no-textconv',
+     dialogSelectA11y.parent,dialogSelectA11y.commit,'--',path])),dialogSelectA11y.patch_sha256);
+    add(next);
+    return {before,after:next,accepted:[before,after,latest.after,current.after,next]};
+   }
    add(current.after);
    return {before, after: current.after, accepted: [before, after, latest.after, current.after]};
   }
