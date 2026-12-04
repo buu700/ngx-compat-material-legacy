@@ -105,14 +105,19 @@ if(mode==='--source'){
  for(const ref of subject.bound){if(ref.path===ledger)continue;tamper=ref.path;assert.throws(()=>inventoryReferenceOwnerContext({root,read:liveRead}),undefined,'cold '+tamper);cold++;tamper=null;}
  // A source context never substitutes for the real owner's complete frame gate.
  const unknownRead=path=>path===ledger?Buffer.concat([read(path),Buffer.from(' ')]):read(path);
- assert.throws(()=>inventoryReferenceOwnerContext({root,read:unknownRead}),/nonphysical inventory owner input/);
+ const rejectUnknownLedger=()=>inventoryReferenceOwnerContext({root,read:unknownRead});
+ if(line==='main'){
+  const diagnostics=[`nonphysical current tool input ${ledger}`,`nonphysical inventory owner input ${ledger}`];
+  assert.throws(rejectUnknownLedger,error=>error instanceof assert.AssertionError&&diagnostics.includes(error.message));
+ }else assert.throws(rejectUnknownLedger,/nonphysical inventory owner input/);
  subject.bound.length=0;subject.before.fill(0);subject.after.fill(0);subject.assertCurrent();
  assert.ok(read(ledger).equals(canonicalBefore));
  console.log(JSON.stringify({schema_version:1,line,mode:'source-only',original_top_level_statements_preserved:old.statements.length,
   original_owner_functions_preserved:old.statements.filter(ts.isFunctionDeclaration).length,
   added_imports:1,added_public_wrappers:wrapperNames.length,cold_source_mutants_rejected:cold,late_source_mutants_rejected:late,
   fresh_current_workflow_tests:subject.current_workflow_tests.tests_run,title_metadata_controls_rejected:titleMetadataControls,
-  old_frame_admission_deferred_to_real_owner:true,nonphysical_ledger_rejected:true,canonical_ledger_unchanged:true,
+  old_frame_admission_deferred_to_real_owner:true,unknown_frame_not_translated:true,
+  nonphysical_ledger_rejected:true,canonical_ledger_unchanged:true,
   actual_owner_compiler_native_or_full_product_execution:false,g11_claim:'not-passed'}));
 }else{
  let tamper=null;const liveRead=path=>{const raw=read(path);return path===tamper?Buffer.concat([raw,Buffer.from(' ')]):raw;};
