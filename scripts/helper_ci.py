@@ -28,6 +28,7 @@ DISCOVERY_COMMANDS = (
 )
 DEPENDENCIES = {'helper-plan', 'helper-static', 'helper-unit-tests', 'helper-retained-phases'}
 MODULES_PER_GROUP = 4
+INVENTORY_OWNER_MODULE = 'tests/test_inventory_reference_owner.py'
 
 
 def need(condition, message):
@@ -95,8 +96,7 @@ def discover_tests(root):
 
 def groups_for(paths):
     need(paths and len(paths) == len(set(paths)), 'empty or duplicate module partition')
-    # Isolate the orchestration regression tests so they finish independently
-    # of expensive source/behavior modules. All remaining modules stay intact.
+    # Isolate the orchestration regression tests from expensive source and behavior modules.
     early = ['tests/test_helper_ci.py'] if 'tests/test_helper_ci.py' in paths else []
     remaining = [path for path in paths if path not in early]
     count = math.ceil(len(remaining) / MODULES_PER_GROUP)
@@ -106,6 +106,30 @@ def groups_for(paths):
     groups += [{'id': f'group-{i + offset + 1:03d}', 'modules': remaining[i::count]} for i in range(count)]
     need(all(0 < len(g['modules']) <= MODULES_PER_GROUP for g in groups), 'unbounded group')
     need(sorted(p for g in groups for p in g['modules']) == sorted(paths), 'partition lost modules')
+    return groups
+
+
+def unit_group_case_ids(group, modules):
+    available = [test_id for path in group['modules'] for test_id in modules[path]['test_ids']]
+    selected = group.get('test_ids', available)
+    need(selected and len(selected) == len(set(selected)), 'empty or duplicate unit group cases')
+    need(set(selected) <= set(available), 'unit group selected a case outside its modules')
+    return selected
+
+
+def plan_unit_groups(modules, line):
+    by_path = {row['path']: row for row in modules}
+    owner = by_path.get(INVENTORY_OWNER_MODULE) if line == 'main' else None
+    regular_modules = [path for path in by_path if owner is None or path != INVENTORY_OWNER_MODULE]
+    groups = groups_for(regular_modules) if regular_modules else []
+    if owner:
+        for test_id in owner['test_ids']:
+            groups.append({'id': f'group-{len(groups) + 1:03d}',
+                           'modules': [INVENTORY_OWNER_MODULE], 'test_ids': [test_id]})
+    need(len(groups) <= 256, 'helper unit matrix exceeds Actions limit')
+    expected = sorted(test_id for row in modules for test_id in row['test_ids'])
+    scheduled = sorted(test_id for group in groups for test_id in unit_group_case_ids(group, by_path))
+    need(scheduled == expected, 'unit-group case partition incomplete')
     return groups
 
 
@@ -173,7 +197,7 @@ def build_plan(root):
         ids = [case.id() for case in cases]
         modules.append({**source(root, path_name), 'test_ids': [i for i in ids if i != RETAINED_METHOD],
                         'original_test_ids_sha256': digest(encoded(ids)), 'original_count': len(ids)})
-    groups = groups_for([row['path'] for row in modules])
+    groups = plan_unit_groups(modules, retained['line'])
     need(len(groups) + len(retained['phases']) + 6 <= 256, 'combined helper job count exceeds limit')
     bindings = {row['path']: {k: row[k] for k in ['path', 'sha256', 'bytes']} for row in modules}
     for row in retained['subjects']:
@@ -208,8 +232,7 @@ def run_unit_group(root, plan, loaded, group_id, *, stream=None):
     check_sources(root, plan)
     rows = {row['path']: row for row in plan['modules']}
     cases = {case.id(): case for tests in loaded.values() for case in tests}
-    ids = [i for path in groups[0]['modules'] for i in rows[path]['test_ids']]
-    need(ids and len(ids) == len(set(ids)), 'empty or duplicate unit group cases')
+    ids = unit_group_case_ids(groups[0], rows)
     need(all(i in cases and i != RETAINED_METHOD for i in ids), 'unknown or full retained case in unit group')
     start = time.monotonic()
     result = unittest.TextTestRunner(stream=stream, verbosity=2).run(unittest.TestSuite(cases[i] for i in ids))

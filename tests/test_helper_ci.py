@@ -54,6 +54,22 @@ class HelperCiTests(unittest.TestCase):
         for invalid in [[], ['a', 'a'], [str(i) for i in range(1025)]]:
             with self.assertRaises(ValueError):
                 ci.groups_for(invalid)
+        owner = 'tests/test_inventory_reference_owner.py'
+        prefix = 'test_inventory_reference_owner.InventoryReferenceOwnerTests.'
+        owner_ids = [
+            prefix + 'test_actual_current_prepare_epoch_and_public_raw_reader_contract',
+            prefix + 'test_original_owner_statements_and_metadata_context_controls',
+        ]
+        unrelated = {'path': 'tests/test_unrelated.py', 'test_ids': ['test_unrelated.Example.test_case']}
+        owner_tests = {'path': owner, 'test_ids': owner_ids}
+        groups = ci.plan_unit_groups([unrelated, owner_tests], 'main')
+        self.assertEqual(groups[0]['modules'], [unrelated['path']])
+        self.assertEqual([group['modules'] for group in groups[1:]], [[owner], [owner]])
+        by_path = {unrelated['path']: unrelated, owner: owner_tests}
+        self.assertEqual([ci.unit_group_case_ids(group, by_path) for group in groups[1:]],
+                         [[test_id] for test_id in owner_ids])
+        with self.assertRaises(ValueError):
+            ci.unit_group_case_ids({**groups[1], 'test_ids': unrelated['test_ids']}, by_path)
 
     def test_public_discovery_includes_nonpackage_nested_modules_and_real_execution(self):
         with tempfile.TemporaryDirectory() as td:
