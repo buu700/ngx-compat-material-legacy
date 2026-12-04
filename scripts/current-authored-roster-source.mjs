@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {scanCurrentAuthoredUses} from './authored-current-use-inventory.mjs';
-import {authoredUseInventory} from './authored-use-inventory.mjs';
+import {currentAuthoredUseAdmission,scanCurrentAuthoredUses} from './authored-current-use-inventory.mjs';
+import {authoredUseInventory,authoredUseReviewEvidencePhysical} from './authored-use-inventory.mjs';
 import {readHistoricalContractRepairOwnerMember} from './historical-contract-repair-readers.mjs';
 import {
  assertHistoricalRepairPlannerSource,
@@ -27,6 +27,13 @@ import {dialogFocusFiniteSourceSuccessor} from './dialog-focus-finite-source-suc
 const SELF='scripts/current-authored-roster-source.mjs',INPUTS='compatibility/rc/current-roster-source-epoch-inputs.json';
 const PINS={'21.x':'be3d14e06d021555774731308a8a7d416c832ff7f581da938753ea33599fe75f',main:'e2d4a41f20faffc9fb496553f0d263ed3750bc16295ef7361ecf4ebf0077f917'};
 const PATHS=['compatibility/f10/authored-dependency-dispositions.json','compatibility/f10/authored-dependency-current-dispositions.json'];
+const MAIN_ARCHIVE_AFTER='01a08db79a5c1e0389dba1c9239226d63a7db097';
+const MAIN_ROSTERS=[
+ {path:PATHS[0],sha256:'289e26f4d79ddc0f8d9e0d13c2089b0bf9a08964d74fbee28c4af2ec158bd6fc',bytes:3373504},
+ {path:PATHS[1],sha256:'71136d5c6b7383f2064a66b6be037a98246c8d607366212d5f7fe421834efc6d',bytes:783587},
+];
+const SEED={path:'compatibility/f10/authored-dependency-inventory-seed.json',
+ sha256:'3e059e3d9ba423b9f666fcf3ec960945cb43555750eb5fa3025a503d3cd8795b'};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=b=>createHash('sha256').update(b).digest('hex'),key=r=>JSON.stringify([r.file,r.module,r.symbol]),readers=new WeakMap(),originals=new Map();
 const {composeCanonicalSourceGuards}=plannerModule;
 const planner=composeCanonicalSourceGuards,functionToString=Function.prototype.toString,bufferEquals=Buffer.prototype.equals,apply=Reflect.apply;
@@ -148,20 +155,80 @@ export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={})
  const focus=makeFocus(ownerOptions);
  const bound=new Map([...tabs.bound,...product.bound,...focus.bound].map(ref=>[ref.path,{...ref}]));
  let fixtureTransition;
- const member=(path,expected)=>{
+ const capture=path=>{
   const bytes=physical(path),provided=rawCurrent(path);
   assert.ok(equal(bytes,provided),'nonphysical current roster input '+path);
-  assert.ok(equal(bytes,physical(path)),'current roster input changed during callback '+path);focus.assertPhysical();
+  assert.ok(equal(bytes,physical(path)),'current roster input changed during callback '+path);
   const ref={path,sha256:hash(bytes),bytes:bytes.length},prior=bound.get(path);
   if(prior)assert.deepEqual(ref,prior,'changed repeated current roster input '+path);else bound.set(path,ref);
+  return {bytes,ref};
+ };
+ const member=(path,expected)=>{
+  const {bytes,ref}=capture(path);focus.assertPhysical();
   if(expected){const prior={path,sha256:expected.sha256,...(expected.bytes===undefined?{}:{bytes:expected.bytes})},tabsRef=tabs.qualify(prior)??prior,productRef=product.qualify(tabsRef)??tabsRef,focusRef=focus.qualify(productRef)??productRef,qualified=fixtureTransition&&path===fixtureTransition.path&&focusRef.sha256===fixtureTransition.before.sha256?fixtureTransition.after:focusRef;assert.equal(ref.sha256,qualified.sha256,'changed current roster input '+path);if(qualified.bytes!==undefined)assert.equal(ref.bytes,qualified.bytes);}return bytes;
  };
  // Pin the scheduler as a genuine finite member without invoking another owner.
  member(plannerRef.path,plannerRef);
  const version=JSON.parse(member('projects/ngx-material-legacy/package.json')).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);assert.equal(line,physicalLine);const data=JSON.parse(member(INPUTS,{sha256:PINS[line]}));assert.equal(data.schema_version,1);assert.equal(data.line,line);assert.equal(data.source_scope_only,true);assert.equal(data.reader_implementation_qualified,false);assert.equal(data.full_current_owner_or_native_packed_browser_floor_or_audit_qualified,false);assert.equal(data.g11_claim,'not-passed');
  assert.deepEqual(data.before_rosters.map(r=>r.path),PATHS);assert.deepEqual(data.after_rosters.map(r=>r.path),PATHS);assert.ok(member(SELF).equals(image),'loaded roster subject differs from actual file');assert.equal(process.versions.node,JSON.parse(member('toolchain-lock.json')).repository.node);
- const before=new Map(),beforeDocs=[],afterDocs=[];
- for(let i=0;i<PATHS.length;i++){const old=original(root,data.before_source_parent,PATHS[i]),ref=data.before_rosters[i];assert.equal(hash(old),ref.sha256);assert.equal(old.length,ref.bytes);before.set(PATHS[i],old);beforeDocs.push(JSON.parse(old));afterDocs.push(JSON.parse(member(PATHS[i],data.after_rosters[i])));}
+ const before=new Map(),beforeDocs=[];
+ for(const ref of data.before_rosters){
+  const old=original(root,data.before_source_parent,ref.path);
+  assert.equal(hash(old),ref.sha256);assert.equal(old.length,ref.bytes);
+  before.set(ref.path,old);beforeDocs.push(JSON.parse(old));
+ }
+ if(line==='main'&&data.after_rosters.some(ref=>hash(physical(ref.path))!==ref.sha256)){
+  // The physical verifier owns the current rosters. The original packet
+  // supplies the historical comparison only after both complete rosters pass.
+  assert.equal(root,resolve(dirname(fileURLToPath(import.meta.url)),'..'),'wrong live roster owner root');
+  const archived=data.after_rosters.map(ref=>{
+   const bytes=original(root,MAIN_ARCHIVE_AFTER,ref.path);
+   assert.equal(hash(bytes),ref.sha256);assert.equal(bytes.length,ref.bytes);
+   return JSON.parse(bytes);
+  });
+  assert.deepEqual(archived[0].symbol_uses.map(key),beforeDocs[0].symbol_uses.map(key));
+  assert.deepEqual(archived[1].symbol_uses.slice(0,data.expected_counts.before_additional_obligations).map(key),
+   beforeDocs[1].symbol_uses.map(key));
+  assert.equal(archived[1].symbol_uses.length,data.expected_counts.after_additional_obligations);
+  assert.deepEqual(archived[1].retained_removed_additional_uses,beforeDocs[1].retained_removed_additional_uses);
+  for(const ref of data.current_evidence){
+   const historical=original(root,MAIN_ARCHIVE_AFTER,ref.path);
+   assert.equal(hash(historical),ref.sha256);assert.equal(historical.length,ref.bytes);
+   assert.ok(equal(member(ref.path,ref),historical));
+  }
+  const [frozen,additional]=MAIN_ROSTERS.map(ref=>JSON.parse(member(ref.path,ref)));
+  const seed=JSON.parse(member(SEED.path,SEED));
+  assert.deepEqual(frozen.symbol_uses.map(key),seed.symbol_uses.map(key));
+  const verifyFrozen=()=>{
+   const proof=authoredUseReviewEvidencePhysical();
+   assert.equal(proof.sha256,MAIN_ROSTERS[0].sha256);
+   assert.equal(proof.status,'closed');
+   assert.ok(proof.inventory.complete);
+   assert.equal(proof.inventory.open,0);
+   assert.equal(proof.review_evidence.insufficient,0);
+   assert.equal(proof.review_evidence.reviewed,seed.symbol_uses.length);
+  };
+  verifyFrozen();
+  // Recheck the opening evidence before consulting the live use graph.
+  member(data.current_evidence[0].path,data.current_evidence[0]);
+  let readFailure;
+  const readMember=path=>{
+   if(readFailure)throw readFailure;
+   try{return capture(path).bytes;}
+   catch(error){if(error?.code!=='ENOENT')readFailure=error;throw error;}
+  };
+  const source=scanCurrentAuthoredUses({root,readSource:readMember});
+  const proof=currentAuthoredUseAdmission({root,current:source,frozen:seed.symbol_uses,candidate:additional,line,readMember});
+  if(readFailure)throw readFailure;
+  assert.equal(proof.ready,true,JSON.stringify({scope_valid:proof.scope_valid,source_snapshot_valid:proof.source_snapshot_valid,
+   open:proof.inventory.open,insufficient:proof.review_evidence.insufficient}));
+  const graph={files:proof.current_source_files,uses:proof.current_uses,frozen:seed.symbol_uses.length,
+   additional_obligations:proof.additional_obligations,live_additional_uses:proof.additional_uses,
+   retirements:proof.retained_removed_additional_obligations,
+   reviewed_legacy_additional_uses:proof.review_evidence.reviewed,unreviewed_focus_additions:0};
+  return finish(MAIN_ROSTERS,graph,focus.delta,verifyFrozen);
+ }
+ const afterDocs=data.after_rosters.map(ref=>JSON.parse(member(ref.path,ref)));
  const dialogPacket=JSON.parse(member('compatibility/rc/parent-dialog-menu-snack-d61-menu-authored-use-successor-v4.json',{sha256:'67861dc8b64cdfcd7f9792065b755084a51e25490bab46c6f71ac6b47d122e35',bytes:301398}));
  fixtureTransition=dialogPacket.branches[line].fixture_source_transition;assert.equal(fixtureTransition.path,'scripts/packed-consumer-aot-smoke.mjs');assert.match(fixtureTransition.source_parent,/^[0-9a-f]{40}$/);assert.ok(fixtureTransition.reason.length>100);
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};for(const name of Object.keys(env))if(name.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(name))delete env[name];
@@ -218,21 +285,42 @@ export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={})
   assert.equal(request.path,'projects/ngx-material-legacy/'+approved.file);assert.equal(request.sha256,approved.beforeSha256);assert.equal(request.reviewPath,approved.reviewPath);assert.equal(request.reviewSha256,approved.reviewSha256);assert.equal(seenReviewKeys.has(key(request)),false);seenReviewKeys.add(key(request));const qualified=tabs.qualify({path:request.path,sha256:request.sha256});assert.ok(qualified);return qualified.sha256;};
  const expectedEvidence=ref=>{if(ref.path===fixtureTransition.path&&ref.sha256===fixtureTransition.before.sha256)return fixtureTransition.after.sha256;return (product.qualify(ref)??ref).sha256;};
  const fe=reviewRosterEvidenceByDocument(frozen,line,p=>member(p),hash,expectedSource,expectedEvidence),ae=reviewRosterEvidenceByDocument(additional,line,p=>member(p),hash,expectedSource,expectedEvidence);assert.equal(seenRetired.size,2);assert.equal(seenReviewKeys.size,43);assert.equal(fe.reviewed,1736);assert.equal(ae.reviewed,317);assert.equal(fe.insufficient,0);assert.equal(ae.insufficient,0);
- const sweep=()=>{for(const ref of bound.values()){const actual=physical(ref.path);assert.equal(hash(actual),ref.sha256,'physical current roster input '+ref.path);assert.equal(actual.length,ref.bytes);}tabs.assertPhysical();product.assertPhysical();focus.assertPhysical();};
- let consuming=false;
- const idle=()=>assert.equal(consuming,false,'reentrant current roster consumption');
- const guardNode=Object.freeze({dependencies:Object.freeze([]),
-  preflight:()=>{idle();assertPlanner(root,line);sweep();},
-  consume:()=>{idle();consuming=true;try{for(const ref of bound.values()){
-   const actual=physical(ref.path);assert.equal(hash(actual),ref.sha256,'late current roster input '+ref.path);assert.equal(actual.length,ref.bytes);
-   const provided=ref.path.startsWith('node_modules/@angular/core/types/')?actual:rawCurrent(ref.path);assert.ok(equal(actual,provided),'nonphysical or late current roster input '+ref.path);
-   assert.ok(equal(actual,physical(ref.path)),'current roster input changed during callback '+ref.path);focus.assertPhysical();
-  }}finally{consuming=false;}},
-  final:()=>{idle();sweep();assertPlanner(root,line);},
- });
- const composed=planner(Object.freeze([guardNode]));
- const assertCurrent=()=>{idle();composed();},guardPlan=Object.freeze({assertCurrent,node:guardNode});
- const side=(ref,target)=>{const index=PATHS.indexOf(ref.path);if(index<0)return null;const old=data.before_rosters[index],current=data.after_rosters[index],selected=ref.sha256===old.sha256?old:ref.sha256===current.sha256?current:null;assert.ok(selected,'unknown roster metadata reference');if(ref.bytes!==undefined)assert.equal(ref.bytes,selected.bytes);assertCurrent();const to=target==='before'?old:current;return {...ref,sha256:to.sha256,...(ref.bytes===undefined?{}:{bytes:to.bytes})};};
- const metadataRead=path=>{if(!before.has(path))return rawCurrent(path);assertCurrent();return Buffer.from(before.get(path));};readers.set(metadataRead,{root,raw:rawCurrent});assertCurrent();
- return {root,line,metadataRead,raw:rawCurrent,assertCurrent,guardNode,guardPlan,qualify:ref=>side(ref,'after'),historicalReference:ref=>side(ref,'before'),before:structuredClone(data.before_rosters),after:structuredClone(data.after_rosters),bound:structuredClone([...bound.values()]),current_graph:{files:focusCurrent.source_files.length,uses:focusCurrent.symbol_uses.length,frozen:1736,additional_obligations:319+focusDelta.added_uses.length,live_additional_uses:317+focusDelta.added_uses.length,retirements:3,reviewed_legacy_additional_uses:317,unreviewed_focus_additions:focusDelta.added_uses.length},focus_delta:{changed_uses:focusDelta.changed_uses.length,added_uses:focusDelta.added_uses.length,removed_uses:focusDelta.removed_uses.length},historical_metadata_paths:[...PATHS],product_or_program_before_images_exposed:false,current_source_read_uses_historical_projection:false,full_shipped_admission_qualified:false,current_native_packed_browser_floor_or_full_audit_qualified:false,g11_claim:'not-passed'};
+ const graph={files:focusCurrent.source_files.length,uses:focusCurrent.symbol_uses.length,frozen:1736,
+  additional_obligations:319+focusDelta.added_uses.length,live_additional_uses:317+focusDelta.added_uses.length,
+  retirements:3,reviewed_legacy_additional_uses:317,unreviewed_focus_additions:focusDelta.added_uses.length};
+ return finish(data.after_rosters,graph,focusDelta);
+
+ function finish(after,currentGraph,focusDelta,verifyFrozen){
+  const sweep=()=>{for(const ref of bound.values()){const actual=physical(ref.path);assert.equal(hash(actual),ref.sha256,'physical current roster input '+ref.path);assert.equal(actual.length,ref.bytes);}tabs.assertPhysical();product.assertPhysical();focus.assertPhysical();};
+  let consuming=false;
+  const idle=()=>assert.equal(consuming,false,'reentrant current roster consumption');
+  const guardNode=Object.freeze({dependencies:Object.freeze([]),
+   preflight:()=>{idle();assertPlanner(root,line);sweep();},
+   consume:()=>{idle();consuming=true;try{for(const ref of bound.values()){
+    const actual=physical(ref.path);assert.equal(hash(actual),ref.sha256,'late current roster input '+ref.path);assert.equal(actual.length,ref.bytes);
+    const provided=ref.path.startsWith('node_modules/@angular/core/types/')?actual:rawCurrent(ref.path);assert.ok(equal(actual,provided),'nonphysical or late current roster input '+ref.path);
+    assert.ok(equal(actual,physical(ref.path)),'current roster input changed during callback '+ref.path);focus.assertPhysical();
+   }}finally{consuming=false;}},
+   final:()=>{idle();verifyFrozen?.();sweep();assertPlanner(root,line);},
+  });
+  const composed=planner(Object.freeze([guardNode]));
+  const assertCurrent=()=>{idle();composed();},guardPlan=Object.freeze({assertCurrent,node:guardNode});
+  const side=(ref,target)=>{
+   const index=PATHS.indexOf(ref.path);if(index<0)return null;
+   const old=data.before_rosters[index],current=after[index];
+   const selected=[old,data.after_rosters[index],current].find(candidate=>candidate.sha256===ref.sha256);
+   assert.ok(selected,'unknown roster metadata reference');
+   if(ref.bytes!==undefined)assert.equal(ref.bytes,selected.bytes);
+   assertCurrent();const to=target==='before'?old:current;
+   return {...ref,sha256:to.sha256,...(ref.bytes===undefined?{}:{bytes:to.bytes})};
+  };
+  const metadataRead=path=>{if(!before.has(path))return rawCurrent(path);assertCurrent();return Buffer.from(before.get(path));};
+  readers.set(metadataRead,{root,raw:rawCurrent});assertCurrent();
+  return {root,line,metadataRead,raw:rawCurrent,assertCurrent,guardNode,guardPlan,qualify:ref=>side(ref,'after'),
+   historicalReference:ref=>side(ref,'before'),before:structuredClone(data.before_rosters),after:structuredClone(after),
+   bound:structuredClone([...bound.values()]),current_graph:currentGraph,focus_delta:{
+    changed_uses:focusDelta.changed_uses.length,added_uses:focusDelta.added_uses.length,removed_uses:focusDelta.removed_uses.length},
+   historical_metadata_paths:[...PATHS],product_or_program_before_images_exposed:false,current_source_read_uses_historical_projection:false,
+   full_shipped_admission_qualified:false,current_native_packed_browser_floor_or_full_audit_qualified:false,g11_claim:'not-passed'};
+ }
 }
