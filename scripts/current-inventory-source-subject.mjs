@@ -169,8 +169,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['.github/workflows/ci.yml','scripts/helper_ci.py','tests/test_helper_ci.py','tests/test_inventory_reference_owner.py'],
   [paths[2]],
  ];
+ const retainedLocalTimeoutRef={path:'compatibility/rc/main-current-retained-local-timeout-source-v1.json',
+  sha256:'2827f49cc8b60142ac71d87255930ca185e6c8766b01e83ca27464b6638a870c',bytes:1923};
+ const retainedLocalTimeoutRaw=physical(retainedLocalTimeoutRef.path);
+ check(retainedLocalTimeoutRaw,retainedLocalTimeoutRef);
+ const retainedLocalTimeout=JSON.parse(retainedLocalTimeoutRaw);
+ assert.equal(retainedLocalTimeout.schema_version,1);
+ assert.equal(retainedLocalTimeout.line,'main');
+ assert.equal(retainedLocalTimeout.role,'main standalone retained phase timeout source');
+ assert.equal(retainedLocalTimeout.source_scope_only,true);
+ assert.equal(retainedLocalTimeout.historical_programs_executed,false);
+ assert.equal(retainedLocalTimeout.artifact_or_audit_admission_granted,false);
+ assert.equal(retainedLocalTimeout.previous.path,'compatibility/rc/main-current-inventory-owner-ledger-control-v1.json');
+ check(physical(retainedLocalTimeout.previous.path),retainedLocalTimeout.previous);
+ git(['merge-base','--is-ancestor',helperBudget.source_tip,retainedLocalTimeout.source_base]);
+ const retainedLocalTimeoutPaths=[['tests/test_packed_upstream_ledger_epoch.py'],[paths[2]]];
  const helperCiSources=new Map();
- for(const [frame,knownPaths] of [[helperCi,helperCiPaths],[helperBudget,helperBudgetPaths]]){
+ for(const [frame,knownPaths] of [[helperCi,helperCiPaths],[helperBudget,helperBudgetPaths],[retainedLocalTimeout,retainedLocalTimeoutPaths]]){
   assert.equal(frame.steps.length,knownPaths.length);
   assert.equal(frame.steps.at(-1).commit,frame.source_tip);
   git(['merge-base','--is-ancestor',frame.source_tip,'HEAD']);
@@ -2508,6 +2523,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(retainedHelperRef.path,retainedHelperRef);
  unique.set(helperCiRef.path,helperCiRef);
  unique.set(helperBudgetRef.path,helperBudgetRef);
+ unique.set(retainedLocalTimeoutRef.path,retainedLocalTimeoutRef);
  for(const [path,history] of retainedHelperPrograms)unique.set(path,history.at(-1).after);
  unique.set(sourceVerificationGitImage.path, sourceVerificationGitImage);
  unique.set(overlayCiRef.path,overlayCiRef);
