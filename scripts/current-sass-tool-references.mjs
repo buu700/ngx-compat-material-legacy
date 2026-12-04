@@ -733,6 +733,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'8d13e8d94e237209bb22abc121aca03a240c9ee43f7a61c132b6aa507f14a72e',bytes:3194};
   const browserCheckerOwnerReadersRef={path:'compatibility/rc/main-current-browser-checker-owner-ci-readers-v1.json',
    sha256:'51c89da5bd82ce7a99449dc3640c794159190822b206451f82a0f6249c93cd04',bytes:5093};
+  const retainedAutocompleteLandscapeReadersRef={path:'compatibility/rc/main-current-retained-autocomplete-landscape-readers-v1.json',
+   sha256:'e1ac2c5c878e81fe585cd11749e7cab4501b7bb3f56725b93c08109e7303b0ab',bytes:2171};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2054,6 +2056,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [inventoryLedgerControlRef,'main inventory owner ledger diagnostic source',null],
    [retainedLocalTimeoutReadersRef,'main standalone retained phase timeout reader transitions',null],
    [browserCheckerOwnerReadersRef,'main browser and checker owner source reader transitions',null],
+   [retainedAutocompleteLandscapeReadersRef,'main retained Autocomplete landscape source reader transitions',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2076,6 +2079,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [inventoryLedgerControlRef,['2f50ae00cca1227025d6b46733fcb3022e5a2931','3d44fefbf3291827b9fcda3c63bb5afa97fa72f8',436]],
    [retainedLocalTimeoutReadersRef,['b94f0ba6c20ebd4e7550b39fd7a914a0691ad4bb','bb7142d212cf9b9853cfa415fa55b34ff6ec28d6',438]],
    [browserCheckerOwnerReadersRef,['261d82a0aee9a2bf86df2e80f27497f0097444b1','4df4fb6c3138088b30140cd19c38c2c54007cbeb',443]],
+   [retainedAutocompleteLandscapeReadersRef,['31417b228009ae6f7eaa4275624355489fb8f0db','a208e58e297eafd5cc7ae28c9df60c8d8f733c8f',443]],
   ]);
   const additions=new Set([
 
@@ -5076,8 +5080,20 @@ assert.deepEqual(v4.product_paths,[]);
   addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
+ // The retained browser owner compares these three programs at its capture
+ // point. Their continued code comes from the already verified reader frame.
+ const browserOwnerTestPaths=new Set(line==='main'?[
+  'tests/browser_reference_owner_probe.mjs',
+  'tests/checker_reference_owner_probe.mjs',
+  'tests/test_browser_reference_owner.py',
+ ]:[]);
  for(const [path,{before,after,current,comparisons}] of verifierSassReaders){
-  const row=rows.get(path);
+  let row=rows.get(path);
+  if(!row&&browserOwnerTestPaths.has(path)){
+   const initial={sha256:before.sha256,bytes:before.bytes};
+   row={path,before:initial,after:initial,identities:new Map()};
+   rows.set(path,row);
+  }
   if(!row)continue;
   const prior={path,...row.after};
   assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'Sass verifier program continuity '+path);
