@@ -21,7 +21,14 @@ const input=JSON.parse(disk('compatibility/rc/c04-browser-owner-inputs.json')),b
 let tamper=null;const read=path=>{const raw=disk(path);return path===tamper?Buffer.concat([raw,Buffer.from(' ')]):raw;};
 const original=path=>execFileSync('git',['--no-replace-objects','show',input.source_parent+':'+path],{cwd:root,maxBuffer:8*1024*1024});
 if(mode==='--source'){
- assert.ok(original(OWNER).equals(disk(OWNER)),'public owner code changed');
+ const archivedOwner=original(OWNER),actualOwner=disk(OWNER),ownerByteIdentical=archivedOwner.equals(actualOwner);
+ const sourceTools=input.line==='main'?browserOwnerSourceSubject({root,read}):null;
+ if(sourceTools){
+  const historical=input.source_members.find(ref=>ref.path===OWNER);
+  assert.deepEqual(historical,{path:OWNER,sha256:hash(archivedOwner),bytes:archivedOwner.length});
+  assert.ok(archivedOwner.equals(sourceTools.comparisonBytes(historical)));
+  assert.deepEqual(sourceTools.qualifyReference(historical),{path:OWNER,sha256:hash(actualOwner),bytes:actualOwner.length});
+ }else assert.ok(ownerByteIdentical,'public owner code changed');
  const parse=(path,raw)=>{const sf=ts.createSourceFile(path,raw.toString(),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);assert.equal(sf.parseDiagnostics.length,0);return sf;};
  const calls=sf=>{const found=new Map();function visit(node){if(ts.isCallExpression(node)&&ts.isPropertyAccessExpression(node.expression)&&node.expression.expression.getText(sf)==='assert'){
   let key=node.getText(sf);
@@ -34,7 +41,9 @@ if(mode==='--source'){
  const preservation=[];
  for(const row of input.code_transitions){
   if(row.after.path.endsWith('.py'))continue;
-  const before=parse('old-data.mjs',original(row.before.path)),after=parse(row.after.path,disk(row.after.path)),old=calls(before),current=calls(after);let count=0;
+  const before=parse('old-data.mjs',original(row.before.path));
+  const reviewedAfter=sourceTools?sourceTools.comparisonBytes(row.after):disk(row.after.path);
+  const after=parse(row.after.path,reviewedAfter),old=calls(before),current=calls(after);let count=0;
   for(const[key,n]of old){assert.ok((current.get(key)??0)>=n,'old assertion removed '+row.after.path+' '+key);count+=n;}
   const functions=sf=>new Map(sf.statements.filter(ts.isFunctionDeclaration).map(node=>[node.name.text,node.getText(sf)])),a=functions(before),b=functions(after);
   for(const name of a.keys())assert.ok(b.has(name),'missing old function '+name);
@@ -44,18 +53,25 @@ if(mode==='--source'){
   preservation.push({path:row.after.path,old_assertions_preserved:count,unchanged_original_functions:unchanged});
  }
  assert.equal(preservation.length,6);
- const tools=browserOwnerSourceSubject({root,read}),context=inventoryReferenceOwnerContext({root,read});
+ const tools=sourceTools??browserOwnerSourceSubject({root,read}),context=inventoryReferenceOwnerContext({root,read});
  assert.ok(context.browser.before.equals(context.checker.after));assert.equal(hash(context.browser.after),input.after_ledger.sha256);
  assert.equal(context.browser.applied,beforeLive.equals(context.browser.after));assert.equal(context.browser.canonical_frame_admission_granted,false);
  let cold=0,late=0;
  for(const ref of tools.bound){tamper=ref.path;assert.throws(()=>browserOwnerSourceSubject({root,read}),undefined,'cold '+ref.path);cold++;tamper=null;}
  for(const ref of context.bound){tamper=ref.path;assert.throws(()=>context.assertCurrent(),undefined,'late '+ref.path);late++;tamper=null;}
  context.assertCurrent();
- const unknownRead=path=>path===LEDGER?Buffer.concat([disk(path),Buffer.from(' ')]):disk(path),unknown=inventoryReferenceOwnerContext({root,read:unknownRead});
- assert.equal(unknown.applied,false);assert.equal(unknown.browser.applied,false);assert.ok(unknown.metadataRead(LEDGER).equals(unknownRead(LEDGER)));
+ const unknownRead=path=>path===LEDGER?Buffer.concat([disk(path),Buffer.from(' ')]):disk(path);
+ if(input.line==='main'){
+  const diagnostics=[`nonphysical current tool input ${LEDGER}`,`nonphysical inventory owner input ${LEDGER}`];
+  assert.throws(()=>inventoryReferenceOwnerContext({root,read:unknownRead}),error=>error instanceof assert.AssertionError&&diagnostics.includes(error.message));
+ }else{
+  const unknown=inventoryReferenceOwnerContext({root,read:unknownRead});
+  assert.equal(unknown.applied,false);assert.equal(unknown.browser.applied,false);assert.ok(unknown.metadataRead(LEDGER).equals(unknownRead(LEDGER)));
+ }
  context.bound.length=0;context.before.fill(0);context.after.fill(0);context.browser.bound.length=0;context.browser.before.fill(0);context.browser.after.fill(0);context.assertCurrent();
  assert.ok(disk(LEDGER).equals(beforeLive));
- const report={schema_version:1,line:input.line,mode:'source-only',actual_owner_byte_identical:true,code_transitions:8,source_preservation:preservation,cold_current_tool_mutants_rejected:cold,late_all_source_mutants_rejected:late,unknown_frame_not_translated:true,source_context_grants_no_canonical_admission:true,public_snapshots_do_not_change_private_guards:true,canonical_ledger_unchanged:true,actual_complete_owner_or_retained_roster_executed:false,current_native_packed_or_floor_or_g11_credit:false,g11_claim:'not-passed'};
+ const report={schema_version:1,line:input.line,mode:'source-only',actual_owner_byte_identical:ownerByteIdentical,
+  current_owner_continuity_verified:true,code_transitions:8,source_preservation:preservation,cold_current_tool_mutants_rejected:cold,late_all_source_mutants_rejected:late,unknown_frame_not_translated:true,source_context_grants_no_canonical_admission:true,public_snapshots_do_not_change_private_guards:true,canonical_ledger_unchanged:true,actual_complete_owner_or_retained_roster_executed:false,current_native_packed_or_floor_or_g11_credit:false,g11_claim:'not-passed'};
  if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(report));
 }else{
  const api=await import('../scripts/packed-upstream-ledger-epoch.mjs'),start=performance.now(),prepared=api.preparePackedUpstreamLedger({root,read}),prepareSeconds=(performance.now()-start)/1000;

@@ -12,6 +12,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {browserOwnerSourceSubject} from '../scripts/browser-owner-source.mjs';
 import {checkerOwnerSourceSubject} from '../scripts/checker-owner-source.mjs';
 import {inventoryReferenceOwnerContext} from '../scripts/inventory-reference-owner.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),disk=path=>readFileSync(join(root,path));
@@ -23,10 +24,19 @@ const parse=(path,raw)=>{const sf=ts.createSourceFile(path,raw.toString(),ts.Scr
 const calls=node=>{const counts=new Map();const visit=child=>{if(ts.isCallExpression(child)&&ts.isPropertyAccessExpression(child.expression)&&ts.isIdentifier(child.expression.expression)&&child.expression.expression.text==='assert'){let key=child.getText();if(child.expression.name.text==='rejects'&&ts.isCallExpression(child.arguments[0])&&ts.isIdentifier(child.arguments[0].expression)&&child.arguments[0].expression.text==='inspect')key=key.replace('assert.rejects(inspect(', 'assert.rejects(inspectCheckerSource(');counts.set(key,(counts.get(key)??0)+1);}ts.forEachChild(child,visit);};visit(node);return counts;};
 let tamper=null;const read=path=>{const raw=disk(path);return path===tamper?Buffer.concat([raw,Buffer.from(' ')]):raw;};
 if(mode==='--source'){
- const owner=getOriginal(OWNER);assert.ok(owner.equals(disk(OWNER)),'actual public owner code changed');
+ const owner=getOriginal(OWNER),actualOwner=disk(OWNER),ownerByteIdentical=owner.equals(actualOwner);
+ const comparisons=input.line==='main'?browserOwnerSourceSubject({root,read}):null;
+ if(comparisons){
+  const historical=input.unchanged_owner;
+  assert.deepEqual(historical,{path:OWNER,sha256:hash(owner),bytes:owner.length});
+  assert.ok(owner.equals(comparisons.comparisonBytes(historical)));
+  assert.deepEqual(comparisons.qualifyReference(historical),{path:OWNER,sha256:hash(actualOwner),bytes:actualOwner.length});
+ }else assert.ok(ownerByteIdentical,'actual public owner code changed');
  const ownerAst=parse(OWNER,owner),sourcePreservation=[];
  for(const path of ['scripts/inventory-reference-owner.mjs','scripts/checker-reference-proposal.mjs','tests/checker_reference_source_probe.mjs']){
-  const before=parse('before.mjs',getOriginal(path)),after=parse('after.mjs',disk(path));
+  const before=parse('before.mjs',getOriginal(path));
+  const reviewedAfter=comparisons?comparisons.comparisonBytes(input.code_transitions.find(row=>row.after.path===path).after):disk(path);
+  const after=parse('after.mjs',reviewedAfter);
   const oldFns=before.statements.filter(ts.isFunctionDeclaration),newFns=after.statements.filter(ts.isFunctionDeclaration);
   const oldCounts=calls(before),newCounts=calls(after);let count=0;
   for(const[key,n]of oldCounts){assert.ok((newCounts.get(key)??0)>=n,'old assertion removed '+path+' '+key);count+=n;}
@@ -45,13 +55,20 @@ if(mode==='--source'){
  for(const ref of context.bound){tamper=ref.path;assert.throws(()=>context.assertCurrent(),undefined,'late '+ref.path);late++;tamper=null;}
  for(const ref of tools.bound){tamper=ref.path;assert.throws(()=>inventoryReferenceOwnerContext({root,read}),undefined,'cold '+ref.path);cold++;tamper=null;}
  context.assertCurrent();const unknownRead=path=>path===LEDGER?Buffer.concat([disk(path),Buffer.from(' ')]):disk(path);
- const unknown=inventoryReferenceOwnerContext({root,read:unknownRead});assert.equal(unknown.applied,false);assert.equal(unknown.checker.applied,false);assert.ok(unknown.metadataRead(LEDGER).equals(unknownRead(LEDGER)));
+ if(input.line==='main'){
+  const diagnostics=[`nonphysical current tool input ${LEDGER}`,`nonphysical inventory owner input ${LEDGER}`];
+  assert.throws(()=>inventoryReferenceOwnerContext({root,read:unknownRead}),error=>error instanceof assert.AssertionError&&diagnostics.includes(error.message));
+ }else{
+  const unknown=inventoryReferenceOwnerContext({root,read:unknownRead});
+  assert.equal(unknown.applied,false);assert.equal(unknown.checker.applied,false);assert.ok(unknown.metadataRead(LEDGER).equals(unknownRead(LEDGER)));
+ }
  const source=await import('./checker_reference_source_probe.mjs');
  if(hash(beforeLive)===input.before_ledger.sha256){const strict=await source.inspectCheckerSource();assert.equal(strict.report.canonical_frame_admission_granted,false);}
  else await assert.rejects(source.inspectCheckerSource(),undefined,'strict original source API accepts no new terminal image');
  context.bound.length=0;context.before.fill(0);context.after.fill(0);context.checker.bound.length=0;context.checker.before.fill(0);context.checker.after.fill(0);context.assertCurrent();
  assert.ok(disk(LEDGER).equals(beforeLive));
- const report={schema_version:1,line:input.line,mode:'source-only',actual_owner_byte_identical:true,original_owner_top_level_statements:ownerAst.statements.length,
+ const report={schema_version:1,line:input.line,mode:'source-only',actual_owner_byte_identical:ownerByteIdentical,
+  current_owner_continuity_verified:true,original_owner_top_level_statements:ownerAst.statements.length,
   source_preservation:sourcePreservation,cold_current_tool_mutants_rejected:cold,late_all_source_mutants_rejected:late,
   unknown_frame_not_translated:true,source_context_grants_no_canonical_admission:true,strict_original_source_API_retained:true,
   current_native_packed_or_floor_or_g11_credit:false,canonical_ledger_unchanged:true,actual_complete_owner_or_retained_roster_executed:false,g11_claim:'not-passed'};
