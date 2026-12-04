@@ -794,6 +794,8 @@ class CurrentSassToolReferences:
                 sha256='51c89da5bd82ce7a99449dc3640c794159190822b206451f82a0f6249c93cd04', bytes=5093)
             retained_autocomplete_landscape_readers_ref = dict(path='compatibility/rc/main-current-retained-autocomplete-landscape-readers-v1.json',
                 sha256='e1ac2c5c878e81fe585cd11749e7cab4501b7bb3f56725b93c08109e7303b0ab', bytes=2171)
+            retained_disposition_readers_ref = dict(path='compatibility/rc/main-current-retained-disposition-readers-v1.json',
+                sha256='515937e18ff40b09067175eb07559e912995db61d45cf37aa7834057c9b2c98d', bytes=5425)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2128,6 +2130,7 @@ class CurrentSassToolReferences:
                 (retained_local_timeout_readers_ref,'main standalone retained phase timeout reader transitions',None),
                 (browser_checker_owner_readers_ref,'main browser and checker owner source reader transitions',None),
                 (retained_autocomplete_landscape_readers_ref,'main retained Autocomplete landscape source reader transitions',None),
+                (retained_disposition_readers_ref,'main retained disposition source reader transitions',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2172,6 +2175,8 @@ class CurrentSassToolReferences:
                     '4df4fb6c3138088b30140cd19c38c2c54007cbeb', 443),
                 retained_autocomplete_landscape_readers_ref['path']: ('31417b228009ae6f7eaa4275624355489fb8f0db',
                     'a208e58e297eafd5cc7ae28c9df60c8d8f733c8f', 443),
+                retained_disposition_readers_ref['path']: ('cad4384d31a8f61938056ca7bf574f3a340d8ab7',
+                    '14c526064ce7f3325a4c20e576fa34870811df1f', 443),
             }
             additions = {
 
