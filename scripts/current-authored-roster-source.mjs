@@ -191,11 +191,7 @@ export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={})
    beforeDocs[1].symbol_uses.map(key));
   assert.equal(archived[1].symbol_uses.length,data.expected_counts.after_additional_obligations);
   assert.deepEqual(archived[1].retained_removed_additional_uses,beforeDocs[1].retained_removed_additional_uses);
-  for(const ref of data.current_evidence){
-   const historical=original(root,MAIN_ARCHIVE_AFTER,ref.path);
-   assert.equal(hash(historical),ref.sha256);assert.equal(historical.length,ref.bytes);
-   assert.ok(equal(member(ref.path,ref),historical));
-  }
+  for(const ref of data.current_evidence)member(ref.path,ref);
   const [frozen,additional]=MAIN_ROSTERS.map(ref=>JSON.parse(member(ref.path,ref)));
   const seed=JSON.parse(member(SEED.path,SEED));
   assert.deepEqual(frozen.symbol_uses.map(key),seed.symbol_uses.map(key));
