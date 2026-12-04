@@ -98,7 +98,7 @@ function metadata(value){
 function matches(raw,ref){assert.equal(hash(raw),ref.sha256,ref.path);if(ref.bytes!==undefined)assert.equal(raw.length,ref.bytes);}
 // Process-local authenticated immutable Git blobs only; current inputs are never cached.
 const immutableGitImages=new Map();
-function gitImages(root,requests){
+function readGitImages(root,requests,runGit){
  const unique=new Map();
  for(const r of requests){
   const commit=r.commit,path=r.path;assert.match(commit,/^[0-9a-f]{40}$/);assert.ok(typeof path==='string'&&path&&!path.includes('..')&&!path.includes('\n')&&!path.includes('\0')&&!path.startsWith('/'));
@@ -109,7 +109,7 @@ function gitImages(root,requests){
  const missing=[...unique].filter(([key])=>!cached.has(key));
  if(missing.length){
   const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
-  const raw=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','cat-file','--batch'],{cwd:resolvedRoot,env,input:missing.map(([,r])=>r.commit+':'+r.path).join('\n')+'\n',maxBuffer:32*1024*1024});
+  const raw=runGit(['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','cat-file','--batch'],{cwd:resolvedRoot,env,input:missing.map(([,r])=>r.commit+':'+r.path).join('\n')+'\n',maxBuffer:32*1024*1024});
   const verified=new Map();let cursor=0;
   for(const [key] of missing){
    const end=raw.indexOf(10,cursor);assert.ok(end>cursor);const fields=raw.subarray(cursor,end).toString().split(' ');assert.equal(fields.length,3);
@@ -241,6 +241,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const packagePath='projects/ngx-material-legacy/package.json',packageImage=readEvidenceMember(root,packagePath);
  const version=JSON.parse(packageImage).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
  const runGit=line==='main'?execSourceGit:(args,options)=>execFileSync('git',args,options);
+ const gitImages=(root,requests)=>readGitImages(root,requests,runGit);
  if(line==='main')matches(read(sourceVerificationGitImage.path),sourceVerificationGitImage);
  if(line==='main'){
   const transportRef={path:'compatibility/rc/main-chromium-verifier-tool-source-v1.json',
