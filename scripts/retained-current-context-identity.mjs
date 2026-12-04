@@ -1047,10 +1047,24 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  exact(git(['show',workflowBudgetCommit+':'+workflowPath]),workflowAfter);
  identity(workflowBefore);
  latestRefs.set(workflowPath,workflowAfter);
+ const migrationPath = 'projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js';
+ const migrationCommit = 'f8e71c9fe27ef159240be03b17ed69c714bea642';
+ const migrationParent = '81674571484ee31409454b5329ad01a9369ac755';
+ const migrationBefore = readLatest(migrationPath);
+ const migrationAfter = {path:migrationPath,
+  sha256:'f57b120f579ba8c87e119f23f0b877b656b8d1cfc404ff16c27fe8d63326b124',bytes:46891};
+ assert.equal(git(['rev-list','--parents','-n','1',migrationCommit]).toString().trim(),
+  migrationCommit+' '+migrationParent);
+ assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',migrationPath]).toString().trim(),
+  migrationCommit);
+ exact(git(['show',migrationParent+':'+migrationPath]),migrationBefore);
+ exact(git(['show',migrationCommit+':'+migrationPath]),migrationAfter);
+ identity(migrationBefore);
+ latestRefs.set(migrationPath,migrationAfter);
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
    ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
-   selectBase, packPath, ...menuPaths, provenancePath, workflowPath]
+   selectBase, packPath, ...menuPaths, provenancePath, workflowPath, migrationPath]
    .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
