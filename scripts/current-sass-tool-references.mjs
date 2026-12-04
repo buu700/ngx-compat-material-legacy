@@ -764,6 +764,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'020021989cd54451baf3d05ffdf7defc78ae04a2c2a0110a35076257913f3d8c',bytes:4359};
   const retainedSelectionPackageOutputReadersRef={path:'compatibility/rc/main-current-retained-selection-package-output-readers-v1.json',
    sha256:'2d832f61b2ebc5606bdfe6dd657328f76ae289db448814a7415b382338b54a8e',bytes:2830};
+  const browserOwnerReaderPreflightRef={path:'compatibility/rc/main-current-browser-owner-reader-preflight-v1.json',
+   sha256:'9f75c136fd38efb2522864b3090f22ee4a4538ed32a79773f5e40a4bdaf37251',bytes:1423};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2100,6 +2102,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedFrameComparisonReadersRef,'main retained historical ledger comparison source history',null],
    [cyphApiArtifactReadersRef,'main Cyph schematic API artifact source history',null],
    [retainedSelectionPackageOutputReadersRef,'main retained Selection package output source history',null],
+   [browserOwnerReaderPreflightRef,'main browser owner reader preflight source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2137,6 +2140,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedFrameComparisonReadersRef,['2882579baebded230daf4311fbce49b3fc1ce498','6e27938d6b65a3b5298c5938e773db3c7e988a53',449]],
    [cyphApiArtifactReadersRef,['84d38a760f6a64a1adf58c73210da2ba9f03a10a','d8635dae244a56cf65d2e87d0b2bbcd9a60b1284',449]],
    [retainedSelectionPackageOutputReadersRef,['f6262858d8569a4ac9f055fb68a8945a78ecd4b1','c1bbe3a7feed9a8182c5621db90558f601e32717',449]],
+   [browserOwnerReaderPreflightRef,['e8ccd6e9b2cb79387248c91c9729f5aa96823a30','47ca68411e3e8900d51b1076e83217af22664b38',449]],
   ]);
   const additions=new Set([
 

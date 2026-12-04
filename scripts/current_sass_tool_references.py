@@ -822,6 +822,8 @@ class CurrentSassToolReferences:
                 sha256='020021989cd54451baf3d05ffdf7defc78ae04a2c2a0110a35076257913f3d8c', bytes=4359)
             retained_selection_package_output_readers_ref = dict(path='compatibility/rc/main-current-retained-selection-package-output-readers-v1.json',
                 sha256='2d832f61b2ebc5606bdfe6dd657328f76ae289db448814a7415b382338b54a8e', bytes=2830)
+            browser_owner_reader_preflight_ref = dict(path='compatibility/rc/main-current-browser-owner-reader-preflight-v1.json',
+                sha256='9f75c136fd38efb2522864b3090f22ee4a4538ed32a79773f5e40a4bdaf37251', bytes=1423)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2170,6 +2172,7 @@ class CurrentSassToolReferences:
                 (retained_frame_comparison_readers_ref,'main retained historical ledger comparison source history',None),
                 (cyph_api_artifact_readers_ref,'main Cyph schematic API artifact source history',None),
                 (retained_selection_package_output_readers_ref,'main retained Selection package output source history',None),
+                (browser_owner_reader_preflight_ref,'main browser owner reader preflight source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2242,6 +2245,8 @@ class CurrentSassToolReferences:
                     'd8635dae244a56cf65d2e87d0b2bbcd9a60b1284', 449),
                 retained_selection_package_output_readers_ref['path']: ('f6262858d8569a4ac9f055fb68a8945a78ecd4b1',
                     'c1bbe3a7feed9a8182c5621db90558f601e32717', 449),
+                browser_owner_reader_preflight_ref['path']: ('e8ccd6e9b2cb79387248c91c9729f5aa96823a30',
+                    '47ca68411e3e8900d51b1076e83217af22664b38', 449),
             }
             additions = {
 
