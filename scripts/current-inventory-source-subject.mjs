@@ -284,6 +284,13 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  retainedHelperSteps.push({path:retainedWorkflowPath,after:retainedWorkflowAfter,
   before:retainedHelperSteps.findLast(step=>step.path===retainedWorkflowPath).after,
   source_parent:retainedWorkflowParent,source_commit:retainedWorkflowCommit});
+
+ const migrationContextStep={"path":"scripts/retained-current-context-identity.mjs","source_parent":"f8e71c9fe27ef159240be03b17ed69c714bea642","source_commit":"9ccfe8a22cb29e3ba9e62ffa481fff6c8403fd1e","before":{"path":"scripts/retained-current-context-identity.mjs","sha256":"9a16a7604d55bd6d5f028847a57e5419612a0c7644ac3426d77bd36cf202841c","bytes":63965},"after":{"path":"scripts/retained-current-context-identity.mjs","sha256":"6100e42c993d9081b70d58376ce50472c3e211fe366f2923b5d66776cf79993b","bytes":64866}};
+ assert.equal(git(['rev-list','--parents','-n','1',migrationContextStep.source_commit]).toString().trim(),
+  migrationContextStep.source_commit+' '+migrationContextStep.source_parent);
+ assert.equal(git(['diff','--name-status','--no-renames',migrationContextStep.source_parent,migrationContextStep.source_commit]).toString(),
+  'M\t'+migrationContextStep.path+'\n');
+ retainedHelperSteps.push(migrationContextStep);
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
@@ -549,6 +556,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    '9af1fb6474943709f51fda0038d1782f897cd89b','84aa71c2d3c9d45c3756af468c897f5ac01d9482',
    'ed34662cdfe53705358f490f5bbe8d7b47d5f2b5dbcd90afdd3d370a24acead4',28540],
+  ['scripts/retained-current-consolidation-context.mjs',
+   '9ccfe8a22cb29e3ba9e62ffa481fff6c8403fd1e','3a36c33aaed1f882bf236c163ab1a94d4db665a1',
+   '6d8b81502fa99a02e195df3c7fe7b7107eaf715f23b442b843463cf44c58715a',25004],
+  ['scripts/retained-validator-program-source.mjs',
+   '3a36c33aaed1f882bf236c163ab1a94d4db665a1','e752f834f9ae0c1dd9e56279678c79ed90b4ba47',
+   '119e92fa111ca3d896f628469af77b7bf6de58ab96df5b8c604705820c24bf5e',28966],
  ]){
   assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),'M\t'+path+'\n');
   selectReviewPrograms.push({path,source_parent:parent,source_commit:commit,
