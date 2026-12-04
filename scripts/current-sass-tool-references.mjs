@@ -737,6 +737,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'e1ac2c5c878e81fe585cd11749e7cab4501b7bb3f56725b93c08109e7303b0ab',bytes:2171};
   const retainedDispositionReadersRef={path:'compatibility/rc/main-current-retained-disposition-readers-v1.json',
    sha256:'515937e18ff40b09067175eb07559e912995db61d45cf37aa7834057c9b2c98d',bytes:5425};
+  const migrationAnimationReexportReadersRef={path:'compatibility/rc/main-current-cyph-animation-reexport-readers-v1.json',
+   sha256:'6ffe5586ca0266a5ccb4786d088eeb1e5e4ffb233f740269143b1b5dfbf61ae2',bytes:6907};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2060,6 +2062,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [browserCheckerOwnerReadersRef,'main browser and checker owner source reader transitions',null],
    [retainedAutocompleteLandscapeReadersRef,'main retained Autocomplete landscape source reader transitions',null],
    [retainedDispositionReadersRef,'main retained disposition source reader transitions',null],
+   [migrationAnimationReexportReadersRef,'main migration animation re-export source reader transitions',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2084,6 +2087,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [browserCheckerOwnerReadersRef,['261d82a0aee9a2bf86df2e80f27497f0097444b1','4df4fb6c3138088b30140cd19c38c2c54007cbeb',443]],
    [retainedAutocompleteLandscapeReadersRef,['31417b228009ae6f7eaa4275624355489fb8f0db','a208e58e297eafd5cc7ae28c9df60c8d8f733c8f',443]],
    [retainedDispositionReadersRef,['cad4384d31a8f61938056ca7bf574f3a340d8ab7','14c526064ce7f3325a4c20e576fa34870811df1f',443]],
+   [migrationAnimationReexportReadersRef,['81674571484ee31409454b5329ad01a9369ac755','9ce21974286660e94fb3bd55dabe9d31ddac3fea',443]],
   ]);
   const additions=new Set([
 
