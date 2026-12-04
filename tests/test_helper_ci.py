@@ -62,12 +62,19 @@ class HelperCiTests(unittest.TestCase):
         ]
         unrelated = {'path': 'tests/test_unrelated.py', 'test_ids': ['test_unrelated.Example.test_case']}
         owner_tests = {'path': owner, 'test_ids': owner_ids}
-        groups = ci.plan_unit_groups([unrelated, owner_tests], 'main')
+        additional = [
+            {'path': f'tests/test_{role}_reference_owner.py',
+             'test_ids': [f'{role}.Example.test_source', f'{role}.Example.test_runtime']}
+            for role in ('browser', 'checker')
+        ]
+        rows = [unrelated, owner_tests, *additional]
+        groups = ci.plan_unit_groups(rows, 'main')
         self.assertEqual(groups[0]['modules'], [unrelated['path']])
-        self.assertEqual([group['modules'] for group in groups[1:]], [[owner], [owner]])
-        by_path = {unrelated['path']: unrelated, owner: owner_tests}
+        self.assertEqual([group['modules'] for group in groups[1:]],
+                         [[row['path']] for row in rows[1:] for _ in row['test_ids']])
+        by_path = {row['path']: row for row in rows}
         self.assertEqual([ci.unit_group_case_ids(group, by_path) for group in groups[1:]],
-                         [[test_id] for test_id in owner_ids])
+                         [[test_id] for row in rows[1:] for test_id in row['test_ids']])
         with self.assertRaises(ValueError):
             ci.unit_group_case_ids({**groups[1], 'test_ids': unrelated['test_ids']}, by_path)
         expected_groups = [group['id'] for group in groups]
@@ -76,6 +83,7 @@ class HelperCiTests(unittest.TestCase):
             'include': [{'group': group, 'timeout_minutes': 360} for group in expected_groups[1:]],
         })
         self.assertEqual(ci.unit_test_matrix(groups, '21.x'), {'group': expected_groups})
+        self.assertEqual(ci.plan_unit_groups(rows, '21.x'), ci.groups_for([row['path'] for row in rows]))
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             package = root / 'projects/ngx-material-legacy/package.json'

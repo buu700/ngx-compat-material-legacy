@@ -29,6 +29,11 @@ DISCOVERY_COMMANDS = (
 DEPENDENCIES = {'helper-plan', 'helper-static', 'helper-unit-tests', 'helper-retained-phases'}
 MODULES_PER_GROUP = 4
 INVENTORY_OWNER_MODULE = 'tests/test_inventory_reference_owner.py'
+LONG_OWNER_MODULES = (
+    INVENTORY_OWNER_MODULE,
+    'tests/test_browser_reference_owner.py',
+    'tests/test_checker_reference_owner.py',
+)
 MAIN_LONG_JOB_TIMEOUT_MINUTES = 360
 # Leave time for runner setup, test discovery and evidence upload.
 MAIN_LONG_CHILD_TIMEOUT_SECONDS = (MAIN_LONG_JOB_TIMEOUT_MINUTES - 30) * 60
@@ -122,13 +127,13 @@ def unit_group_case_ids(group, modules):
 
 def plan_unit_groups(modules, line):
     by_path = {row['path']: row for row in modules}
-    owner = by_path.get(INVENTORY_OWNER_MODULE) if line == 'main' else None
-    regular_modules = [path for path in by_path if owner is None or path != INVENTORY_OWNER_MODULE]
+    owners = [path for path in LONG_OWNER_MODULES if path in by_path] if line == 'main' else []
+    regular_modules = [path for path in by_path if path not in owners]
     groups = groups_for(regular_modules) if regular_modules else []
-    if owner:
-        for test_id in owner['test_ids']:
+    for owner in owners:
+        for test_id in by_path[owner]['test_ids']:
             groups.append({'id': f'group-{len(groups) + 1:03d}',
-                           'modules': [INVENTORY_OWNER_MODULE], 'test_ids': [test_id]})
+                           'modules': [owner], 'test_ids': [test_id]})
     need(len(groups) <= 256, 'helper unit matrix exceeds Actions limit')
     expected = sorted(test_id for row in modules for test_id in row['test_ids'])
     scheduled = sorted(test_id for group in groups for test_id in unit_group_case_ids(group, by_path))
@@ -141,7 +146,7 @@ def unit_test_matrix(groups, line):
     if line == 'main':
         long_jobs = [
             {'group': group['id'], 'timeout_minutes': MAIN_LONG_JOB_TIMEOUT_MINUTES}
-            for group in groups if group['modules'] == [INVENTORY_OWNER_MODULE]
+            for group in groups if len(group['modules']) == 1 and group['modules'][0] in LONG_OWNER_MODULES
         ]
         if long_jobs:
             matrix['include'] = long_jobs
