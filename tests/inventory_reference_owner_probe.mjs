@@ -23,18 +23,30 @@ if(mode==='--source'){
  const ts=createRequire(import.meta.url)('typescript');assert.equal(ts.version,JSON.parse(read('package.json')).devDependencies.typescript);
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
- const before=execFileSync('git',['--no-replace-objects','show',packet.source_parent+':'+owner],{cwd:root,env,maxBuffer:1024*1024});
+ const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,maxBuffer:1024*1024});
+ const before=git('show',`${packet.source_parent}:${owner}`);
  assert.equal(hash(before),packet.before_owner.sha256);
+ assert.equal(before.length,packet.before_owner.bytes);
+ let transitionAfter=read(owner);
+ if(line==='main'){
+  const transition='c57f17ac5d05f7fee91f8d8cf7a033c7aa4a6ede';
+  const ancestry=git('rev-list','--parents','-n','1',transition).toString().trim();
+  assert.equal(ancestry,`${transition} ${packet.source_parent}`);
+  git('merge-base','--is-ancestor',transition,'HEAD');
+  transitionAfter=git('show',`${transition}:${owner}`);
+ }
+ assert.equal(hash(transitionAfter),packet.after_owner.sha256);
+ assert.equal(transitionAfter.length,packet.after_owner.bytes);
  const parse=(name,raw)=>{const sf=ts.createSourceFile(name,raw.toString(),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);assert.equal(sf.parseDiagnostics.length,0);return sf;};
- const old=parse('before.mjs',before),current=parse('after.mjs',read(owner));
+ const old=parse('before.mjs',before),after=parse('after.mjs',transitionAfter);
  const extraImport=n=>ts.isImportDeclaration(n)&&n.moduleSpecifier.text==='./inventory-reference-owner.mjs';
  const wrapperNames=['preparePackedUpstreamLedger','packedUpstreamLedgerEpoch',...(line==='21.x'?['qualifyCanonicalToolReference']:[])];
  const wrapper=n=>ts.isFunctionDeclaration(n)&&wrapperNames.includes(n.name?.text);
- const preserved=current.statements.filter(n=>!extraImport(n)&&!wrapper(n));
- assert.equal(current.statements.filter(extraImport).length,1);assert.equal(current.statements.filter(wrapper).length,wrapperNames.length);
+ const preserved=after.statements.filter(n=>!extraImport(n)&&!wrapper(n));
+ assert.equal(after.statements.filter(extraImport).length,1);assert.equal(after.statements.filter(wrapper).length,wrapperNames.length);
  assert.equal(preserved.length,old.statements.length);
  for(const[index,node]of preserved.entries()){
-  let text=node.getText(current);
+  let text=node.getText(after);
   if(ts.isFunctionDeclaration(node)&&node.name?.text==='prepareBeforeInventoryReferenceLedger')text=text.replace('function prepareBeforeInventoryReferenceLedger','export function preparePackedUpstreamLedger');
   if(ts.isFunctionDeclaration(node)&&node.name?.text==='qualifyBeforeInventoryReferenceToolReference')text=text.replace('function qualifyBeforeInventoryReferenceToolReference','export function qualifyCanonicalToolReference');
   if(ts.isFunctionDeclaration(node)&&node.name?.text==='epochBeforeInventoryReferenceLedger'){
@@ -46,7 +58,9 @@ if(mode==='--source'){
  let tamper=null;const liveRead=path=>{const raw=read(path);return path===tamper?Buffer.concat([raw,Buffer.from(' ')]):raw;};
  const subject=inventoryReferenceOwnerContext({root,read:liveRead});
  assert.equal(hash(subject.metadataRead(inventory)),packet.prior_inventory_sha256);
- assert.equal(hash(subject.metadataRead(owner)),packet.after_owner.sha256);
+ const ownerMetadata=subject.metadataRead(owner);
+ if(line==='main')assert.ok(ownerMetadata.equals(read(owner)),'owner metadata must expose the current qualified owner');
+ else assert.equal(hash(ownerMetadata),packet.after_owner.sha256);
  assert.equal(subject.current_native_packed_or_floor_or_g11_credit,false);
  assert.equal(subject.current_workflow_tests.tests_run,14);assert.equal(subject.current_workflow_tests.skipped,0);
  assert.equal(hash(subject.metadataRead('.github/workflows/ci.yml')),packet.historical_workflow_metadata.before.sha256);
