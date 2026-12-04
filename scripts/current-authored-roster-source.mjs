@@ -14,12 +14,15 @@ import {fileURLToPath} from 'node:url';
 import {scanCurrentAuthoredUses} from './authored-current-use-inventory.mjs';
 import {authoredUseInventory} from './authored-use-inventory.mjs';
 import {readHistoricalContractRepairOwnerMember} from './historical-contract-repair-readers.mjs';
-import {assertHistoricalRepairPlannerSource} from './historical-contract-repair-source.mjs';
+import {
+ assertHistoricalRepairPlannerSource,
+ historicalRepairFocusSourceOwner,
+ historicalRepairSelectSourceOwner,
+} from './historical-contract-repair-source.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import * as plannerModule from './canonical-source-guard-plan.mjs';
 import {gunzipSync} from 'node:zlib';
 import {tabsFiniteSourceSuccessor} from './tabs-finite-source-successor.mjs';
-import {selectDialogFiniteSuccessor} from './select-dialog-finite-source-successor.mjs';
 import {dialogFocusFiniteSourceSuccessor} from './dialog-focus-finite-source-successor.mjs';
 const SELF='scripts/current-authored-roster-source.mjs',INPUTS='compatibility/rc/current-roster-source-epoch-inputs.json';
 const PINS={'21.x':'be3d14e06d021555774731308a8a7d416c832ff7f581da938753ea33599fe75f',main:'e2d4a41f20faffc9fb496553f0d263ed3750bc16295ef7361ecf4ebf0077f917'};
@@ -139,7 +142,11 @@ export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={})
  const physicalLine=physicalVersion.startsWith('21.')?'21.x':physicalVersion.startsWith('22.')?'main':null;assert.ok(physicalLine);
  assertPlanner(root,physicalLine);
  const plannerRef=physicalLine==='main'?plannerModule.canonicalSourceGuardPlanLoadedImage:PLANNER;
- const tabs=tabsFiniteSourceSuccessor({root,read:rawCurrent,line:physicalLine}),product=selectDialogFiniteSuccessor({root,read:rawCurrent,line:physicalLine}),focus=dialogFocusFiniteSourceSuccessor({root,read:rawCurrent,line:physicalLine}),bound=new Map([...tabs.bound,...product.bound,...focus.bound].map(ref=>[ref.path,{...ref}]));
+ const ownerOptions={root,read:rawCurrent,line:physicalLine};
+ const tabs=tabsFiniteSourceSuccessor(ownerOptions),product=historicalRepairSelectSourceOwner(ownerOptions);
+ const makeFocus=physicalLine==='main'?historicalRepairFocusSourceOwner:dialogFocusFiniteSourceSuccessor;
+ const focus=makeFocus(ownerOptions);
+ const bound=new Map([...tabs.bound,...product.bound,...focus.bound].map(ref=>[ref.path,{...ref}]));
  let fixtureTransition;
  const member=(path,expected)=>{
   const bytes=physical(path),provided=rawCurrent(path);
