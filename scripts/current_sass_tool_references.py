@@ -772,6 +772,8 @@ class CurrentSassToolReferences:
                 sha256='716896a38615ed5274b16eef7a4327253902bc48660f11110071cbbb4fcfc313', bytes=2493)
             rc0_helper_overlay_ref = dict(path='compatibility/rc/main-current-rc0-helper-and-overlay-source-v1.json',
                 sha256='519f688a914dcf9a7a3508df43ec2ad71900b4873c529386640082f693949c53', bytes=11844)
+            owner_source_deadlines_ref = dict(path='compatibility/rc/main-current-owner-source-metadata-deadlines-v1.json',
+                sha256='bbf4aa5001cbdaaf650df573652d3982ccc36428029af9926c4c40937add5fa4', bytes=1933)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2095,6 +2097,7 @@ class CurrentSassToolReferences:
                 (browser_fault_worker_limits_ref,'main browser source worker limits',None),
                 (dependency_lock_ref,'main dependency lock and inherited table evidence',None),
                 (rc0_helper_overlay_ref,'main RC0 helper and Overlay inventory source',None),
+                (owner_source_deadlines_ref,'main checker and browser source metadata deadlines',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2117,6 +2120,8 @@ class CurrentSassToolReferences:
                     '92c2bead72e64f3295f9a81f69a81e224aa0ed02', 422),
                 rc0_helper_overlay_ref['path']: ('28a7fcba398464bc6bcb762e13e0d6d9bdfb0e96',
                     '75e7af5c42b33a6cdbe78b458114e4c537a23482', 423),
+                owner_source_deadlines_ref['path']: ('02bab791bf8e361b30b9cc385636fbdbfd93b04d',
+                    'f4c1abd16e692c9baa6019f21e07846b4d6f67fb', 423),
             }
             additions = {
 
