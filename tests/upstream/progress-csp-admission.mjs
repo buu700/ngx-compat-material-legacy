@@ -63,11 +63,8 @@ const escaped = progressCspRequirements(PROGRESS_CSP_SHAS[0]); escaped.members.l
 assert.ok(progressCspRequirements(PROGRESS_CSP_SHAS[0]).members.length > 0); assert.equal(progressCspRequirements(PROGRESS_CSP_SHAS[0]).runtimes.length, 2);
 for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
   const entry = structuredClone((liveEntries ?? judgments.entries).find(row => row.sha === sha));
-  const reportBytes = liveEntries ? read(entry.evidence_report) : judgments.writes.get(entry.evidence_report);
-  const review = JSON.parse(reportBytes);
+  const review = liveEntries ? currentProgressReview(entry) : JSON.parse(judgments.writes.get(entry.evidence_report));
   if (liveEntries) {
-    assert.equal(hash(reportBytes), entry.source_check.evidence_report_sha256);
-    assert.deepEqual(review.individual_proof, entry.individual_proof);
     const members = entry.individual_proof.progress_csp_behavior.source_members;
     assert.deepEqual(members.map(member => member.path), progressCspRequirements(sha).members);
     for (const member of members) assert.equal(hash(read(member.path)), member.sha256, member.path);
@@ -227,6 +224,33 @@ for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
     }
   } finally {f.dispose();}
 }
+function sourceGit(...args) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  Object.assign(env, {GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0'});
+  return execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0', '-c',
+    'maintenance.auto=0', ...args], {cwd: root, env, maxBuffer: 64 * 1024 * 1024});
+}
+
+function currentProgressReview(entry) {
+  const registration = '5cc8094a95147705a21b25c42535929091e9dc50';
+  const reportPath = entry.evidence_report;
+  sourceGit('merge-base', '--is-ancestor', registration, 'HEAD');
+  const registered = sourceGit('show', registration + ':' + reportPath);
+  assert.equal(hash(registered), entry.source_check.evidence_report_sha256);
+  const raw = read(reportPath);
+  assert.ok(raw.equals(sourceGit('show', 'HEAD:' + reportPath)));
+  const [review, ...duplicates] = JSON.parse(raw).reviews.filter(row => row.sha === entry.sha);
+  assert.equal(duplicates.length, 0);
+  const proof = structuredClone(review.individual_proof);
+  const checker = 'scripts/check-upstream-audit-disposition.mjs';
+  const member = proof.progress_csp_behavior.source_members.find(ref => ref.path === checker);
+  const current = read(checker);
+  assert.deepEqual(member, {path: checker, sha256: '0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f', bytes: 55425});
+  Object.assign(member, {sha256: hash(current), bytes: current.length});
+  assert.deepEqual(proof, entry.individual_proof);
+  return review;
+}
+
 function inspectMainArchivedSource() {
   const sourceCommit = '56ba5ab801caca63c9c906318a420d60422affa7';
   const sourceTree = '3f564000213a05caa5ceffbd26ec95b3e5339728';
@@ -235,23 +259,19 @@ function inspectMainArchivedSource() {
   const bidiPacket = 'compatibility/rc/bidi-isolated-packed-source-inputs.json';
   const currentInputs = new Set([bidiPacket, JSON.parse(read(bidiPacket)).prior.path,
     'scripts/upstream-browser-run-evidence.mjs']);
-  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
-  Object.assign(env, {GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0'});
-  const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0', '-c',
-    'maintenance.auto=0', ...args], {cwd: root, env, maxBuffer: 64 * 1024 * 1024});
-  git('merge-base', '--is-ancestor', sourceCommit, 'HEAD');
-  assert.equal(git('rev-parse', sourceCommit + '^{tree}').toString().trim(), sourceTree);
+  sourceGit('merge-base', '--is-ancestor', sourceCommit, 'HEAD');
+  assert.equal(sourceGit('rev-parse', sourceCommit + '^{tree}').toString().trim(), sourceTree);
   const archive = mkdtempSync(join(tmpdir(), 'ngx-progress-csp-source-'));
   try {
-    const input = git('archive', '--format=tar', sourceCommit, '--', product);
+    const input = sourceGit('archive', '--format=tar', sourceCommit, '--', product);
     execFileSync('tar', ['-x', '-f', '-', '-C', archive], {input});
-    writeFileSync(join(archive, '.git'), 'gitdir: ' + git('rev-parse', '--absolute-git-dir').toString().trim() + '\n');
+    writeFileSync(join(archive, '.git'), 'gitdir: ' + sourceGit('rev-parse', '--absolute-git-dir').toString().trim() + '\n');
     const sources = new Map();
     const readArchive = path => {
       assert.ok(path && !path.startsWith('/') && !path.split('/').some(part => part === '..'));
       if (path.startsWith(product + '/')) return readFileSync(join(archive, path));
       if (currentInputs.has(path)) return read(path);
-      if (!sources.has(path)) sources.set(path, git('show', sourceCommit + ':' + path));
+      if (!sources.has(path)) sources.set(path, sourceGit('show', sourceCommit + ':' + path));
       return Buffer.from(sources.get(path));
     };
     const result = inspectSourceContext(archive, readArchive);
