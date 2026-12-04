@@ -784,6 +784,8 @@ class CurrentSassToolReferences:
                 sha256='9d8a88007240d93a67bb4e491f07c10afb22576ce8982684a267ffc9db748cda', bytes=4912)
             historical_dialog_select_a11y_readers_ref = dict(path='compatibility/rc/main-current-historical-caller-readers-v1.json',
                 sha256='d4c6e41ece15bd1dcd4239edf4d6eae42f51cfc1269f4885147dd7579429ab15', bytes=6315)
+            helper_runtime_budget_readers_ref = dict(path='compatibility/rc/main-current-helper-runtime-budget-readers-v1.json',
+                sha256='9538d555dfe0a5eb84b2a2e4482e2348d1353579adadf66adbabcb7dbb8f3f7e', bytes=4553)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2113,6 +2115,7 @@ class CurrentSassToolReferences:
                 (retained_helper_readers_ref,'main retained helper source reader transitions',None),
                 (helper_ci_readers_ref,'main helper CI source reader transitions',None),
                 (historical_dialog_select_a11y_readers_ref,'main historical caller source reader transitions',None),
+                (helper_runtime_budget_readers_ref,'main helper runtime budget source reader transitions',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2147,6 +2150,8 @@ class CurrentSassToolReferences:
                     '6ee7304a57cb180567d006e2094a166d20c58eaa', 433),
                 historical_dialog_select_a11y_readers_ref['path']: ('5d53a885936b5840582891b9f13ed961ef390f1f',
                     '1a774b5aa752f8c05d9a30bf4bf115d62abaeabd', 433),
+                helper_runtime_budget_readers_ref['path']: ('8ab6fc6870420dc551930143a42f4df0fdab0e85',
+                    '2d0c283c175353d5ce30deadab1decf66a6b7a7b', 436),
             }
             additions = {
 

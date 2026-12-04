@@ -725,6 +725,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'9d8a88007240d93a67bb4e491f07c10afb22576ce8982684a267ffc9db748cda',bytes:4912};
   const historicalDialogSelectA11yReadersRef={path:'compatibility/rc/main-current-historical-caller-readers-v1.json',
    sha256:'d4c6e41ece15bd1dcd4239edf4d6eae42f51cfc1269f4885147dd7579429ab15',bytes:6315};
+  const helperRuntimeBudgetReadersRef={path:'compatibility/rc/main-current-helper-runtime-budget-readers-v1.json',
+   sha256:'9538d555dfe0a5eb84b2a2e4482e2348d1353579adadf66adbabcb7dbb8f3f7e',bytes:4553};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2042,6 +2044,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedHelperReadersRef,'main retained helper source reader transitions',null],
    [helperCiReadersRef,'main helper CI source reader transitions',null],
    [historicalDialogSelectA11yReadersRef,'main historical caller source reader transitions',null],
+   [helperRuntimeBudgetReadersRef,'main helper runtime budget source reader transitions',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2060,6 +2063,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedHelperReadersRef,['c192ceed4040eb36fe433daf9d6a3c511c895a55','aacb9e887a841fd9fd4480916d16757309802643',430]],
    [helperCiReadersRef,['94d842ad2b53c3899048c6a35bd8db163a76d777','6ee7304a57cb180567d006e2094a166d20c58eaa',433]],
    [historicalDialogSelectA11yReadersRef,['5d53a885936b5840582891b9f13ed961ef390f1f','1a774b5aa752f8c05d9a30bf4bf115d62abaeabd',433]],
+   [helperRuntimeBudgetReadersRef,['8ab6fc6870420dc551930143a42f4df0fdab0e85','2d0c283c175353d5ce30deadab1decf66a6b7a7b',436]],
   ]);
   const additions=new Set([
 
