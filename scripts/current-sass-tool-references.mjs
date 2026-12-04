@@ -762,6 +762,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'fa22c4a96220d6c421d72217a46e471619d926fcdadc72cc091fc518a25eee0f',bytes:3179};
   const cyphApiArtifactReadersRef={path:'compatibility/rc/main-current-cyph-api-artifact-readers-v1.json',
    sha256:'020021989cd54451baf3d05ffdf7defc78ae04a2c2a0110a35076257913f3d8c',bytes:4359};
+  const retainedSelectionPackageOutputReadersRef={path:'compatibility/rc/main-current-retained-selection-package-output-readers-v1.json',
+   sha256:'2d832f61b2ebc5606bdfe6dd657328f76ae289db448814a7415b382338b54a8e',bytes:2830};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2097,6 +2099,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [rosterComparisonReadersRef,'main current authored roster comparison source history',null],
    [retainedFrameComparisonReadersRef,'main retained historical ledger comparison source history',null],
    [cyphApiArtifactReadersRef,'main Cyph schematic API artifact source history',null],
+   [retainedSelectionPackageOutputReadersRef,'main retained Selection package output source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2133,6 +2136,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [rosterComparisonReadersRef,['62cb4401566a26049093bc20891e282050e35c97','0f8e95e72252ab74a3c6eb2cd85186d0f21833d2',449]],
    [retainedFrameComparisonReadersRef,['2882579baebded230daf4311fbce49b3fc1ce498','6e27938d6b65a3b5298c5938e773db3c7e988a53',449]],
    [cyphApiArtifactReadersRef,['84d38a760f6a64a1adf58c73210da2ba9f03a10a','d8635dae244a56cf65d2e87d0b2bbcd9a60b1284',449]],
+   [retainedSelectionPackageOutputReadersRef,['f6262858d8569a4ac9f055fb68a8945a78ecd4b1','c1bbe3a7feed9a8182c5621db90558f601e32717',449]],
   ]);
   const additions=new Set([
 
