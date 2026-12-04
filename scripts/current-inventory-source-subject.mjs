@@ -1551,9 +1551,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   after:{path:repairPath,sha256:'78a669adcfe1aca6e09b844abe952582b364d892b3ae18394b72afdf5ab5f3ed',bytes:44150},
   support:[],
  };
+ const lazyMenuTransitionReader = {
+  parent:'887ac23d371b3b72c2376bb436a16d275ed6bd18',
+  commit:'799961be0480aef9cba08e2aa831798dda67adf5',
+  before:lazyMenuCallerRepair.after,
+  after:{path:repairPath,sha256:'fd034171125e19ca7f6ec6595ad1e2540bf8030c63a076d813bf4d83f3ba8e3a',bytes:43990},
+  support:[],
+ };
  const repairEpochs = [repair, latestRepair, retainedRepair, callerRepair, binaryRepair, a11yRepair,
   formFieldRepair,labelRepair,a11yFormFieldRepair,inertDialogRepair,dialogPortalRepair,dialogSelectCallerRepair,
-  dialogSelectEvidenceRepair,lazyMenuCallerRepair];
+  dialogSelectEvidenceRepair,lazyMenuCallerRepair,lazyMenuTransitionReader];
  const sassCheckerRef = {path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
   sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601};
  const sassCheckerRaw = physical(sassCheckerRef.path);
@@ -1819,7 +1826,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   currentRepair = after;
  }
  assert.ok(equal(physical(repairPath), currentRepair));
- previousRepair.update = {...previousRepair.update, after: lazyMenuCallerRepair.after};
+ previousRepair.update = {...previousRepair.update, after: lazyMenuTransitionReader.after};
  previousRepair.after = currentRepair;
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
