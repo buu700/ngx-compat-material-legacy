@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "main inventory owner shared source routing",
+  "previous_packet": {
+    "path": "compatibility/rc/main-overlay-ci-inventory-program-continuation-v1.json",
+    "sha256": "d41b1bccff4749476c203fec2570238989d51bb212ed9fa381d6645b015c6d74",
+    "bytes": 15686
+  },
+  "parent": "7efe0636d612bf418a90a2e89fbb6c36853b1852",
+  "commit": "1199d2d5161b554251f1e25b37ba42a655ad0ab1",
+  "updates": [
+    {
+      "path": "scripts/inventory-finite-tool-successor.mjs",
+      "before": {
+        "path": "scripts/inventory-finite-tool-successor.mjs",
+        "sha256": "9a48cb960fe49335ea0bc23cb72a2e88d4ce974077faee2e3937ae1ff2f8f989",
+        "bytes": 30264
+      },
+      "after": {
+        "path": "scripts/inventory-finite-tool-successor.mjs",
+        "sha256": "20f589e2eb626fbf961d82714de307e340b0a3607a7c8852a7177b85a92a89a7",
+        "bytes": 30278
+      },
+      "edits": [
+        {
+          "offset": 29666,
+          "before": "",
+          "after": "sourceRouting,"
+        }
+      ]
+    },
+    {
+      "path": "scripts/inventory-reference-owner.mjs",
+      "before": {
+        "path": "scripts/inventory-reference-owner.mjs",
+        "sha256": "6c63dd7dfe15740ca56b62879968787426c2616a7c1ae059c3fa83b97555d07f",
+        "bytes": 24369
+      },
+      "after": {
+        "path": "scripts/inventory-reference-owner.mjs",
+        "sha256": "2113a8e2b6e566e72bdf61d25c589c5a599dbe345006cb7bee9e47d26670e123",
+        "bytes": 24609
+      },
+      "edits": [
+        {
+          "offset": 1232,
+          "before": "urrentInventorySourceSubject} from './current-inventory-source-subjec",
+          "after": "reateSourceReaderPreflight} from './source-reader-prefligh"
+        },
+        {
+          "offset": 1799,
+          "before": "",
+          "after": "const mainReaderPreflight=createSourceReaderPreflight(readHistoricalContractRepairOwnerMember);\n"
+        },
+        {
+          "offset": 9282,
+          "before": "sourceRouting=line==='main'?currentInventorySourceSubject({root,read}):null",
+          "after": "preflight=line==='main'?mainReaderPreflight:null;\n preflight?.assertPhysical(root,read)"
+        },
+        {
+          "offset": 9480,
+          "before": "",
+          "after": " const {sourceRouting}=tool;\n"
+        },
+        {
+          "offset": 20702,
+          "before": "",
+          "after": "  preflight?.assertPhysical(root,read);\n"
+        },
+        {
+          "offset": 23940,
+          "before": "",
+          "after": " const references=[...bound.values()];\n preflight?.remember(root,read,references);\n"
+        },
+        {
+          "offset": 24257,
+          "before": "[...bound.values()]",
+          "after": "references"
+        }
+      ]
+    }
+  ],
+  "source_scope_only": true,
+  "historical_programs_executed": false,
+  "artifact_or_audit_admission_granted": false
+}
