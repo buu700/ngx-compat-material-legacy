@@ -238,6 +238,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    preceding=commit;
   }
  }
+ const projectionPath=paths[1],projectionParent='184451b64af5d12746b8d6d66681b1ba4adb8b68';
+ const projectionCommit='598ad3033128247dfc8765e665bc3df64407f88b';
+ assert.ok(!helperCiSources.has(projectionPath));
+ assert.equal(git(['rev-list','--parents','-n','1',projectionCommit]).toString().trim(),projectionCommit+' '+projectionParent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',projectionParent,projectionCommit]).toString().trim().split('\n'),
+  ['M\t'+projectionPath]);
+ const projectionBefore={path:projectionPath,sha256:'2113a8e2b6e566e72bdf61d25c589c5a599dbe345006cb7bee9e47d26670e123',bytes:24609};
+ const projectionAfter={path:projectionPath,sha256:'870e22202a22fcecee2205b211a3545977512841277de0c4990a74799db3427d',bytes:25535};
+ const projectionOld=git(['show',projectionParent+':'+projectionPath]);
+ const projectionCurrent=git(['show',projectionCommit+':'+projectionPath]);
+ check(projectionOld,projectionBefore);
+ check(projectionCurrent,projectionAfter);
+ helperCiSources.set(projectionPath,[{before:projectionBefore,after:projectionAfter,old:projectionOld,
+  current:projectionCurrent,commit:projectionCommit}]);
  for(const [path,history] of helperCiSources){
   assert.equal(git(['log','--format=%H','--reverse',helperCi.source_base+'..HEAD','--',path]).toString().trim(),
    history.map(step=>step.commit).join('\n'),'unexpected Main helper CI source history '+path);
