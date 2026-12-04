@@ -14,8 +14,9 @@ import {fileURLToPath} from 'node:url';
 import {scanCurrentAuthoredUses} from './authored-current-use-inventory.mjs';
 import {authoredUseInventory} from './authored-use-inventory.mjs';
 import {readHistoricalContractRepairOwnerMember} from './historical-contract-repair-readers.mjs';
+import {assertHistoricalRepairPlannerSource} from './historical-contract-repair-source.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {composeCanonicalSourceGuards} from './canonical-source-guard-plan.mjs';
+import * as plannerModule from './canonical-source-guard-plan.mjs';
 import {gunzipSync} from 'node:zlib';
 import {tabsFiniteSourceSuccessor} from './tabs-finite-source-successor.mjs';
 import {selectDialogFiniteSuccessor} from './select-dialog-finite-source-successor.mjs';
@@ -24,11 +25,13 @@ const SELF='scripts/current-authored-roster-source.mjs',INPUTS='compatibility/rc
 const PINS={'21.x':'be3d14e06d021555774731308a8a7d416c832ff7f581da938753ea33599fe75f',main:'e2d4a41f20faffc9fb496553f0d263ed3750bc16295ef7361ecf4ebf0077f917'};
 const PATHS=['compatibility/f10/authored-dependency-dispositions.json','compatibility/f10/authored-dependency-current-dispositions.json'];
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=b=>createHash('sha256').update(b).digest('hex'),key=r=>JSON.stringify([r.file,r.module,r.symbol]),readers=new WeakMap(),originals=new Map();
+const {composeCanonicalSourceGuards}=plannerModule;
 const planner=composeCanonicalSourceGuards,functionToString=Function.prototype.toString,bufferEquals=Buffer.prototype.equals,apply=Reflect.apply;
 const equal=(a,b)=>Buffer.isBuffer(b)&&apply(bufferEquals,a,[b]);
 const PLANNER=Object.freeze({path:'scripts/canonical-source-guard-plan.mjs',sha256:'4f632a3fe97975804edf5b89c1cc5abadc002ef78fe16c3a40edbadde460fc9f',bytes:4609});
-function assertPlanner(root){
- assert.equal(composeCanonicalSourceGuards,planner,'changed roster guard planner');
+function assertPlanner(root,line){
+ assert.equal(plannerModule.composeCanonicalSourceGuards,planner,'changed roster guard planner');
+ if(line==='main'){assertHistoricalRepairPlannerSource(root);return;}
  assert.equal(hash(functionToString.call(planner)),'fecc474c121931506ce1f0f97e176886957f1504da46e74a085a068910ff9947','unauthenticated roster guard planner');
  const raw=readEvidenceMember(root,PLANNER.path);assert.equal(hash(raw),PLANNER.sha256,'changed physical roster guard planner');assert.equal(raw.length,PLANNER.bytes);
 }
@@ -131,9 +134,11 @@ function original(root,parent,path){
  if(!originals.has(id)){const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};for(const n of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[n];originals.set(id,execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+path],{cwd:root,env,maxBuffer:4*1024*1024}));}return Buffer.from(originals.get(id));
 }
 export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={}){
- root=resolve(root);assertPlanner(root);read??=path=>readHistoricalContractRepairOwnerMember(root,path);read=currentAuthoredRosterRawRead({root,read});const rawCurrent=read;
+ root=resolve(root);read??=path=>readHistoricalContractRepairOwnerMember(root,path);read=currentAuthoredRosterRawRead({root,read});const rawCurrent=read;
  const physical=path=>path.startsWith('node_modules/@angular/core/types/')?readFileSync(resolve(root,path)):readHistoricalContractRepairOwnerMember(root,path),physicalVersion=JSON.parse(physical('projects/ngx-material-legacy/package.json')).version;
  const physicalLine=physicalVersion.startsWith('21.')?'21.x':physicalVersion.startsWith('22.')?'main':null;assert.ok(physicalLine);
+ assertPlanner(root,physicalLine);
+ const plannerRef=physicalLine==='main'?plannerModule.canonicalSourceGuardPlanLoadedImage:PLANNER;
  const tabs=tabsFiniteSourceSuccessor({root,read:rawCurrent,line:physicalLine}),product=selectDialogFiniteSuccessor({root,read:rawCurrent,line:physicalLine}),focus=dialogFocusFiniteSourceSuccessor({root,read:rawCurrent,line:physicalLine}),bound=new Map([...tabs.bound,...product.bound,...focus.bound].map(ref=>[ref.path,{...ref}]));
  let fixtureTransition;
  const member=(path,expected)=>{
@@ -145,7 +150,7 @@ export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={})
   if(expected){const prior={path,sha256:expected.sha256,...(expected.bytes===undefined?{}:{bytes:expected.bytes})},tabsRef=tabs.qualify(prior)??prior,productRef=product.qualify(tabsRef)??tabsRef,focusRef=focus.qualify(productRef)??productRef,qualified=fixtureTransition&&path===fixtureTransition.path&&focusRef.sha256===fixtureTransition.before.sha256?fixtureTransition.after:focusRef;assert.equal(ref.sha256,qualified.sha256,'changed current roster input '+path);if(qualified.bytes!==undefined)assert.equal(ref.bytes,qualified.bytes);}return bytes;
  };
  // Pin the scheduler as a genuine finite member without invoking another owner.
- member(PLANNER.path,PLANNER);
+ member(plannerRef.path,plannerRef);
  const version=JSON.parse(member('projects/ngx-material-legacy/package.json')).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);assert.equal(line,physicalLine);const data=JSON.parse(member(INPUTS,{sha256:PINS[line]}));assert.equal(data.schema_version,1);assert.equal(data.line,line);assert.equal(data.source_scope_only,true);assert.equal(data.reader_implementation_qualified,false);assert.equal(data.full_current_owner_or_native_packed_browser_floor_or_audit_qualified,false);assert.equal(data.g11_claim,'not-passed');
  assert.deepEqual(data.before_rosters.map(r=>r.path),PATHS);assert.deepEqual(data.after_rosters.map(r=>r.path),PATHS);assert.ok(member(SELF).equals(image),'loaded roster subject differs from actual file');assert.equal(process.versions.node,JSON.parse(member('toolchain-lock.json')).repository.node);
  const before=new Map(),beforeDocs=[],afterDocs=[];
@@ -210,13 +215,13 @@ export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={})
  let consuming=false;
  const idle=()=>assert.equal(consuming,false,'reentrant current roster consumption');
  const guardNode=Object.freeze({dependencies:Object.freeze([]),
-  preflight:()=>{idle();assertPlanner(root);sweep();},
+  preflight:()=>{idle();assertPlanner(root,line);sweep();},
   consume:()=>{idle();consuming=true;try{for(const ref of bound.values()){
    const actual=physical(ref.path);assert.equal(hash(actual),ref.sha256,'late current roster input '+ref.path);assert.equal(actual.length,ref.bytes);
    const provided=ref.path.startsWith('node_modules/@angular/core/types/')?actual:rawCurrent(ref.path);assert.ok(equal(actual,provided),'nonphysical or late current roster input '+ref.path);
    assert.ok(equal(actual,physical(ref.path)),'current roster input changed during callback '+ref.path);focus.assertPhysical();
   }}finally{consuming=false;}},
-  final:()=>{idle();sweep();assertPlanner(root);},
+  final:()=>{idle();sweep();assertPlanner(root,line);},
  });
  const composed=planner(Object.freeze([guardNode]));
  const assertCurrent=()=>{idle();composed();},guardPlan=Object.freeze({assertCurrent,node:guardNode});
