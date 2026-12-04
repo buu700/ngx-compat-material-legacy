@@ -8,7 +8,7 @@
  *
  * npm pack tarballs are not bit-reproducible across hosts (mtime/uid), so
  * --verify checks:
- *   1) committed tarball sha256 == recorded sha256
+ *   1) the record names the release package and canonical tarball, whose SHA-256 matches
  *   2) rebuilt package/ contents match the recorded content identity
  *   3) the archive contains exactly the rebuilt files and an executable CLI entry point
  *
@@ -19,6 +19,7 @@
  */
 
 import {npmToolingOptions} from './npm-tooling-options.mjs';
+import {draftRunFile} from './run-output-paths.mjs';
 import {extractPackageArchive} from './safe-package-extract.mjs';
 import {
   cpSync,
@@ -41,10 +42,13 @@ import {spawnSync} from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
+const packageName = '@ngx-compat/material-legacy-migrate-cli';
 const version = '22.0.0-rc.0';
+const releaseArtifact = `migration/dist/${packageName.slice(1).replace('/', '-')}-${version}.tgz`;
 const distDir = join(root, 'migration/dist');
 const pkgDir = join(distDir, 'package');
-const recordPath = join(root, 'compatibility/migrate-legacy-cli-artifact.json');
+const recordMember = 'compatibility/migrate-legacy-cli-artifact.json';
+const recordPath = join(root, recordMember);
 const engineDir = join(
   root,
   'projects/ngx-material-legacy/schematics/migrate-legacy',
@@ -87,7 +91,7 @@ function contentSha256(packageRoot) {
 
 function writePackageJson(targetDir) {
   const pkg = {
-    name: '@ngx-compat/material-legacy-migrate-cli',
+    name: packageName,
     version,
     private: false,
     description:
@@ -187,7 +191,7 @@ function resolveArtifactPath(printedName) {
 function writeRecord(artifactRel, tarballHash, contentHash, fileList) {
   const record = {
     schema_version: 1,
-    package_name: '@ngx-compat/material-legacy-migrate-cli',
+    package_name: packageName,
     version,
     artifact: artifactRel,
     sha256: tarballHash,
@@ -216,11 +220,12 @@ function verify() {
   if (!existsSync(recordPath)) {
     throw new Error('Missing compatibility/migrate-legacy-cli-artifact.json for --verify');
   }
-  const prev = JSON.parse(readFileSync(recordPath, 'utf8'));
-  const artifactAbs = join(root, prev.artifact);
-  if (!existsSync(artifactAbs)) {
-    throw new Error('Missing committed artifact: ' + prev.artifact);
+  const prev = JSON.parse(readFileSync(draftRunFile(root, recordMember).path, 'utf8'));
+  if (prev?.schema_version !== 1 || prev.package_name !== packageName ||
+    prev.version !== version || prev.artifact !== releaseArtifact) {
+    throw new Error(`CLI artifact record must name ${packageName}@${version} at ${releaseArtifact}`);
   }
+  const {path: artifactAbs} = draftRunFile(root, releaseArtifact);
   const tarballHash = sha256File(artifactAbs);
   if (tarballHash !== prev.sha256) {
     console.error('Committed tarball SHA256 mismatch:');
