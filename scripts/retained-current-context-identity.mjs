@@ -1042,19 +1042,35 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  ].sort());
  verifyGit(latestCut, currentFrame.transitions.map(row=>row.before), latestCut);
  verifyGit(currentFrameTip, [...currentFrame.transitions.map(row=>row.after), ...currentFrame.support], currentFrameTip);
+ const engineIoCommit = '36bfb300619118f2cf625d5a92e21a2898d8c3e9';
+ const engineIoParent = '90f8cc250c3fa44e0ad8747dc79b934096d894ef';
+ const engineIoInputs = [
+  {path:'pnpm-lock.yaml',sha256:'7e1c3388361853e85a743c1aff4ec909d517668298a2580846e04ebbaa1e1ac6',bytes:160030},
+  {path:'pnpm-workspace.yaml',sha256:'978ddeb784080812b2ca872d73fa17b5a2a52ecf39b1bdbcebe23ff2e9227566',bytes:1737},
+ ];
+ assert.equal(git(['rev-list','--parents','-n','1',engineIoCommit]).toString().trim(),
+  engineIoCommit + ' ' + engineIoParent);
+ assert.deepEqual(git(['diff','--name-only','--no-renames',engineIoParent,engineIoCommit])
+  .toString().trim().split('\n'),engineIoInputs.map(ref=>ref.path));
  for (const {path, before, after, commits} of currentFrame.transitions) {
   assert.equal(before.path, path);
   assert.equal(after.path, path);
   assert.deepEqual(readLatest(path), clean(before));
   const terminal = path === FIELD_SOURCE ? LABEL_SOURCE_PARENT : 'HEAD';
+  const engineIo = engineIoInputs.find(ref=>ref.path===path);
   assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..'+terminal, '--', path])
-   .toString().trim().split('\n'), commits);
+   .toString().trim().split('\n'), engineIo ? [...commits,engineIoCommit] : commits);
   identity(before);
   if (path === FIELD_SOURCE) {
    assert.deepEqual(clean(after),fieldBefore);
    identity(after);
   }
-  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : after);
+  if (engineIo) {
+   exact(git(['show',engineIoParent+':'+path]),after);
+   exact(git(['show',engineIoCommit+':'+path]),engineIo);
+   identity(after);
+  }
+  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : engineIo ?? after);
  }
  for (const ref of currentFrame.support) { member(ref); add(ref); }
  for (const step of tooltip.transitions) {
