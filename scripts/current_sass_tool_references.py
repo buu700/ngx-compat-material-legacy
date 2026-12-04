@@ -788,6 +788,8 @@ class CurrentSassToolReferences:
                 sha256='9538d555dfe0a5eb84b2a2e4482e2348d1353579adadf66adbabcb7dbb8f3f7e', bytes=4553)
             inventory_ledger_control_ref = dict(path='compatibility/rc/main-current-inventory-owner-ledger-control-v1.json',
                 sha256='538cbedc515a16a17c7e67bb82be711c95c09cf452f916554d785736ab38daee', bytes=1435)
+            retained_local_timeout_readers_ref = dict(path='compatibility/rc/main-current-retained-local-timeout-readers-v1.json',
+                sha256='8d13e8d94e237209bb22abc121aca03a240c9ee43f7a61c132b6aa507f14a72e', bytes=3194)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2119,6 +2121,7 @@ class CurrentSassToolReferences:
                 (historical_dialog_select_a11y_readers_ref,'main historical caller source reader transitions',None),
                 (helper_runtime_budget_readers_ref,'main helper runtime budget source reader transitions',None),
                 (inventory_ledger_control_ref,'main inventory owner ledger diagnostic source',None),
+                (retained_local_timeout_readers_ref,'main standalone retained phase timeout reader transitions',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2157,6 +2160,8 @@ class CurrentSassToolReferences:
                     '2d0c283c175353d5ce30deadab1decf66a6b7a7b', 436),
                 inventory_ledger_control_ref['path']: ('2f50ae00cca1227025d6b46733fcb3022e5a2931',
                     '3d44fefbf3291827b9fcda3c63bb5afa97fa72f8', 436),
+                retained_local_timeout_readers_ref['path']: ('b94f0ba6c20ebd4e7550b39fd7a914a0691ad4bb',
+                    'bb7142d212cf9b9853cfa415fa55b34ff6ec28d6', 438),
             }
             additions = {
 
