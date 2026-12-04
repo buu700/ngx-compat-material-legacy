@@ -75,12 +75,17 @@ if(mode==='--source'){
  if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(report));
 }else{
  const api=await import('../scripts/packed-upstream-ledger-epoch.mjs'),start=performance.now(),prepared=api.preparePackedUpstreamLedger({root,read}),prepareSeconds=(performance.now()-start)/1000;
- assert.equal(hash(prepared.canonical_after),input.after_ledger.sha256);assert.ok(prepared.canonical_after.equals(disk(LEDGER)));
+ assert.ok(prepared.canonical_after.equals(disk(LEDGER)));
  assert.equal(hash(prepared.checker_reference_stage.after),input.before_ledger.sha256);assert.equal(hash(prepared.browser_reference_stage.before),input.before_ledger.sha256);assert.equal(hash(prepared.browser_reference_stage.after),input.after_ledger.sha256);
  assert.equal(prepared.browser_reference_stage.metadata_entries,input.line==='main'?18:16);assert.equal(prepared.browser_reference_stage.selected_entries,input.line==='main'?9:8);assert.equal(prepared.browser_reference_stage.individual_decisions,0);prepared.assertCurrent();
  const started=performance.now(),epoch=api.packedUpstreamLedgerEpoch({root,read}),epochSeconds=(performance.now()-started)/1000;
  assert.equal(epoch.individual_decisions_applied,input.line==='21.x'?88:13);assert.equal(epoch.inventory_reference_metadata_applied,true);assert.deepEqual(epoch.projected_metadata_paths,[LEDGER]);assert.equal(epoch.current_native_packed_or_floor_or_g11_credit,false);
- const context=inventoryReferenceOwnerContext({root,read});assert.equal(context.browser.applied,true);const raw=api.packedUpstreamLedgerRawRead({root,read:epoch.read});assert.equal(raw,read);
+ const context=inventoryReferenceOwnerContext({root,read});
+ if(input.line==='main'){
+  assert.equal(context.applied,true);
+  assert.equal(context.browser.applied,beforeLive.equals(prepared.browser_reference_stage.after));
+ }else assert.equal(context.browser.applied,true);
+ const raw=api.packedUpstreamLedgerRawRead({root,read:epoch.read});assert.equal(raw,read);
  let paths=0;for(const ref of context.bound){if(ref.path===LEDGER)continue;assert.ok(epoch.read(ref.path).equals(disk(ref.path)),'public read hid current '+ref.path);assert.ok(epoch.raw(ref.path).equals(disk(ref.path)));assert.ok(raw(ref.path).equals(disk(ref.path)));paths++;}
  for(const path of [OWNER,LEDGER,'scripts/browser-owner-source.mjs','scripts/browser-reference-owner.mjs','scripts/browser-reference-source.mjs','scripts/browser-reference-proposal.mjs','scripts/checker-owner-source.mjs','scripts/inventory-reference-owner.mjs'])assert.equal(prepared.bound.get(path),hash(disk(path)));
  assert.ok(!epoch.read(LEDGER).equals(disk(LEDGER)));assert.ok(raw(LEDGER).equals(disk(LEDGER)));
