@@ -105,24 +105,33 @@ function readGitImages(root,requests,runGit){
   unique.set(commit+':'+path,{commit,path});
  }
  if(unique.size===0)return new Map();
- const resolvedRoot=realpathSync(resolve(root)),cached=immutableGitImages.get(resolvedRoot)??new Map();
- const missing=[...unique].filter(([key])=>!cached.has(key));
+ const resolvedRoot=realpathSync(resolve(root));
+ const cached=immutableGitImages.get(resolvedRoot)??{images:new Map(),blobs:new Map()};
+ const missing=[...unique].filter(([key])=>!cached.images.has(key));
  if(missing.length){
   const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
   const raw=runGit(['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','cat-file','--batch'],{cwd:resolvedRoot,env,input:missing.map(([,r])=>r.commit+':'+r.path).join('\n')+'\n',maxBuffer:32*1024*1024});
-  const verified=new Map();let cursor=0;
+  const verified=new Map(),newBlobs=new Map();let cursor=0;
   for(const [key] of missing){
    const end=raw.indexOf(10,cursor);assert.ok(end>cursor);const fields=raw.subarray(cursor,end).toString().split(' ');assert.equal(fields.length,3);
    const [blob,kind,sizeText]=fields;assert.match(blob,/^[0-9a-f]{40}$/);assert.equal(kind,'blob');assert.match(sizeText,/^(?:0|[1-9][0-9]*)$/);
    const size=Number(sizeText);assert.ok(Number.isSafeInteger(size)&&size>=0);const bytes=raw.subarray(end+1,end+1+size);
    assert.equal(bytes.length,size);assert.equal(raw[end+1+size],10);assert.equal(createHash('sha1').update('blob '+size+'\0').update(bytes).digest('hex'),blob);
-   verified.set(key,Buffer.from(bytes));cursor=end+size+2;
+   let image=cached.blobs.get(blob)??newBlobs.get(blob);
+   if(image){
+    assert.ok(equalBytes(image,bytes),'conflicting historical Git blob '+blob);
+   }else{
+    image=Buffer.from(bytes);
+    newBlobs.set(blob,image);
+   }
+   verified.set(key,image);cursor=end+size+2;
   }
   assert.equal(cursor,raw.length);
-  for(const [key,value] of verified)cached.set(key,value);
+  for(const [oid,image] of newBlobs)cached.blobs.set(oid,image);
+  for(const [key,image] of verified)cached.images.set(key,image);
   immutableGitImages.set(resolvedRoot,cached);
  }
- return new Map([...unique.keys()].map(key=>[key,Buffer.from(cached.get(key))]));
+ return new Map([...unique.keys()].map(key=>[key,Buffer.from(cached.images.get(key))]));
 }
 function edited(before,edits){
  assert.ok(Array.isArray(edits));let cursor=0;const parts=[];
