@@ -1033,10 +1033,24 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   latestRefs.set(path,transition.after);
  }
  add(lazyMenuSourcePacket);
+ const workflowPath = '.github/workflows/ci.yml';
+ const workflowBudgetCommit = 'f54b7a6bb9f435761f85119161899325d05deed8';
+ const workflowBudgetParent = '8ab6fc6870420dc551930143a42f4df0fdab0e85';
+ const workflowBefore = readLatest(workflowPath);
+ const workflowAfter = {path:workflowPath,
+  sha256:'d0b47905f9503021272161b7c7c9e5002a85773ab3d124429ca0bade4082d940',bytes:20888};
+ assert.equal(git(['rev-list','--parents','-n','1',workflowBudgetCommit]).toString().trim(),
+  workflowBudgetCommit+' '+workflowBudgetParent);
+ assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',workflowPath]).toString().trim(),
+  workflowBudgetCommit);
+ exact(git(['show',workflowBudgetParent+':'+workflowPath]),workflowBefore);
+ exact(git(['show',workflowBudgetCommit+':'+workflowPath]),workflowAfter);
+ identity(workflowBefore);
+ latestRefs.set(workflowPath,workflowAfter);
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
    ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
-   selectBase, packPath, ...menuPaths, provenancePath]
+   selectBase, packPath, ...menuPaths, provenancePath, workflowPath]
    .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
@@ -1167,7 +1181,8 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   get products(){return structuredClone(products.map(clean));},
   get inputs(){return structuredClone(inputs.map(clean));},
   get updatedBuildInputs(){
-   return [...currentFrame.updated_tool_inputs,productRoot+'ng-package.json',...OVERLAY_LIFECYCLE_SYNTAX.paths];
+   return [...currentFrame.updated_tool_inputs,productRoot+'ng-package.json',...OVERLAY_LIFECYCLE_SYNTAX.paths,
+    workflowPath];
   },
   get beforeContexts(){return structuredClone(packet.before_contexts.map(profile=>({report:profile.report,products:profile.products.map(clean),inputs:profile.inputs.map(clean),retired_paths:profile.retired_paths,added_paths:profile.added_paths})));},
   // Pure finite descriptor lookup. A caller must bracket consumption with the
