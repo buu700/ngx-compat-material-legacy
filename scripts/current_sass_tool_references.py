@@ -805,7 +805,7 @@ class CurrentSassToolReferences:
             eligible_checker_readers_ref = dict(path='compatibility/rc/main-current-eligible-checker-readers-v1.json',
                 sha256='8979bb1151cc1b005ddb4409a45d706dd7f695237096456392901ceeb981dfd9', bytes=1596)
             retained_stage_program_readers_ref = dict(path='compatibility/rc/main-current-retained-stage-program-readers-v1.json',
-                sha256='3386d35e869941c424ee86a74e72f08021088f8e4b502d932d9fe7cc7b46af77', bytes=3574)
+                sha256='f45a1df3217d7a11c52e94432f2be89d9f258f78f3c98dc94e385d7ec0155d9d', bytes=3574)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',

@@ -747,7 +747,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const eligibleCheckerReadersRef={path:'compatibility/rc/main-current-eligible-checker-readers-v1.json',
    sha256:'8979bb1151cc1b005ddb4409a45d706dd7f695237096456392901ceeb981dfd9',bytes:1596};
   const retainedStageProgramReadersRef={path:'compatibility/rc/main-current-retained-stage-program-readers-v1.json',
-   sha256:'3386d35e869941c424ee86a74e72f08021088f8e4b502d932d9fe7cc7b46af77',bytes:3574};
+   sha256:'f45a1df3217d7a11c52e94432f2be89d9f258f78f3c98dc94e385d7ec0155d9d',bytes:3574};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
