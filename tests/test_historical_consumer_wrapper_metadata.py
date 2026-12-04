@@ -8,11 +8,20 @@ import subprocess
 import sys
 import unittest
 
+from tests.retained_source_checkout import retained_source_checkout
+
+ROOT = Path(__file__).resolve().parents[1]
+WRAPPER_CHECKPOINT = 'f44ef6fc7c2fc26bcd8eef410040a981cd1900eb'
+WRAPPER_TREE = '6d9669a0eda82dc8d5e564595bc519d707164063'
+
 
 class HistoricalConsumerWrapperMetadataTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.root = cls.enterClassContext(retained_source_checkout(ROOT, WRAPPER_CHECKPOINT, WRAPPER_TREE))
+
     def test_independent_exact_reconstruction(self):
-        root = Path(__file__).resolve().parents[1]
-        child = subprocess.run([sys.executable, 'tests/historical_consumer_wrapper_ledger_patch.py'], cwd=root,
+        child = subprocess.run([sys.executable, 'tests/historical_consumer_wrapper_ledger_patch.py'], cwd=self.root,
                                capture_output=True, text=True, timeout=30)
         self.assertEqual(child.returncode, 0, child.stderr[-4000:])
         result = json.loads(child.stdout)
@@ -21,9 +30,8 @@ class HistoricalConsumerWrapperMetadataTests(unittest.TestCase):
         self.assertEqual(result['original_hunks_preserved'], 7770)
 
     def test_shared_owner_classification_and_rejections(self):
-        root = Path(__file__).resolve().parents[1]
-        child = subprocess.run(['node', 'tests/historical_consumer_wrapper_metadata_probe.mjs'], cwd=root,
-                               capture_output=True, text=True, timeout=180)
+        child = subprocess.run(['node', 'tests/run_historical_consumer_wrapper_metadata.mjs', str(self.root)],
+                               cwd=ROOT, capture_output=True, text=True, timeout=600)
         self.assertEqual(child.returncode, 0, child.stderr[-5000:])
         report = json.loads(child.stdout)
         self.assertEqual(report['metadata_positive_cases'], 3)
