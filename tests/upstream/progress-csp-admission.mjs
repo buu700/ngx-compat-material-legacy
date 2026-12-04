@@ -7,30 +7,23 @@
  */
 /** Actual reader/writer/CLI with synthetic native results, never qualification. */
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, renameSync, symlinkSync, unlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {resolve, join, relative, dirname} from 'node:path';
+import {resolve, join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {runInNewContext} from 'node:vm';
-import {createHash} from 'node:crypto';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {createFixture, hash} from './artifact-behavior-fixture.mjs';
 import {PROGRESS_CSP_SHAS, PROGRESS_CSP_KIND, progressCspRequirements, requiresProgressCsp, validateProgressCsp} from '../../scripts/upstream-progress-csp-evidence.mjs';
 import {inspectProgressCspJudgments} from '../../scripts/progress-csp-source-judgments.mjs';
 import {readIdentityPredecessor} from './identity-source-context.mjs';
-import {qualifyRelease} from '../../scripts/browser-matrix-acceptance.mjs';
-import * as rosterModule from '../../scripts/browser-matrix-roster.mjs';
+import {writeSyntheticBrowserRun} from './browser-run-fixture.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), read = path => readFileSync(join(root, path));
-const ts = createRequire(import.meta.url)('typescript');
 const main = JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('22.');
 const {judgments, sourceCases} = main
   ? inspectMainArchivedSource()
   : inspectSourceContext(root, path => readIdentityPredecessor(path, read));
 const line = judgments.proof.line;
 const liveEntries = main ? JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json')).entries : null;
-const definitionSource = ts.createSourceFile('browser.mjs', read('scripts/browser-matrix-acceptance.mjs').toString(), ts.ScriptTarget.Latest, true);
-const writer = definitionSource.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'runAcceptance').getText(definitionSource).replace(/^export /, '');
 let progress;
 function find(value) {if (!value || typeof value !== 'object') return;
   if (value.modes && Object.hasOwn(value, 'negative_data_image_blocked')) progress ??= value;
@@ -74,33 +67,11 @@ for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
   // Existing fixture accepts an explicit member list before its fake use census.
   entry.individual_proof.artifact_behavior = {source_members: entry.individual_proof.progress_csp_behavior.source_members};
   const f = createFixture(root, {entry, review}); delete f.entry.individual_proof.artifact_behavior;
-  const {binding} = f.request, browserExecution = {run_id: f.run.run_id, invocation_id: 'synthetic-browser', exit_code: 0};
-  f.request.browserExecution = browserExecution;
-  const ids = rosterModule.deriveReleaseIds(rosterModule.familiesFromInventory(JSON.parse(read('testing/legacy-runner/historical-inventory.json'))), line);
-  const outputDir = join(f.runDir, 'evidence/browser-matrix', browserExecution.invocation_id); mkdirSync(outputDir, {recursive: true});
-  const browserRequest = {binding, line, runDir: f.runDir, outputDir, runId: f.run.run_id, invocation: browserExecution.invocation_id};
-  const context = {root: f.root, readFileSync, writeFileSync, mkdirSync, join, relative, createHash, Buffer,
-    console: {log() {}, error() {}}, ...rosterModule, qualifyRelease,
-    coordinatorRequest: () => browserRequest, resolveLibraryFromRun: () => ({tarball: join(f.runDir, 'library.tgz'), digest: f.library.sha256, bytes: f.library.bytes}),
-    preflight: () => ({missing: [], notes: [], chrome: 'fixture-only'}),
-    fixtureQualificationDefects: () => [], fixtureQualificationDefectsFromTarball: () => [], writeDetail() {},
-    runRippleHydrationReplay: async () => ({ok: true, fixture_only: true}),
-    runCloseoutDiagnostic: (_request, _library, _launch, zoneless) => ({status: 'executed', exit_code: 0, artifact_bound: true, runtime_passed: true,
-      acceptance_credit: false, progress_csp_passed: true, core_high_contrast_passed: true,
-      report: `reports/closeout-browser-diagnostics${zoneless ? '-zoneless' : ''}.json`,
-      observation: {schema_version: 1, tarball_sha256: f.library.sha256, browser: 'HeadlessChrome/128.0.0.0', error: null,
-        zoneless, bundle_has_zone: !zoneless, zone_global: zoneless ? 'undefined' : 'function', angular_zone_entered: !zoneless,
-        progress_csp: structuredClone(progress), core_high_contrast: structuredClone(contrast), fixture_only: true}}),
-    executeIds: async () => ({outcomes: ids.map(id => ({id, ok: true, evidence: 'Synthetic native assertion fixture; no product execution'})),
-      engines: {chromium: {launched: true, product: 'Chrome/128'}, firefox: {launched: true, browserName: 'firefox', version: '130'},
-        webkit: {launched: true, backend: 'webkitgtk', api: 'WebKit2-4.1', safari_certification: false}}}),
-    gitValue: args => args[0] === 'status' ? '' : args[1] === 'HEAD' ? binding.source_commit : binding.source_tree};
-  assert.equal(await runInNewContext('(' + writer + ')', context)({runPath: 'synthetic-only.json'}), 0);
-  const report = JSON.parse(readFileSync(join(f.runDir, 'reports/browser-matrix.json'))), relativeOutput = report.outputs[0].path;
-  const observation = JSON.parse(readFileSync(join(f.runDir, relativeOutput)));
+  const {report, observation, save, relative: relativeOutput, ids} = await writeSyntheticBrowserRun(root, f, () => ({
+    progress_csp: structuredClone(progress), core_high_contrast: structuredClone(contrast),
+  }));
+  const browserExecution = f.request.browserExecution;
   const targets = [f.entry, f.request, f.run, f.report, f.observation, report, observation], originals = targets.map(value => structuredClone(value));
-  function save() {f.save(); f.runPut(relativeOutput, observation); const b = readFileSync(join(f.runDir, relativeOutput));
-    report.outputs = [{path: relativeOutput, sha256: hash(b), bytes: b.length}]; f.runPut('reports/browser-matrix.json', report);}
   function reset() {for (const [i, target] of targets.entries()) {for (const key of Object.keys(target)) delete target[key]; Object.assign(target, structuredClone(originals[i]));} save();}
   const check = () => validateProgressCsp({root: f.root, entry: f.entry, proof: f.entry.individual_proof, request: f.request});
   function negative(name, mutate, pattern = /./, noSave = false) {reset(); mutate(); if (!noSave) save(); const result = check();
@@ -256,9 +227,20 @@ function inspectMainArchivedSource() {
   const sourceTree = '3f564000213a05caa5ceffbd26ec95b3e5339728';
   const product = 'projects/ngx-material-legacy';
   const proofPath = 'compatibility/rc/progress-csp-admission-source-proof.json';
-  const bidiPacket = 'compatibility/rc/bidi-isolated-packed-source-inputs.json';
-  const currentInputs = new Set([bidiPacket, JSON.parse(read(bidiPacket)).prior.path,
-    'scripts/upstream-browser-run-evidence.mjs']);
+  const currentInputs = new Set(['scripts/upstream-browser-run-evidence.mjs']);
+  const historyPackets = [
+    'bidi-isolated-packed-source-inputs', 'selection-comparator-packed-inputs',
+    'native-date-context-inputs', 'native-date-context-outputs',
+    'recorded-source-context-inputs', 'recorded-source-context-outputs',
+    'chip-history-union-inputs', 'chip-batch-history-inputs',
+  ];
+  for (const name of historyPackets) {
+    const path = `compatibility/rc/${name}.json`, packet = JSON.parse(read(path));
+    currentInputs.add(path);
+    for (const key of ['expected', 'prior', 'source_prior', 'supplement']) {
+      if (packet[key]) currentInputs.add(packet[key].path);
+    }
+  }
   sourceGit('merge-base', '--is-ancestor', sourceCommit, 'HEAD');
   assert.equal(sourceGit('rev-parse', sourceCommit + '^{tree}').toString().trim(), sourceTree);
   const archive = mkdtempSync(join(tmpdir(), 'ngx-progress-csp-source-'));
@@ -301,7 +283,12 @@ function inspectSourceContext(sourceRoot, readMember) {
     assert.notDeepEqual(changed, original);
     assert.throws(() => inspectProgressCspJudgments({
       root: sourceRoot, readMember: target => target === path ? changed : readMember(target),
-    }), undefined, path);
+    }), error => {
+      for (let cause = error; cause; cause = cause.cause) {
+        if (cause.code === 'ENOENT' || cause.status === 128) return false;
+      }
+      return true;
+    }, path);
   }
   return {judgments, sourceCases: sourceMutants.length};
 }
