@@ -776,6 +776,8 @@ class CurrentSassToolReferences:
                 sha256='bbf4aa5001cbdaaf650df573652d3982ccc36428029af9926c4c40937add5fa4', bytes=1933)
             inventory_owner_runtime_ref = dict(path='compatibility/rc/main-current-inventory-owner-runtime-source-v1.json',
                 sha256='15876014d6aaaff46ff78aac2a743ef4f40317f6db242f094648d2e97e14a407', bytes=3689)
+            inventory_git_launch_ref = dict(path='compatibility/rc/main-current-inventory-git-launch-source-v1.json',
+                sha256='ab1508353e1fcd55f439728c877cb8472816669e9db2a1754f6ce8bac045d720', bytes=1746)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2101,6 +2103,7 @@ class CurrentSassToolReferences:
                 (rc0_helper_overlay_ref,'main RC0 helper and Overlay inventory source',None),
                 (owner_source_deadlines_ref,'main checker and browser source metadata deadlines',None),
                 (inventory_owner_runtime_ref,'main inventory owner routing and helper transition',None),
+                (inventory_git_launch_ref,'main inventory source Git launch',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2127,6 +2130,8 @@ class CurrentSassToolReferences:
                     'f4c1abd16e692c9baa6019f21e07846b4d6f67fb', 423),
                 inventory_owner_runtime_ref['path']: ('7efe0636d612bf418a90a2e89fbb6c36853b1852',
                     'c6f1f337fa1bf06b03efcaa9a2f2999f9be8b989', 424),
+                inventory_git_launch_ref['path']: ('9d1953c935299ecc6b9f64c3d1fd76e58e0d207a',
+                    'ec1d34a576e0e38628612dd8ad3801f530ed430a', 425),
             }
             additions = {
 
