@@ -411,8 +411,23 @@ export function historicalRepairLiveSourceSuccessor({root}){
   file: dialogPath.slice('projects/ngx-material-legacy/'.length), module: '@angular/cdk/portal', symbol,
  })));
  const dialogDecisions = new Map(packet(dialogReview).reviews.map(row => [roleKey(row), row]));
+ const menuPath='projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts';
+ const menuRole=roleKey({file:menuPath.slice('projects/ngx-material-legacy/'.length),
+  module:'@angular/cdk/portal',symbol:'TemplatePortal'});
+ const menuTransition=sourceRouting.bound.find(ref=>ref.path==='compatibility/rc/main-lazy-menu-historical-source-v1.json');
+ const menuReview=sourceRouting.bound.find(ref=>ref.path==='compatibility/f10/authored-use-reviews/main-current-lazy-menu-timing-v1.json');
+ assert.ok(menuTransition&&menuReview);
+ const menuPacket=packet(menuTransition),menuDecision=packet(menuReview);
+ const [menuStep]=menuPacket.steps;
+ const menuCaller=menuStep.updates.find(update=>update.path===menuPath);
+ assert.equal(menuDecision.source_commit,menuStep.commit);
+ assert.deepEqual(menuDecision.transition,menuTransition);
+ assert.deepEqual(sourceRouting.qualify(menuCaller.before),menuCaller.after);
+ const menuDecisions=menuDecision.reviews.filter(row=>roleKey(row)===menuRole);
+ assert.equal(menuDecisions.length,1);
  const continuedRoles=new Set();
  const continuedDialogRoles = new Set();
+ let continuedMenuRole=false;
  for (const role of callers.reviewed_current_roles) {
   const {ledger, old_report: oldReport, review, current_source_sha256: currentSha} = role;
   const identity = JSON.stringify(role.key);
@@ -420,7 +435,8 @@ export function historicalRepairLiveSourceSuccessor({root}){
   assert.equal(row?.status, 'reviewed');
   assert.equal(row.disposition, 'closed');
   const continued=currentRoles.get(identity), dialogContinued = dialogRoles.has(identity);
-  const currentReview = dialogContinued ? dialogReview : continued ?? review;
+  const menuContinued=identity===menuRole;
+  const currentReview = dialogContinued ? dialogReview : menuContinued ? menuReview : continued ?? review;
   assert.equal(row.source_review.path,currentReview.path);
   assert.equal(row.source_review.sha256,currentReview.sha256);
   add(review);
@@ -442,6 +458,19 @@ export function historicalRepairLiveSourceSuccessor({root}){
    add(dialogSource);
    add(dialogReview);
    continuedDialogRoles.add(identity);
+  } else if(menuContinued) {
+   assert.equal(path,menuPath);
+   assert.equal(currentSha,menuCaller.before.sha256);
+   assert.equal(ledger,'compatibility/f10/authored-dependency-dispositions.json');
+   assert.deepEqual(row.source_review,menuReview);
+   const [current]=menuDecisions;
+   assert.deepEqual(current.prior_source_review,review);
+   assert.equal(current.candidate_source_sha256,menuCaller.after.sha256);
+   assert.equal(current.conclusion,priorCurrent.conclusion);
+   assert.ok(current.independent_evidence.some(ref=>isDeepStrictEqual(ref,menuTransition)));
+   assert.ok(row.source_review_history.some(item=>item.source_parent===menuStep.parent&&isDeepStrictEqual(item.prior_source_review,review)));
+   add(menuCaller.after);
+   continuedMenuRole=true;
   } else if (continued) {
    assert.equal(path,autoPath);
    assert.equal(currentSha,valueWrite.source_before.sha256);
@@ -454,6 +483,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
  }
  assert.equal(continuedRoles.size,currentRoles.size);
  assert.deepEqual(continuedDialogRoles, dialogRoles);
+ assert.equal(continuedMenuRole,true);
  const nav=transition(tab.source_parent,tab.source_commit,tab.before,tab.after,tab.edits),f=form.form_field,ff=transition(f.parent,f.commit,f.before,f.after,f.edits);assert.ok(same(nav.next,comparison(tab.after)));assert.ok(same(ff.next,comparison(f.after)));const auth=transition(authored.source_parent,authored.source_commit,authored.before,authored.after,authored.edits);assert.ok(same(auth.next,physical(authored.after.path)));
  const sigPrior=JSON.parse(sig[0].old),sigTab=JSON.parse(sig[0].next),sigDialog=JSON.parse(sig[1].next);assert.equal(sigPrior.differences.length,114);assert.equal(sigTab.differences.length,119);assert.equal(sigDialog.differences.length,124);assert.deepEqual(sigTab.differences.slice(0,114),sigPrior.differences);assert.ok(sigTab.differences.slice(114).every(x=>x.symbol_id.startsWith('legacy-tabs/primary/')));assert.deepEqual(sigDialog.differences.slice(5),sigTab.differences);assert.ok(sigDialog.differences.slice(0,5).every(x=>x.symbol_id.startsWith('legacy-dialog/primary/')));assert.deepEqual({...sigPrior,differences:[]},{...sigTab,differences:[]});assert.deepEqual({...sigPrior,differences:[]},{...sigDialog,differences:[]});
  const tabReceipt=JSON.parse(physical(tab.receipt.path)),formReceipt=JSON.parse(physical(form.receipt.path));assert.equal(tabReceipt.base_head,tab.source_parent);assert.deepEqual(tabReceipt.files,tab.support);assert.equal(tabReceipt.before_product_sha256,tab.before.sha256);assert.equal(formReceipt.base_head,f.parent);assert.equal(formReceipt.changes.length,9);for(const r of form.support){const a=formReceipt.changes.filter(x=>x.path.endsWith('/'+r.path));assert.equal(a.length,1);assert.equal(a[0].sha256,r.sha256);assert.equal(a[0].bytes,r.bytes);}
