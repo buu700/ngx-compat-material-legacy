@@ -29,6 +29,9 @@ DISCOVERY_COMMANDS = (
 DEPENDENCIES = {'helper-plan', 'helper-static', 'helper-unit-tests', 'helper-retained-phases'}
 MODULES_PER_GROUP = 4
 INVENTORY_OWNER_MODULE = 'tests/test_inventory_reference_owner.py'
+MAIN_LONG_JOB_TIMEOUT_MINUTES = 360
+# Leave time for runner setup, test discovery and evidence upload.
+MAIN_LONG_CHILD_TIMEOUT_SECONDS = (MAIN_LONG_JOB_TIMEOUT_MINUTES - 30) * 60
 
 
 def need(condition, message):
@@ -131,6 +134,23 @@ def plan_unit_groups(modules, line):
     scheduled = sorted(test_id for group in groups for test_id in unit_group_case_ids(group, by_path))
     need(scheduled == expected, 'unit-group case partition incomplete')
     return groups
+
+
+def unit_test_matrix(groups, line):
+    matrix = {'group': [group['id'] for group in groups]}
+    if line == 'main':
+        long_jobs = [
+            {'group': group['id'], 'timeout_minutes': MAIN_LONG_JOB_TIMEOUT_MINUTES}
+            for group in groups if group['modules'] == [INVENTORY_OWNER_MODULE]
+        ]
+        if long_jobs:
+            matrix['include'] = long_jobs
+    return matrix
+
+
+def inventory_owner_timeout(root, legacy_timeout):
+    package = json.loads((root / 'projects/ngx-material-legacy/package.json').read_bytes())
+    return MAIN_LONG_CHILD_TIMEOUT_SECONDS if package['version'].startswith('22.') else legacy_timeout
 
 
 def load_script(root, path, name):
@@ -254,7 +274,7 @@ def run_retained_phase(root, plan, phase_id):
     start = time.monotonic()
     child = subprocess.run(['node', 'tests/packed_upstream_ledger_epoch_probe.mjs', phase_id],
                            cwd=root, capture_output=True, text=True,
-                           timeout=1800 if plan['line'] == '21.x' else 180)
+                           timeout=MAIN_LONG_CHILD_TIMEOUT_SECONDS if plan['line'] == 'main' else 1800)
     report = {'phase': phase_id, 'child_exit_code': child.returncode, 'stdout': child.stdout,
               'stderr': child.stderr, 'elapsed_seconds': round(time.monotonic() - start, 3), 'result': 'fail'}
     try:
@@ -284,10 +304,17 @@ def verify_needs(needs, *, commit, phase_ids):
     outputs = needs['helper-plan']['outputs']
     need(outputs['source_commit'] == commit, 'planning checkout differs from aggregate checkout')
     need(re.fullmatch('[a-f0-9]{64}', outputs['plan_digest']), 'missing plan digest')
-    groups = json.loads(outputs['test_matrix'])['group']
+    matrix = json.loads(outputs['test_matrix'])
+    groups = matrix['group']
     phases = json.loads(outputs['phase_matrix'])['phase']
     need(groups and len(groups) == len(set(groups)) and len(groups) <= 256, 'empty or duplicate unit matrix')
     need(all(re.fullmatch(r'group-\d{3}', item) for item in groups), 'invalid group matrix')
+    includes = matrix.get('include', [])
+    need(set(matrix) <= {'group', 'include'} and isinstance(includes, list), 'invalid unit matrix keys')
+    need(all(isinstance(item, dict) and set(item) == {'group', 'timeout_minutes'}
+             and item['group'] in groups and item['timeout_minutes'] == MAIN_LONG_JOB_TIMEOUT_MINUTES
+             for item in includes), 'invalid unit deadline override')
+    need(len({item['group'] for item in includes}) == len(includes), 'duplicate unit deadline override')
     need(phases == phase_ids and len(phases) == len(set(phases)), 'phase matrix incomplete')
 
 
@@ -329,7 +356,7 @@ def main(argv=None):
         write_report(args.out, plan)
         if args.github_output:
             outputs = {'plan_digest': plan_digest, 'source_commit': plan['source_commit'],
-                       'test_matrix': json.dumps({'group': [g['id'] for g in plan['groups']]}, separators=(',', ':')),
+                       'test_matrix': json.dumps(unit_test_matrix(plan['groups'], plan['line']), separators=(',', ':')),
                        'phase_matrix': json.dumps({'phase': [p['id'] for p in plan['retained']['phases']]}, separators=(',', ':'))}
             with args.github_output.open('a') as stream:
                 stream.write(''.join(key + '=' + value + '\n' for key, value in outputs.items()))

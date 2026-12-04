@@ -70,6 +70,19 @@ class HelperCiTests(unittest.TestCase):
                          [[test_id] for test_id in owner_ids])
         with self.assertRaises(ValueError):
             ci.unit_group_case_ids({**groups[1], 'test_ids': unrelated['test_ids']}, by_path)
+        expected_groups = [group['id'] for group in groups]
+        self.assertEqual(ci.unit_test_matrix(groups, 'main'), {
+            'group': expected_groups,
+            'include': [{'group': group, 'timeout_minutes': 360} for group in expected_groups[1:]],
+        })
+        self.assertEqual(ci.unit_test_matrix(groups, '21.x'), {'group': expected_groups})
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            package = root / 'projects/ngx-material-legacy/package.json'
+            package.parent.mkdir(parents=True)
+            for actual, expected in [('22.0.0-rc.0', 330 * 60), ('21.0.0-rc.0', 120)]:
+                package.write_text(json.dumps({'version': actual}))
+                self.assertEqual(ci.inventory_owner_timeout(root, 120), expected)
 
     def test_public_discovery_includes_nonpackage_nested_modules_and_real_execution(self):
         with tempfile.TemporaryDirectory() as td:
@@ -135,6 +148,18 @@ class HelperCiTests(unittest.TestCase):
                 bad[dependency]['result'] = status
                 with self.subTest(dependency=dependency, status=status), self.assertRaises(ValueError):
                     ci.verify_needs(bad, commit='a' * 40, phase_ids=['one', 'two'])
+        override = {'group': 'group-001', 'timeout_minutes': 360}
+        for includes in [[override], [override, override], [{**override, 'group': 'group-999'}],
+                         [{**override, 'timeout_minutes': 361}]]:
+            matrix = {'group': ['group-001'], 'include': includes}
+            with self.subTest(includes=includes):
+                candidate = copy.deepcopy(valid)
+                candidate['helper-plan']['outputs']['test_matrix'] = json.dumps(matrix)
+                if includes == [override]:
+                    ci.verify_needs(candidate, commit='a' * 40, phase_ids=['one', 'two'])
+                else:
+                    with self.assertRaises(ValueError):
+                        ci.verify_needs(candidate, commit='a' * 40, phase_ids=['one', 'two'])
         for fault in ['missing-job', 'extra-job', 'wrong-commit', 'missing-digest', 'empty-groups', 'duplicate-groups', 'missing-phase', 'duplicate-phase']:
             bad = copy.deepcopy(valid)
             if fault == 'missing-job':
@@ -280,6 +305,11 @@ class HelperCiTests(unittest.TestCase):
         self.assertEqual(helper.count('--expected-plan "$EXPECTED_HELPER_PLAN"'), 3)
         self.assertIn('matrix: ${{ fromJSON(needs.helper-plan.outputs.test_matrix) }}', helper)
         self.assertIn('matrix: ${{ fromJSON(needs.helper-plan.outputs.phase_matrix) }}', helper)
+        if not (ROOT / 'scripts/run-helper-checks.py').exists():
+            self.assertIn('    timeout-minutes: ${{ matrix.timeout_minutes || 120 }}\n',
+                          helper.split('  helper-unit-tests:\n')[1].split('  helper-retained-phases:\n')[0])
+            self.assertIn(f'    timeout-minutes: {ci.MAIN_LONG_JOB_TIMEOUT_MINUTES}\n',
+                          helper.split('  helper-retained-phases:\n')[1].split('  helper-checks:\n')[0])
 
     def test_every_original_retained_python_assertion_survives_shared_population_validation(self):
         from collections import Counter
