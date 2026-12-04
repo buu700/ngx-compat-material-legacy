@@ -1451,10 +1451,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(stage.updates.map(row=>row.path),[paths[0],'scripts/sass-wrapper-notice-subject.mjs','scripts/upstream-sass-inspection-admission.mjs','tests/test_retained_landscape_tool_replay.py']);
  for(const[key,value]of Object.entries({source_scope_only:true,historical_programs_executed:false,historical_packets_rewritten:false,original_ledger_metadata_recipe_changed:false,source_judgments_changed:0,theme_module_contract_changed:false,css_or_artifact_admission_granted:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(stage[key],value);
  git(['merge-base','--is-ancestor',stage.base_head,'HEAD']);const stageImages=new Map();
+ const packedRosterPath=paths[0],packedRosterParent='07dbfec67774179b6724d1390673b5a40ae208c4';
+ const packedRosterCommit='369958bfc7165d7b7a51425895467545a1e36043';
+ const packedRosterRef={path:packedRosterPath,sha256:'307669389a2c5be57fc85aed10c067db35dd3099104192f58dbd49009f602144',bytes:93263};
+ assert.equal(git(['rev-list','--parents','-n','1',packedRosterCommit]).toString().trim(),packedRosterCommit+' '+packedRosterParent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',packedRosterParent,packedRosterCommit]).toString().trim().split('\n'),
+  ['M\t'+packedRosterPath]);
+ assert.equal(git(['log','--format=%H',packedRosterParent+'..HEAD','--',packedRosterPath]).toString().trim(),packedRosterCommit);
+ const packedRosterBefore=git(['show',packedRosterParent+':'+packedRosterPath]);
+ const packedRosterAfter=git(['show',packedRosterCommit+':'+packedRosterPath]);
+ check(packedRosterAfter,packedRosterRef);
+ assert.ok(equal(physical(packedRosterPath),packedRosterAfter));
  for(const update of stage.updates.filter(row=>[paths[0],'tests/test_retained_landscape_tool_replay.py'].includes(row.path))){
   assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const before=git(['show',stage.base_head+':'+update.path]);check(before,update.before);let cursor=0;const parts=[];
   for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}
-  const after=Buffer.concat([...parts,before.subarray(cursor)]);check(after,update.after);assert.ok(after.equals(update.path===guardTest.path?guardBefore:physical(update.path)));stageImages.set(update.path,{update,before,after});
+  const after=Buffer.concat([...parts,before.subarray(cursor)]);check(after,update.after);
+  const expected=update.path===packedRosterPath?packedRosterBefore:guardBefore;
+  assert.ok(after.equals(expected));stageImages.set(update.path,{update,before,after});
  }
  const testRaw=physical(TEST_CONTINUATION.path);check(testRaw,TEST_CONTINUATION);const test=JSON.parse(testRaw);
  assert.equal(test.schema_version,1);assert.equal(test.role,'main-current-inventory-test-source-routing');assert.equal(test.base_head,'c2ae34b7664907b3add5951f357a922b9fed0d8e');assert.deepEqual(test.previous_packet,WRAPPER_CONTINUATION);
@@ -2753,6 +2766,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   parts.push(before.subarray(cursor));const after=Buffer.concat(parts);check(after,update.after);assert.ok(after.equals(update.path===paths[0]?stageImages.get(paths[0]).before:physical(update.path)));row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});
  }
  const stageOwner=stageImages.get(paths[0]),ownerRow=rows.get(paths[0]);assert.deepEqual(ownerRow.after,stageOwner.update.before);ownerRow.after={...stageOwner.update.after};ownerRow.images.set(stageOwner.update.after.sha256,{ref:{...stageOwner.update.after},bytes:Buffer.from(stageOwner.after)});
+ assert.ok(equal(stageOwner.after,packedRosterBefore));
+ ownerRow.after={...packedRosterRef};
+ ownerRow.images.set(packedRosterRef.sha256,{ref:{...packedRosterRef},bytes:Buffer.from(packedRosterAfter)});
  assert.equal(rows.has(testUpdate.path),false);rows.set(testUpdate.path,{before:{...testUpdate.before},after:{...coldTest.after},images:new Map([[testUpdate.before.sha256,{ref:{...testUpdate.before},bytes:Buffer.from(testBefore)}],[testUpdate.after.sha256,{ref:{...testUpdate.after},bytes:Buffer.from(testAfter)}],[latestTest.after.sha256,{ref:{...latestTest.after},bytes:Buffer.from(testLatest)}],[stageTest.update.after.sha256,{ref:{...stageTest.update.after},bytes:Buffer.from(stageTest.after)}],[guardTest.after.sha256,{ref:{...guardTest.after},bytes:Buffer.from(guardAfter)}],[compareTest.after.sha256,{ref:{...compareTest.after},bytes:Buffer.from(compareAfter)}],[contextTest.after.sha256,{ref:{...contextTest.after},bytes:Buffer.from(contextAfter)}],[browserTest.after.sha256,{ref:{...browserTest.after},bytes:Buffer.from(browserAfter)}],[independentTest.after.sha256,{ref:{...independentTest.after},bytes:Buffer.from(independentAfter)}],[coldTest.after.sha256,{ref:{...coldTest.after},bytes:Buffer.from(coldAfter)}]])});
  for(const {update,before,after} of de40Images.values()){assert.equal(rows.has(update.path),false);rows.set(update.path,{before:{...update.before},after:{...update.after},images:new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]])});}
  for(const {update,before,after,intermediates} of bidiImages.values()){assert.equal(rows.has(update.path),false);const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}
