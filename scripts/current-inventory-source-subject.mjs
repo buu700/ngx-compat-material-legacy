@@ -1473,8 +1473,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['rev-list','--parents','-n','1',packedRosterCommit]).toString().trim(),packedRosterCommit+' '+packedRosterParent);
  assert.deepEqual(git(['diff','--name-status','--no-renames',packedRosterParent,packedRosterCommit]).toString().trim().split('\n'),
   ['M\t'+packedRosterPath]);
+ const retainedValidationParent='bac135e392fecd8c77f116b11319ba845f9a2801';
+ const retainedValidationCommit='3e5a1aceedb0a008a97d8e284c6a297da1321ff4';
+ const validationSourceRef={path:'scripts/retained-upstream-validation-source.mjs',
+  sha256:'fe9e3c0c065dc8e4b37bf62fb6f363ec2e8627ec911d99efcc3fb9df54c70f0a',bytes:6529};
+ assert.equal(git(['rev-list','--parents','-n','1',retainedValidationCommit]).toString().trim(),
+  retainedValidationCommit+' '+retainedValidationParent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',retainedValidationParent,retainedValidationCommit])
+  .toString().trim().split('\n'),['M\t'+packedRosterPath,'A\t'+validationSourceRef.path]);
+ git(['merge-base','--is-ancestor',retainedValidationCommit,'HEAD']);
  assert.equal(git(['log','--format=%H','--reverse',packedRosterParent+'..HEAD','--',packedRosterPath]).toString().trim(),
-  [packedRosterCommit,retainedFrameCommit].join('\n'));
+  [packedRosterCommit,retainedFrameCommit,retainedValidationCommit].join('\n'));
  const packedRosterBefore=git(['show',packedRosterParent+':'+packedRosterPath]);
  const packedRosterAfter=git(['show',packedRosterCommit+':'+packedRosterPath]);
  check(packedRosterAfter,packedRosterRef);
@@ -1483,7 +1492,13 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedFrameRef={path:packedRosterPath,sha256:'a36dba1355243996beba47510a6f9027969ff3e8ffe6f070d40a8a043c2ad052',bytes:94136};
  assert.ok(equal(packedRosterAfter,retainedFrameBefore));
  check(retainedFrameAfter,retainedFrameRef);
- assert.ok(equal(physical(packedRosterPath),retainedFrameAfter));
+ const validationOwnerRef={path:packedRosterPath,
+  sha256:'5c29783bbb881cf29c1bb29cbcb1651d527db345ca73f0c83810835fe8d225eb',bytes:94545};
+ const validationOwnerImage=git(['show',retainedValidationCommit+':'+packedRosterPath]);
+ assert.ok(equal(git(['show',retainedValidationParent+':'+packedRosterPath]),retainedFrameAfter));
+ check(validationOwnerImage,validationOwnerRef);
+ check(git(['show',retainedValidationCommit+':'+validationSourceRef.path]),validationSourceRef);
+ assert.ok(equal(physical(packedRosterPath),validationOwnerImage));
  for(const update of stage.updates.filter(row=>[paths[0],'tests/test_retained_landscape_tool_replay.py'].includes(row.path))){
   assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const before=git(['show',stage.base_head+':'+update.path]);check(before,update.before);let cursor=0;const parts=[];
   for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}
@@ -2807,9 +2822,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  const stageOwner=stageImages.get(paths[0]),ownerRow=rows.get(paths[0]);assert.deepEqual(ownerRow.after,stageOwner.update.before);ownerRow.after={...stageOwner.update.after};ownerRow.images.set(stageOwner.update.after.sha256,{ref:{...stageOwner.update.after},bytes:Buffer.from(stageOwner.after)});
  assert.ok(equal(stageOwner.after,packedRosterBefore));
- ownerRow.after={...retainedFrameRef};
+ ownerRow.after={...validationOwnerRef};
  ownerRow.images.set(packedRosterRef.sha256,{ref:{...packedRosterRef},bytes:Buffer.from(packedRosterAfter)});
  ownerRow.images.set(retainedFrameRef.sha256,{ref:{...retainedFrameRef},bytes:Buffer.from(retainedFrameAfter)});
+ ownerRow.images.set(validationOwnerRef.sha256,{ref:{...validationOwnerRef},bytes:Buffer.from(validationOwnerImage)});
  assert.equal(rows.has(testUpdate.path),false);rows.set(testUpdate.path,{before:{...testUpdate.before},after:{...coldTest.after},images:new Map([[testUpdate.before.sha256,{ref:{...testUpdate.before},bytes:Buffer.from(testBefore)}],[testUpdate.after.sha256,{ref:{...testUpdate.after},bytes:Buffer.from(testAfter)}],[latestTest.after.sha256,{ref:{...latestTest.after},bytes:Buffer.from(testLatest)}],[stageTest.update.after.sha256,{ref:{...stageTest.update.after},bytes:Buffer.from(stageTest.after)}],[guardTest.after.sha256,{ref:{...guardTest.after},bytes:Buffer.from(guardAfter)}],[compareTest.after.sha256,{ref:{...compareTest.after},bytes:Buffer.from(compareAfter)}],[contextTest.after.sha256,{ref:{...contextTest.after},bytes:Buffer.from(contextAfter)}],[browserTest.after.sha256,{ref:{...browserTest.after},bytes:Buffer.from(browserAfter)}],[independentTest.after.sha256,{ref:{...independentTest.after},bytes:Buffer.from(independentAfter)}],[coldTest.after.sha256,{ref:{...coldTest.after},bytes:Buffer.from(coldAfter)}]])});
  for(const {update,before,after} of de40Images.values()){assert.equal(rows.has(update.path),false);rows.set(update.path,{before:{...update.before},after:{...update.after},images:new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]])});}
  for(const {update,before,after,intermediates} of bidiImages.values()){assert.equal(rows.has(update.path),false);const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}
@@ -2819,6 +2835,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const metadataInventory=metadataImages.get('testing/legacy-runner/historical-inventory.json');assert.equal(rows.has(metadataInventory.update.path),false);const inventoryImages=new Map([[metadataInventory.update.before.sha256,{ref:{...metadataInventory.update.before},bytes:Buffer.from(metadataInventory.before)}],[metadataInventory.update.after.sha256,{ref:{...metadataInventory.update.after},bytes:Buffer.from(metadataInventory.after)}]]);for(const item of metadataInventory.intermediates??[])inventoryImages.set(item.ref.sha256,item);rows.set(metadataInventory.update.path,{before:{...metadataInventory.update.before},after:{...metadataInventory.update.after},images:inventoryImages});
  for(const {update,before,after,intermediate,intermediates} of callerImages.values()){if(update.path==='scripts/historical-repair-live-source-successor.mjs'||update.path==='scripts/inventory-finite-tool-successor.mjs')continue;const row=rows.get(update.path);if(row){assert.deepEqual(row.after,update.before);assert.ok(equal(row.images.get(update.before.sha256).bytes,before));if(intermediate)row.images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])row.images.set(item.ref.sha256,item);row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}else{const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);if(intermediate)images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}}
  const unique=new Map();
+ unique.set(validationSourceRef.path,validationSourceRef);
  unique.set(retainedHelperRef.path,retainedHelperRef);
  unique.set(confinedOutput.helper.path,confinedOutput.helper);
  unique.set(helperCiRef.path,helperCiRef);
