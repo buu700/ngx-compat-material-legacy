@@ -5823,39 +5823,61 @@ class CurrentSassToolReferences:
         inventory_prior = dict(path='testing/legacy-runner/historical-inventory.json', sha256='a3ebe782d8757db92b392c9c5ced70de7f25cca550a705363ccab825037d6403', bytes=106309)
         inventory_current = next((ref for ref in self._matrix_owner.bound if ref['path'] == inventory_prior['path']), None) if self._matrix_owner else None
         if self.line == 'main':
-            packet_ref = dict(path='compatibility/rc/main-current-native-downstream-readers-v1.json',
-                              sha256='3db147781ef1c7866dae808d7ec7b1ecd2b78140ebd9d70efabe382be18fd7ac', bytes=1370)
-            packet = json.loads(self._member(packet_ref))
-            parent, commit = '8bd7ea862a1e54aa13b09b948f250e6a34e7c650', 'c40eb94fe5ae0806aa28fce41d29728415a7feea'
-            path, update = 'scripts/current-native-tab-downstream-source.mjs', packet['update']
-            support_paths = ['compatibility/rc/current-native-tab-downstream-source-epochs-v6.json',
-                             'tests/current_native_tab_source_composition_v5_probe.mjs',
-                             'tests/test_current_native_tab_source_composition_v5.py']
-            assert packet['schema_version'] == 1 and packet['line'] == self.line
-            assert packet['role'] == 'main-current-native-downstream-readers'
-            assert packet['source_parent'] == parent and packet['source_commit'] == commit
-            assert packet['source_scope_only'] is True and packet['artifact_or_audit_admission_granted'] is False
-            assert update['path'] == update['before']['path'] == update['after']['path'] == path
-            assert [item['path'] for item in packet['support']] == support_paths
+            frames = [
+                (
+                    dict(path='compatibility/rc/main-current-native-downstream-readers-v1.json',
+                         sha256='3db147781ef1c7866dae808d7ec7b1ecd2b78140ebd9d70efabe382be18fd7ac', bytes=1370),
+                    'main-current-native-downstream-readers',
+                    '8bd7ea862a1e54aa13b09b948f250e6a34e7c650', 'c40eb94fe5ae0806aa28fce41d29728415a7feea',
+                    ['scripts/current-native-tab-downstream-source.mjs'],
+                    ['compatibility/rc/current-native-tab-downstream-source-epochs-v6.json',
+                     'tests/current_native_tab_source_composition_v5_probe.mjs',
+                     'tests/test_current_native_tab_source_composition_v5.py'],
+                ),
+                (
+                    dict(path='compatibility/rc/main-current-native-individual-readers-v1.json',
+                         sha256='336ba178b572abc01ff90441ddb09c7305a9dd2bf4611c9b0cd06fa4d4927f9e', bytes=2197),
+                    'main-current-native-individual-readers',
+                    'c40eb94fe5ae0806aa28fce41d29728415a7feea', '3d03c46392a9b3b137a4069a5979ef7d3df6b00c',
+                    ['scripts/native-individual-zone-source-successor.mjs',
+                     'tests/native_individual_zone_api_probe.mjs', 'tests/test_native_individual_zone_source_successor.py'],
+                    ['compatibility/rc/main-native-individual-zone-source-successors-v2.json'],
+                ),
+            ]
             env = dict(PATH=os.environ['PATH'], LANG='C', LC_ALL='C', GIT_CONFIG_GLOBAL='/dev/null',
                        GIT_CONFIG_SYSTEM='/dev/null', GIT_TERMINAL_PROMPT='0',
                        GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1')
             def native_git(*args):
                 return subprocess.check_output(['git', '--no-replace-objects', *args],
                                                cwd=self.root, env=env, text=True).strip()
-            assert native_git('rev-list', '--parents', '-n', '1', commit) == commit + ' ' + parent
-            native_git('merge-base', '--is-ancestor', commit, 'HEAD')
-            assert native_git('diff', '--name-only', '--no-renames', parent, commit).splitlines() == sorted([path, *support_paths])
-            images = _git_images(self.root, [dict(commit=parent, path=path), dict(commit=commit, path=path),
-                                            *(dict(commit=commit, path=name) for name in support_paths)])
-            before, after = images[parent, path], images[commit, path]
-            _matches(before, update['before'])
-            _matches(after, update['after'])
-            assert self._member(update['after']) == after
-            for item in packet['support']:
-                assert self._member(item) == images[commit, item['path']]
-            assert path not in domain_overlays
-            domain_overlays[path] = (update, [(update['before'], before), (update['after'], after)])
+            previous_frame = None
+            for packet_ref, role, parent, commit, programs, support_paths in frames:
+                native_packet = json.loads(self._member(packet_ref))
+                updates = [native_packet['update']] if previous_frame is None else native_packet['updates']
+                assert native_packet['schema_version'] == 1 and native_packet['line'] == self.line and native_packet['role'] == role
+                assert native_packet.get('previous') == previous_frame
+                assert native_packet['source_parent'] == parent and native_packet['source_commit'] == commit
+                assert native_packet['source_scope_only'] is True and native_packet['artifact_or_audit_admission_granted'] is False
+                assert [update['path'] for update in updates] == programs
+                assert [item['path'] for item in native_packet['support']] == support_paths
+                assert native_git('rev-list', '--parents', '-n', '1', commit) == commit + ' ' + parent
+                native_git('merge-base', '--is-ancestor', commit, 'HEAD')
+                assert native_git('diff', '--name-only', '--no-renames', parent, commit).splitlines() == sorted(programs + support_paths)
+                requests = [dict(commit=revision, path=path) for path in programs for revision in (parent, commit)]
+                requests.extend(dict(commit=commit, path=path) for path in support_paths)
+                images = _git_images(self.root, requests)
+                for update in updates:
+                    path = update['path']
+                    assert update['before']['path'] == update['after']['path'] == path
+                    before, after = images[parent, path], images[commit, path]
+                    _matches(before, update['before'])
+                    _matches(after, update['after'])
+                    assert self._member(update['after']) == after
+                    assert path not in domain_overlays
+                    domain_overlays[path] = (update, [(update['before'], before), (update['after'], after)])
+                for item in native_packet['support']:
+                    assert self._member(item) == images[commit, item['path']]
+                previous_frame = packet_ref
         def current_comparison(ref):
             if self._matrix_owner and ref['path'] == inventory_prior['path']:
                 assert _metadata(ref) == inventory_prior
