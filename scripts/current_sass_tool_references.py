@@ -826,6 +826,8 @@ class CurrentSassToolReferences:
                 sha256='9f75c136fd38efb2522864b3090f22ee4a4538ed32a79773f5e40a4bdaf37251', bytes=1423)
             retained_validation_readers_ref = dict(path='compatibility/rc/main-current-retained-validation-readers-v1.json',
                 sha256='1085ccef36018904aa36d158395ca02cafda33de852d5f89e4f5ea3cb3ac9b46', bytes=2456)
+            retained_selection_judgment_readers_ref = dict(path='compatibility/rc/main-current-retained-selection-judgment-readers-v1.json',
+                sha256='e8ff6b1cf1250bd787ed1c1aa00c739a02b27d4420f9d017c2793168b91019c5', bytes=2669)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2176,6 +2178,7 @@ class CurrentSassToolReferences:
                 (retained_selection_package_output_readers_ref,'main retained Selection package output source history',None),
                 (browser_owner_reader_preflight_ref,'main browser owner reader preflight source history',None),
                 (retained_validation_readers_ref,'main retained validation reader source history',None),
+                (retained_selection_judgment_readers_ref,'main retained Selection judgment reader source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2252,6 +2255,8 @@ class CurrentSassToolReferences:
                     '47ca68411e3e8900d51b1076e83217af22664b38', 449),
                 retained_validation_readers_ref['path']: ('bac135e392fecd8c77f116b11319ba845f9a2801',
                     '2628d832ada39b93334bfddac9ad0d2d0426950c', 450),
+                retained_selection_judgment_readers_ref['path']: ('0e82e20b3c10146d71aacfbce56ac80171be97be',
+                    '4dac5317870c23214d1047d50066540bdd6ff428', 450),
             }
             additions = {
 
