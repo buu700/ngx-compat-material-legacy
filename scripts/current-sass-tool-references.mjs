@@ -4858,6 +4858,33 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  }
  const inventoryPrior=Object.freeze({path:'testing/legacy-runner/historical-inventory.json',sha256:'a3ebe782d8757db92b392c9c5ced70de7f25cca550a705363ccab825037d6403',bytes:106309});
  const inventoryCurrent = matrixOwner?.bound.find(ref => ref.path === inventoryPrior.path);
+ if(line==='main'){
+  const packet=JSON.parse(member({path:'compatibility/rc/main-current-native-downstream-readers-v1.json',
+   sha256:'3db147781ef1c7866dae808d7ec7b1ecd2b78140ebd9d70efabe382be18fd7ac',bytes:1370}));
+  const parent='8bd7ea862a1e54aa13b09b948f250e6a34e7c650',commit='c40eb94fe5ae0806aa28fce41d29728415a7feea';
+  const path='scripts/current-native-tab-downstream-source.mjs',update=packet.update;
+  const supportPaths=['compatibility/rc/current-native-tab-downstream-source-epochs-v6.json',
+   'tests/current_native_tab_source_composition_v5_probe.mjs','tests/test_current_native_tab_source_composition_v5.py'];
+  assert.equal(packet.schema_version,1);assert.equal(packet.line,line);
+  assert.equal(packet.role,'main-current-native-downstream-readers');
+  assert.equal(packet.source_parent,parent);assert.equal(packet.source_commit,commit);
+  assert.equal(packet.source_scope_only,true);assert.equal(packet.artifact_or_audit_admission_granted,false);
+  assert.equal(update.path,path);assert.equal(update.before.path,path);assert.equal(update.after.path,path);
+  assert.deepEqual(packet.support.map(item=>item.path),supportPaths);
+  const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',
+   GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
+  const git=(...args)=>runGit(['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+  assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+  git('merge-base','--is-ancestor',commit,'HEAD');
+  assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),[path,...supportPaths].sort());
+  const images=gitImages(root,[{commit:parent,path},{commit,path},...supportPaths.map(path=>({commit,path}))]);
+  const before=images.get(parent+':'+path),after=images.get(commit+':'+path);
+  matches(before,update.before);matches(after,update.after);
+  assert.ok(equalBytes(member(update.after),after));
+  for(const item of packet.support)assert.ok(equalBytes(member(item),images.get(commit+':'+item.path)));
+  assert.ok(!domainOverlays.has(path));
+  domainOverlays.set(path,{update,identities:[{ref:update.before,bytes:before},{ref:update.after,bytes:after}]});
+ }
  const currentComparison=ref=>{
   if(matrixOwner&&ref.path===inventoryPrior.path){assert.deepEqual(metadata(ref),inventoryPrior);matrixOwner.assertCurrent();member(inventoryCurrent);const old=gitImages(root,[{commit:'948e8290b74953c83d11268368f38952d0b51fd7',path:inventoryPrior.path}]).get('948e8290b74953c83d11268368f38952d0b51fd7:'+inventoryPrior.path);matches(old,inventoryPrior);return Buffer.from(old);}
   if(matrixOwner&&ref.path===matrixOwner.current.path){const meta=metadata(ref);if(sameReference(meta,matrixOwner.current))return member(matrixOwner.current);return matrixOwner.comparisonBytes(meta);}
