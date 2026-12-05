@@ -828,6 +828,8 @@ class CurrentSassToolReferences:
                 sha256='1085ccef36018904aa36d158395ca02cafda33de852d5f89e4f5ea3cb3ac9b46', bytes=2456)
             retained_selection_judgment_readers_ref = dict(path='compatibility/rc/main-current-retained-selection-judgment-readers-v1.json',
                 sha256='e8ff6b1cf1250bd787ed1c1aa00c739a02b27d4420f9d017c2793168b91019c5', bytes=2669)
+            window_table_ssr_readers_ref = dict(path='compatibility/rc/main-current-window-table-ssr-readers-v1.json',
+                sha256='889b5b6db8bddf47a93c15f1ae1c03f771d67ef067335c6069b452749b411cbb', bytes=3783)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2179,6 +2181,7 @@ class CurrentSassToolReferences:
                 (browser_owner_reader_preflight_ref,'main browser owner reader preflight source history',None),
                 (retained_validation_readers_ref,'main retained validation reader source history',None),
                 (retained_selection_judgment_readers_ref,'main retained Selection judgment reader source history',None),
+                (window_table_ssr_readers_ref,'main Window Table SSR proof source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2257,6 +2260,8 @@ class CurrentSassToolReferences:
                     '2628d832ada39b93334bfddac9ad0d2d0426950c', 450),
                 retained_selection_judgment_readers_ref['path']: ('0e82e20b3c10146d71aacfbce56ac80171be97be',
                     '4dac5317870c23214d1047d50066540bdd6ff428', 450),
+                window_table_ssr_readers_ref['path']: ('e4067aa5062bc9a91f374c9c6623580056ea05fb',
+                    '5818592c9605ab872a39a195a09ab23d9eb3a601', 450),
             }
             additions = {
 
