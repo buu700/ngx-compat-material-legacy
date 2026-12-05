@@ -9,15 +9,15 @@ import {rippleHydrationComponentFixture} from './ripple-hydration-component-fixt
 import {publicRippleNativeEventsOkay} from './ripple-native-event-probe.mjs';
 import {publicRippleReplayOkay} from './ripple-public-replay-probe.mjs';
 
-/** Exact supported-floor application inputs. Installation/build belong to the packed runner. */
+/** Exact packed hydration inputs, including patched Main server and build packages. */
 export function rippleHydrationApplication(line, runtime) {
   if (!['main', '21.x'].includes(line)) throw Error('Unknown hydration line');
   if (!['zoneful', 'zoneless'].includes(runtime)) throw Error('Unknown hydration runtime');
   const main = line === 'main', zoneful = runtime === 'zoneful';
-  const core = main ? '22.1.7' : '21.2.23';
+  const core = main ? '22.2.5' : '21.2.23';
   const dependencies = Object.fromEntries(['build', 'cli', 'common', 'compiler', 'compiler-cli', 'core',
     'forms', 'platform-browser', 'platform-server', 'router', 'ssr'].map(name => ['@angular/' + name, core]));
-  Object.assign(dependencies, {'@angular/cdk': main ? core : '21.2.14', '@angular/material': main ? core : '21.2.14',
+  Object.assign(dependencies, {'@angular/cdk': main ? '22.1.7' : '21.2.14', '@angular/material': main ? '22.1.7' : '21.2.14',
     rxjs: '7.5.5', tslib: '2.8.1', typescript: main ? '6.0.2' : '5.9.2', '@types/node': '26.6.1',
     beasties: main ? '0.4.3' : '0.4.1'});
   if (zoneful) dependencies['zone.js'] = main ? '0.16.3' : '0.15.1';

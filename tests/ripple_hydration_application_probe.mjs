@@ -15,8 +15,11 @@ const require = createRequire(import.meta.url), ts = require('typescript');
 const sha = value => createHash('sha256').update(value).digest('hex');
 let specifications = 0;
 for (const line of ['main','21.x']) for (const runtime of ['zoneful','zoneless']) {
-  const spec = rippleHydrationApplication(line,runtime), major = line === 'main' ? '22' : '21';
-  const record = JSON.parse(readFileSync(new URL(`../compatibility/rc/hydration-build-schema-${major}.json`,import.meta.url)));
+  const spec = rippleHydrationApplication(line,runtime);
+  const builderVersion = spec.dependencies['@angular/build'];
+  const schema = line === 'main' ? builderVersion : '21';
+  const record = JSON.parse(readFileSync(new URL(`../compatibility/rc/hydration-build-schema-${schema}.json`,import.meta.url)));
+  assert.equal(record.version,builderVersion);
   assert.equal(record.archive_sri_verified,true);
   const options = spec.angular.projects.replay.architect.build.options;
   for (const key of Object.keys(options)) assert.ok(Object.hasOwn(record.schema.properties,key),key);
