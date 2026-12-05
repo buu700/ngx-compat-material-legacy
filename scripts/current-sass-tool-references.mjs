@@ -5140,7 +5140,32 @@ assert.deepEqual(v4.product_paths,[]);
    addIdentity(row, current, member(current));
    row.after = {sha256: current.sha256, bytes: current.bytes};
  }
- for(const {update,identities} of domainOverlays.values()){let row=rows.get(update.path);if(row)assert.deepEqual({path:row.path,...row.after},update.before,'domain successor must follow previous frame');else{if(retainedTestBefore.has(update.path))assert.deepEqual(update.before,retainedTestBefore.get(update.path));if(retainedStageBefore.has(update.path))assert.deepEqual(update.before,retainedStageBefore.get(update.path));if(checkerOwnerBefore.has(update.path))assert.deepEqual(update.before,checkerOwnerBefore.get(update.path));if(checkerContextBefore.has(update.path))assert.deepEqual(update.before,checkerContextBefore.get(update.path));assert.ok((line==='main'&&(update.path===retainedRulesJsPath||retainedLandscapePaths.includes(update.path)))||retainedTestBefore.has(update.path)||retainedStageBefore.has(update.path)||checkerOwnerBefore.has(update.path)||checkerContextBefore.has(update.path)||retainedReaderPaths.has(update.path)||routingImages.has(update.path)||nextBranch.additional_inputs.some(ref=>JSON.stringify(ref)===JSON.stringify(update.before))||(update.path==='scripts/authored-current-use-inventory.mjs'&&checkerSourceAnchor?.source_members.some(ref=>JSON.stringify(ref)===JSON.stringify(update.before)))||(line==='main'&&((update.path===bidiHelper?.path&&JSON.stringify(update.before)===JSON.stringify(bidiHelper.before))||(update.path===bidiOwner?.before.path&&JSON.stringify(update.before)===JSON.stringify(bidiOwner.before)))),'domain predecessor is not an existing input '+update.path);row={path:update.path,before:{sha256:update.before.sha256,bytes:update.before.bytes},identities:new Map()};rows.set(update.path,row);}for(const identity of identities)addIdentity(row,identity.ref,identity.bytes);row.after={sha256:update.after.sha256,bytes:update.after.bytes};}
+ for (const {update, identities} of domainOverlays.values()) {
+  const {path, before, after} = update;
+  let row = rows.get(path);
+  if (row) {
+   assert.deepEqual({path: row.path, ...row.after}, before, 'domain successor must follow previous frame');
+  } else {
+   if (retainedTestBefore.has(path)) assert.deepEqual(before, retainedTestBefore.get(path));
+   if (retainedStageBefore.has(path)) assert.deepEqual(before, retainedStageBefore.get(path));
+   if (checkerOwnerBefore.has(path)) assert.deepEqual(before, checkerOwnerBefore.get(path));
+   if (checkerContextBefore.has(path)) assert.deepEqual(before, checkerContextBefore.get(path));
+   assert.ok(
+    (line === 'main' && (path === retainedRulesJsPath || retainedLandscapePaths.includes(path))) ||
+    retainedTestBefore.has(path) || retainedStageBefore.has(path) || checkerOwnerBefore.has(path) ||
+    checkerContextBefore.has(path) || retainedReaderPaths.has(path) || routingImages.has(path) ||
+    nextBranch.additional_inputs.some(ref => isDeepStrictEqual(ref, before)) ||
+    (path === 'scripts/authored-current-use-inventory.mjs' &&
+     checkerSourceAnchor?.source_members.some(ref => JSON.stringify(ref) === JSON.stringify(before))) ||
+    (line === 'main' && ((path === bidiHelper?.path && JSON.stringify(before) === JSON.stringify(bidiHelper.before)) ||
+     (path === bidiOwner?.before.path && JSON.stringify(before) === JSON.stringify(bidiOwner.before)))),
+    'domain predecessor is not an existing input ' + path);
+   row = {path, before: {sha256: before.sha256, bytes: before.bytes}, identities: new Map()};
+   rows.set(path, row);
+  }
+  for (const identity of identities) addIdentity(row, identity.ref, identity.bytes);
+  row.after = {sha256: after.sha256, bytes: after.bytes};
+ }
  for(const {update,before,after} of c02Images.values()){const row=rows.get(update.path);assert.ok(row,'C02 predecessor missing '+update.path);assert.deepEqual({path:row.path,...row.after},update.before);addIdentity(row,update.before,before);addIdentity(row,update.after,after);
   const current=sassToolCurrent.get(update.path);
   if(current)addIdentity(row,current.after,current.bytes);
