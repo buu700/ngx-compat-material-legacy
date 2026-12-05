@@ -1482,8 +1482,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(git(['diff','--name-status','--no-renames',retainedValidationParent,retainedValidationCommit])
   .toString().trim().split('\n'),['M\t'+packedRosterPath,'A\t'+validationSourceRef.path]);
  git(['merge-base','--is-ancestor',retainedValidationCommit,'HEAD']);
+ const selectionJudgmentParent='0e82e20b3c10146d71aacfbce56ac80171be97be';
+ const selectionJudgmentCommit='cf2be86fd31cecafb1d9485247e9197082f6432b';
+ const selectionJudgmentProbe='tests/retained_selection_metadata_context_probe.mjs';
+ assert.equal(git(['rev-list','--parents','-n','1',selectionJudgmentCommit]).toString().trim(),
+  selectionJudgmentCommit+' '+selectionJudgmentParent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',selectionJudgmentParent,selectionJudgmentCommit])
+  .toString().trim().split('\n'),['M\t'+packedRosterPath,'M\t'+selectionJudgmentProbe]);
+ git(['merge-base','--is-ancestor',selectionJudgmentCommit,'HEAD']);
  assert.equal(git(['log','--format=%H','--reverse',packedRosterParent+'..HEAD','--',packedRosterPath]).toString().trim(),
-  [packedRosterCommit,retainedFrameCommit,retainedValidationCommit].join('\n'));
+  [packedRosterCommit,retainedFrameCommit,retainedValidationCommit,selectionJudgmentCommit].join('\n'));
  const packedRosterBefore=git(['show',packedRosterParent+':'+packedRosterPath]);
  const packedRosterAfter=git(['show',packedRosterCommit+':'+packedRosterPath]);
  check(packedRosterAfter,packedRosterRef);
@@ -1498,7 +1506,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(equal(git(['show',retainedValidationParent+':'+packedRosterPath]),retainedFrameAfter));
  check(validationOwnerImage,validationOwnerRef);
  check(git(['show',retainedValidationCommit+':'+validationSourceRef.path]),validationSourceRef);
- assert.ok(equal(physical(packedRosterPath),validationOwnerImage));
+ const selectionJudgmentRef={path:packedRosterPath,
+  sha256:'afc7b53cd636d79f47ecce313f04ef446a169ee0a51fd4b5b111625256300d35',bytes:95707};
+ const selectionJudgmentImage=git(['show',selectionJudgmentCommit+':'+packedRosterPath]);
+ assert.ok(equal(git(['show',selectionJudgmentParent+':'+packedRosterPath]),validationOwnerImage));
+ check(selectionJudgmentImage,selectionJudgmentRef);
+ assert.ok(equal(physical(packedRosterPath),selectionJudgmentImage));
  for(const update of stage.updates.filter(row=>[paths[0],'tests/test_retained_landscape_tool_replay.py'].includes(row.path))){
   assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const before=git(['show',stage.base_head+':'+update.path]);check(before,update.before);let cursor=0;const parts=[];
   for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}
@@ -2748,7 +2761,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    after:{path:landscapeProgramsPath,sha256:'2ff17b6b18655f924d91ddb1fe4212c14282fd8d7850ba7db0384ffd8e4d1336',bytes:10161},
   }],
  }];
- const readerSteps=[...maintainedReaders.steps,...menuRetained.steps,retainedStageStep,...selectionOutputSteps];
+ const selectionJudgmentStep={parent:selectionJudgmentParent,commit:selectionJudgmentCommit,updates:[{
+  path:selectionJudgmentProbe,
+  before:{path:selectionJudgmentProbe,sha256:'d24348001cd94093aa3e975109a7ff1928cc5ee776ddc4cdb3989464303af952',bytes:5800},
+  after:{path:selectionJudgmentProbe,sha256:'79d71a9ae7f928f2640c1fe914a9e640e3d4a0341da16fd87fff765e132b43e6',bytes:6100},
+ }]};
+ const readerSteps=[...maintainedReaders.steps,...menuRetained.steps,retainedStageStep,...selectionOutputSteps,selectionJudgmentStep];
  const maintainedReaderPaths=[
   'scripts/autocomplete-selection-native-subject.mjs',
   'scripts/selection-native-registry-source-successor.mjs',
@@ -2757,7 +2775,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   'scripts/autocomplete-selection-source-judgment.mjs',
   landscapeProgramsPath,
   'scripts/autocomplete-landscape-source-judgment.mjs',
-  'tests/retained_selection_metadata_context_probe.mjs',
+  selectionJudgmentProbe,
   'tests/test_retained_selection_metadata_context.py',
   ...retainedStagePrograms.map(ref=>ref.path),
  ];
@@ -2822,10 +2840,11 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  const stageOwner=stageImages.get(paths[0]),ownerRow=rows.get(paths[0]);assert.deepEqual(ownerRow.after,stageOwner.update.before);ownerRow.after={...stageOwner.update.after};ownerRow.images.set(stageOwner.update.after.sha256,{ref:{...stageOwner.update.after},bytes:Buffer.from(stageOwner.after)});
  assert.ok(equal(stageOwner.after,packedRosterBefore));
- ownerRow.after={...validationOwnerRef};
+ ownerRow.after={...selectionJudgmentRef};
  ownerRow.images.set(packedRosterRef.sha256,{ref:{...packedRosterRef},bytes:Buffer.from(packedRosterAfter)});
  ownerRow.images.set(retainedFrameRef.sha256,{ref:{...retainedFrameRef},bytes:Buffer.from(retainedFrameAfter)});
  ownerRow.images.set(validationOwnerRef.sha256,{ref:{...validationOwnerRef},bytes:Buffer.from(validationOwnerImage)});
+ ownerRow.images.set(selectionJudgmentRef.sha256,{ref:{...selectionJudgmentRef},bytes:Buffer.from(selectionJudgmentImage)});
  assert.equal(rows.has(testUpdate.path),false);rows.set(testUpdate.path,{before:{...testUpdate.before},after:{...coldTest.after},images:new Map([[testUpdate.before.sha256,{ref:{...testUpdate.before},bytes:Buffer.from(testBefore)}],[testUpdate.after.sha256,{ref:{...testUpdate.after},bytes:Buffer.from(testAfter)}],[latestTest.after.sha256,{ref:{...latestTest.after},bytes:Buffer.from(testLatest)}],[stageTest.update.after.sha256,{ref:{...stageTest.update.after},bytes:Buffer.from(stageTest.after)}],[guardTest.after.sha256,{ref:{...guardTest.after},bytes:Buffer.from(guardAfter)}],[compareTest.after.sha256,{ref:{...compareTest.after},bytes:Buffer.from(compareAfter)}],[contextTest.after.sha256,{ref:{...contextTest.after},bytes:Buffer.from(contextAfter)}],[browserTest.after.sha256,{ref:{...browserTest.after},bytes:Buffer.from(browserAfter)}],[independentTest.after.sha256,{ref:{...independentTest.after},bytes:Buffer.from(independentAfter)}],[coldTest.after.sha256,{ref:{...coldTest.after},bytes:Buffer.from(coldAfter)}]])});
  for(const {update,before,after} of de40Images.values()){assert.equal(rows.has(update.path),false);rows.set(update.path,{before:{...update.before},after:{...update.after},images:new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]])});}
  for(const {update,before,after,intermediates} of bidiImages.values()){assert.equal(rows.has(update.path),false);const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}
