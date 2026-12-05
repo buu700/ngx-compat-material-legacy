@@ -16,6 +16,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {PUBLIC_ENTRIES, RENDER_FAMILIES, SURFACES} from './csp-ssr-roster.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SSR_ANGULAR_VERSION = '22.2.1';
 const POLICY_NONCE = 'cspssrnonce';
 export const CSP_SSR_MARKER = '__CSPSSR__';
 const HASH_STYLE = 'body{background-color:rgb(4,5,6)}';
@@ -51,15 +52,15 @@ function packageJson() {
     private: true,
     dependencies: {
       '@angular/cdk': '22.1.7',
-      '@angular/common': '22.1.7',
-      '@angular/compiler': '22.1.7',
-      '@angular/compiler-cli': '22.1.7',
-      '@angular/core': '22.1.7',
-      '@angular/forms': '22.1.7',
+      '@angular/common': SSR_ANGULAR_VERSION,
+      '@angular/compiler': SSR_ANGULAR_VERSION,
+      '@angular/compiler-cli': SSR_ANGULAR_VERSION,
+      '@angular/core': SSR_ANGULAR_VERSION,
+      '@angular/forms': SSR_ANGULAR_VERSION,
       '@angular/material': '22.1.7',
-      '@angular/platform-browser': '22.1.7',
-      '@angular/platform-browser-dynamic': '22.1.7',
-      '@angular/platform-server': '22.1.7',
+      '@angular/platform-browser': SSR_ANGULAR_VERSION,
+      '@angular/platform-browser-dynamic': SSR_ANGULAR_VERSION,
+      '@angular/platform-server': SSR_ANGULAR_VERSION,
       '@ngx-compat/material-legacy': `file:${join('library.tgz')}`,
       rxjs: '7.8.2',
       tslib: '2.8.1',

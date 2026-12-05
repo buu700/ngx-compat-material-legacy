@@ -14,6 +14,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SSR_ANGULAR_VERSION = '22.2.1';
 const reportPath = join(root, 'compatibility/rc/reports/ssr-dialog.json');
 const esbuild = createRequire(join(root, 'package.json'))('esbuild');
 
@@ -43,14 +44,14 @@ writeFileSync(join(consumer, 'package.json'), JSON.stringify({
   private: true,
   dependencies: {
     '@angular/cdk': '22.1.7',
-    '@angular/common': '22.1.7',
-    '@angular/compiler': '22.1.7',
-    '@angular/compiler-cli': '22.1.7',
-    '@angular/core': '22.1.7',
-    '@angular/forms': '22.1.7',
+    '@angular/common': SSR_ANGULAR_VERSION,
+    '@angular/compiler': SSR_ANGULAR_VERSION,
+    '@angular/compiler-cli': SSR_ANGULAR_VERSION,
+    '@angular/core': SSR_ANGULAR_VERSION,
+    '@angular/forms': SSR_ANGULAR_VERSION,
     '@angular/material': '22.1.7',
-    '@angular/platform-browser': '22.1.7',
-    '@angular/platform-server': '22.1.7',
+    '@angular/platform-browser': SSR_ANGULAR_VERSION,
+    '@angular/platform-server': SSR_ANGULAR_VERSION,
     '@ngx-compat/material-legacy': `file:${installTarball}`,
     rxjs: '7.8.2',
     tslib: '2.8.1',
