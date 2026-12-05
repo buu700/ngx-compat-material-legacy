@@ -21,12 +21,15 @@ const V2='compatibility/rc/current-native-tab-downstream-source-epochs-v2.json';
 const V3='compatibility/rc/current-native-tab-downstream-source-epochs-v3.json';
 const V4='compatibility/rc/current-native-tab-downstream-source-epochs-v4.json';
 const V5='compatibility/rc/current-native-tab-downstream-source-epochs-v5.json';
+const V6='compatibility/rc/current-native-tab-downstream-source-epochs-v6.json';
 const V1_SHA='ec6359421bcc2c4638e13bdcfdf9743c3ad5f7ad59d5d51b59c744ce843bccaa';
 const V2_SHA='c814f18b33bd5fc99060bddacc26123b180119f77c64ce838281a4ac9e955c73';
 const V3_SHA='0fb93cd9a5f3b6618e296a14c01c8098cbccc9610115e78c4bdddc564b1562b5';
 const V4_SHA='6af0e27ebe658249e80a4bf047f0f7ce862fdddea11f07de16e4512953bea442';
 const V5_SHA='dcaafd6cbaf736ff085b18fea39a1ba49ac075bee8d49b289785ef42c27f7d33';
 const V5_PARENT='c72d88c74944463d1fea960ae718fb30944818c9',V5_COMMIT='5b09618cde44725b8723fe4f6c63c3a4c35ad7e5';
+const V6_SHA='1cfb084fee4d77dfe8fd5766ba27d4fbb985714211a0b3cd41b82258a1b12ad2';
+const V6_COMMIT='8bd7ea862a1e54aa13b09b948f250e6a34e7c650';
 const INPUTS='compatibility/rc/remaining-native-admission-tab-repair-source-inputs.json';
 const INPUT_SHA='92a1e6c683bf36815471b90674b949f8972f1fbdc7c1d736c60ec79de7d1ce0e';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -65,11 +68,11 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
  };
  assert.ok(read===undefined||typeof read==='function');
  const supplied=read??physical;
- const images=[[V1,V1_SHA],[V2,V2_SHA],[V3,V3_SHA],[V4,V4_SHA],[V5,V5_SHA]].map(([path,expected])=>{
+ const images=[[V1,V1_SHA],[V2,V2_SHA],[V3,V3_SHA],[V4,V4_SHA],[V5,V5_SHA],[V6,V6_SHA]].map(([path,expected])=>{
   const bytes=physical(path);assert.equal(sha(bytes),expected,'changed T03 packet '+path);
   return {path,bytes,packet:JSON.parse(bytes)};
  });
- const [v1,v2,v3,v4,v5]=images.map(item=>item.packet);
+ const [v1,v2,v3,v4,v5,v6]=images.map(item=>item.packet);
  assert.equal(v1.schema_version,1);assert.equal(v2.schema_version,2);assert.equal(v3.schema_version,3);
  assert.equal(v2.predecessor_packet_sha256,V1_SHA);
  assert.deepEqual(v3.previous_packet,{path:V2,sha256:V2_SHA,bytes:images[1].bytes.length});
@@ -96,6 +99,31 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
  const closureBefore=git(root,V5_PARENT,closure.path),closureAfter=git(root,V5_COMMIT,closure.path);
  assert.deepEqual(ref(closure.path,closureBefore),closure.before);assert.deepEqual(ref(closure.path,closureAfter),closure.after);
  assert.ok(same(replay(closureBefore,closure.edits),closureAfter),'T03 V5 closure replay mismatch');
+ assert.equal(v6.schema_version,6);assert.equal(v6.role,v3.role);assert.equal(v6.line,line);
+ assert.deepEqual(v6.previous_packet,{path:V5,sha256:V5_SHA,bytes:images[4].bytes.length});
+ assert.equal(v6.reviewed_source_commit,V6_COMMIT);assert.equal(v6.source_scope_only,true);
+ assert.equal(v6.actual_native_packed_browser_floor_qualified,false);assert.equal(v6.g11_claim,'not-passed');
+ execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',V6_COMMIT,'HEAD'],{cwd:root,env});
+ assert.equal(v6.transitions.length,22);
+ const sourceUpdates=new Map();
+ for(const {before,after} of v6.transitions){
+  assert.equal(before.path,after.path);assert.ok(!sourceUpdates.has(after.path));
+  const bytes=git(root,V6_COMMIT,after.path);
+  assert.deepEqual(ref(after.path,bytes),after);
+  sourceUpdates.set(after.path,{before,after,bytes});
+ }
+ const usedUpdates=new Set();
+ function currentSource(previous,bytes){
+  const update=sourceUpdates.get(previous.path);
+  if(!update){
+   assert.deepEqual(ref(previous.path,bytes),previous,'unreviewed downstream source change '+previous.path);
+   return previous;
+  }
+  assert.deepEqual(previous,update.before,'unknown downstream source predecessor '+previous.path);
+  assert.ok(same(bytes,update.bytes),'unreviewed downstream source change '+previous.path);
+  usedUpdates.add(previous.path);
+  return update.after;
+ }
 
  const branch=v4.lines.main,prior=v3.lines.main,earliest=v2.lines.main;
  assert.equal(branch.source_parent,prior.source_parent);
@@ -148,10 +176,11 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
    }
    const historicalCurrent=replay(before,changed.edits);
    assert.equal(changed.current_sha256,sha(historicalCurrent));assert.equal(changed.current_bytes,historicalCurrent.length);
-   if(priorRef.path===transition.path){assert.ok(same(historicalCurrent,predecessor),'T03 V5 does not follow V4');assert.ok(same(current,postimage),'unreviewed T03 V5 source');}
-   else assert.ok(same(historicalCurrent,current),'unreviewed downstream delta '+priorRef.path);
-  }else assert.ok(same(before,current),'unreviewed downstream source change '+priorRef.path);
-  bound.push(ref(priorRef.path,current));
+   if(priorRef.path===transition.path){
+    assert.ok(same(historicalCurrent,predecessor),'T03 V5 does not follow V4');
+    bound.push(currentSource(transition.after,current));
+   }else bound.push(currentSource(ref(priorRef.path,historicalCurrent),current));
+  }else bound.push(currentSource(ref(priorRef.path,before),current));
  }
  for(const path of changes.keys())assert.ok(paths.includes(path),'extra T03 changed member '+path);
  const historicalControls=[];
@@ -160,17 +189,23 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
   historicalControls.push({...priorRef,name,status:'historical-only'});
  }
  assert.equal(historicalControls.length,3);
- const catalogBytes=checked(catalog.path);assert.deepEqual(ref(catalog.path,catalogBytes),catalog);assert.ok(same(catalogBytes,catalogGit));
- bound.push(catalog,ref(INPUTS,inputBytes),...historicalControls.map(({path,sha256,bytes})=>({path,sha256,bytes})),ref(SELF,loadedImage),...images.map(({path,bytes})=>ref(path,bytes)));
+ const catalogBytes=checked(catalog.path);
+ bound.push(currentSource(catalog,catalogBytes),ref(INPUTS,inputBytes),...historicalControls.map(({path,sha256,bytes})=>({path,sha256,bytes})),ref(SELF,loadedImage),...images.map(({path,bytes})=>ref(path,bytes)));
  const receiptBytes=checked(branch.typeahead_receipt.path);assert.deepEqual(ref(branch.typeahead_receipt.path,receiptBytes),branch.typeahead_receipt);
  const receipt=JSON.parse(receiptBytes);assert.equal(receipt.source_parent,'7e1b3f7d463c6d0955540c770009383735834507');
  assert.deepEqual(receipt.sources,branch.typeahead_sources);assert.deepEqual(receipt.archive,branch.typeahead_archive);assert.equal(receipt.sources.length,24);
  for(const item of [branch.typeahead_receipt,...branch.typeahead_sources,branch.typeahead_archive]){
-  const bytes=checked(item.path);let currentRef=item;
-  if(item.path===transition.path){assert.deepEqual(item,transition.before,'unknown typeahead predecessor');assert.ok(same(bytes,postimage));currentRef=transition.after;}
-  else if(item.path===closure.path){assert.deepEqual(item,closure.before,'unknown typeahead test predecessor');assert.ok(same(bytes,closureAfter));currentRef=closure.after;}
-  else assert.deepEqual(ref(item.path,bytes),item,'changed typeahead closure '+item.path);
+  const bytes=checked(item.path);let previousRef=item;
+  if(item.path===transition.path){assert.deepEqual(item,transition.before,'unknown typeahead predecessor');previousRef=transition.after;}
+  else if(item.path===closure.path){assert.deepEqual(item,closure.before,'unknown typeahead test predecessor');previousRef=closure.after;}
+  const currentRef=currentSource(previousRef,bytes);
   const existing=bound.find(row=>row.path===item.path);if(existing)assert.deepEqual(existing,currentRef);else bound.push(currentRef);
+ }
+ assert.equal(usedUpdates.size,sourceUpdates.size,'unregistered downstream source transition');
+ assert.deepEqual(v6.additional_inputs.map(item=>item.path),['compatibility/rc/hydration-build-schema-22.2.5.json']);
+ for(const item of v6.additional_inputs){
+  const bytes=git(root,V6_COMMIT,item.path);
+  assert.deepEqual(ref(item.path,bytes),item);assert.ok(same(checked(item.path),bytes));bound.push(item);
  }
  const map=new Map(bound.map(row=>[row.path,row]));assert.equal(map.size,bound.length);
  const sweep=()=>{checkImages();for(const item of bound)assert.deepEqual(ref(item.path,physical(item.path)),item,'changed physical T03 source '+item.path);checkImages();};
@@ -201,7 +236,10 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
    assert.deepEqual(keys.sort(),value.bytes===undefined?['path','sha256']:['bytes','path','sha256']);
    assert.equal(typeof value.sha256,'string');
    const priorRef=beforeBound.find(item=>item.path===path),current=map.get(path);
-   const epoch=value.sha256===priorRef?.sha256?priorRef:value.path===transition.path&&value.sha256===transition.before.sha256?transition.before:value.path===closure.path&&value.sha256===closure.before.sha256?closure.before:value.sha256===current.sha256?current:null;
+   const epochs=[priorRef,current,sourceUpdates.get(path)?.before];
+   if(path===transition.path)epochs.push(transition.before,transition.after);
+   if(path===closure.path)epochs.push(closure.before,closure.after);
+   const epoch=epochs.find(item=>item?.sha256===value.sha256);
    assert.ok(epoch,'unknown T03 source epoch '+path);
    if(value.bytes!==undefined){assert.ok(Number.isSafeInteger(value.bytes));assert.equal(value.bytes,epoch.bytes);}
    const result={path,sha256:current.sha256,...(value.bytes===undefined?{}:{bytes:current.bytes})};
@@ -210,5 +248,8 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
   }finally{active=false;}
  };
  assertCurrent();
- return {line,bound:structuredClone(bound),old_bound:structuredClone(beforeBound),changed:branch.changed.map(({path,before_sha256,current_sha256,authority})=>({path,before_sha256,current_sha256:path===transition.path?transition.after.sha256:current_sha256,authority:path===transition.path?'fixed-report-capture-v5-source-transition':authority})),historical_controls:historicalControls,current_product_changed:branch.current_product_changed,current_resource_changed:branch.current_resource_changed,qualify,assertCurrent,assertPhysical:()=>{idle();sweep();},source_only:true,actual_native_packed_or_floor_qualified:false,g11_claim:'not-passed'};
+ const changed=branch.changed.map(({path,before_sha256,authority})=>({path,before_sha256,
+  current_sha256:map.get(path).sha256,authority:sourceUpdates.has(path)?'current-native-tab-downstream-source-epochs-v6':
+   path===transition.path?'fixed-report-capture-v5-source-transition':authority}));
+ return {line,bound:structuredClone(bound),old_bound:structuredClone(beforeBound),changed,historical_controls:historicalControls,current_product_changed:branch.current_product_changed,current_resource_changed:branch.current_resource_changed,qualify,assertCurrent,assertPhysical:()=>{idle();sweep();},source_only:true,actual_native_packed_or_floor_qualified:false,g11_claim:'not-passed'};
 }
