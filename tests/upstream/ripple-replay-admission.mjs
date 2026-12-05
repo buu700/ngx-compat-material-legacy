@@ -49,7 +49,13 @@ try {
   function reset(write=true){for(const[index,target]of targets.entries()){for(const key of Object.keys(target))delete target[key];Object.assign(target,structuredClone(originals[index]));}if(write)browser.save();}
   const check=()=>validateRippleReplay({root:f.root,entry:f.entry,proof:f.entry.individual_proof,request:f.request});
   function negative(name,mutate,pattern=/./,noSave=false){reset();mutate();if(!noSave)browser.save();const result=check();assert.equal(result.ok,false,name);assert.match(result.detail,pattern,name);readerCases++;}
-  assert.equal(check().ok,true,JSON.stringify(check()));readerCases++;
+  const accepted=check();
+  assert.equal(accepted.ok,true,JSON.stringify(accepted));readerCases++;
+  if(line==='main'){
+    const {dependencies}=rippleReplayRuntimeSample(line,'zoneful');
+    assert.ok(accepted.detail.includes(`Angular ${dependencies['@angular/core']}, Material ${dependencies['@angular/material']}, and CDK ${dependencies['@angular/cdk']}`));
+    readerCases++;
+  }
   const prerequisite=validateBrowserMatrixRun({root:f.root,request:f.request});assert.equal(prerequisite.ok,true);
   const source=ts.createSourceFile('guard.mjs',read('scripts/upstream-ripple-replay-evidence.mjs').toString(),ts.ScriptTarget.Latest,true);
   assert.equal(source.parseDiagnostics.length,0);

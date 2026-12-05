@@ -94,10 +94,15 @@ export function validateRippleReplay({root,entry,proof,request}) {
       const bytes = gunzipSync(stored);demand(bytes.length === member.bytes && hash(bytes) === digest,'wrong ripple replay peer source');
     }
     const browser = validateBrowserMatrixRun({root,request});demand(browser.ok,browser.detail);
-    demand(rippleReplayObservedOkay(browser.observation.hydration_replay,{line,runId:request.binding.run_id,
+    const replay = browser.observation.hydration_replay;
+    demand(rippleReplayObservedOkay(replay,{line,runId:request.binding.run_id,
       librarySha256:browser.library.sha256,producerSha256:hash(readEvidenceMember(root,'scripts/ripple-hydration-replay.mjs'))}),
     'insufficient genuine ripple replay/native route observations');
-    return {ok:true,detail:'Both exact-floor packed applications passed genuine Angular replay and live input with owned target fallback, distinct public no-launch replay/native route, authenticated source identities and cleanup. The21 controlled native fault remains explicit, not an inherited fix or exception; full floors and G11 are separate.',
+    const deps = replay.results[0].dependencies;
+    const detail = line === 'main'
+      ? `Zoneful and zoneless packed applications passed replay and live input on Angular ${deps['@angular/core']}, Material ${deps['@angular/material']}, and CDK ${deps['@angular/cdk']}. Both demonstrated owned target fallback, public no-launch replay, authenticated sources, and cleanup.`
+      : 'Both exact-floor packed applications passed genuine Angular replay and live input with owned target fallback, distinct public no-launch replay/native route, authenticated source identities and cleanup. The21 controlled native fault remains explicit, not an inherited fix or exception; full floors and G11 are separate.';
+    return {ok:true,detail,
       invocation_id:browser.invocation_id,output:browser.output,library:browser.library,packed_consumer:browser.packed_consumer,
       required_runtimes:registered.runtimes,peer_reference:registered.peer_reference};
   } catch (error) {return {ok:false,detail:error.message};}
