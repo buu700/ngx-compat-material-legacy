@@ -28,6 +28,7 @@ import {historicalConsumerWrapperMetadata,CONSUMER_WRAPPER_PACKET} from './histo
 import {sassWrapperNoticeSubject} from './sass-wrapper-notice-subject.mjs';
 import {sassWrapperNoticeMetadata,SASS_NOTICE_METADATA_PACKET,SASS_NOTICE_METADATA_LEDGER} from './sass-wrapper-notice-metadata.mjs';
 import {retainedValidatorProgramSource} from './retained-validator-program-source.mjs';
+import {retainedUpstreamValidationSource} from './retained-upstream-validation-source.mjs';
 import {retainedCurrentContextIdentity} from './retained-current-context-identity.mjs';
 import {retainedLaterStageProgramSource} from './retained-later-stage-program-source.mjs';
 import {retainedSelectionMetadataContext} from './retained-selection-metadata-context.mjs';
@@ -873,6 +874,7 @@ function prepareBeforeInventoryReferenceLedger({root = process.cwd(), read = dis
   const specReaders=selectionReaders(root,read,line);specReaders.assertCurrent();for(const ref of specReaders.bound)bound.set(ref.path,metadataDigest(root,read,ref));
   const nativeSubjects=selectionNative(root,read,line);for(const ref of nativeSubjects.bound)bound.set(ref.path,metadataDigest(root,read,ref));
   const rawSource=currentSourceRead(root,read),programs=line==='main'?retainedValidatorProgramSource({root,read:rawSource}):null;
+  const validationSource = line === 'main' ? retainedUpstreamValidationSource({root, read: rawSource}) : null;
   const contextSource=line==='main'?retainedCurrentContextIdentity({root,read:rawSource}):null,tools=retainedTools(root,read,line);
   const laterPrograms=retainedLaterPrograms(root,read,line);
   const metadataContext=line==='main'?retainedSelectionMetadataContext({root,read:rawSource}):null;
@@ -883,18 +885,18 @@ function prepareBeforeInventoryReferenceLedger({root = process.cwd(), read = dis
     if(prior)assert.deepEqual(prior,value);else retainedPhysical.set(ref.path,value);
     bound.set(ref.path,metadataDigest(root,read,value));
   }};
-  bindCurrent([...(programs?.bound??[]),...(contextSource?.bound??[]),...(tools?.bound??[]),
+  bindCurrent([...(programs?.bound??[]),...(validationSource?.bound??[]),...(contextSource?.bound??[]),...(tools?.bound??[]),
     ...(laterPrograms?.bound??[]),...(metadataContext?.bound??[]),...(landscapePrograms?.bound??[])]);
   const assertRetainedCurrent=()=>{
-    programs?.assertCurrent();contextSource?.assertCurrent();tools?.assertCurrent();
+    programs?.assertCurrent();validationSource?.assertCurrent();contextSource?.assertCurrent();tools?.assertCurrent();
     laterPrograms?.assertCurrent();metadataContext?.assertCurrent();landscapePrograms?.assertCurrent();
     // The last guard callback can change an earlier domain. Close the complete
     // finite union physically, without invoking the caller again.
     for(const ref of retainedPhysical.values()){const raw=readEvidenceMember(root,ref.path);assert.equal(hash(raw),ref.sha256,ref.path);assert.equal(raw.length,ref.bytes,ref.path);}
   };
   assertRetainedCurrent();
-  function member(ref, authenticate = false) {
-    const current=programs?.qualifyMetadata(ref);let raw;
+  function member(ref, authenticate = false, validationSuccessor = null) {
+    const current=programs?.qualifyMetadata(ref)??validationSuccessor;let raw;
     if(current){raw=rawSource(current.path);assert.equal(hash(raw),current.sha256);if(current.bytes!==undefined)assert.equal(raw.length,current.bytes);bound.set(current.path,metadataDigest(root,read,current));}
     else raw=selectionMember({root,read,line,ref,bound});
     if (authenticate) assert.equal(hash(gitBytes(root, authority, ref.path)), ref.sha256);
@@ -932,11 +934,12 @@ function prepareBeforeInventoryReferenceLedger({root = process.cwd(), read = dis
       }else{assert.equal(read(ref.path).toString(),checker,'unqualified finite source-decision checker integration');bound.set(ref.path,hash(checker));}
     } else if(ref.path===autocompleteRegistryPath) {
       qualifyAutocompleteRegistry({root,read,line,ref,bound});
-    } else member(ref);
+    } else member(ref, false, validationSource?.qualify(ref));
   }
   const reports = new Map(); assert.equal(data.reports.length, 12);
   for (const report of data.reports) {
-    const old = JSON.parse(member(report.before)), current = JSON.parse(member(report.after, true));
+    const old = JSON.parse(member(report.before));
+    const current = JSON.parse(member(report.after, true, validationSource?.qualify(report.after)));
     assert.deepEqual(current[report.original_review_field], old[report.original_review_field]);
     assert.equal(hash(json(current[report.original_review_field])), report.original_reviews_sha256);
     reports.set(report.after.path, current);
