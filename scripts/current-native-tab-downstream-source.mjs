@@ -22,6 +22,7 @@ const V3='compatibility/rc/current-native-tab-downstream-source-epochs-v3.json';
 const V4='compatibility/rc/current-native-tab-downstream-source-epochs-v4.json';
 const V5='compatibility/rc/current-native-tab-downstream-source-epochs-v5.json';
 const V6='compatibility/rc/current-native-tab-downstream-source-epochs-v6.json';
+const V7='compatibility/rc/current-native-tab-downstream-source-epochs-v7.json';
 const V1_SHA='ec6359421bcc2c4638e13bdcfdf9743c3ad5f7ad59d5d51b59c744ce843bccaa';
 const V2_SHA='c814f18b33bd5fc99060bddacc26123b180119f77c64ce838281a4ac9e955c73';
 const V3_SHA='0fb93cd9a5f3b6618e296a14c01c8098cbccc9610115e78c4bdddc564b1562b5';
@@ -30,6 +31,8 @@ const V5_SHA='dcaafd6cbaf736ff085b18fea39a1ba49ac075bee8d49b289785ef42c27f7d33';
 const V5_PARENT='c72d88c74944463d1fea960ae718fb30944818c9',V5_COMMIT='5b09618cde44725b8723fe4f6c63c3a4c35ad7e5';
 const V6_SHA='1cfb084fee4d77dfe8fd5766ba27d4fbb985714211a0b3cd41b82258a1b12ad2';
 const V6_COMMIT='8bd7ea862a1e54aa13b09b948f250e6a34e7c650';
+const V7_SHA='6a310bb056b085d61c06fb5eebfa8c5ccb26044342daffe20308fe96c491c499';
+const V7_PARENT='f4fe4c37c6040c10d518f4748f485d282216fdd0',V7_COMMIT='d7a419da04ae36ac1eeaf5409d1d58392bf536c9';
 const INPUTS='compatibility/rc/remaining-native-admission-tab-repair-source-inputs.json';
 const INPUT_SHA='92a1e6c683bf36815471b90674b949f8972f1fbdc7c1d736c60ec79de7d1ce0e';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -68,11 +71,11 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
  };
  assert.ok(read===undefined||typeof read==='function');
  const supplied=read??physical;
- const images=[[V1,V1_SHA],[V2,V2_SHA],[V3,V3_SHA],[V4,V4_SHA],[V5,V5_SHA],[V6,V6_SHA]].map(([path,expected])=>{
+ const images=[[V1,V1_SHA],[V2,V2_SHA],[V3,V3_SHA],[V4,V4_SHA],[V5,V5_SHA],[V6,V6_SHA],[V7,V7_SHA]].map(([path,expected])=>{
   const bytes=physical(path);assert.equal(sha(bytes),expected,'changed T03 packet '+path);
   return {path,bytes,packet:JSON.parse(bytes)};
  });
- const [v1,v2,v3,v4,v5,v6]=images.map(item=>item.packet);
+ const [v1,v2,v3,v4,v5,v6,v7]=images.map(item=>item.packet);
  assert.equal(v1.schema_version,1);assert.equal(v2.schema_version,2);assert.equal(v3.schema_version,3);
  assert.equal(v2.predecessor_packet_sha256,V1_SHA);
  assert.deepEqual(v3.previous_packet,{path:V2,sha256:V2_SHA,bytes:images[1].bytes.length});
@@ -110,7 +113,25 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
   assert.equal(before.path,after.path);assert.ok(!sourceUpdates.has(after.path));
   const bytes=git(root,V6_COMMIT,after.path);
   assert.deepEqual(ref(after.path,bytes),after);
-  sourceUpdates.set(after.path,{before,after,bytes});
+  sourceUpdates.set(after.path,{before,after,bytes,authority:'current-native-tab-downstream-source-epochs-v6'});
+ }
+ assert.equal(v7.schema_version,7);assert.equal(v7.role,v3.role);assert.equal(v7.line,line);
+ assert.deepEqual(v7.previous_packet,ref(V6,images[5].bytes));
+ assert.equal(v7.source_parent,V7_PARENT);assert.equal(v7.source_commit,V7_COMMIT);
+ assert.equal(v7.source_scope_only,true);assert.equal(v7.actual_native_packed_browser_floor_qualified,false);
+ assert.equal(v7.g11_claim,'not-passed');
+ const gitText=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+ assert.equal(gitText('rev-list','--parents','-n','1',V7_COMMIT),`${V7_COMMIT} ${V7_PARENT}`);
+ gitText('merge-base','--is-ancestor',V7_COMMIT,'HEAD');
+ const v7Paths=['scripts/upstream-ripple-replay-evidence.mjs','tests/upstream/ripple-replay-admission.mjs'];
+ assert.deepEqual(gitText('diff','--name-only','--no-renames',V7_PARENT,V7_COMMIT).split('\n'),v7Paths);
+ assert.deepEqual(v7.transitions.map(({after})=>after.path),v7Paths);
+ for(const {before,after} of v7.transitions){
+  assert.equal(before.path,after.path);assert.ok(!sourceUpdates.has(after.path));
+  assert.deepEqual(ref(before.path,git(root,V7_PARENT,before.path)),before);
+  const bytes=git(root,V7_COMMIT,after.path);
+  assert.deepEqual(ref(after.path,bytes),after);
+  sourceUpdates.set(after.path,{before,after,bytes,authority:'current-native-tab-downstream-source-epochs-v7'});
  }
  const usedUpdates=new Set();
  function currentSource(previous,bytes){
@@ -249,7 +270,7 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
  };
  assertCurrent();
  const changed=branch.changed.map(({path,before_sha256,authority})=>({path,before_sha256,
-  current_sha256:map.get(path).sha256,authority:sourceUpdates.has(path)?'current-native-tab-downstream-source-epochs-v6':
-   path===transition.path?'fixed-report-capture-v5-source-transition':authority}));
+  current_sha256:map.get(path).sha256,authority:sourceUpdates.get(path)?.authority??
+   (path===transition.path?'fixed-report-capture-v5-source-transition':authority)}));
  return {line,bound:structuredClone(bound),old_bound:structuredClone(beforeBound),changed,historical_controls:historicalControls,current_product_changed:branch.current_product_changed,current_resource_changed:branch.current_resource_changed,qualify,assertCurrent,assertPhysical:()=>{idle();sweep();},source_only:true,actual_native_packed_or_floor_qualified:false,g11_claim:'not-passed'};
 }
