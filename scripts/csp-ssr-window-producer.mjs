@@ -10,7 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {installConsumer,compile,parseCspSsrStdout,serverObservation} from './csp-ssr-run.mjs';
+import {installConsumer,compile,parseCspSsrStdout,serverObservation,SSR_ANGULAR_PEERS} from './csp-ssr-run.mjs';
 import {assertCase} from './csp-ssr-roster.mjs';
 import {bundleWindowServer} from './csp-ssr-window-bundle.mjs';
 import {verifyWindowInstalledArtifact} from './csp-ssr-window-artifact-image.mjs';
@@ -40,9 +40,9 @@ export async function executeWindowSsr(tarball,expectedSha,nonce){
  const npm=spawnSync('npm',['--version'],npmToolingOptions({cwd:root,env:process.env,encoding:'utf8'},['--version']));
  if(npm.status!==0||npm.stdout.trim()!==toolchain.release.npm)throw Error('wrong npm toolchain');
  const {consumer,env}=await installConsumer(tarball);
- for(const name of ['cdk','common','compiler','compiler-cli','core','forms','material','platform-browser','platform-browser-dynamic','platform-server']){
-  const version=JSON.parse(readFileSync(join(consumer,'node_modules/@angular',name,'package.json'),'utf8')).version;
-  if(version!=='22.1.7')throw Error('wrong peer '+name);
+ for(const [name,expected] of Object.entries(SSR_ANGULAR_PEERS)){
+  const version=JSON.parse(readFileSync(join(consumer,'node_modules',name,'package.json'),'utf8')).version;
+  if(version!==expected)throw Error('wrong peer '+name);
  }
  for(const [name,expected] of [['rxjs','7.8.2'],['tslib','2.8.1'],['typescript','6.0.3'],['zone.js','0.16.3']]){
   const version=JSON.parse(readFileSync(join(consumer,'node_modules',name,'package.json'),'utf8')).version;

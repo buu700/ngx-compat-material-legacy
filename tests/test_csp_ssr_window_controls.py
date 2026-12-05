@@ -7,6 +7,7 @@
 These tests do not execute SSR or qualify a library artifact.  The archive
 fixture exercises package-image verification on real, bounded tar members.
 """
+from hashlib import sha256
 import io
 import json
 from pathlib import Path
@@ -28,7 +29,7 @@ class WindowSsrControlTests(unittest.TestCase):
             shutil.copytree(ROOT / "testing", frame / "testing")
             shutil.copytree(ROOT / "projects" / "ngx-material-legacy",
                             frame / "projects" / "ngx-material-legacy")
-            scope = "compatibility/rc/window-table-ssr-inherited-scope-main.json"
+            scope = "compatibility/rc/window-table-ssr-inherited-scope-main-v3.json"
             css_inputs = "compatibility/rc/parallel-spinner-snack-css-contract-inputs-v1.json"
             composition_cases = "compatibility/rc/ordinary-checkbox-button-legacy-composition-cases-v1.json"
             matrix = "compatibility/rc/matrices/full-verify.json"
@@ -49,7 +50,16 @@ class WindowSsrControlTests(unittest.TestCase):
                 path = member["path"]
                 target = frame / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / path, target)
+                if path == "pnpm-lock.yaml":
+                    # The filesystem-only frame has no retained Git history to resolve the lock.
+                    lock = subprocess.check_output([
+                        "git", "--no-replace-objects", "-C", str(ROOT), "show",
+                        "492861f486e2965775e4ac55b32ca677bd10141f:pnpm-lock.yaml",
+                    ])
+                    self.assertEqual(sha256(lock).hexdigest(), member["sha256"])
+                    target.write_bytes(lock)
+                else:
+                    shutil.copyfile(ROOT / path, target)
             (frame / "tests").mkdir(exist_ok=True)
             names = ("csp-ssr-window-table-contract.mjs",
                      "csp-ssr-window-validator-negatives.mjs",
@@ -74,6 +84,7 @@ class WindowSsrControlTests(unittest.TestCase):
 
             validator = run(names[1])
             for key in ("wrongSha", "wrongPatch", "physicalSourceDrift",
+                        "physicalSsrRunnerDrift", "physicalWindowProducerDrift",
                         "physicalScopeDrift", "loadedValidatorDrift",
                         "loadedDispatchDrift", "recovery"):
                 self.assertTrue(validator[key], key)
