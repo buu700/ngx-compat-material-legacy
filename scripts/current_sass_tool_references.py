@@ -5843,6 +5843,16 @@ class CurrentSassToolReferences:
                      'tests/native_individual_zone_api_probe.mjs', 'tests/test_native_individual_zone_source_successor.py'],
                     ['compatibility/rc/main-native-individual-zone-source-successors-v2.json'],
                 ),
+                (
+                    dict(path='compatibility/rc/main-current-ripple-replay-report-readers-v1.json',
+                         sha256='e18513cb429cd58a085f2bf85bd7ba91607677d62de851a1b4f45e7e830130bf', bytes=1608),
+                    'main-current-ripple-replay-report-readers',
+                    'd7a419da04ae36ac1eeaf5409d1d58392bf536c9', 'aa00e0912cf62fbfea899d1a36e4bc1ac64da760',
+                    ['scripts/current-native-tab-downstream-source.mjs'],
+                    ['compatibility/rc/current-native-tab-downstream-source-epochs-v7.json',
+                     'tests/current_native_tab_source_composition_v5_probe.mjs',
+                     'tests/test_current_native_tab_source_composition_v5.py'],
+                ),
             ]
             env = dict(PATH=os.environ['PATH'], LANG='C', LC_ALL='C', GIT_CONFIG_GLOBAL='/dev/null',
                        GIT_CONFIG_SYSTEM='/dev/null', GIT_TERMINAL_PROMPT='0',
@@ -5850,6 +5860,8 @@ class CurrentSassToolReferences:
             def native_git(*args):
                 return subprocess.check_output(['git', '--no-replace-objects', *args],
                                                cwd=self.root, env=env, text=True).strip()
+            native_members = {}
+            native_programs = set()
             previous_frame = None
             for packet_ref, role, parent, commit, programs, support_paths in frames:
                 native_packet = json.loads(self._member(packet_ref))
@@ -5865,6 +5877,7 @@ class CurrentSassToolReferences:
                 assert native_git('diff', '--name-only', '--no-renames', parent, commit).splitlines() == sorted(programs + support_paths)
                 requests = [dict(commit=revision, path=path) for path in programs for revision in (parent, commit)]
                 requests.extend(dict(commit=commit, path=path) for path in support_paths)
+                requests.extend(dict(commit=parent, path=path) for path in support_paths if path in native_members)
                 images = _git_images(self.root, requests)
                 for update in updates:
                     path = update['path']
@@ -5872,12 +5885,27 @@ class CurrentSassToolReferences:
                     before, after = images[parent, path], images[commit, path]
                     _matches(before, update['before'])
                     _matches(after, update['after'])
-                    assert self._member(update['after']) == after
-                    assert path not in domain_overlays
-                    domain_overlays[path] = (update, [(update['before'], before), (update['after'], after)])
+                    if path in native_programs:
+                        prior_update, identities = domain_overlays[path]
+                        assert prior_update['after'] == update['before'] and native_members[path][1] == before
+                        domain_overlays[path] = ({**prior_update, 'after': update['after']},
+                                                 [*identities, (update['after'], after)])
+                    else:
+                        assert path not in domain_overlays and path not in native_members
+                        domain_overlays[path] = (update, [(update['before'], before), (update['after'], after)])
+                        native_programs.add(path)
+                    native_members[path] = (update['after'], after)
                 for item in native_packet['support']:
-                    assert self._member(item) == images[commit, item['path']]
+                    support_path = item['path']
+                    assert support_path not in native_programs
+                    if support_path in native_members:
+                        assert native_members[support_path][1] == images[parent, support_path]
+                    content = images[commit, support_path]
+                    _matches(content, item)
+                    native_members[support_path] = (item, content)
                 previous_frame = packet_ref
+            for member_ref, content in native_members.values():
+                assert self._member(member_ref) == content
         def current_comparison(ref):
             if self._matrix_owner and ref['path'] == inventory_prior['path']:
                 assert _metadata(ref) == inventory_prior

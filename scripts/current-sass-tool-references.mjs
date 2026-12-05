@@ -4878,10 +4878,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'tests/test_native_individual_zone_source_successor.py'],
     support:['compatibility/rc/main-native-individual-zone-source-successors-v2.json'],
    },
+   {
+    ref:{path:'compatibility/rc/main-current-ripple-replay-report-readers-v1.json',
+     sha256:'e18513cb429cd58a085f2bf85bd7ba91607677d62de851a1b4f45e7e830130bf',bytes:1608},
+    role:'main-current-ripple-replay-report-readers',
+    parent:'d7a419da04ae36ac1eeaf5409d1d58392bf536c9',commit:'aa00e0912cf62fbfea899d1a36e4bc1ac64da760',
+    programs:['scripts/current-native-tab-downstream-source.mjs'],
+    support:['compatibility/rc/current-native-tab-downstream-source-epochs-v7.json',
+     'tests/current_native_tab_source_composition_v5_probe.mjs','tests/test_current_native_tab_source_composition_v5.py'],
+   },
   ];
   const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',
    GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
   const git=(...args)=>runGit(['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+  const nativeMembers=new Map(), nativePrograms=new Set();
   let previous=null;
   for(const frame of frames){
    const {ref,role,parent,commit,programs,support:supportPaths}=frame;
@@ -4896,19 +4906,35 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    git('merge-base','--is-ancestor',commit,'HEAD');
    assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),[...programs,...supportPaths].sort());
    const images=gitImages(root,[...programs.flatMap(path=>[{commit:parent,path},{commit,path}]),
-    ...supportPaths.map(path=>({commit,path}))]);
+    ...supportPaths.flatMap(path=>nativeMembers.has(path)?[{commit:parent,path},{commit,path}]:[{commit,path}])]);
    for(const update of updates){
     const {path}=update;
     assert.equal(update.before.path,path);assert.equal(update.after.path,path);
     const before=images.get(parent+':'+path),after=images.get(commit+':'+path);
     matches(before,update.before);matches(after,update.after);
-    assert.ok(equalBytes(member(update.after),after));
-    assert.ok(!domainOverlays.has(path));
-    domainOverlays.set(path,{update,identities:[{ref:update.before,bytes:before},{ref:update.after,bytes:after}]});
+    if(nativePrograms.has(path)){
+     const current=domainOverlays.get(path);
+     assert.deepEqual(current.update.after,update.before);
+     assert.ok(equalBytes(nativeMembers.get(path).bytes,before));
+     current.update={...current.update,after:update.after};
+     current.identities.push({ref:update.after,bytes:after});
+    }else{
+     assert.ok(!domainOverlays.has(path)&&!nativeMembers.has(path));
+     domainOverlays.set(path,{update,identities:[{ref:update.before,bytes:before},{ref:update.after,bytes:after}]});
+     nativePrograms.add(path);
+    }
+    nativeMembers.set(path,{ref:update.after,bytes:after});
    }
-   for(const item of packet.support)assert.ok(equalBytes(member(item),images.get(commit+':'+item.path)));
+   for(const item of packet.support){
+    assert.ok(!nativePrograms.has(item.path));
+    const prior=nativeMembers.get(item.path),bytes=images.get(commit+':'+item.path);
+    if(prior)assert.ok(equalBytes(prior.bytes,images.get(parent+':'+item.path)));
+    matches(bytes,item);
+    nativeMembers.set(item.path,{ref:item,bytes});
+   }
    previous=ref;
   }
+  for(const {ref,bytes} of nativeMembers.values())assert.ok(equalBytes(member(ref),bytes));
  }
  const currentComparison=ref=>{
   if(matrixOwner&&ref.path===inventoryPrior.path){assert.deepEqual(metadata(ref),inventoryPrior);matrixOwner.assertCurrent();member(inventoryCurrent);const old=gitImages(root,[{commit:'948e8290b74953c83d11268368f38952d0b51fd7',path:inventoryPrior.path}]).get('948e8290b74953c83d11268368f38952d0b51fd7:'+inventoryPrior.path);matches(old,inventoryPrior);return Buffer.from(old);}
