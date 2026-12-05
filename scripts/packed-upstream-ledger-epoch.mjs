@@ -696,6 +696,25 @@ function prepareSelectionSpecMetadata({root,read,line,before,bound,currentSource
 }
 
 const selectionLedgerPins={main:'dbee1262ff90ad59e8242b128c54a6f8d25de400ce26764d16043bb1ef3fa1c3','21.x':'c47ae399ecd8426ca2d20e6561ea3e37bb94084bce1e850c22d50065a63eb512'};
+
+// The live Selection readers also consume four source packets outside the
+// metadata projection. Authenticate that finite set before binding all inputs.
+const selectionJudgmentSupport=[
+  {path:'compatibility/rc/current-inventory-late-support-source-v1.json',
+    sha256:'cf19e719030b095b1c4a932ae6f158f7ff9afdb9f6c1ebb88c88562fff12e296',bytes:4879},
+  {path:'compatibility/rc/main-autocomplete-noop-test-source-v1.json',
+    sha256:'0d4427b863595f505d7cdaf8fc7a6fe1fa648eb7f3df2e98dacd332e8d0f437a',bytes:1238},
+  {path:'compatibility/rc/main-retained-selection-metadata-context-v2.json',
+    sha256:'78f1369c883b6dd8f505878ff557e07d8cacc9108274cb7d153564c6d6cb8147',bytes:8825},
+  {path:'compatibility/rc/main-lazy-menu-historical-source-v1.json',
+    sha256:'481617cf80e8d68bc568ec89dbd4cb46c7da9432be666f08812675832267a25b',bytes:4873},
+];
+export function assertRetainedSelectionJudgmentMembers(actual,projected){
+  const paths=new Set(projected.map(ref=>ref.path));
+  assert.deepEqual(actual.filter(ref=>paths.has(ref.path)),projected);
+  assert.deepEqual(actual.filter(ref=>!paths.has(ref.path)),selectionJudgmentSupport);
+}
+
 function prepareSelectionNativeStage({root,read,line,before,bound,metadataContext,bindCurrent}){
   const path='compatibility/rc/autocomplete-selection-ledger-successor.json',raw=read(path);
   assert.equal(hash(raw),selectionLedgerPins[line]);bound.set(path,hash(raw));
@@ -714,7 +733,8 @@ function prepareSelectionNativeStage({root,read,line,before,bound,metadataContex
   }
   const source=autocompleteSelectionSourceJudgments({root,read:metadataContext?currentSourceRead(root,read):read,line}),native=selectionNative(root,read,line);
   if(metadataContext){
-    assert.deepEqual(packet.qualification_members,metadataContext.historicalMembers);assert.deepEqual(source.bound,metadataContext.currentMembers);
+    assert.deepEqual(packet.qualification_members,metadataContext.historicalMembers);
+    assertRetainedSelectionJudgmentMembers(source.bound,metadataContext.currentMembers);
     consumeRetainedCurrentInputs({root,read,refs:source.bound,bound,bindCurrent});
   }else{assert.deepEqual(packet.qualification_members,source.bound);for(const ref of source.bound)bound.set(ref.path,ref.sha256);}
   assert.deepEqual(packet.entries.map(row=>row.sha),SELECTION_NATIVE_SHAS);

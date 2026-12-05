@@ -6,6 +6,7 @@ import {dirname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {retainedSelectionMetadataContext as make} from '../scripts/retained-selection-metadata-context.mjs';
 import {autocompleteSelectionSourceJudgments} from '../scripts/autocomplete-selection-source-judgment.mjs';
+import {assertRetainedSelectionJudgmentMembers} from '../scripts/packed-upstream-ledger-epoch.mjs';
 const root=process.cwd(),physical=path=>readFileSync(join(root,path)),live=make({root,read:physical});
 assert.equal(live.bound.length,50);assert.equal(live.historicalMembers.length,34);assert.equal(live.currentMembers.length,40);
 assert.equal(live.historicalCaseIds.length,2236);assert.equal(live.currentCaseIds.length,2348);
@@ -25,14 +26,18 @@ let accessors=0;assert.throws(()=>live.qualifyMetadata({get path(){accessors++;r
 let proxies=0;assert.throws(()=>live.qualifyMetadata(new Proxy(original,{get(){proxies++;throw Error('proxy invoked');}})));assert.equal(proxies,0);
 assert.equal(live.qualifyMetadata({path:'unknown/path.json',sha256:'0'.repeat(64)}),null);
 const source=autocompleteSelectionSourceJudgments({root});
-const expectedMembers=new Map(live.currentMembers.map(row=>[row.path,row]));
-assert.deepEqual(source.bound.filter(row=>expectedMembers.has(row.path)),live.currentMembers);
-assert.deepEqual(source.bound.filter(row=>!expectedMembers.has(row.path)).map(row=>row.path).sort(),[
- 'compatibility/rc/current-inventory-late-support-source-v1.json',
- 'compatibility/rc/main-autocomplete-noop-test-source-v1.json',
- 'compatibility/rc/main-lazy-menu-historical-source-v1.json',
- 'compatibility/rc/main-retained-selection-metadata-context-v2.json',
-]);
+const currentMembers=live.currentMembers;
+assertRetainedSelectionJudgmentMembers(source.bound,currentMembers);
+const supportIndex=source.bound.findIndex(ref=>ref.path==='compatibility/rc/main-lazy-menu-historical-source-v1.json');
+assert.ok(supportIndex>=0);
+const missing=source.bound.toSpliced(supportIndex,1);
+const reordered=source.bound.toSpliced(supportIndex,1);
+reordered.unshift(source.bound[supportIndex]);
+const changed=source.bound.with(supportIndex,{...source.bound[supportIndex],sha256:'0'.repeat(64)});
+const duplicate=[...source.bound,source.bound[supportIndex]];
+for(const bad of [missing,reordered,changed,duplicate]){
+ assert.throws(()=>assertRetainedSelectionJudgmentMembers(bad,currentMembers),{code:'ERR_ASSERTION'});
+}
 const packet=JSON.parse(physical('compatibility/rc/autocomplete-selection-ledger-successor.json'));
 let proofMembers=0;
 for(const [index,row]of source.reports.entries()){
