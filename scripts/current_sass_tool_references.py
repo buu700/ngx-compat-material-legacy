@@ -2697,6 +2697,8 @@ class CurrentSassToolReferences:
                 assert self._read(path) == current
                 if before is not None:
                     self._verifier_sass_readers[path] = frame
+                if path == 'scripts/retained-upstream-validation-source.mjs':
+                    self._member(after)
             packet = json.loads(self._member(dict(path='compatibility/rc/main-browser-fixture-reader-continuation-v1.json',
                 sha256='a293f5539eda3f03c815daf673668d801b0a19351411ba7abab74520ee8a6c92', bytes=2887)))
             assert packet['role'] == 'main-current-browser-fixture-reader-continuation'
