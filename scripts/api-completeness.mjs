@@ -38,9 +38,10 @@ import {
   negativeResults,
   bindingProblems,
   originalFactoryContract,
+  tokenIdentityControlPassed,
 } from './api-surface.mjs';
 import {originalCompilerFactoryContext} from './api-original-factory-contexts.mjs';
-import {observeRuntimeDi, expectedFactoryDi} from './api-di-observe.mjs';
+import {observeRuntimeDi, expectedFactoryDi, loadRuntimeModule, runtimeTokenIdentity} from './api-di-observe.mjs';
 import {attributeConstructorObservationProblems} from './api-attribute-factory.mjs';
 import {publicConstructorPartitionProblems} from './api-public-constructor-internals.mjs';
 import {INPUT_SYMBOL,inputObservationProblems} from './api-input-context.mjs';
@@ -434,6 +435,25 @@ function packSymbolShape(dtsText, name) {
 }
 
 
+export async function observePackedTokenIdentityControl(packageRoot) {
+  const {InjectionToken} = await import('@angular/core');
+  const family = 'legacy-progress-bar';
+  const loaded = await loadRuntimeModule(packageRoot, family, 'primary');
+  const packed = loaded?.MAT_LEGACY_PROGRESS_BAR_DEFAULT_OPTIONS;
+  if (!(packed instanceof InjectionToken)) {
+    return {packed_match: false, same_label_match: null};
+  }
+  const label = String(packed);
+  const sameLabel = new InjectionToken(label.slice('InjectionToken '.length));
+  const param = {ident: 'MAT_PROGRESS_BAR_DEFAULT_OPTIONS'};
+  return {
+    packed_match: await runtimeTokenIdentity(family, param, loaded, {}, packed),
+    same_label_match: String(sameLabel) === label
+      ? await runtimeTokenIdentity(family, param, loaded, {}, sameLabel)
+      : null,
+  };
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const {runPath, tarball: tarballArg, unknown} = parseLegacyArgs(process.argv.slice(2));
@@ -465,11 +485,12 @@ if (isMain) {
     {tarball, packageRoot: extracted.packageRoot, referenceRoot: refRoot});
   const historical = qualifyCombinedArtifactSubject(readFileSync(tarball), extracted.packageRoot) ? await prepareHistoricalCdk16Reference() : null;
   const artifactContext = {tarball, packageRoot: extracted.packageRoot, referenceRoot: refRoot, ...historical};
-  let diRows, diSettled;
+  let diRows, diSettled, tokenIdentityControl;
   try {
     diRows = await observeRuntimeDi(extracted.packageRoot, surface.symbols, [], undefined, artifactContext);
     const diRecords = JSON.parse(readFileSync(join(root, 'compatibility/rc/api/di-differences.json'), 'utf8')).differences || [];
     diSettled = diRows.map(row => settleDi(row, diRecords, artifactContext));
+    tokenIdentityControl = await observePackedTokenIdentityControl(extracted.packageRoot);
   } finally {
     historical?.cleanup();
   }
@@ -480,7 +501,8 @@ if (isMain) {
   ];
   const signatureFails = declared.observations.filter(item => item.signature_result !== 'pass');
   const diFails = diSettled.filter(item => item.result !== 'pass');
-  const sealed = exportFails.length === 0 && signatureFails.length === 0 && diFails.length === 0 && summary.open.length === 0;
+  const sealed = exportFails.length === 0 && signatureFails.length === 0 && diFails.length === 0
+    && summary.open.length === 0 && tokenIdentityControlPassed(tokenIdentityControl);
   const detail = {
     schema_version: 1,
     check_id: 'api-completeness',
@@ -493,6 +515,7 @@ if (isMain) {
     export_failures: exportFails.slice(0, 20),
     signature_failures: signatureFails.slice(0, 20).map(item => item.symbol.symbol_id),
     di_failure_count: diFails.length,
+    token_identity_control: tokenIdentityControl,
     di_failure_symbols: diFails.map(item => item.symbol.symbol_id),
     di_failures: diFails.slice(0, 20).map(item => ({
       symbol_id: item.symbol.symbol_id,
@@ -521,6 +544,7 @@ if (isMain) {
     export_failures: exportFails.length,
     signature_failures: signatureFails.length,
     di_failures: diFails.length,
+    token_identity_control: tokenIdentityControl,
     di_mismatches: detail.di_failures,
     signature_failure_symbols: detail.signature_failures,
     open_discrepancy_details: summary.open.slice(0,20),
@@ -528,7 +552,7 @@ if (isMain) {
   const request = coordinatorRequest();
   if (request && request.error) fail(2, `api-completeness: refusing acceptance report: ${request.error}`);
   if (request) {
-    const accepted = writeAcceptance(request, surface, groups, declared, diSettled, summary, library, sealed);
+    const accepted = writeAcceptance(request, groups, declared, diSettled, summary, library, sealed, tokenIdentityControl);
     if (!accepted) fail(1, 'api-completeness observations were not accepted');
   } else if (!sealed) {
     fail(1, 'api-completeness not sealed');
@@ -677,7 +701,7 @@ function coordinatorRequest() {
   };
 }
 
-function writeAcceptance(request, surface, groups, declared, diSettled, summary, library, sealed) {
+function writeAcceptance(request, groups, declared, diSettled, summary, library, sealed, tokenIdentityControl) {
   const commit = gitValue(['rev-parse', 'HEAD']);
   const tree = gitValue(['rev-parse', 'HEAD^{tree}']);
   const context = {
@@ -698,7 +722,7 @@ function writeAcceptance(request, surface, groups, declared, diSettled, summary,
     symbol: sampleSignature.symbol,
     signature: sampleSignature.signature,
     context,
-    tokenMatch: true,
+    tokenIdentity: tokenIdentityControl,
   });
   const cases = [];
   for (const entry of declared.entryResults) cases.push({case_id: entry.case_id, result: entry.result, detail: entry.problems || []});
@@ -735,7 +759,7 @@ function writeAcceptance(request, surface, groups, declared, diSettled, summary,
           ...(di.approved_construction?{approved_construction:di.approved_construction}:{})}:null});
     }
   }
-  cases.push(...negatives.map(item => ({case_id: item.case_id, result: item.result, detail: item.problems})));
+  cases.push(...negatives.map(({problems, ...item}) => ({...item, detail: problems})));
   const expected = [
     ...groups['export-contract'],
     ...groups['typescript-signatures'],

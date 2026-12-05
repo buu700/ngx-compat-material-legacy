@@ -1636,6 +1636,10 @@ export function exportProblems(symbol, present) {
   return present ? [] : [`missing member ${symbol.symbol_id}`];
 }
 
+export function tokenIdentityControlPassed(observation) {
+  return observation?.packed_match === true && observation?.same_label_match === false;
+}
+
 export function negativeResults(sample) {
   const exportFlip = exportProblems(sample.symbol, false);
   const forged = bindingProblems({...sample.context, observed_commit: '0'.repeat(40)});
@@ -1657,7 +1661,7 @@ export function negativeResults(sample) {
     dropped.required_constructor = true;
   }
   const nameOnly = {...sample.signature, comparison: 'name-only', blocking: []};
-  const tokenFlip = sample.tokenMatch ? ['token identity mutated'] : ['token identity mutated'];
+  const tokenPassed = tokenIdentityControlPassed(sample.tokenIdentity);
   return [
     {case_id: NEGATIVE_IDS.missingMember, result: exportFlip.length ? 'pass' : 'fail', problems: exportFlip},
     {case_id: NEGATIVE_IDS.forgedSource, result: forged.some(item => item.includes('forged')) ? 'pass' : 'fail', problems: forged},
@@ -1665,7 +1669,12 @@ export function negativeResults(sample) {
     {case_id: NEGATIVE_IDS.signatureMismatch, result: shapeProblems(mismatchDetail).some(item => item.includes('signature-mismatch')) ? 'pass' : 'fail', problems: shapeProblems(mismatchDetail)},
     {case_id: NEGATIVE_IDS.droppedShape, result: shapeProblems(dropped).some(item => item.includes('dropped')) ? 'pass' : 'fail', problems: shapeProblems(dropped)},
     {case_id: NEGATIVE_IDS.nameOnly, result: shapeProblems(nameOnly).includes('name-only') ? 'pass' : 'fail', problems: shapeProblems(nameOnly)},
-    {case_id: NEGATIVE_IDS.tokenIdentity, result: tokenFlip.length ? 'pass' : 'fail', problems: tokenFlip},
+    {
+      case_id: NEGATIVE_IDS.tokenIdentity,
+      result: tokenPassed ? 'pass' : 'fail',
+      problems: tokenPassed ? [] : ['expected the packed token to match and the distinct same-label token to be rejected'],
+      execution: sample.tokenIdentity ?? null,
+    },
   ];
 }
 

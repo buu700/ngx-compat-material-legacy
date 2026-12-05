@@ -104,8 +104,20 @@ const clean = {
 expect('clean bound artifact has no identity problems', bindingProblems(clean).length === 0);
 expect('forged source is rejected', bindingProblems({...clean, observed_commit: 'd'.repeat(40)}).some(item => item.includes('forged')));
 expect('unbound artifact is rejected', bindingProblems({...clean, artifact_sha256: 'e'.repeat(64)}).some(item => item.includes('unbound')));
-const negatives = negativeResults({symbol, signature, context: clean, tokenMatch: true});
+const negativeSample = {symbol, signature, context: clean};
+const negatives = negativeResults({...negativeSample, tokenIdentity: {packed_match: true, same_label_match: false}});
 expect('negative cases pass only when rejection is observed', negatives.every(item => item.result === 'pass'), negatives.filter(item => item.result !== 'pass').map(item => item.case_id).join(','));
+for (const tokenIdentity of [
+  undefined,
+  {packed_match: false, same_label_match: false},
+  {packed_match: true, same_label_match: true},
+  {packed_match: true, same_label_match: null},
+]) {
+  const results = negativeResults({...negativeSample, tokenIdentity});
+  const failed = results.filter(item => item.result === 'fail').map(item => item.case_id);
+  expect('token control requires both a match and an observed rejection', failed.join(',') === NEGATIVE_IDS.tokenIdentity,
+    JSON.stringify(tokenIdentity));
+}
 
 if (failures.length) {
   console.error(failures.join('\n'));
