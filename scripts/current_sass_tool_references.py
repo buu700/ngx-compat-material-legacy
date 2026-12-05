@@ -830,6 +830,8 @@ class CurrentSassToolReferences:
                 sha256='e8ff6b1cf1250bd787ed1c1aa00c739a02b27d4420f9d017c2793168b91019c5', bytes=2669)
             window_table_ssr_readers_ref = dict(path='compatibility/rc/main-current-window-table-ssr-readers-v1.json',
                 sha256='889b5b6db8bddf47a93c15f1ae1c03f771d67ef067335c6069b452749b411cbb', bytes=3783)
+            api_token_identity_readers_ref = dict(path='compatibility/rc/main-current-api-token-identity-readers-v1.json',
+                sha256='c74be6e6e871be55f2323981bd5922f1c093ac27eccddfa1959370f784bf8ebf', bytes=2364)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2182,6 +2184,7 @@ class CurrentSassToolReferences:
                 (retained_validation_readers_ref,'main retained validation reader source history',None),
                 (retained_selection_judgment_readers_ref,'main retained Selection judgment reader source history',None),
                 (window_table_ssr_readers_ref,'main Window Table SSR proof source history',None),
+                (api_token_identity_readers_ref,'main packed API token identity source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2262,6 +2265,8 @@ class CurrentSassToolReferences:
                     '4dac5317870c23214d1047d50066540bdd6ff428', 450),
                 window_table_ssr_readers_ref['path']: ('e4067aa5062bc9a91f374c9c6623580056ea05fb',
                     '5818592c9605ab872a39a195a09ab23d9eb3a601', 450),
+                api_token_identity_readers_ref['path']: ('575fd523a813990a5e8a6185d87c1886e2f2f0bc',
+                    '136ad352db17808e7e154bdab3b0659eebfadd7a', 450),
             }
             additions = {
 
