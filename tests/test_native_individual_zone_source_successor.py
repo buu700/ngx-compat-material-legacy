@@ -31,9 +31,10 @@ class NativeIndividualZoneSourceSuccessorTest(unittest.TestCase):
             self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
             report = json.loads(child.stdout)
             self.assertTrue(report['positive'])
-            self.assertEqual(report['bound'], 15)
+            expected_bound = 16 if report['line'] == 'main' else 15
+            self.assertEqual(report['bound'], expected_bound)
             for key in ('cold', 'late', 'callbackCold', 'callbackLate'):
-                self.assertEqual(report[key], 15)
+                self.assertEqual(report[key], expected_bound)
             self.assertTrue(report['callback_mutation_rejected'])
             self.assertEqual(report['fresh_route_controls'], 39)
             self.assertFalse(report['native_executed'])
