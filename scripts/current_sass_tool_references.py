@@ -824,6 +824,8 @@ class CurrentSassToolReferences:
                 sha256='2d832f61b2ebc5606bdfe6dd657328f76ae289db448814a7415b382338b54a8e', bytes=2830)
             browser_owner_reader_preflight_ref = dict(path='compatibility/rc/main-current-browser-owner-reader-preflight-v1.json',
                 sha256='9f75c136fd38efb2522864b3090f22ee4a4538ed32a79773f5e40a4bdaf37251', bytes=1423)
+            retained_validation_readers_ref = dict(path='compatibility/rc/main-current-retained-validation-readers-v1.json',
+                sha256='1085ccef36018904aa36d158395ca02cafda33de852d5f89e4f5ea3cb3ac9b46', bytes=2456)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2173,6 +2175,7 @@ class CurrentSassToolReferences:
                 (cyph_api_artifact_readers_ref,'main Cyph schematic API artifact source history',None),
                 (retained_selection_package_output_readers_ref,'main retained Selection package output source history',None),
                 (browser_owner_reader_preflight_ref,'main browser owner reader preflight source history',None),
+                (retained_validation_readers_ref,'main retained validation reader source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2247,6 +2250,8 @@ class CurrentSassToolReferences:
                     'c1bbe3a7feed9a8182c5621db90558f601e32717', 449),
                 browser_owner_reader_preflight_ref['path']: ('e8ccd6e9b2cb79387248c91c9729f5aa96823a30',
                     '47ca68411e3e8900d51b1076e83217af22664b38', 449),
+                retained_validation_readers_ref['path']: ('bac135e392fecd8c77f116b11319ba845f9a2801',
+                    '2628d832ada39b93334bfddac9ad0d2d0426950c', 450),
             }
             additions = {
 
