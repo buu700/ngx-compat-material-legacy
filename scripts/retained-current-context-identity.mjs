@@ -1105,6 +1105,38 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   engineIoCommit + ' ' + engineIoParent);
  assert.deepEqual(git(['diff','--name-only','--no-renames',engineIoParent,engineIoCommit])
   .toString().trim().split('\n'),engineIoInputs.map(ref=>ref.path));
+
+ const crossSpawnRef={"path":"compatibility/rc/main-current-maintained-evidence-source-v24.json","sha256":"fd3ec688082d6b97133f6caff21032ef3cf4c57de4c412b10fb20a51cf8175d8","bytes":2501};
+ const crossSpawn=JSON.parse(member(crossSpawnRef));
+ assert.equal(crossSpawn.schema_version,1);
+ assert.equal(crossSpawn.line,'main');
+ assert.equal(crossSpawn.role,'main reviewed dependency lock and inherited table evidence');
+ assert.equal(crossSpawn.source_scope_only,true);
+ assert.equal(crossSpawn.artifact_or_audit_admission_granted,false);
+ assert.equal(crossSpawn.steps.length,2);
+ const crossSpawnLock=crossSpawn.steps[0];
+ assert.equal(crossSpawnLock.parent,crossSpawn.source_base);
+ assert.equal(crossSpawn.steps[1].parent,crossSpawnLock.commit);
+ assert.equal(crossSpawn.source_tip,crossSpawn.steps[1].commit);
+ assert.deepEqual(crossSpawnLock.updates.map(update=>update.path),engineIoInputs.map(ref=>ref.path));
+ assert.equal(git(['rev-list','--parents','-n','1',crossSpawnLock.commit]).toString().trim(),
+  crossSpawnLock.commit+' '+crossSpawnLock.parent);
+ git(['merge-base','--is-ancestor',engineIoCommit,crossSpawnLock.parent]);
+ git(['merge-base','--is-ancestor',crossSpawn.source_tip,'HEAD']);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',crossSpawnLock.parent,crossSpawnLock.commit])
+  .toString().trim().split('\n'),engineIoInputs.map(ref=>'M\t'+ref.path));
+ const crossSpawnChanges=new Map(crossSpawnLock.updates.map(update=>[update.path,update]));
+ for(const prior of engineIoInputs){
+  const update=crossSpawnChanges.get(prior.path);
+  assert.deepEqual(update.before,prior);
+  assert.equal(update.after.path,prior.path);
+  exact(git(['show',crossSpawnLock.parent+':'+prior.path]),prior);
+  exact(git(['show',crossSpawnLock.commit+':'+prior.path]),update.after);
+  member(update.after);
+  identity(prior);
+  identity(update.after);
+ }
+ add(crossSpawnRef);
  for (const {path, before, after, commits} of currentFrame.transitions) {
   assert.equal(before.path, path);
   assert.equal(after.path, path);
@@ -1112,7 +1144,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   const terminal = path === FIELD_SOURCE ? LABEL_SOURCE_PARENT : 'HEAD';
   const engineIo = engineIoInputs.find(ref=>ref.path===path);
   assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..'+terminal, '--', path])
-   .toString().trim().split('\n'), engineIo ? [...commits,engineIoCommit] : commits);
+   .toString().trim().split('\n'), engineIo ? [...commits,engineIoCommit,crossSpawnLock.commit] : commits);
   identity(before);
   if (path === FIELD_SOURCE) {
    assert.deepEqual(clean(after),fieldBefore);
@@ -1123,7 +1155,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
    exact(git(['show',engineIoCommit+':'+path]),engineIo);
    identity(after);
   }
-  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : engineIo ?? after);
+  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : crossSpawnChanges.get(path)?.after ?? after);
  }
  for (const ref of currentFrame.support) { member(ref); add(ref); }
  for (const step of tooltip.transitions) {
