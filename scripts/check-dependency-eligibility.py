@@ -1211,13 +1211,13 @@ def tool_disposition_evidence(root: Path, review: dict) -> dict:
 
 MAIN_NATIVE_PNPM_12_21_COMMIT = "b8d388835f9a40ee1ac53fbc2d4b58c3ebfa5600"
 MAIN_NATIVE_PNPM_12_21_PROOF = {
-    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v2.json",
-    "sha256": "17c3fbd70a7974fccbefa89f39487af69f22b6f10e69a115ebda15d697f688e3",
-    "bytes": 99342,
+    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v3.json",
+    "sha256": "5dbefa9b143bfcdb4437ebcab5aa00bda2c2062d10f194e408ec3781819eac11",
+    "bytes": 100380,
 }
 MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
-    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v2.json",
-    "sha256": "dcccccc7a519c2ff8432942017cccab9b1061d6c0bf1d60c0bc24688f02beb0a",
+    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v3.json",
+    "sha256": "bd6791f81ba149bcb90d9739000113a7944e77f55162580906f07c9e41d9195f",
     "bytes": 5184,
 }
 MAIN_NATIVE_PNPM_CURVE25519_ADVISORY = "RUSTSEC-2026-0620"
