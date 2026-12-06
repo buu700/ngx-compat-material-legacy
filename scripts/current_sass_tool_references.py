@@ -834,6 +834,8 @@ class CurrentSassToolReferences:
                 sha256='c74be6e6e871be55f2323981bd5922f1c093ac27eccddfa1959370f784bf8ebf', bytes=2364)
             cross_spawn_lock_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v24.json',
                 sha256='fd3ec688082d6b97133f6caff21032ef3cf4c57de4c412b10fb20a51cf8175d8', bytes=2501)
+            cross_spawn_retained_context_ref = dict(path='compatibility/rc/main-current-maintained-evidence-source-v25.json',
+                sha256='12085c91aadc3efd9249d5ab4383279d1d79b152266538696e692164620d18e3', bytes=3539)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2188,6 +2190,7 @@ class CurrentSassToolReferences:
                 (window_table_ssr_readers_ref,'main Window Table SSR proof source history',None),
                 (api_token_identity_readers_ref,'main packed API token identity source history',None),
                 (cross_spawn_lock_ref,'main reviewed dependency lock and inherited table evidence',None),
+                (cross_spawn_retained_context_ref,'main retained build context after the reviewed dependency update',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2272,6 +2275,8 @@ class CurrentSassToolReferences:
                     '136ad352db17808e7e154bdab3b0659eebfadd7a', 450),
                 cross_spawn_lock_ref['path']: ('05aa6c4293474cdf3b85dae774b566d169d78c9f',
                     'd780eec7b2fc4933e97d86836408ab65fb09b7c8', 450),
+                cross_spawn_retained_context_ref['path']: ('99983e39142ab1846ebcc1a09f89acb351a5ef93',
+                    '8d9433c667656f734ec77f8a58cb6d8d1bc2e455', 451),
             }
             additions = {
 
