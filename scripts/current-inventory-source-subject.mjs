@@ -359,6 +359,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['diff','--name-status','--no-renames',confinedOutputContext.source_parent,confinedOutputContext.source_commit]).toString(),
   'M\t'+confinedOutputContext.path+'\n');
  retainedHelperSteps.push(confinedOutputContext);
+
+ const crossSpawnRetainedRef={"path":"compatibility/rc/main-current-maintained-evidence-source-v24.json","sha256":"fd3ec688082d6b97133f6caff21032ef3cf4c57de4c412b10fb20a51cf8175d8","bytes":2501};
+ check(physical(crossSpawnRetainedRef.path),crossSpawnRetainedRef);
+ const crossSpawnContext={"path":"scripts/retained-current-context-identity.mjs","source_parent":"99983e39142ab1846ebcc1a09f89acb351a5ef93","source_commit":"467a524542d45519100b9d0629e0823cb60dbf3c","before":{"path":"scripts/retained-current-context-identity.mjs","sha256":"874350a5fe5e3736e7f905c5f78439609563582f10a0d4cdb9373d35d7a8502d","bytes":66381},"after":{"path":"scripts/retained-current-context-identity.mjs","sha256":"ea42e6dc90709202bb1f4c5521334824369673b74231603ba666dd2106e2b123","bytes":68314}};
+ assert.equal(git(['rev-list','--parents','-n','1',crossSpawnContext.source_commit]).toString().trim(),
+  crossSpawnContext.source_commit+' '+crossSpawnContext.source_parent);
+ git(['merge-base','--is-ancestor',crossSpawnContext.source_commit,'HEAD']);
+ assert.equal(git(['diff','--name-status','--no-renames',crossSpawnContext.source_parent,crossSpawnContext.source_commit])
+  .toString().trim(),'M\t'+crossSpawnContext.path);
+ retainedHelperSteps.push(crossSpawnContext);
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
@@ -636,6 +646,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    'd01f1ab8016844253173bdb2e69d7f5883c250f6','8a5fd988204ecca5e2fd73fb20f9e68934b19ee8',
    'd8c7039b8bb1c15b3f22b2b043d44928df6486980edaf49244051ef9d7b55101',29392],
+  ['scripts/retained-current-consolidation-context.mjs',
+   '467a524542d45519100b9d0629e0823cb60dbf3c','d8e63356d7d8ca65d954b2c0bba654ac6eb9b932',
+   '10a7b07cff49e035e118eee72297ca58f7e39d9e1d1dddebb2bb7a8cf22d9ff9',25386],
+  ['scripts/retained-validator-program-source.mjs',
+   'd8e63356d7d8ca65d954b2c0bba654ac6eb9b932','384d4870aa3c5da6d29243889942109c0d819143',
+   'f319955aa9d1520d8ec1c1138b38c9966a68f0672873534394c46dafb1211748',29818],
  ]){
   assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),'M\t'+path+'\n');
   selectReviewPrograms.push({path,source_parent:parent,source_commit:commit,
@@ -2856,6 +2872,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const unique=new Map();
  unique.set(validationSourceRef.path,validationSourceRef);
  unique.set(retainedHelperRef.path,retainedHelperRef);
+ unique.set(crossSpawnRetainedRef.path,crossSpawnRetainedRef);
  unique.set(confinedOutput.helper.path,confinedOutput.helper);
  unique.set(helperCiRef.path,helperCiRef);
  unique.set(helperBudgetRef.path,helperBudgetRef);
