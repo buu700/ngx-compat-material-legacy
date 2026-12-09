@@ -27,6 +27,35 @@ const style = 'projects/ngx-material-legacy/styles/button/_button-theme.scss';
 const input = JSON.parse(read(inputPath)), cases = [], rejected = [];
 
 import {comparePackedUpstreamLedgerFrame} from '../scripts/packed-upstream-ledger-epoch.mjs';
+import childProcess from 'node:child_process';
+import {syncBuiltinESMExports} from 'node:module';
+import {execSourceGit, sourceVerificationGitImage} from '../scripts/source-verification-git.mjs';
+
+// Keep Git launches out of the memory-heavy canonical process. The relay's
+// native fallback and other commands still go through Node's original API.
+function runCanonicalWithGitRelay(run) {
+  const native = childProcess.execFileSync;
+  let forwarding = false;
+  childProcess.execFileSync = function (command, args, options) {
+    if (command !== 'git' || forwarding || !Array.isArray(args) ||
+        (options?.cwd && typeof options.cwd !== 'string')) {
+      return Reflect.apply(native, this, arguments);
+    }
+    forwarding = true;
+    try {
+      return execSourceGit(args, options);
+    } finally {
+      forwarding = false;
+    }
+  };
+  syncBuiltinESMExports();
+  try {
+    return run();
+  } finally {
+    childProcess.execFileSync = native;
+    syncBuiltinESMExports();
+  }
+}
 // Phase selection affects this test's orchestration only. Every cold owner call
 // and every late-success-then-corruption lifetime below remains unchanged.
 const line=JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('21.')?'21.x':'main';
@@ -581,6 +610,7 @@ const PHASES=[
 ];
 const runners={"canonical":phase_canonical,"reader-projection":phase_reader_projection,"before-state":phase_before_state,"public-reader-metadata":phase_public_reader_metadata,"input-guards":phase_input_guards,"reader-root":phase_reader_root,"python-runtime":phase_python_runtime,"live-input-guards":phase_live_input_guards,"source-context":phase_source_context,"stage-population":phase_stage_population,"sass":phase_sass,"build":phase_build,"summary":phase_summary,"landscape-registry":phase_landscape_registry,"landscape-ledger":phase_landscape_ledger,"native-spec":phase_native_spec,"selection":phase_selection,"previous-state":phase_previous_state};
 const subjectPaths=['tests/packed_upstream_ledger_epoch_probe.mjs','tests/test_packed_upstream_ledger_epoch.py','scripts/packed-upstream-ledger-epoch.mjs',inputPath,ledgerPath,'projects/ngx-material-legacy/package.json'];
+if (line === 'main') subjectPaths.push(sourceVerificationGitImage.path);
 const subjects=()=>subjectPaths.map(path=>{const raw=read(path);return {path,sha256:hash(raw),bytes:raw.length};});
 const requested=process.argv[2]??'all';
 assert.ok(process.argv.length<=3,'unexpected retained-ledger phase arguments');
@@ -590,7 +620,10 @@ if(requested==='--catalog'){
 }else{
  const selected=requested==='all'?PHASES:PHASES.filter(p=>p.id===requested);assert.ok(selected.length>0);
  const beforeSubjects=subjects(),facts={};
- for(const phase of selected)facts[phase.id]=runners[phase.id]()??{};
+ for (const phase of selected) {
+  const run = runners[phase.id];
+  facts[phase.id] = (phase.id === 'canonical' && line === 'main' ? runCanonicalWithGitRelay(run) : run()) ?? {};
+ }
  assert.deepEqual(cases,selected.flatMap(p=>p.cases),'missing,duplicate or unexpected retained positive case');
  assert.deepEqual(rejected,selected.flatMap(p=>p.rejected),'missing,duplicate or unexpected retained rejection control');
  assert.equal(new Set(cases).size,cases.length);assert.equal(new Set(rejected).size,rejected.length);
