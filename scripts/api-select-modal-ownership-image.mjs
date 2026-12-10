@@ -7,8 +7,8 @@ import {combinedTarMembers, verifyExtractedCombinedMembers} from './api-combined
 import {priorReleasePackageMetadata} from './api-input-harness-contract.mjs';
 import {API_DIALOG_INERT_FOCUS_SHA, verifyDialogInertFocusMembers} from './api-dialog-inert-focus-image.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {API_CYPH_ANIMATION_REEXPORT_SHA, CYPH_ANIMATION_REEXPORT_ARCHIVE_BYTES,
-  MENU_LAZY_EXIT_ARCHIVE_BYTES, menuLazyExitPredecessor, hasMenuLazyExitImage, cyphAnimationReexportPredecessor}
+import {CYPH_ANIMATION_REEXPORT_TAR_SHA, MENU_LAZY_EXIT_ARCHIVE_BYTES,
+  menuLazyExitPredecessor, hasMenuLazyExitImage, cyphAnimationReexportArchiveSize, cyphAnimationReexportPredecessor}
   from './api-menu-lazy-exit-image.mjs';
 
 export const API_SELECT_MODAL_OWNERSHIP_SHA =
@@ -78,12 +78,16 @@ export function qualifySelectModalOwnershipArchive(archive, packageRoot) {
     assert.ok(Buffer.isBuffer(archive));
     const artifactHash = hash(archive);
     assert.ok(isSelectModalOwnershipImage(artifactHash));
-    const cyphAnimation = artifactHash === API_CYPH_ANIMATION_REEXPORT_SHA;
+    const cyphArchiveSize = cyphAnimationReexportArchiveSize(artifactHash);
     const menuTiming = hasMenuLazyExitImage(artifactHash);
     const releaseMetadata = menuTiming || artifactHash === API_RC_METADATA_SHA;
-    const expectedLength = cyphAnimation ? CYPH_ANIMATION_REEXPORT_ARCHIVE_BYTES :
-      menuTiming ? MENU_LAZY_EXIT_ARCHIVE_BYTES : releaseMetadata ? 1168679 : 1168715;
+    const expectedLength = cyphArchiveSize ??
+      (menuTiming ? MENU_LAZY_EXIT_ARCHIVE_BYTES : releaseMetadata ? 1168679 : 1168715);
     assert.equal(archive.length, expectedLength);
+    if (cyphArchiveSize !== undefined) {
+      const tarball = gunzipSync(archive, {maxOutputLength: 100 * 1024 * 1024});
+      assert.equal(hash(tarball), CYPH_ANIMATION_REEXPORT_TAR_SHA);
+    }
     const raw = readEvidenceMember(root, directory + '/transition.json');
     assert.equal(hash(raw), 'd5f3dcbb696eff118e458fc39e052911fb969756857d7905896d8b22641f362b');
     const packet = JSON.parse(raw);
@@ -102,7 +106,7 @@ export function qualifySelectModalOwnershipArchive(archive, packageRoot) {
 
     let files = combinedTarMembers(archive, packet.current.members);
     if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
-    if (cyphAnimation) files = cyphAnimationReexportPredecessor(files);
+    if (cyphArchiveSize !== undefined) files = cyphAnimationReexportPredecessor(files);
     if (menuTiming) files = menuLazyExitPredecessor(files, API_RC_METADATA_SHA);
     if (releaseMetadata) verifyReleaseMetadata(files);
     assert.deepEqual(reference(declaration, files.get(declaration)), packet.unchanged_declaration);

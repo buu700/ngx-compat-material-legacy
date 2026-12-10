@@ -12,6 +12,14 @@ export const MENU_LAZY_EXIT_ARCHIVE_BYTES = 1169068;
 export const API_CYPH_ANIMATION_REEXPORT_SHA =
   '8590a41f17bd2ff63600be46bf1e8ad413e7bac332475612c14114452fdcfce2';
 export const CYPH_ANIMATION_REEXPORT_ARCHIVE_BYTES = 1167293;
+export const CYPH_ANIMATION_REEXPORT_TAR_SHA =
+  '6bf133d67fdcfc17ef6579d50dea01a73932cd12e71a63129aa5477227f554a4';
+// The publisher's pinned Node binary and the retained build use different zlib
+// implementations. Both known gzip streams contain byte-identical tar data.
+const cyphAnimationReexportArchives = new Map([
+  [API_CYPH_ANIMATION_REEXPORT_SHA, CYPH_ANIMATION_REEXPORT_ARCHIVE_BYTES],
+  ['05239404107a9ed83656386bd1949272f625e2d1862b389a23febe0d1d993452', 1169220],
+]);
 export const MENU_LAZY_EXIT_BUNDLE_SHA =
   'a945cf5ff9665e337dbcabbbb899e289fb9baa77595b90b2d34fd3d26aad583c';
 export const MENU_DECLARATION = 'types/ngx-compat-material-legacy-legacy-menu.d.ts';
@@ -29,7 +37,11 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const reference = (path, bytes) => ({path, sha256: hash(bytes), bytes: bytes.length});
 
 export function hasMenuLazyExitImage(artifactHash) {
-  return artifactHash === API_MENU_LAZY_EXIT_SHA || artifactHash === API_CYPH_ANIMATION_REEXPORT_SHA;
+  return artifactHash === API_MENU_LAZY_EXIT_SHA || cyphAnimationReexportArchives.has(artifactHash);
+}
+
+export function cyphAnimationReexportArchiveSize(artifactHash) {
+  return cyphAnimationReexportArchives.get(artifactHash);
 }
 
 /** Restore only the earlier schematic for the complete predecessor check. */
