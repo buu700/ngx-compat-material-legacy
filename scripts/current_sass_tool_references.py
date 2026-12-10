@@ -840,6 +840,8 @@ class CurrentSassToolReferences:
                 sha256='c71e9ba3daab3369be67d498515edcd700f0b0e90bf738be465097701d0f90fb', bytes=1888)
             canonical_git_relay_readers_ref = dict(path='compatibility/rc/main-current-canonical-git-relay-readers-v1.json',
                 sha256='b1b763da5c09aca66116c95313856cf0a4810db9da0e0a95638fc3441cb6f372', bytes=1446)
+            release_audit_readers_ref = dict(path='compatibility/rc/main-current-release-audit-readers-v1.json',
+                sha256='3147ca130ac68c430ff686d32e9e567c37c4c5ad0da12748501948b050f2b035', bytes=3306)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2197,6 +2199,7 @@ class CurrentSassToolReferences:
                 (cross_spawn_retained_context_ref,'main retained build context after the reviewed dependency update',None),
                 (upstream_source_review_readers_ref,'main individually requalified audit proof source',None),
                 (canonical_git_relay_readers_ref,'main canonical ledger Git relay source history',None),
+                (release_audit_readers_ref,'main product verification and release audit source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2287,6 +2290,8 @@ class CurrentSassToolReferences:
                     '1de56be6dc5d55661bd7695ef9a4bdaa5a9a5085', 451),
                 canonical_git_relay_readers_ref['path']: ('de0f7e104bc44bf54cc06fa9e026cac8ad0fdafc',
                     '169c804a000d7a09e64c84c78263462dfc1b85d6', 451),
+                release_audit_readers_ref['path']: ('b3ae1d195e7b6c476acdb27c2b1aec8305f7ffc2',
+                    '89602a23cc697c1966be6adcc28dafafc3c60b5b', 451),
             }
             additions = {
 
