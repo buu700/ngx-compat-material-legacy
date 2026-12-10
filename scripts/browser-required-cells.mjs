@@ -773,25 +773,40 @@ export async function withChromium(origin, fn, options = {}) {
     'about:blank',
   ], {stdio: ['ignore', 'ignore', 'pipe']});
   let log = '';
+  let launchError;
   let browserWs;
   chrome.stderr.on('data', chunk => { log += chunk; });
+  chrome.once('error', error => { launchError = error; });
   try {
     let version = null;
-    for (let i = 0; i < 80; i += 1) {
-      try {
-        const endpoint=announcedChromeEndpoint(log,requestedPort);
-        if(!endpoint){await sleep(100);continue;}
-        const response = await fetch(`http://127.0.0.1:${endpoint.port}/json/version`,
-          {signal: AbortSignal.timeout(2000)});
-        if(response.ok){
-          const observed=await response.json();
-          if(!debuggerMatchesChild(observed,endpoint))throw Error('debugger does not belong to Chromium child');
-          version=observed;port=endpoint.port;break;
-        }
-      } catch { /* retry */ }
-      await sleep(250);
+    const startupTimeoutMs = 30_000;
+    const deadline = performance.now() + startupTimeoutMs;
+    while (performance.now() < deadline) {
+      if (launchError) throw launchError;
+      if (chrome.exitCode !== null || chrome.signalCode !== null) {
+        throw new Error(`Chromium exited before opening its debugging port (${chrome.exitCode ?? chrome.signalCode})\n${log.slice(-500)}`);
+      }
+      const endpoint = announcedChromeEndpoint(log, requestedPort);
+      if (endpoint) {
+        try {
+          const timeout = Math.max(1, Math.min(2000, Math.floor(deadline - performance.now())));
+          const response = await fetch(`http://127.0.0.1:${endpoint.port}/json/version`,
+            {signal: AbortSignal.timeout(timeout)});
+          if (response.ok) {
+            const observed = await response.json();
+            if (debuggerMatchesChild(observed, endpoint)) {
+              version = observed;
+              port = endpoint.port;
+              break;
+            }
+          }
+        } catch { /* The debugger can announce its port before it answers. */ }
+      }
+      await sleep(Math.min(100, Math.max(0, deadline - performance.now())));
     }
-    if (!version) throw new Error(`Chromium did not open a debugging port\n${log.slice(-500)}`);
+    if (!version) {
+      throw new Error(`Chromium did not open a debugging port within ${startupTimeoutMs} ms\n${log.slice(-500)}`);
+    }
     browserWs = new WebSocket(version.webSocketDebuggerUrl);
     await once(browserWs, 'open', {signal: AbortSignal.timeout(10000)});
     let nextId = 0;
