@@ -53,3 +53,9 @@ verify *args:
     #!/bin/sh
     # "--" keeps task arguments from being parsed as chainman flags.
     exec just chainman run verify -- "$@"
+
+[group("RC")]
+[positional-arguments]
+audit *args:
+    #!/bin/sh
+    exec just chainman exec -- python3 scripts/rc-product-verify.py --audit "$@"

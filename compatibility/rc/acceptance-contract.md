@@ -1,6 +1,10 @@
 # RC acceptance evidence
 
-`just verify --out <fresh-directory>` executes the existing automatic checks and evaluates their **complete evidence contract** separately from their process exit codes. A successful browser/API/Sass/migration slice remains useful diagnostic evidence; it does not satisfy a full gate merely because its process exited zero.
+`just verify --out <fresh-directory>` packs once and evaluates the complete product evidence contract. Its exit status covers the product checks. Browser, API, Sass and migration checks require complete case evidence in addition to a zero process exit.
+
+`just audit --run <verification-directory>/run.json --out <fresh-audit-directory>` runs the live dependency eligibility check and upstream disposition admission against a copy of that exact verification run. It binds the audit to the original package bytes and check invocations. To retry a failed audit, use the original product closure and a fresh audit directory. The product verification result stays available independently.
+
+Use the audited directory for full acceptance evaluation and sealing. Both audit checks remain mandatory in the full matrix. Independent review and publication authorization are separate requirements.
 
 This command does not publish, authenticate a human reviewer, or grant engineering/production admission. The automatic result, independent review and publication authorization are separate states.
 
