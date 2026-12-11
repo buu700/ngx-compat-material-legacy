@@ -71,7 +71,10 @@ export function createSourceReaderPreflight(readPhysical) {
 
   function remember(root, read, bound) {
     root = realpathSync(root);
-    knownReaders.set(read, {root, head: sourceHead(root), paths: bound.map(ref => ref.path)});
+    // Try smaller members first so a mismatch can avoid reading large evidence
+    // files. A successful preflight still checks every member.
+    const paths = [...bound].sort((left, right) => left.bytes - right.bytes).map(ref => ref.path);
+    knownReaders.set(read, {root, head: sourceHead(root), paths});
   }
 
   return Object.freeze({assertPhysical, remember});
