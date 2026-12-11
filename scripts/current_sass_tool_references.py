@@ -858,6 +858,8 @@ class CurrentSassToolReferences:
                 sha256='4d455d7c8493bb2d640adb6e710c5197867a5a8e824925caff5723bb22e16a94', bytes=1884)
             npm_pack_output_readers_ref = dict(path='compatibility/rc/main-current-npm-pack-output-readers-v1.json',
                 sha256='53bda8f5555369e331a8054526fa556e9ce8dd63ffae974f0e224f88eaa9205b', bytes=3003)
+            retained_karma_pack_readers_ref = dict(path='compatibility/rc/main-current-retained-karma-npm-pack-readers-v1.json',
+                sha256='9587d4a191c2160cb69d99c0b178e6f117506f35b166af3c8d807d7ec45fbed2', bytes=3518)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2224,6 +2226,7 @@ class CurrentSassToolReferences:
                 (source_preflight_read_order_ref,'main source preflight read order',None),
                 (karma_source_review_readers_ref,'main source reviews for the Karma dependency change',None),
                 (npm_pack_output_readers_ref,'main npm pack output compatibility source history',None),
+                (retained_karma_pack_readers_ref,'main retained Karma and npm pack source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2332,6 +2335,8 @@ class CurrentSassToolReferences:
                     '45a854e1e1648164ca6a00ce4633e5d21813abf9', 453),
                 npm_pack_output_readers_ref['path']: ('0d80304d97fbecba04567f54fda9275d8fee7ac9',
                     'd083abdf54c724544866b51f38ee4d1f16e9bb77', 453),
+                retained_karma_pack_readers_ref['path']: ('8ba82baed963cc7eae6a30ff052d9f80928aba17',
+                    '544a2d395f5ed882ae1af103a08827e33bf95573', 453),
             }
             additions = {
 
