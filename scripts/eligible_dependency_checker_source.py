@@ -23,6 +23,15 @@ NATIVE = (
 )
 CALLER_REVIEW_COMMIT = '15f50ff1dbf85a2facb64c1357c177adf0ba532e'
 CALLER_REVIEW_PATH = 'compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v7.json'
+KARMA_PATCH_COMMIT = '4aa39f760b8cc704c2e2a71752bbf1c24a6cb6ba'
+KARMA_BINDING_COMMIT = 'a11316aea9918f7d343299a13147f6d3327b013a'
+KARMA_SOURCE_PARENT = '7e9bd2dfcfcd5ede566826e2f30058bf15470a70'
+KARMA_PATCH = 'patches/karma@6.4.4.patch'
+CHAINMAN = 'chainman.toml'
+KARMA_DEPENDENCY_DIGESTS = {
+    'pnpm-lock.yaml': '6053cee23c7d294c6790e03635c9b7551471aa107f416f99d244986058906b51',
+    'pnpm-workspace.yaml': 'f76f3a7ccc1d4b5a0b78e63171cb87980f15c77bf8c9bacc71aeefd695523e5e',
+}
 
 
 def digest(raw):
@@ -76,8 +85,36 @@ def check_profile_selection(blob, freeze, select, select_parent, frozen, selecte
     assert frame['commit'] == freeze, 'current replay names a different checker source'
 
 
+def karma_patch_reference(blob, commit):
+    patch = reference(KARMA_PATCH, blob(commit, KARMA_PATCH))
+    assert patch['sha256'] == 'bfa5bcc80aa2826581b36527f492e897bf7cf635719024df75e861d6e57fd35b'
+    return patch
+
+
+def karma_dependency_source(git, blob, path, previous, commit):
+    assert commit == KARMA_PATCH_COMMIT
+    assert git('rev-list', '--parents', '-n', '1', commit).split() == [commit, KARMA_SOURCE_PARENT]
+    assert git('diff', '--name-only', '--no-renames', KARMA_SOURCE_PARENT, commit).splitlines() == [
+        KARMA_PATCH, *KARMA_DEPENDENCY_DIGESTS]
+    assert blob(KARMA_SOURCE_PARENT, path) == previous
+    current = blob(commit, path)
+    assert digest(current) == KARMA_DEPENDENCY_DIGESTS[path]
+    return current, karma_patch_reference(blob, commit)
+
+
+def karma_patch_binding_source(git, blob, previous, commit):
+    assert commit == KARMA_BINDING_COMMIT
+    assert git('rev-list', '--parents', '-n', '1', commit).split() == [commit, KARMA_PATCH_COMMIT]
+    assert git('diff', '--name-only', '--no-renames', KARMA_PATCH_COMMIT, commit).splitlines() == [CHAINMAN, CHECKER]
+    assert blob(KARMA_PATCH_COMMIT, CHAINMAN) == previous
+    setup = replace(previous.decode(), r'^  "pnpm-workspace\.yaml",$',
+                    lambda match: match[0] + f'\n  "{KARMA_PATCH}",').encode()
+    assert blob(commit, CHAINMAN) == setup
+    return setup, karma_patch_reference(blob, commit)
+
+
 def eligible_dependency_checker_source(git, blob, previous, commits):
-    assert len(commits) in (3, 4, 6), 'unexpected eligible dependency checker history'
+    assert len(commits) in (3, 4, 6, 7), 'unexpected eligible dependency checker history'
     prove, freeze, select = commits[:3]
     parents = []
     for commit in commits:
@@ -90,8 +127,11 @@ def eligible_dependency_checker_source(git, blob, previous, commits):
     if len(commits) >= 4:
         assert commits[3] == CALLER_REVIEW_COMMIT
         shapes.append([f'M\t{CHECKER}', f'A\t{CALLER_REVIEW_PATH}'])
-    if len(commits) == 6:
+    if len(commits) >= 6:
         shapes.extend(shapes[1:3])
+    if len(commits) == 7:
+        assert commits[6] == KARMA_BINDING_COMMIT
+        shapes.append([f'M\t{CHAINMAN}', f'M\t{CHECKER}'])
     for parent,commit,shape in zip(parents,commits,shapes,strict=True):
         assert sorted(git('diff','--name-status','--no-renames',parent,commit).splitlines()) == sorted(shape)
     assert git('ls-tree',proof_parent,'--',ROUTE_FRAME), 'eligible dependency context must precede the native proof'
@@ -119,7 +159,12 @@ def eligible_dependency_checker_source(git, blob, previous, commits):
         pattern = (r'^MAIN_PRIVATE_NPM_GLOB_PROOF = \{\n    "path": "[^"\n]+",\n'
                    r'    "sha256": "[a-f0-9]{64}",\n    "bytes": [1-9][0-9]*,\n\}$')
         assert replace(images[2].decode(), pattern, canonical).encode() == images[3]
-    if len(commits) == 6:
+    if len(commits) >= 6:
         assert profile_pin(images[3].decode(), digest(blob(parents[4],PROFILE)), UNSEALED).encode() == images[4]
         check_profile_selection(blob, commits[4], commits[5], parents[5], images[4], images[5])
+    if len(commits) == 7:
+        karma_patch_binding_source(git, blob, blob(KARMA_PATCH_COMMIT, CHAINMAN), commits[6])
+        checker = replace(images[5].decode(), r'^        paths\.add\("testing/legacy-runner/karma\.conf\.cjs"\)$',
+                          lambda _: f'        paths.update({{"testing/legacy-runner/karma.conf.cjs", "{KARMA_PATCH}"}})')
+        assert checker.encode() == images[6]
     return images, parents, caller_proof

@@ -24,6 +24,15 @@ const native = [
 ];
 const callerReviewCommit = '15f50ff1dbf85a2facb64c1357c177adf0ba532e';
 const callerReviewPath = 'compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v7.json';
+const karmaPatchCommit = '4aa39f760b8cc704c2e2a71752bbf1c24a6cb6ba';
+const karmaBindingCommit = 'a11316aea9918f7d343299a13147f6d3327b013a';
+const karmaSourceParent = '7e9bd2dfcfcd5ede566826e2f30058bf15470a70';
+const karmaPatch = 'patches/karma@6.4.4.patch';
+const chainman = 'chainman.toml';
+const karmaDependencyDigests = {
+ 'pnpm-lock.yaml':'6053cee23c7d294c6790e03635c9b7551471aa107f416f99d244986058906b51',
+ 'pnpm-workspace.yaml':'f76f3a7ccc1d4b5a0b78e63171cb87980f15c77bf8c9bacc71aeefd695523e5e',
+};
 
 const digest = raw => createHash('sha256').update(raw).digest('hex');
 const reference = (path,raw) => ({path,sha256:digest(raw),bytes:raw.length});
@@ -70,10 +79,39 @@ function checkProfileSelection({blob,freeze,select,selectParent,frozen,selected}
  assert.equal(frame.commit,freeze,'current replay names a different checker source');
 }
 
+function karmaPatchReference(blob,commit) {
+ const patch=reference(karmaPatch,blob(commit,karmaPatch));
+ assert.equal(patch.sha256,'bfa5bcc80aa2826581b36527f492e897bf7cf635719024df75e861d6e57fd35b');
+ return patch;
+}
+
+export function karmaDependencySource({git,blob,path,previous,commit}) {
+ assert.equal(commit,karmaPatchCommit);
+ assert.deepEqual(git('rev-list','--parents','-n','1',commit).split(' '),[commit,karmaSourceParent]);
+ assert.deepEqual(git('diff','--name-only','--no-renames',karmaSourceParent,commit).split('\n'),
+  [karmaPatch,...Object.keys(karmaDependencyDigests)]);
+ assert.ok(blob(karmaSourceParent,path).equals(previous));
+ const current=blob(commit,path);
+ assert.ok(Object.hasOwn(karmaDependencyDigests,path));
+ assert.equal(digest(current),karmaDependencyDigests[path]);
+ return {current,patch:karmaPatchReference(blob,commit)};
+}
+
+export function karmaPatchBindingSource({git,blob,previous,commit}) {
+ assert.equal(commit,karmaBindingCommit);
+ assert.deepEqual(git('rev-list','--parents','-n','1',commit).split(' '),[commit,karmaPatchCommit]);
+ assert.deepEqual(git('diff','--name-only','--no-renames',karmaPatchCommit,commit).split('\n'),[chainman,checkerPath]);
+ assert.ok(blob(karmaPatchCommit,chainman).equals(previous));
+ const setup=Buffer.from(replace(previous.toString(),/^  "pnpm-workspace\.yaml",$/gm,
+  match=>`${match[0]}\n  "${karmaPatch}",`));
+ assert.ok(blob(commit,chainman).equals(setup));
+ return {setup,patch:karmaPatchReference(blob,commit)};
+}
+
 /** Authenticate exact checker pin changes against their committed source. */
 export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
- assert.ok([3,4,6].includes(commits.length),'unexpected eligible dependency checker history');
- const [prove,freeze,select,callerReview,nextFreeze,nextSelect] = commits;
+ assert.ok([3,4,6,7].includes(commits.length),'unexpected eligible dependency checker history');
+ const [prove,freeze,select,callerReview,nextFreeze,nextSelect,karmaBinding] = commits;
  const parents = commits.map(commit => {
   const row = git('rev-list','--parents','-n','1',commit).split(' ');
   assert.equal(row.length,2);
@@ -88,6 +126,10 @@ export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
   shapes.push([`M\t${checkerPath}`,`A\t${callerReviewPath}`]);
  }
  if (nextFreeze) shapes.push(shapes[1],shapes[2]);
+ if (karmaBinding) {
+  assert.equal(karmaBinding,karmaBindingCommit);
+  shapes.push([`M\t${chainman}`,`M\t${checkerPath}`]);
+ }
  for (const [i,shape] of shapes.entries()) {
   assert.deepEqual(git('diff','--name-status','--no-renames',parents[i],commits[i]).split('\n').sort(),shape.sort());
  }
@@ -117,6 +159,12 @@ export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
   assert.ok(Buffer.from(profilePin(images[3].toString(),digest(blob(nextFreezeParent,profile)),unsealed)).equals(images[4]));
   checkProfileSelection({blob,freeze:nextFreeze,select:nextSelect,selectParent:nextSelectParent,
    frozen:images[4],selected:images[5]});
+ }
+ if (karmaBinding) {
+  karmaPatchBindingSource({git,blob,previous:blob(karmaPatchCommit,chainman),commit:karmaBinding});
+  const checker=replace(images[5].toString(),/^        paths\.add\("testing\/legacy-runner\/karma\.conf\.cjs"\)$/gm,
+   ()=>`        paths.update({"testing/legacy-runner/karma.conf.cjs", "${karmaPatch}"})`);
+  assert.ok(Buffer.from(checker).equals(images[6]));
  }
  return {images,parents,callerProof};
 }
