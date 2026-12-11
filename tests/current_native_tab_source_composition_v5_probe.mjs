@@ -14,6 +14,8 @@ const currentPath='compatibility/rc/current-native-tab-downstream-source-epochs-
 const current=JSON.parse(read(currentPath));
 const reportingPath='compatibility/rc/current-native-tab-downstream-source-epochs-v7.json';
 const reporting=JSON.parse(read(reportingPath));
+const evaluatorPath='compatibility/rc/current-native-tab-downstream-source-epochs-v8.json';
+const evaluator=JSON.parse(read(evaluatorPath));
 const after=new Map(current.transitions.map(row=>[row.after.path,row.after]));
 const create=options=>createCurrentNativeTabDownstreamSource({root,line:'main',...options});
 const s=create();assert.equal(s.old_bound.length,41);assert.equal(s.changed.length,18);
@@ -24,13 +26,16 @@ for(const row of [packet.update,packet.closure_update]){
  assert.throws(()=>s.qualify({...row.before,sha256:'0'.repeat(64)}));
  assert.throws(()=>create({read:path=>path===row.path?Buffer.from('old or foreign bytes'):read(path)}));
 }
-const transitions=[...current.transitions,...reporting.transitions];
+const transitions=[...current.transitions,...reporting.transitions,...evaluator.transitions];
+const latest=new Map(transitions.map(({after})=>[after.path,after]));
 for(const row of transitions){
- assert.deepEqual(s.qualify(row.before),row.after);assert.deepEqual(s.qualify(row.after),row.after);
+ const expected=latest.get(row.after.path);
+ assert.deepEqual(s.qualify(row.before),expected);assert.deepEqual(s.qualify(row.after),expected);
  assert.throws(()=>s.qualify({...row.before,sha256:'0'.repeat(64)}),/unknown T03 source epoch/);
 }
 const paths=[packet.update.path,packet.closure_update.path,packet.additional_inputs[0].path,
- 'compatibility/rc/current-native-tab-downstream-source-epochs-v5.json',...reporting.transitions.map(row=>row.after.path)];
+ 'compatibility/rc/current-native-tab-downstream-source-epochs-v5.json',
+ ...[...reporting.transitions,...evaluator.transitions].map(row=>row.after.path)];
 for(const path of paths){
  const file=join(root,path),saved=read(path);
  try{writeFileSync(file,Buffer.concat([saved,Buffer.from(' cold')]));assert.throws(()=>create());assert.throws(()=>s.assertCurrent());}finally{writeFileSync(file,saved);}
@@ -39,7 +44,7 @@ for(const path of paths){
  try{armed=true;assert.throws(()=>live.assertCurrent());}finally{writeFileSync(file,saved);}
  live.assertCurrent();
 }
-const currentPaths=[currentPath,reportingPath,...current.additional_inputs.map(item=>item.path)];
+const currentPaths=[currentPath,reportingPath,evaluatorPath,...current.additional_inputs.map(item=>item.path)];
 for(const path of currentPaths){
  const file=join(root,path),saved=read(path);
  try{writeFileSync(file,Buffer.concat([saved,Buffer.from(' ')]));assert.throws(()=>create());assert.throws(()=>s.assertCurrent());}
