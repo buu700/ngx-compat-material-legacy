@@ -14,7 +14,7 @@ import sys
 
 from archive_run_closure import ClosureError, check_closure, write_closure
 from rc_acceptance import (
-    EvidenceError, checked_file, contained_file, evaluate_run, read_json,
+    EvidenceError, assertion_directory, checked_file, contained_file, evaluate_run, read_json,
     sha256_file as evidence_sha256, validate_matrix,
 )
 
@@ -77,6 +77,31 @@ def evaluate_product_run(run_path, evidence):
     return result
 
 
+def restore_typeahead_output(evidence, completeness):
+    """Restore the archived output identity forwarded to upstream admission."""
+    check_id = 'typeahead-execution'
+    if check_id not in completeness['complete_checks']:
+        return
+    report_path = contained_file(evidence.run_dir, f'reports/{check_id}.json', single_link=True)
+    if evidence_sha256(report_path) != completeness['validated_reports'].get(check_id):
+        raise EvidenceError('product Typeahead report differs from its verification summary')
+    report = read_json(report_path)
+    invocation = evidence.invocations.get(check_id)
+    output_path = f'{assertion_directory(check_id, invocation)}/observation.json'
+    if (report.get('run_id') != evidence.manifest['run_id'] or report.get('check_id') != check_id
+            or report.get('line') != evidence.manifest['source']['line']
+            or report.get('invocation_id') != invocation or report.get('binding') != evidence.binding
+            or report.get('result') != 'pass' or report.get('coverage') != 'complete'
+            or type(report.get('exit_code')) is not int or report['exit_code'] != 0
+            or type(evidence.exit_codes.get(check_id)) is not int or evidence.exit_codes[check_id] != 0):
+        raise EvidenceError('product Typeahead report differs from its recorded execution')
+    outputs = [record for record in report['outputs'] if record.get('path') == output_path]
+    if len(outputs) != 1:
+        raise EvidenceError('product Typeahead report must identify one owned observation')
+    checked_file(evidence.run_dir, outputs[0], 'product Typeahead observation', single_link=True)
+    evidence.outputs[check_id] = outputs
+
+
 def audit_existing_run(argv):
     """Preserve the product closure and write audit evidence into a new run directory."""
     parser = argparse.ArgumentParser(prog='just audit')
@@ -121,6 +146,7 @@ def audit_existing_run(argv):
     coordinator.ACTIVE_RUN.exit_codes.update(record['process_results'])
     if set(RELEASE_AUDIT_CHECKS) & (coordinator.ACTIVE_RUN.invocations.keys() | coordinator.ACTIVE_RUN.exit_codes.keys()):
         raise EvidenceError('product execution record already contains audit invocations')
+    restore_typeahead_output(coordinator.ACTIVE_RUN, summary['completeness'])
 
     audit_results = run_audit_checks(out_dir, draft['run_id'], draft['source']['line'])
     if coordinator.source_fingerprint(coordinator.ROOT) != before:
