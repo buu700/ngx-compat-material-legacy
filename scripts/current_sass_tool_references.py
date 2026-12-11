@@ -850,6 +850,8 @@ class CurrentSassToolReferences:
                 sha256='457401800a2d7780db25888ef3bd2a1cc0e5c937664f26f685d288c32aad8cad', bytes=1980)
             split_audit_evidence_readers_ref = dict(path='compatibility/rc/main-current-split-audit-evidence-readers-v1.json',
                 sha256='f105cfb37b48d403067e7bb4aff4dfe8877c42ae89ae183435f34f5b00bfb80c', bytes=11937)
+            karma_dependency_readers_ref = dict(path='compatibility/rc/main-current-karma-dependency-readers-v1.json',
+                sha256='ba7a6d2c686f72bd051ed5af09ddab7277e3651ed629cfac2b276f178e027e47', bytes=1972)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2212,6 +2214,7 @@ class CurrentSassToolReferences:
                 (browser_launcher_readers_ref,'main browser launcher reader source history',None),
                 (browser_fault_memory_readers_ref,'main browser fault worker memory source history',None),
                 (split_audit_evidence_readers_ref,'main split audit and retained evidence source history',None),
+                (karma_dependency_readers_ref,'main Karma dependency reader source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2312,6 +2315,8 @@ class CurrentSassToolReferences:
                     '2552ef0dc1500772b04873af85e05b1c82089655', 451),
                 split_audit_evidence_readers_ref['path']: ('15f50ff1dbf85a2facb64c1357c177adf0ba532e',
                     'fc4237c6efb092f05180b8a3e41358278b15a2a0', 453),
+                karma_dependency_readers_ref['path']: ('a11316aea9918f7d343299a13147f6d3327b013a',
+                    '4ae5667a3b9519a96d3e5725241fafd6302acbfd', 453),
             }
             additions = {
 
@@ -2731,32 +2736,45 @@ class CurrentSassToolReferences:
                 previous_tip = preceding
                 previous_ref = ref
             self._member(dict(path='scripts/eligible-dependency-checker-source.mjs',
-                              sha256='8b21e213bc27e808b03270af2f903812fd084e7d84ccb445ff35332a817fad68',bytes=6777))
+                              sha256='656f9b5f8316a481d0309a968727db367974d11b3e09dbae9bd511160f5c001f',bytes=9302))
             checker_helper = self._member(dict(path='scripts/eligible_dependency_checker_source.py',
-                sha256='e9a141c4d46598495e7608a2b824bd65ca25d695db0ff9cc5c1877451c10be6e',bytes=6537))
+                sha256='a76a3d8001d7eb4f29b1660f002ff7ef54960ec36b1b13d1ffec968477038429',bytes=8963))
+            namespace = {}
+            exec(compile(checker_helper,'scripts/eligible_dependency_checker_source.py','exec'),namespace)
+
+            def checker_blob(commit, member):
+                return _git_images(self.root,[dict(commit=commit,path=member)])[commit,member]
+
+            source_paths = ('scripts/check-dependency-eligibility.py', 'chainman.toml',
+                            'pnpm-lock.yaml', 'pnpm-workspace.yaml')
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()
-                if path == 'scripts/check-dependency-eligibility.py' and len(observed) > len(commits):
+                if path in source_paths and len(observed) > len(commits):
                     assert observed[:len(commits)] == commits
-                    namespace = {}
-                    exec(compile(checker_helper,'scripts/eligible_dependency_checker_source.py','exec'),namespace)
-
-                    def blob(commit, member):
-                        return _git_images(self.root,[dict(commit=commit,path=member)])[commit,member]
-
-                    images, parents, caller_proof = namespace['eligible_dependency_checker_source'](
-                        browser_git,blob,current,observed[len(commits):])
-                    if caller_proof:
-                        self._member(caller_proof)
+                    successors = observed[len(commits):]
+                    if path == 'scripts/check-dependency-eligibility.py':
+                        images, parents, caller_proof = namespace['eligible_dependency_checker_source'](
+                            browser_git,checker_blob,current,successors)
+                        if caller_proof:
+                            self._member(caller_proof)
+                    else:
+                        commit, = successors
+                        if path == 'chainman.toml':
+                            updated, patch = namespace['karma_patch_binding_source'](browser_git,checker_blob,current,commit)
+                        else:
+                            updated, patch = namespace['karma_dependency_source'](browser_git,checker_blob,path,current,commit)
+                        self._member(patch)
+                        images = [updated]
+                        parents = [browser_git('rev-parse',commit+'^')]
                     for image, parent in zip(images,parents,strict=True):
                         comparisons[after['sha256']] = (after,current,parent)
                         after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
                         current = image
                     commits = observed
                     frame = (before,after,old,current,base,commits,comparisons)
-                assert observed == commits
-                assert self._read(path) == current
+                assert observed == commits, 'unregistered verifier source history: ' + path
+                assert self._read(path) == current, 'unregistered verifier source bytes: ' + path
                 if before is not None:
                     self._verifier_sass_readers[path] = frame
                 if path == 'scripts/retained-upstream-validation-source.mjs':

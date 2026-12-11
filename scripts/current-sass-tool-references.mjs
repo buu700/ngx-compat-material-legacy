@@ -15,7 +15,7 @@ import {createRequire} from 'node:module';
 import {isDeepStrictEqual, types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {execSourceGit, sourceVerificationGitImage} from './source-verification-git.mjs';
-import {checkerPath,eligibleDependencyCheckerSource} from './eligible-dependency-checker-source.mjs';
+import {checkerPath,eligibleDependencyCheckerSource,karmaDependencySource,karmaPatchBindingSource} from './eligible-dependency-checker-source.mjs';
 import * as planner from './canonical-source-guard-plan.mjs';
 const {composeCanonicalSourceGuards}=planner;
 
@@ -792,6 +792,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'457401800a2d7780db25888ef3bd2a1cc0e5c937664f26f685d288c32aad8cad',bytes:1980};
   const splitAuditEvidenceReadersRef={path:'compatibility/rc/main-current-split-audit-evidence-readers-v1.json',
    sha256:'f105cfb37b48d403067e7bb4aff4dfe8877c42ae89ae183435f34f5b00bfb80c',bytes:11937};
+  const karmaDependencyReadersRef={path:'compatibility/rc/main-current-karma-dependency-readers-v1.json',
+   sha256:'ba7a6d2c686f72bd051ed5af09ddab7277e3651ed629cfac2b276f178e027e47',bytes:1972};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2142,6 +2144,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [browserLauncherReadersRef,'main browser launcher reader source history',null],
    [browserFaultMemoryReadersRef,'main browser fault worker memory source history',null],
    [splitAuditEvidenceReadersRef,'main split audit and retained evidence source history',null],
+   [karmaDependencyReadersRef,'main Karma dependency reader source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2193,6 +2196,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [browserLauncherReadersRef,['d01dc3dfde69869d74945ce6b2c0bd33601212bb','3a759dc7c0c062d105b674cca0d33a0d2fbfe7f4',451]],
    [browserFaultMemoryReadersRef,['db610f0089bc06094bc594f1e8ead5837e66b525','2552ef0dc1500772b04873af85e05b1c82089655',451]],
    [splitAuditEvidenceReadersRef,['15f50ff1dbf85a2facb64c1357c177adf0ba532e','fc4237c6efb092f05180b8a3e41358278b15a2a0',453]],
+   [karmaDependencyReadersRef,['a11316aea9918f7d343299a13147f6d3327b013a','4ae5667a3b9519a96d3e5725241fafd6302acbfd',453]],
   ]);
   const additions=new Set([
 
@@ -2643,18 +2647,31 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   }
   for(const ref of [
    {path:'scripts/eligible-dependency-checker-source.mjs',
-    sha256:'8b21e213bc27e808b03270af2f903812fd084e7d84ccb445ff35332a817fad68',bytes:6777},
+    sha256:'656f9b5f8316a481d0309a968727db367974d11b3e09dbae9bd511160f5c001f',bytes:9302},
    {path:'scripts/eligible_dependency_checker_source.py',
-    sha256:'e9a141c4d46598495e7608a2b824bd65ca25d695db0ff9cc5c1877451c10be6e',bytes:6537},
+    sha256:'a76a3d8001d7eb4f29b1660f002ff7ef54960ec36b1b13d1ffec968477038429',bytes:8963},
   ]) member(ref);
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
-   if(path===checkerPath && observed.length>frame.commits.length){
+   if([checkerPath,'chainman.toml','pnpm-lock.yaml','pnpm-workspace.yaml'].includes(path) && observed.length>frame.commits.length){
     assert.deepEqual(observed.slice(0,frame.commits.length),frame.commits);
     const commits=observed.slice(frame.commits.length);
     const blob=(commit,path)=>gitImages(root,[{commit,path}]).get(commit+':'+path);
-    const {images,parents,callerProof}=eligibleDependencyCheckerSource({git,blob,previous:frame.current,commits});
-    if(callerProof)member(callerProof);
+    let images,parents;
+    if(path===checkerPath){
+     const verified=eligibleDependencyCheckerSource({git,blob,previous:frame.current,commits});
+     ({images,parents}=verified);
+     if(verified.callerProof)member(verified.callerProof);
+    }else{
+     assert.equal(commits.length,1);
+     const [commit]=commits;
+     const verified=path==='chainman.toml'?
+      karmaPatchBindingSource({git,blob,previous:frame.current,commit}):
+      karmaDependencySource({git,blob,path,previous:frame.current,commit});
+     member(verified.patch);
+     images=[verified.setup??verified.current];
+     parents=[git('rev-parse',commit+'^')];
+    }
     for(const [i,current] of images.entries()){
      frame.comparisons.set(frame.after.sha256,{ref:frame.after,bytes:frame.current,commit:parents[i]});
      frame.after={path,sha256:createHash('sha256').update(current).digest('hex'),bytes:current.length};
@@ -2662,8 +2679,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     }
     frame.commits=observed;
    }
-   assert.deepEqual(observed,frame.commits);
-   assert.ok(equalBytes(read(path),frame.current));
+   assert.deepEqual(observed,frame.commits,'unregistered verifier source history: '+path);
+   assert.ok(equalBytes(read(path),frame.current),'unregistered verifier source bytes: '+path);
    if(frame.before!==null)verifierSassReaders.set(path,frame);
   }
  }
