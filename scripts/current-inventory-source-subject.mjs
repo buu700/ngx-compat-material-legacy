@@ -1410,6 +1410,28 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  ]);
  peerEvidence.push(docsRosterRef,...docsRosterStep.support);
  peerRoleTransitions.push(docsRosterStep);
+ const auditRosterRef={path:'compatibility/rc/main-current-split-audit-guidance-roster-v1.json',
+  sha256:'92f525c4a86a313a2aa077be148a9c26983e470ff2c855f265c3632a2516c84b',bytes:14253};
+ const auditRosterRaw=physical(auditRosterRef.path);
+ check(auditRosterRaw,auditRosterRef);
+ const auditRoster=JSON.parse(auditRosterRaw);
+ assert.equal(auditRoster.schema_version,1);
+ assert.equal(auditRoster.line,'main');
+ assert.equal(auditRoster.role,'Current authored-use roster for the split audit documentation');
+ assert.equal(auditRoster.source_scope_only,true);
+ assert.equal(auditRoster.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(auditRoster.previous,docsRosterRef);
+ const auditRosterStep=auditRoster.transition;
+ assert.equal(auditRosterStep.source_commit,'dd23b802471e0f5338104c9966949d5083d389d6');
+ assert.deepEqual(auditRosterStep.before,docsRosterStep.after);
+ assert.equal(auditRosterStep.rows.length,11);
+ assert.ok(auditRosterStep.rows.every(row=>['legacy-table/row.ts','legacy-table/cell.ts'].includes(row.key[0])));
+ assert.deepEqual(auditRosterStep.support,auditRosterStep.evidence);
+ assert.deepEqual(auditRosterStep.support.map(ref=>ref.path),[
+  'compatibility/f10/authored-use-reviews/main-split-audit-guidance-source-v1.json',
+ ]);
+ peerEvidence.push(auditRosterRef,...auditRosterStep.support);
+ peerRoleTransitions.push(auditRosterStep);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
