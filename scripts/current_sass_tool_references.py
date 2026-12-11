@@ -862,6 +862,8 @@ class CurrentSassToolReferences:
                 sha256='af7b1c754978571a68f80f65a4f3da606741350a6ca526c52c91c5b0696580f1', bytes=3518)
             datepicker_audit_startup_ref = dict(path='compatibility/rc/main-current-datepicker-audit-startup-readers-v1.json',
                 sha256='ba92077a12088571404c166bbccdf7fcedab5808a34ceebdb8bd59c8e7a49d06', bytes=1475)
+            rc_evidence_separation_ref = dict(path='compatibility/rc/main-current-rc-evidence-separation-readers-v1.json',
+                sha256='e32dbfc44196ba61957ac2ff4b4ee27a7fd45473a951e68b16ea1e3bf7c5c78d', bytes=3017)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2230,6 +2232,7 @@ class CurrentSassToolReferences:
                 (npm_pack_output_readers_ref,'main npm pack output compatibility source history',None),
                 (retained_karma_pack_readers_ref,'main retained Karma and npm pack source history',None),
                 (datepicker_audit_startup_ref,'main Datepicker audit browser startup retry source history',None),
+                (rc_evidence_separation_ref,'main RC evidence separation source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2342,6 +2345,8 @@ class CurrentSassToolReferences:
                     '544a2d395f5ed882ae1af103a08827e33bf95573', 453),
                 datepicker_audit_startup_ref['path']: ('4181ee122d5518051a1be9ae055b9f39e13bff46',
                     '6560a04a4148d598d9e02ef3d909bef0c6577263', 453),
+                rc_evidence_separation_ref['path']: ('3986617c6d19b4c7ba81b1399019f8fbd8d4787d',
+                    '9008809970cb40f3a0a2aabed6a7ecb254f3ba34', 454),
             }
             additions = {
 
@@ -5974,6 +5979,16 @@ class CurrentSassToolReferences:
                     'd7a419da04ae36ac1eeaf5409d1d58392bf536c9', 'aa00e0912cf62fbfea899d1a36e4bc1ac64da760',
                     ['scripts/current-native-tab-downstream-source.mjs'],
                     ['compatibility/rc/current-native-tab-downstream-source-epochs-v7.json',
+                     'tests/current_native_tab_source_composition_v5_probe.mjs',
+                     'tests/test_current_native_tab_source_composition_v5.py'],
+                ),
+                (
+                    dict(path='compatibility/rc/main-current-rc-evidence-downstream-readers-v1.json',
+                         sha256='5db8e927d02cfe34fee9697e254431d9e27171a3ba06443ab0f255a396668e0a', bytes=1612),
+                    'main-current-rc-evidence-downstream-readers',
+                    '9008809970cb40f3a0a2aabed6a7ecb254f3ba34', 'e4ff117ccd5006e779eed4d8287eabba7e06abf9',
+                    ['scripts/current-native-tab-downstream-source.mjs'],
+                    ['compatibility/rc/current-native-tab-downstream-source-epochs-v8.json',
                      'tests/current_native_tab_source_composition_v5_probe.mjs',
                      'tests/test_current_native_tab_source_composition_v5.py'],
                 ),

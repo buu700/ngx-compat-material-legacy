@@ -804,6 +804,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'af7b1c754978571a68f80f65a4f3da606741350a6ca526c52c91c5b0696580f1',bytes:3518};
   const datepickerAuditStartupRef={path:'compatibility/rc/main-current-datepicker-audit-startup-readers-v1.json',
    sha256:'ba92077a12088571404c166bbccdf7fcedab5808a34ceebdb8bd59c8e7a49d06',bytes:1475};
+  const rcEvidenceSeparationRef={path:'compatibility/rc/main-current-rc-evidence-separation-readers-v1.json',
+   sha256:'e32dbfc44196ba61957ac2ff4b4ee27a7fd45473a951e68b16ea1e3bf7c5c78d',bytes:3017};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2160,6 +2162,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [npmPackOutputReadersRef,'main npm pack output compatibility source history',null],
    [retainedKarmaPackReadersRef,'main retained Karma and npm pack source history',null],
    [datepickerAuditStartupRef,'main Datepicker audit browser startup retry source history',null],
+   [rcEvidenceSeparationRef,'main RC evidence separation source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2217,6 +2220,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [npmPackOutputReadersRef,['0d80304d97fbecba04567f54fda9275d8fee7ac9','d083abdf54c724544866b51f38ee4d1f16e9bb77',453]],
    [retainedKarmaPackReadersRef,['8ba82baed963cc7eae6a30ff052d9f80928aba17','544a2d395f5ed882ae1af103a08827e33bf95573',453]],
    [datepickerAuditStartupRef,['4181ee122d5518051a1be9ae055b9f39e13bff46','6560a04a4148d598d9e02ef3d909bef0c6577263',453]],
+   [rcEvidenceSeparationRef,['3986617c6d19b4c7ba81b1399019f8fbd8d4787d','9008809970cb40f3a0a2aabed6a7ecb254f3ba34',454]],
   ]);
   const additions=new Set([
 
@@ -4971,6 +4975,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     parent:'d7a419da04ae36ac1eeaf5409d1d58392bf536c9',commit:'aa00e0912cf62fbfea899d1a36e4bc1ac64da760',
     programs:['scripts/current-native-tab-downstream-source.mjs'],
     support:['compatibility/rc/current-native-tab-downstream-source-epochs-v7.json',
+     'tests/current_native_tab_source_composition_v5_probe.mjs','tests/test_current_native_tab_source_composition_v5.py'],
+   },
+   {
+    ref:{path:'compatibility/rc/main-current-rc-evidence-downstream-readers-v1.json',
+     sha256:'5db8e927d02cfe34fee9697e254431d9e27171a3ba06443ab0f255a396668e0a',bytes:1612},
+    role:'main-current-rc-evidence-downstream-readers',
+    parent:'9008809970cb40f3a0a2aabed6a7ecb254f3ba34',commit:'e4ff117ccd5006e779eed4d8287eabba7e06abf9',
+    programs:['scripts/current-native-tab-downstream-source.mjs'],
+    support:['compatibility/rc/current-native-tab-downstream-source-epochs-v8.json',
      'tests/current_native_tab_source_composition_v5_probe.mjs','tests/test_current_native_tab_source_composition_v5.py'],
    },
   ];
