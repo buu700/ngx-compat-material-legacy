@@ -1,0 +1,863 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "Current split audit command source for retained build and Table scope reviews",
+  "source_scope_only": true,
+  "g11_claim": "not-passed",
+  "source_transition": {
+    "commit": "89602a23cc697c1966be6adcc28dafafc3c60b5b",
+    "files": [
+      {
+        "before": {
+          "path": "AGENTS.md",
+          "sha256": "f7367faf8280a7f211df2c735ef337b099a5a5e8f40a7c84c22c3f7623c95579",
+          "bytes": 5851
+        },
+        "after": {
+          "path": "AGENTS.md",
+          "sha256": "e83ec50165753cc41a6d7de66834392300ceb10c353171957e2124eb5ab7f542",
+          "bytes": 5995
+        }
+      },
+      {
+        "before": {
+          "path": "chainman.toml",
+          "sha256": "e485a9a0dcea9d76824cbb293f250d9d07bb9ceeb23fe6f3e5fdd310cc6f61cf",
+          "bytes": 1661
+        },
+        "after": {
+          "path": "chainman.toml",
+          "sha256": "785545ae619d5fdb3b6577eb688f7fde95ea7e30a2a241c00e7ca521e6a51136",
+          "bytes": 1669
+        }
+      },
+      {
+        "before": {
+          "path": "justfile",
+          "sha256": "7b524ddaaa6af8d2f311799c3692773ae7319b3204613f126bbaf39af30e9f06",
+          "bytes": 2242
+        },
+        "after": {
+          "path": "justfile",
+          "sha256": "062d02d99e144147520621bbf7b0127cc685357038e1a84c1db9781e55d6e4f2",
+          "bytes": 2388
+        }
+      }
+    ],
+    "scope": "The new audit recipe and product verifier task leave the existing build and legacy browser recipes, product code, and Table exception paragraphs in the reviewed scope."
+  },
+  "reviews": [
+    {
+      "sha": "6ffe9c748ef85cea8c7af1018962d5807a78a8ee",
+      "subject": "fix(cdk/table): remove private symbols from public API (#30956)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream change removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler public entries and inlines the modern table template. Legacy Table supplies its own native/flex content, captions, outlets and SSR rendering and consumes public CDK Table classes. Preserve that ownership and the explicitly documented outlet bridge.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "8bd9693e8b5e3c46717633ee5032139c8dab9a6eaffac7cd13348a04eb5786a3",
+      "diff": "diff --git a/goldens/cdk/table/index.api.md b/goldens/cdk/table/index.api.md\nindex 51e26ef8295b109fab503b980cb6c00b9e7f51b6..99f2d3d3d6eb5ef13a16918373ee7781e423b219 100644\n--- a/goldens/cdk/table/index.api.md\n+++ b/goldens/cdk/table/index.api.md\n@@ -13,7 +13,6 @@ import { ElementRef } from '@angular/core';\n import { EventEmitter } from '@angular/core';\n import * as i0 from '@angular/core';\n import { InjectionToken } from '@angular/core';\n-import { Injector } from '@angular/core';\n import { IterableChangeRecord } from '@angular/core';\n import { IterableChanges } from '@angular/core';\n import { IterableDiffer } from '@angular/core';\n@@ -56,22 +55,12 @@ export abstract class BaseRowDef implements OnChanges {\n     static ɵfac: i0.ɵɵFactoryDeclaration<BaseRowDef, never>;\n }\n \n-// @public\n-export interface CanStick {\n-    hasStickyChanged(): boolean;\n-    resetStickyChanged(): void;\n-    sticky: boolean;\n-}\n-\n // @public\n export const CDK_ROW_TEMPLATE = \"<ng-container cdkCellOutlet></ng-container>\";\n \n // @public\n export const CDK_TABLE: InjectionToken<any>;\n \n-// @public\n-export const CDK_TABLE_TEMPLATE = \"\\n  <ng-content select=\\\"caption\\\"/>\\n  <ng-content select=\\\"colgroup, col\\\"/>\\n\\n  <!--\\n    Unprojected content throws a hydration error so we need this to capture it.\\n    It gets removed on the client so it doesn't affect the layout.\\n  -->\\n  @if (_isServer) {\\n    <ng-content/>\\n  }\\n\\n  @if (_isNativeHtmlTable) {\\n    <thead role=\\\"rowgroup\\\">\\n      <ng-container headerRowOutlet/>\\n    </thead>\\n    <tbody role=\\\"rowgroup\\\">\\n      <ng-container rowOutlet/>\\n      <ng-container noDataRowOutlet/>\\n    </tbody>\\n    <tfoot role=\\\"rowgroup\\\">\\n      <ng-container footerRowOutlet/>\\n    </tfoot>\\n  } @else {\\n    <ng-container headerRowOutlet/>\\n    <ng-container rowOutlet/>\\n    <ng-container noDataRowOutlet/>\\n    <ng-container footerRowOutlet/>\\n  }\\n\";\n-\n // @public\n export class CdkCell extends BaseCdkCell {\n     constructor(...args: unknown[]);\n@@ -525,15 +514,9 @@ export class _Schedule {\n     tasks: (() => unknown)[];\n }\n \n-// @public\n-export const STICKY_DIRECTIONS: StickyDirection[];\n-\n // @public\n export const STICKY_POSITIONING_LISTENER: InjectionToken<StickyPositioningListener>;\n \n-// @public\n-export type StickyDirection = 'top' | 'bottom' | 'left' | 'right';\n-\n // @public (undocumented)\n export type StickyOffset = number | null | undefined;\n \n@@ -548,24 +531,6 @@ export interface StickyPositioningListener {\n // @public (undocumented)\n export type StickySize = number | null | undefined;\n \n-// @public\n-export class StickyStyler {\n-    constructor(_isNativeHtmlTable: boolean, _stickCellCss: string, direction: Direction, _coalescedStyleScheduler: _CoalescedStyleScheduler, _isBrowser?: boolean, _needsPositionStickyOnElement?: boolean, _positionListener?: StickyPositioningListener | undefined, _tableInjector?: Injector | undefined);\n-    _addStickyStyle(element: HTMLElement, dir: StickyDirection, dirValue: number, isBorderElement: boolean): void;\n-    clearStickyPositioning(rows: HTMLElement[], stickyDirections: StickyDirection[]): void;\n-    destroy(): void;\n-    // (undocumented)\n-    direction: Direction;\n-    _getCalculatedZIndex(element: HTMLElement): string;\n-    _getCellWidths(row: HTMLElement, recalculateCellWidths?: boolean): number[];\n-    _getStickyEndColumnPositions(widths: number[], stickyStates: boolean[]): number[];\n-    _getStickyStartColumnPositions(widths: number[], stickyStates: boolean[]): number[];\n-    _removeStickyStyle(element: HTMLElement, stickyDirections: StickyDirection[]): void;\n-    stickRows(rowsToStick: HTMLElement[], stickyStates: boolean[], position: 'top' | 'bottom'): void;\n-    updateStickyColumns(rows: HTMLElement[], stickyStartStates: boolean[], stickyEndStates: boolean[], recalculateCellWidths?: boolean, replay?: boolean): void;\n-    updateStickyFooterContainer(tableElement: Element, stickyStates: boolean[]): void;\n-}\n-\n // @public (undocumented)\n export interface StickyUpdate {\n     // (undocumented)\ndiff --git a/src/cdk/table/public-api.ts b/src/cdk/table/public-api.ts\nindex 699c79cec600a7eb0168a60fc13c91c722290ce6..84219808d724a1f5c2244126947198285fbc8fac 100644\n--- a/src/cdk/table/public-api.ts\n+++ b/src/cdk/table/public-api.ts\n@@ -11,9 +11,7 @@ export * from './cell';\n export * from './coalesced-style-scheduler';\n export * from './row';\n export * from './table-module';\n-export * from './sticky-styler';\n export * from './sticky-position-listener';\n-export * from './can-stick';\n export * from './text-column';\n export * from './tokens';\n \ndiff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex bc4cde2a0b9bde586027559c0dc411686639ec49..fa01e73d282c22b6c26c416531c2a01e283eb8e7 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -184,45 +184,6 @@ export class NoDataRowOutlet implements RowOutlet {\n   }\n }\n \n-/**\n- * The table template that can be used by the mat-table. Should not be used outside of the\n- * material library.\n- * @docs-private\n- */\n-export const CDK_TABLE_TEMPLATE =\n-  // Note that according to MDN, the `caption` element has to be projected as the **first**\n-  // element in the table. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/caption\n-  `\n-  <ng-content select=\"caption\"/>\n-  <ng-content select=\"colgroup, col\"/>\n-\n-  <!--\n-    Unprojected content throws a hydration error so we need this to capture it.\n-    It gets removed on the client so it doesn't affect the layout.\n-  -->\n-  @if (_isServer) {\n-    <ng-content/>\n-  }\n-\n-  @if (_isNativeHtmlTable) {\n-    <thead role=\"rowgroup\">\n-      <ng-container headerRowOutlet/>\n-    </thead>\n-    <tbody role=\"rowgroup\">\n-      <ng-container rowOutlet/>\n-      <ng-container noDataRowOutlet/>\n-    </tbody>\n-    <tfoot role=\"rowgroup\">\n-      <ng-container footerRowOutlet/>\n-    </tfoot>\n-  } @else {\n-    <ng-container headerRowOutlet/>\n-    <ng-container rowOutlet/>\n-    <ng-container noDataRowOutlet/>\n-    <ng-container footerRowOutlet/>\n-  }\n-`;\n-\n /**\n  * Interface used to conveniently type the possible context interfaces for the render row.\n  * @docs-private\n@@ -265,7 +226,36 @@ export interface RenderRow<T> {\n @Component({\n   selector: 'cdk-table, table[cdk-table]',\n   exportAs: 'cdkTable',\n-  template: CDK_TABLE_TEMPLATE,\n+  template: `\n+    <ng-content select=\"caption\"/>\n+    <ng-content select=\"colgroup, col\"/>\n+\n+    <!--\n+      Unprojected content throws a hydration error so we need this to capture it.\n+      It gets removed on the client so it doesn't affect the layout.\n+    -->\n+    @if (_isServer) {\n+      <ng-content/>\n+    }\n+\n+    @if (_isNativeHtmlTable) {\n+      <thead role=\"rowgroup\">\n+        <ng-container headerRowOutlet/>\n+      </thead>\n+      <tbody role=\"rowgroup\">\n+        <ng-container rowOutlet/>\n+        <ng-container noDataRowOutlet/>\n+      </tbody>\n+      <tfoot role=\"rowgroup\">\n+        <ng-container footerRowOutlet/>\n+      </tfoot>\n+    } @else {\n+      <ng-container headerRowOutlet/>\n+      <ng-container rowOutlet/>\n+      <ng-container noDataRowOutlet/>\n+      <ng-container footerRowOutlet/>\n+    }\n+  `,\n   styleUrl: 'table.css',\n   host: {\n     'class': 'cdk-table',\ndiff --git a/src/material/table/table.ts b/src/material/table/table.ts\nindex 49685bf90b977c95ce718a12cae692a71703ef89..931b3f12257bd347268fa51f23c43648ed4c3a53 100644\n--- a/src/material/table/table.ts\n+++ b/src/material/table/table.ts\n@@ -39,7 +39,6 @@ export class MatRecycleRows {}\n   exportAs: 'matTable',\n   // Note that according to MDN, the `caption` element has to be projected as the **first**\n   // element in the table. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/caption\n-  // We can't reuse `CDK_TABLE_TEMPLATE` because it's incompatible with local compilation mode.\n   template: `\n     <ng-content select=\"caption\"/>\n     <ng-content select=\"colgroup, col\"/>\n",
+      "complete_original_paths": [
+        "goldens/cdk/table/index.api.md",
+        "src/cdk/table/public-api.ts",
+        "src/cdk/table/table.ts",
+        "src/material/table/table.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e83ec50165753cc41a6d7de66834392300ceb10c353171957e2124eb5ab7f542",
+            "bytes": 5995
+          }
+        ],
+        "diff_sha256": "8bd9693e8b5e3c46717633ee5032139c8dab9a6eaffac7cd13348a04eb5786a3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler public entries and inlines the modern table template. Legacy Table supplies its own native/flex content, captions, outlets and SSR rendering and consumes public CDK Table classes. Preserve that ownership and the explicitly documented outlet bridge."
+      },
+      "previous_ledger_entry": {
+        "sha": "6ffe9c748ef85cea8c7af1018962d5807a78a8ee",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): remove private symbols from public API (#30956)",
+        "final_disposition": "do-not-adopt",
+        "reason": "The patch removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler exports, inlines the CDK table template and deletes a modern Material comment. Material 16 legacy table used CDK_TABLE_TEMPLATE; the current owned legacy table instead supplies its own caption, column, native/flex and server template and the owned outlet bridge. Do not reintroduce the removed template or sticky internals as peer imports. This decision does not qualify inherited CdkTable rendering or its private outlet hooks. The authorized November 8 table exception covers only the enumerated outlet bridge hooks and requires peer-bound lifecycle, nested, native/flex and no-data testing. Packed AOT, caption/colgroup projection, outlet ownership, server and hydration behavior remain open.",
+        "read_note_disposition": "source-reviewed",
+        "files": [
+          "src/cdk/table/public-api.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/6ffe9c748ef85cea8c7af1018962d5807a78a8ee.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "c04-small-cross-023-4903-source-v1",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+              "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+              "bytes": 3818
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/internal/table-outlet.ts",
+              "sha256": "522c2133fd03d68e669c521a029e060754d1c2de92cf1a500b33993f7cd31a8e",
+              "bytes": 1216
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+              "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+              "bytes": 53676
+            }
+          ],
+          "diff_sha256": "2221199b3904dbef38a151b3efe85082d472209ef559b8cdd15ad21d7d0adfd5",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The patch removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler exports, inlines the CDK table template and deletes a modern Material comment. Material 16 legacy table used CDK_TABLE_TEMPLATE; the current owned legacy table instead supplies its own caption, column, native/flex and server template and the owned outlet bridge. Do not reintroduce the removed template or sticky internals as peer imports. This decision does not qualify inherited CdkTable rendering or its private outlet hooks. The authorized November 8 table exception covers only the enumerated outlet bridge hooks and requires peer-bound lifecycle, nested, native/flex and no-data testing. Packed AOT, caption/colgroup projection, outlet ownership, server and hydration behavior remain open."
+        }
+      },
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+        "sha256": "b1559352fde50755689c25ae088b6626ff7fab9070e3cd404150c586b0bca09d",
+        "bytes": 114345
+      }
+    },
+    {
+      "sha": "f81b620f62179350d008b069d0d7228695a00ce0",
+      "subject": "build: switch karma tests to `rules_browsers` (#30820)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Bazel rules_browsers transition rewires the initializer imports, bundler and Karma bootstrap. The maintained historical runner loads Zone and Angular testing through public package imports, uses one-shot Karma, and binds its own discovery and browser lifecycle. Its zoneful and zoneless consumer checks keep their separate runtime setup.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+      "patch_file": "compatibility/rc/mixed-build-harness-source-f81b620f62179350d008b069d0d7228695a00ce0.original.patch",
+      "complete_original_paths": [
+        "WORKSPACE",
+        "scripts/create-legacy-tests-bundle.mjs",
+        "src/BUILD.bazel",
+        "src/cdk/a11y/key-manager/list-key-manager.spec.ts",
+        "src/cdk/testing/tests/webdriver-test.bzl",
+        "src/cdk/testing/tests/webdriver.e2e.spec.ts",
+        "test/BUILD.bazel",
+        "test/angular-test-init-spec.ts",
+        "test/angular-test.init.ts",
+        "test/karma.conf.js",
+        "tools/defaults.bzl",
+        "tools/defaults2.bzl"
+      ],
+      "original_hunk_count": 25,
+      "original_hunk_reviews_sha256": "aecb1b743d078216c51e04efa91c1e697a53176c976a7af6842908b41d6adc4b",
+      "individual_proof": {
+        "proof_kind": "individual-complete-build-harness-source-applicability",
+        "diff_sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Bazel rules_browsers transition rewires the initializer imports, bundler and Karma bootstrap. The maintained historical runner loads Zone and Angular testing through public package imports, uses one-shot Karma, and binds its own discovery and browser lifecycle. Its zoneful and zoneless consumer checks keep their separate runtime setup.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f81b620f62179350d008b069d0d7228695a00ce0.json",
+            "sha256": "8ec0548a7f73f4999326fe8f748560c62ca89b1dc013d2d8d23a85ba82e7311a",
+            "bytes": 45978
+          },
+          {
+            "path": "compatibility/rc/mixed-build-harness-source-f81b620f62179350d008b069d0d7228695a00ce0.original.patch",
+            "sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+            "bytes": 21372
+          },
+          {
+            "path": "chainman.toml",
+            "sha256": "785545ae619d5fdb3b6577eb688f7fde95ea7e30a2a241c00e7ca521e6a51136",
+            "bytes": 1669
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "d0b47905f9503021272161b7c7c9e5002a85773ab3d124429ca0bade4082d940",
+            "bytes": 20888
+          },
+          {
+            "path": "testing/legacy-runner/init-test-env.ts",
+            "sha256": "c74c044e7869eb96e8a704b62e36e4c27a2115cb3e0b4815ebb634035f4de15c",
+            "bytes": 2827
+          },
+          {
+            "path": "testing/legacy-runner/build.mjs",
+            "sha256": "d2ad861fa584e7d0ba57aab60101cef46dfe2be5828f0f3df1dc8cd0e3bebb94",
+            "bytes": 8080
+          },
+          {
+            "path": "testing/legacy-runner/karma.conf.cjs",
+            "sha256": "1a4789fe581af6903a6cdf719d9548632a885879c8b3929ed6a3f839d588c9e0",
+            "bytes": 1910
+          },
+          {
+            "path": "testing/legacy-runner/owned-chrome-lifecycle.cjs",
+            "sha256": "e3178631d4a3b00e9f003d8c701421179d51d61d9a3167de18bf00407899aaa6",
+            "bytes": 14663
+          }
+        ]
+      },
+      "predecessor_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
+        "sha256": "68fb07cb88ad7d9a6b703d998af1fc32d23c3d3191569949645bf164212e2e28",
+        "bytes": 54139
+      },
+      "reviewed_source_changes": {
+        ".github/workflows/ci.yml": {
+          "before": {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "8ca1520dfe3ed7f0b475d2e660c26e90a6c720465a22942c41d5c0deecd9de9e",
+            "bytes": 20854
+          },
+          "after": {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "d0b47905f9503021272161b7c7c9e5002a85773ab3d124429ca0bade4082d940",
+            "bytes": 20888
+          }
+        }
+      },
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-tool-source-requalified-v1.json",
+        "sha256": "ffb61c0fc2e5b23708d2d84995f1f2db6e880197e9e1ad541a939ef3edec269d",
+        "bytes": 1189204
+      }
+    },
+    {
+      "sha": "43d34030e3421049be6a561f54eed3864d36e361",
+      "subject": "build: update cross-repo angular dependencies (#31186)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream workflow changes advance dev-infra and framework dependencies. A viewport listener test changes the observation from ApplicationRef.tick to a registered afterNextRender callback. Keep the maintained toolchain and evidence requirements independent. The local legacy table constructor adapter retains its specific viewport-token boundary and delegates remaining injection requests to the parent.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+      "patch_file": "compatibility/rc/mixed-compiler-build-source-43d34030e3421049be6a561f54eed3864d36e361.original.patch",
+      "complete_original_paths": [
+        ".github/workflows/assistant-to-the-branch-manager.yml",
+        ".github/workflows/ci.material-aio.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy-dev-app-main-push.yml",
+        ".github/workflows/dev-infra.yml",
+        ".github/workflows/docs-preview-build.yml",
+        ".github/workflows/docs-preview-deploy.yml",
+        ".github/workflows/google-internal-tests.yml",
+        ".github/workflows/pr.material-aio.yml",
+        ".github/workflows/pr.yml",
+        ".github/workflows/preview-build-dev-app.yml",
+        ".github/workflows/preview-deploy-dev-app.yml",
+        ".github/workflows/scheduled-ci.yml",
+        "WORKSPACE",
+        "integration/harness-e2e-cli/package.json",
+        "integration/harness-e2e-cli/pnpm-lock.yaml",
+        "integration/ng-add-standalone/package.json",
+        "integration/ng-add-standalone/pnpm-lock.yaml",
+        "integration/ng-add/package.json",
+        "integration/ng-add/pnpm-lock.yaml",
+        "integration/yarn-pnp-compat/package.json",
+        "integration/yarn-pnp-compat/yarn.lock",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "src/cdk/scrolling/virtual-scroll-viewport.zone.spec.ts"
+      ],
+      "original_hunk_count": 179,
+      "original_hunk_reviews_sha256": "171e3473df0a31e1705fee7caf84e6d2e6eb12675118e1b8d3cba9bb257fe695",
+      "individual_proof": {
+        "proof_kind": "individual-complete-compiler-build-source-applicability",
+        "diff_sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream workflow changes advance dev-infra and framework dependencies. A viewport listener test changes the observation from ApplicationRef.tick to a registered afterNextRender callback. Keep the maintained toolchain and evidence requirements independent. The local legacy table constructor adapter retains its specific viewport-token boundary and delegates remaining injection requests to the parent.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-43d34030e3421049be6a561f54eed3864d36e361.json",
+            "sha256": "f19774f7a2258d42ecc031fddd30dde4b5f63ecc31b3e62c02e75074d151e22d",
+            "bytes": 140232
+          },
+          {
+            "path": "compatibility/rc/mixed-compiler-build-source-43d34030e3421049be6a561f54eed3864d36e361.original.patch",
+            "sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+            "bytes": 301928
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "d0b47905f9503021272161b7c7c9e5002a85773ab3d124429ca0bade4082d940",
+            "bytes": 20888
+          },
+          {
+            "path": "chainman.toml",
+            "sha256": "785545ae619d5fdb3b6577eb688f7fde95ea7e30a2a241c00e7ca521e6a51136",
+            "bytes": 1669
+          },
+          {
+            "path": "toolchain-lock.json",
+            "sha256": "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e",
+            "bytes": 2064
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          }
+        ]
+      },
+      "predecessor_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
+        "sha256": "68fb07cb88ad7d9a6b703d998af1fc32d23c3d3191569949645bf164212e2e28",
+        "bytes": 54139
+      },
+      "reviewed_source_changes": {
+        ".github/workflows/ci.yml": {
+          "before": {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "8ca1520dfe3ed7f0b475d2e660c26e90a6c720465a22942c41d5c0deecd9de9e",
+            "bytes": 20854
+          },
+          "after": {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "d0b47905f9503021272161b7c7c9e5002a85773ab3d124429ca0bade4082d940",
+            "bytes": 20888
+          }
+        }
+      },
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-tool-source-requalified-v1.json",
+        "sha256": "ffb61c0fc2e5b23708d2d84995f1f2db6e880197e9e1ad541a939ef3edec269d",
+        "bytes": 1189204
+      }
+    },
+    {
+      "sha": "3da71ce7f921f16392bf454eddbd1c421bfbdd32",
+      "subject": "build: update repository locations for bazel rules (#32866)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The upstream Bazel paths and locks change three rule repositories, and the tests rename titles while dropping two byte-identical duplicate registrations. Preserve the historical case identities and maintained executable roster. Its pnpm and Chainman build, historical source inventory and native Karma lifecycle establish the active local boundaries.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "fcaaae57e0dd1fb6a94104de68f554102ad2ba6ef064ba884cd326fcf88f0bdf",
+      "individual_proof": {
+        "proof_kind": "individual-complete-build-harness-source-applicability",
+        "diff_sha256": "fcaaae57e0dd1fb6a94104de68f554102ad2ba6ef064ba884cd326fcf88f0bdf",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Bazel paths and locks change three rule repositories, and the tests rename titles while dropping two byte-identical duplicate registrations. Preserve the historical case identities and maintained executable roster. Its pnpm and Chainman build, historical source inventory and native Karma lifecycle establish the active local boundaries.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-3da71ce7f921f16392bf454eddbd1c421bfbdd32.json",
+            "sha256": "6797fb28114953ab885ca5df7d9f300df60de1f6b51ac6e444ab9d3521cdcde0",
+            "bytes": 465699
+          },
+          {
+            "path": "compatibility/rc/mixed-build-harness-source-3da71ce7f921f16392bf454eddbd1c421bfbdd32.original.patch",
+            "sha256": "fcaaae57e0dd1fb6a94104de68f554102ad2ba6ef064ba884cd326fcf88f0bdf",
+            "bytes": 269403
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "ad86a9876b9b3a244be659715fa525683545e474040d797984ebb6fe000b8c6d",
+            "bytes": 160129
+          },
+          {
+            "path": "chainman.toml",
+            "sha256": "785545ae619d5fdb3b6577eb688f7fde95ea7e30a2a241c00e7ca521e6a51136",
+            "bytes": 1669
+          },
+          {
+            "path": "justfile",
+            "sha256": "062d02d99e144147520621bbf7b0127cc685357038e1a84c1db9781e55d6e4f2",
+            "bytes": 2388
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "623bd862352642a9d7a4e775155312cb09a995634972d65943ffbd0f8b455b45",
+            "bytes": 123263
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
+          },
+          {
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b4fcc2328a540c246af995e77ce435abf9ce87460e34587a2f0df721d9bfdd7f",
+            "bytes": 636126
+          }
+        ]
+      },
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
+        "sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4",
+        "bytes": 54139
+      },
+      "current_membership_review": "The build toolchain files, historical selection and retained upstream case naming keep their reviewed identities.",
+      "patch_file": "compatibility/rc/mixed-build-harness-source-3da71ce7f921f16392bf454eddbd1c421bfbdd32.original.patch",
+      "predecessor_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-retained-historical-roster-source-v1.json",
+        "sha256": "0545bfed6d5d75f9017f800a0a03fae5ea8a845e44de9c8e728499be6172acaf",
+        "bytes": 154333
+      },
+      "reviewed_source_changes": {
+        "pnpm-lock.yaml": {
+          "before": {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          "after": {
+            "path": "pnpm-lock.yaml",
+            "sha256": "ad86a9876b9b3a244be659715fa525683545e474040d797984ebb6fe000b8c6d",
+            "bytes": 160129
+          }
+        }
+      },
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-tool-source-requalified-v1.json",
+        "sha256": "ffb61c0fc2e5b23708d2d84995f1f2db6e880197e9e1ad541a939ef3edec269d",
+        "bytes": 1189204
+      }
+    },
+    {
+      "sha": "f260aa04c919d2906604fa7b66a3852e4d19a5ff",
+      "subject": "refactor(cdk/table): remove mixin function usages",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream patch replaces CDK mixin inputs and flag tracking with transformed inputs and explicit setters, then updates modern table declarations. The legacy row and column adapters keep historical input aliases and coercion in their own setters while forwarding resulting values to the public CDK definitions.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "f776e04839e262bafafeaeb21c55eb7f30c0bfe0c8c18a89034f38a8db367598",
+      "diff": "diff --git a/src/cdk/table/can-stick.ts b/src/cdk/table/can-stick.ts\nindex 1d59286ba9590345b1469d23f294a78c28c7b40c..0e2333a620985c1a9491ec81b8a2c270237c7219 100644\n--- a/src/cdk/table/can-stick.ts\n+++ b/src/cdk/table/can-stick.ts\n@@ -21,9 +21,6 @@ export interface CanStick {\n   /** Whether sticky positioning should be applied. */\n   sticky: boolean;\n \n-  /** Whether the sticky input has changed since it was last checked. */\n-  _hasStickyChanged: boolean;\n-\n   /** Whether the sticky value has changed since this was last called. */\n   hasStickyChanged(): boolean;\n \ndiff --git a/src/cdk/table/cell.ts b/src/cdk/table/cell.ts\nindex 918178616b8926acb55dfc0ec75993a001d4f02a..19dd24f5266d7175da471a3fc02a9b309f1b7419 100644\n--- a/src/cdk/table/cell.ts\n+++ b/src/cdk/table/cell.ts\n@@ -16,7 +16,7 @@ import {\n   TemplateRef,\n   booleanAttribute,\n } from '@angular/core';\n-import {CanStick, CanStickCtor, mixinHasStickyInput} from './can-stick';\n+import {CanStick} from './can-stick';\n import {CDK_TABLE} from './tokens';\n \n /** Base interface for a cell definition. Captures a column's cell template definition. */\n@@ -60,23 +60,18 @@ export class CdkFooterCellDef implements CellDef {\n   constructor(/** @docs-private */ public template: TemplateRef<any>) {}\n }\n \n-// Boilerplate for applying mixins to CdkColumnDef.\n-/** @docs-private */\n-class CdkColumnDefBase {}\n-const _CdkColumnDefBase: CanStickCtor & typeof CdkColumnDefBase =\n-  mixinHasStickyInput(CdkColumnDefBase);\n-\n /**\n  * Column definition for the CDK table.\n  * Defines a set of cells available for a table column.\n  */\n @Directive({\n   selector: '[cdkColumnDef]',\n-  inputs: ['sticky'],\n   providers: [{provide: 'MAT_SORT_HEADER_COLUMN_DEF', useExisting: CdkColumnDef}],\n   standalone: true,\n })\n-export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n+export class CdkColumnDef implements CanStick {\n+  private _hasStickyChanged = false;\n+\n   /** Unique name for this column. */\n   @Input('cdkColumnDef')\n   get name(): string {\n@@ -87,6 +82,19 @@ export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n   }\n   protected _name: string;\n \n+  /** Whether the cell is sticky. */\n+  @Input({transform: booleanAttribute})\n+  get sticky(): boolean {\n+    return this._sticky;\n+  }\n+  set sticky(value: boolean) {\n+    if (value !== this._sticky) {\n+      this._sticky = value;\n+      this._hasStickyChanged = true;\n+    }\n+  }\n+  private _sticky = false;\n+\n   /**\n    * Whether this column should be sticky positioned on the end of the row. Should make sure\n    * that it mimics the `CanStick` mixin such that `_hasStickyChanged` is set to true if the value\n@@ -126,8 +134,18 @@ export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n    */\n   _columnCssClassName: string[];\n \n-  constructor(@Inject(CDK_TABLE) @Optional() public _table?: any) {\n-    super();\n+  constructor(@Inject(CDK_TABLE) @Optional() public _table?: any) {}\n+\n+  /** Whether the sticky state has changed. */\n+  hasStickyChanged(): boolean {\n+    const hasStickyChanged = this._hasStickyChanged;\n+    this.resetStickyChanged();\n+    return hasStickyChanged;\n+  }\n+\n+  /** Resets the sticky changed state. */\n+  resetStickyChanged(): void {\n+    this._hasStickyChanged = false;\n   }\n \n   /**\ndiff --git a/src/cdk/table/row.ts b/src/cdk/table/row.ts\nindex 780868a1812e28990e2984bc66c43b7fb4dc3843..017e88b7b4506d0339d3f2b04d1cb919ac906490 100644\n--- a/src/cdk/table/row.ts\n+++ b/src/cdk/table/row.ts\n@@ -21,8 +21,10 @@ import {\n   ViewEncapsulation,\n   Inject,\n   Optional,\n+  Input,\n+  booleanAttribute,\n } from '@angular/core';\n-import {CanStick, CanStickCtor, mixinHasStickyInput} from './can-stick';\n+import {CanStick} from './can-stick';\n import {CdkCellDef, CdkColumnDef} from './cell';\n import {CDK_TABLE} from './tokens';\n \n@@ -80,22 +82,31 @@ export abstract class BaseRowDef implements OnChanges {\n   }\n }\n \n-// Boilerplate for applying mixins to CdkHeaderRowDef.\n-/** @docs-private */\n-class CdkHeaderRowDefBase extends BaseRowDef {}\n-const _CdkHeaderRowDefBase: CanStickCtor & typeof CdkHeaderRowDefBase =\n-  mixinHasStickyInput(CdkHeaderRowDefBase);\n-\n /**\n  * Header row definition for the CDK table.\n  * Captures the header row's template and other header properties such as the columns to display.\n  */\n @Directive({\n   selector: '[cdkHeaderRowDef]',\n-  inputs: ['columns: cdkHeaderRowDef', 'sticky: cdkHeaderRowDefSticky'],\n+  inputs: [{name: 'columns', alias: 'cdkHeaderRowDef'}],\n   standalone: true,\n })\n-export class CdkHeaderRowDef extends _CdkHeaderRowDefBase implements CanStick, OnChanges {\n+export class CdkHeaderRowDef extends BaseRowDef implements CanStick, OnChanges {\n+  private _hasStickyChanged = false;\n+\n+  /** Whether the row is sticky. */\n+  @Input({alias: 'cdkHeaderRowDefSticky', transform: booleanAttribute})\n+  get sticky(): boolean {\n+    return this._sticky;\n+  }\n+  set sticky(value: boolean) {\n+    if (value !== this._sticky) {\n+      this._sticky = value;\n+      this._hasStickyChanged = true;\n+    }\n+  }\n+  private _sticky = false;\n+\n   constructor(\n     template: TemplateRef<any>,\n     _differs: IterableDiffers,\n@@ -109,13 +120,19 @@ export class CdkHeaderRowDef extends _CdkHeaderRowDefBase implements CanStick, O\n   override ngOnChanges(changes: SimpleChanges): void {\n     super.ngOnChanges(changes);\n   }\n-}\n \n-// Boilerplate for applying mixins to CdkFooterRowDef.\n-/** @docs-private */\n-class CdkFooterRowDefBase extends BaseRowDef {}\n-const _CdkFooterRowDefBase: CanStickCtor & typeof CdkFooterRowDefBase =\n-  mixinHasStickyInput(CdkFooterRowDefBase);\n+  /** Whether the sticky state has changed. */\n+  hasStickyChanged(): boolean {\n+    const hasStickyChanged = this._hasStickyChanged;\n+    this.resetStickyChanged();\n+    return hasStickyChanged;\n+  }\n+\n+  /** Resets the sticky changed state. */\n+  resetStickyChanged(): void {\n+    this._hasStickyChanged = false;\n+  }\n+}\n \n /**\n  * Footer row definition for the CDK table.\n@@ -123,10 +140,25 @@ const _CdkFooterRowDefBase: CanStickCtor & typeof CdkFooterRowDefBase =\n  */\n @Directive({\n   selector: '[cdkFooterRowDef]',\n-  inputs: ['columns: cdkFooterRowDef', 'sticky: cdkFooterRowDefSticky'],\n+  inputs: [{name: 'columns', alias: 'cdkFooterRowDef'}],\n   standalone: true,\n })\n-export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, OnChanges {\n+export class CdkFooterRowDef extends BaseRowDef implements CanStick, OnChanges {\n+  private _hasStickyChanged = false;\n+\n+  /** Whether the row is sticky. */\n+  @Input({alias: 'cdkFooterRowDefSticky', transform: booleanAttribute})\n+  get sticky(): boolean {\n+    return this._sticky;\n+  }\n+  set sticky(value: boolean) {\n+    if (value !== this._sticky) {\n+      this._sticky = value;\n+      this._hasStickyChanged = true;\n+    }\n+  }\n+  private _sticky = false;\n+\n   constructor(\n     template: TemplateRef<any>,\n     _differs: IterableDiffers,\n@@ -140,6 +172,18 @@ export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, O\n   override ngOnChanges(changes: SimpleChanges): void {\n     super.ngOnChanges(changes);\n   }\n+\n+  /** Whether the sticky state has changed. */\n+  hasStickyChanged(): boolean {\n+    const hasStickyChanged = this._hasStickyChanged;\n+    this.resetStickyChanged();\n+    return hasStickyChanged;\n+  }\n+\n+  /** Resets the sticky changed state. */\n+  resetStickyChanged(): void {\n+    this._hasStickyChanged = false;\n+  }\n }\n \n /**\n@@ -149,7 +193,10 @@ export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, O\n  */\n @Directive({\n   selector: '[cdkRowDef]',\n-  inputs: ['columns: cdkRowDefColumns', 'when: cdkRowDefWhen'],\n+  inputs: [\n+    {name: 'columns', alias: 'cdkRowDefColumns'},\n+    {name: 'when', alias: 'cdkRowDefWhen'},\n+  ],\n   standalone: true,\n })\n export class CdkRowDef<T> extends BaseRowDef {\ndiff --git a/src/material/table/cell.ts b/src/material/table/cell.ts\nindex bd34dbe5b5bf6fb9789e23d3010cfb6d7898b1c9..dd327a625b801e65b9be4b59bffe0396268eb73c 100644\n--- a/src/material/table/cell.ts\n+++ b/src/material/table/cell.ts\n@@ -56,7 +56,6 @@ export class MatFooterCellDef extends CdkFooterCellDef {}\n  */\n @Directive({\n   selector: '[matColumnDef]',\n-  inputs: ['sticky'],\n   providers: [\n     {provide: CdkColumnDef, useExisting: MatColumnDef},\n     {provide: 'MAT_SORT_HEADER_COLUMN_DEF', useExisting: MatColumnDef},\ndiff --git a/src/material/table/row.ts b/src/material/table/row.ts\nindex c08bee41afc6d1d5f30c88f2e835fe1db44ed226..7a26f125657975cf9b016257a7ba7d6782bd1a4f 100644\n--- a/src/material/table/row.ts\n+++ b/src/material/table/row.ts\n@@ -16,7 +16,13 @@ import {\n   CdkNoDataRow,\n   CdkCellOutlet,\n } from '@angular/cdk/table';\n-import {ChangeDetectionStrategy, Component, Directive, ViewEncapsulation} from '@angular/core';\n+import {\n+  ChangeDetectionStrategy,\n+  Component,\n+  Directive,\n+  ViewEncapsulation,\n+  booleanAttribute,\n+} from '@angular/core';\n \n // We can't reuse `CDK_ROW_TEMPLATE` because it's incompatible with local compilation mode.\n const ROW_TEMPLATE = `<ng-container cdkCellOutlet></ng-container>`;\n@@ -28,7 +34,10 @@ const ROW_TEMPLATE = `<ng-container cdkCellOutlet></ng-container>`;\n @Directive({\n   selector: '[matHeaderRowDef]',\n   providers: [{provide: CdkHeaderRowDef, useExisting: MatHeaderRowDef}],\n-  inputs: ['columns: matHeaderRowDef', 'sticky: matHeaderRowDefSticky'],\n+  inputs: [\n+    {name: 'columns', alias: 'matHeaderRowDef'},\n+    {name: 'sticky', alias: 'matHeaderRowDefSticky', transform: booleanAttribute},\n+  ],\n   standalone: true,\n })\n export class MatHeaderRowDef extends CdkHeaderRowDef {}\n@@ -40,7 +49,10 @@ export class MatHeaderRowDef extends CdkHeaderRowDef {}\n @Directive({\n   selector: '[matFooterRowDef]',\n   providers: [{provide: CdkFooterRowDef, useExisting: MatFooterRowDef}],\n-  inputs: ['columns: matFooterRowDef', 'sticky: matFooterRowDefSticky'],\n+  inputs: [\n+    {name: 'columns', alias: 'matFooterRowDef'},\n+    {name: 'sticky', alias: 'matFooterRowDefSticky', transform: booleanAttribute},\n+  ],\n   standalone: true,\n })\n export class MatFooterRowDef extends CdkFooterRowDef {}\n@@ -53,7 +65,10 @@ export class MatFooterRowDef extends CdkFooterRowDef {}\n @Directive({\n   selector: '[matRowDef]',\n   providers: [{provide: CdkRowDef, useExisting: MatRowDef}],\n-  inputs: ['columns: matRowDefColumns', 'when: matRowDefWhen'],\n+  inputs: [\n+    {name: 'columns', alias: 'matRowDefColumns'},\n+    {name: 'when', alias: 'matRowDefWhen'},\n+  ],\n   standalone: true,\n })\n export class MatRowDef<T> extends CdkRowDef<T> {}\ndiff --git a/tools/public_api_guard/cdk/table.md b/tools/public_api_guard/cdk/table.md\nindex 42f989d8753d8afd57fc3655b8d6fd03a50c186f..eeb39e1f507fc363c303533ad7db49d6b830f919 100644\n--- a/tools/public_api_guard/cdk/table.md\n+++ b/tools/public_api_guard/cdk/table.md\n@@ -61,7 +61,6 @@ export abstract class BaseRowDef implements OnChanges {\n // @public\n export interface CanStick {\n     hasStickyChanged(): boolean;\n-    _hasStickyChanged: boolean;\n     resetStickyChanged(): void;\n     sticky: boolean;\n }\n@@ -138,20 +137,26 @@ export interface CdkCellOutletRowContext<T> {\n }\n \n // @public\n-export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n+export class CdkColumnDef implements CanStick {\n     constructor(_table?: any);\n     cell: CdkCellDef;\n     _columnCssClassName: string[];\n     cssClassFriendlyName: string;\n     footerCell: CdkFooterCellDef;\n+    hasStickyChanged(): boolean;\n     headerCell: CdkHeaderCellDef;\n     get name(): string;\n     set name(name: string);\n     // (undocumented)\n     protected _name: string;\n     // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n+    // (undocumented)\n     static ngAcceptInputType_stickyEnd: unknown;\n+    resetStickyChanged(): void;\n     protected _setNameInput(value: string): void;\n+    get sticky(): boolean;\n+    set sticky(value: boolean);\n     get stickyEnd(): boolean;\n     set stickyEnd(value: boolean);\n     // (undocumented)\n@@ -160,7 +165,7 @@ export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n     _table?: any;\n     protected _updateColumnCssClassName(): void;\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkColumnDef, \"[cdkColumnDef]\", never, { \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"name\": { \"alias\": \"cdkColumnDef\"; \"required\": false; }; \"stickyEnd\": { \"alias\": \"stickyEnd\"; \"required\": false; }; }, {}, [\"cell\", \"headerCell\", \"footerCell\"], never, true, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkColumnDef, \"[cdkColumnDef]\", never, { \"name\": { \"alias\": \"cdkColumnDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"stickyEnd\": { \"alias\": \"stickyEnd\"; \"required\": false; }; }, {}, [\"cell\", \"headerCell\", \"footerCell\"], never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<CdkColumnDef, [{ optional: true; }]>;\n }\n@@ -194,10 +199,16 @@ export class CdkFooterRow {\n }\n \n // @public\n-export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, OnChanges {\n+export class CdkFooterRowDef extends BaseRowDef implements CanStick, OnChanges {\n     constructor(template: TemplateRef<any>, _differs: IterableDiffers, _table?: any);\n+    hasStickyChanged(): boolean;\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     ngOnChanges(changes: SimpleChanges): void;\n+    resetStickyChanged(): void;\n+    get sticky(): boolean;\n+    set sticky(value: boolean);\n     // (undocumented)\n     _table?: any;\n     // (undocumented)\n@@ -235,10 +246,16 @@ export class CdkHeaderRow {\n }\n \n // @public\n-export class CdkHeaderRowDef extends _CdkHeaderRowDefBase implements CanStick, OnChanges {\n+export class CdkHeaderRowDef extends BaseRowDef implements CanStick, OnChanges {\n     constructor(template: TemplateRef<any>, _differs: IterableDiffers, _table?: any);\n+    hasStickyChanged(): boolean;\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     ngOnChanges(changes: SimpleChanges): void;\n+    resetStickyChanged(): void;\n+    get sticky(): boolean;\n+    set sticky(value: boolean);\n     // (undocumented)\n     _table?: any;\n     // (undocumented)\ndiff --git a/tools/public_api_guard/material/table.md b/tools/public_api_guard/material/table.md\nindex 0d489310c84a7abcfde513f59f9ad846077f83d5..df5d004e5ae3419a5a15023d8f2349e6eaa5cf79 100644\n--- a/tools/public_api_guard/material/table.md\n+++ b/tools/public_api_guard/material/table.md\n@@ -51,7 +51,7 @@ export class MatColumnDef extends CdkColumnDef {\n     set name(name: string);\n     protected _updateColumnCssClassName(): void;\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatColumnDef, \"[matColumnDef]\", never, { \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"name\": { \"alias\": \"matColumnDef\"; \"required\": false; }; }, {}, never, never, true, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatColumnDef, \"[matColumnDef]\", never, { \"name\": { \"alias\": \"matColumnDef\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatColumnDef, never>;\n }\n@@ -82,6 +82,8 @@ export class MatFooterRow extends CdkFooterRow {\n \n // @public\n export class MatFooterRowDef extends CdkFooterRowDef {\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     static ɵdir: i0.ɵɵDirectiveDeclaration<MatFooterRowDef, \"[matFooterRowDef]\", never, { \"columns\": { \"alias\": \"matFooterRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matFooterRowDefSticky\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n@@ -114,6 +116,8 @@ export class MatHeaderRow extends CdkHeaderRow {\n \n // @public\n export class MatHeaderRowDef extends CdkHeaderRowDef {\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     static ɵdir: i0.ɵɵDirectiveDeclaration<MatHeaderRowDef, \"[matHeaderRowDef]\", never, { \"columns\": { \"alias\": \"matHeaderRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matHeaderRowDefSticky\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n",
+      "complete_original_paths": [
+        "src/cdk/table/can-stick.ts",
+        "src/cdk/table/cell.ts",
+        "src/cdk/table/row.ts",
+        "src/material/table/cell.ts",
+        "src/material/table/row.ts",
+        "tools/public_api_guard/cdk/table.md",
+        "tools/public_api_guard/material/table.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+            "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+            "bytes": 6510
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/definition-owner.ts",
+            "sha256": "6a115eb4ae6c5d50814d1460fd4ba7c2a6cab2eab6d213af5964ab1e3aa6b5dc",
+            "bytes": 1422
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e83ec50165753cc41a6d7de66834392300ceb10c353171957e2124eb5ab7f542",
+            "bytes": 5995
+          }
+        ],
+        "diff_sha256": "f776e04839e262bafafeaeb21c55eb7f30c0bfe0c8c18a89034f38a8db367598",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch replaces CDK mixin inputs and flag tracking with transformed inputs and explicit setters, then updates modern table declarations. The legacy row and column adapters keep historical input aliases and coercion in their own setters while forwarding resulting values to the public CDK definitions."
+      },
+      "previous_ledger_entry": {
+        "sha": "f260aa04c919d2906604fa7b66a3852e4d19a5ff",
+        "bucket": "needs-triage",
+        "subject": "refactor(cdk/table): remove mixin function usages",
+        "final_disposition": "do-not-adopt",
+        "reason": "The upstream patch replaces the CDK sticky mixin with transformed inputs and explicit changed-state tracking and updates modern Material metadata. Material 16 legacy row and column directives exposed historical sticky inputs; its CDK mixin and stickyEnd setters coerce on each assignment and reset the change flag to whether that assignment changed the value. Current owned legacy directives retain the historical input metadata and wrap peer setters with coerceBooleanProperty and resetStickyChanged. Retain these local adaptations rather than substitute the modern Material metadata. The peer still owns the underlying setters and sticky rendering; neither exact input/change-state behavior nor native/flex updates has been executed here. Test empty and false strings, direct and template writes, unchanged and successive sticky/stickyEnd writes, reset/read behavior, and rendered sticky updates.",
+        "batch_id": "c04-small-cross-023-4903-source-v1",
+        "files": [
+          "src/cdk/table/can-stick.ts",
+          "src/cdk/table/cell.ts",
+          "src/cdk/table/row.ts",
+          "src/material/table/cell.ts",
+          "src/material/table/row.ts",
+          "tools/public_api_guard/cdk/table.md",
+          "tools/public_api_guard/material/table.md"
+        ],
+        "patch_sha256": "ac2e1a482ff2493fd887b9c4869dfc44a1975b7b11e9658c7a97318724a043c3",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/f260aa04c919d2906604fa7b66a3852e4d19a5ff.json",
+        "read_note_disposition": "source-reviewed",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+              "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+              "bytes": 6940
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+              "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+              "bytes": 6510
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+              "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+              "bytes": 53676
+            }
+          ],
+          "diff_sha256": "ac2e1a482ff2493fd887b9c4869dfc44a1975b7b11e9658c7a97318724a043c3",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The upstream patch replaces the CDK sticky mixin with transformed inputs and explicit changed-state tracking and updates modern Material metadata. Material 16 legacy row and column directives exposed historical sticky inputs; its CDK mixin and stickyEnd setters coerce on each assignment and reset the change flag to whether that assignment changed the value. Current owned legacy directives retain the historical input metadata and wrap peer setters with coerceBooleanProperty and resetStickyChanged. Retain these local adaptations rather than substitute the modern Material metadata. The peer still owns the underlying setters and sticky rendering; neither exact input/change-state behavior nor native/flex updates has been executed here. Test empty and false strings, direct and template writes, unchanged and successive sticky/stickyEnd writes, reset/read behavior, and rendered sticky updates."
+        }
+      },
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+        "sha256": "b1559352fde50755689c25ae088b6626ff7fab9070e3cd404150c586b0bca09d",
+        "bytes": 114345
+      }
+    },
+    {
+      "sha": "a03ddfe14b893b6da33798f392167a7ace5d263d",
+      "subject": "refactor(material/table): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The patch rearranges the modern table, cells, definitions, rows and text column as standalone declarations with new direct test imports. The legacy module owns the historical native/flex declarations and bridges to the public CDK Table classes. Keep the declared export graph and the documented outlet and definition bridges.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "232c62b1d91c013f897c9ba97bccb982ef23249f5ca7bea434c09a441cc31544",
+      "diff": "diff --git a/src/material/table/cell.ts b/src/material/table/cell.ts\nindex 0cca4fbf6ffa6c5f3cd4475b6e6c024675f00e41..bd34dbe5b5bf6fb9789e23d3010cfb6d7898b1c9 100644\n--- a/src/material/table/cell.ts\n+++ b/src/material/table/cell.ts\n@@ -24,6 +24,7 @@ import {\n @Directive({\n   selector: '[matCellDef]',\n   providers: [{provide: CdkCellDef, useExisting: MatCellDef}],\n+  standalone: true,\n })\n export class MatCellDef extends CdkCellDef {}\n \n@@ -34,6 +35,7 @@ export class MatCellDef extends CdkCellDef {}\n @Directive({\n   selector: '[matHeaderCellDef]',\n   providers: [{provide: CdkHeaderCellDef, useExisting: MatHeaderCellDef}],\n+  standalone: true,\n })\n export class MatHeaderCellDef extends CdkHeaderCellDef {}\n \n@@ -44,6 +46,7 @@ export class MatHeaderCellDef extends CdkHeaderCellDef {}\n @Directive({\n   selector: '[matFooterCellDef]',\n   providers: [{provide: CdkFooterCellDef, useExisting: MatFooterCellDef}],\n+  standalone: true,\n })\n export class MatFooterCellDef extends CdkFooterCellDef {}\n \n@@ -58,6 +61,7 @@ export class MatFooterCellDef extends CdkFooterCellDef {}\n     {provide: CdkColumnDef, useExisting: MatColumnDef},\n     {provide: 'MAT_SORT_HEADER_COLUMN_DEF', useExisting: MatColumnDef},\n   ],\n+  standalone: true,\n })\n export class MatColumnDef extends CdkColumnDef {\n   /** Unique name for this column. */\n@@ -88,6 +92,7 @@ export class MatColumnDef extends CdkColumnDef {\n     'class': 'mat-mdc-header-cell mdc-data-table__header-cell',\n     'role': 'columnheader',\n   },\n+  standalone: true,\n })\n export class MatHeaderCell extends CdkHeaderCell {}\n \n@@ -97,6 +102,7 @@ export class MatHeaderCell extends CdkHeaderCell {}\n   host: {\n     'class': 'mat-mdc-footer-cell mdc-data-table__cell',\n   },\n+  standalone: true,\n })\n export class MatFooterCell extends CdkFooterCell {}\n \n@@ -106,5 +112,6 @@ export class MatFooterCell extends CdkFooterCell {}\n   host: {\n     'class': 'mat-mdc-cell mdc-data-table__cell',\n   },\n+  standalone: true,\n })\n export class MatCell extends CdkCell {}\ndiff --git a/src/material/table/module.ts b/src/material/table/module.ts\nindex d50d5286b34c4438b606ea300ec8e281ce212d0c..fe84173d365539fb0b6bb824eb6cb2917226e9ff 100644\n--- a/src/material/table/module.ts\n+++ b/src/material/table/module.ts\n@@ -59,8 +59,7 @@ const EXPORTED_DECLARATIONS = [\n ];\n \n @NgModule({\n-  imports: [MatCommonModule, CdkTableModule],\n+  imports: [MatCommonModule, CdkTableModule, ...EXPORTED_DECLARATIONS],\n   exports: [MatCommonModule, EXPORTED_DECLARATIONS],\n-  declarations: EXPORTED_DECLARATIONS,\n })\n export class MatTableModule {}\ndiff --git a/src/material/table/row.ts b/src/material/table/row.ts\nindex 2dae045f486ed519f112d3a5a568248ebfe21eba..c08bee41afc6d1d5f30c88f2e835fe1db44ed226 100644\n--- a/src/material/table/row.ts\n+++ b/src/material/table/row.ts\n@@ -14,6 +14,7 @@ import {\n   CdkRow,\n   CdkRowDef,\n   CdkNoDataRow,\n+  CdkCellOutlet,\n } from '@angular/cdk/table';\n import {ChangeDetectionStrategy, Component, Directive, ViewEncapsulation} from '@angular/core';\n \n@@ -28,6 +29,7 @@ const ROW_TEMPLATE = `<ng-container cdkCellOutlet></ng-container>`;\n   selector: '[matHeaderRowDef]',\n   providers: [{provide: CdkHeaderRowDef, useExisting: MatHeaderRowDef}],\n   inputs: ['columns: matHeaderRowDef', 'sticky: matHeaderRowDefSticky'],\n+  standalone: true,\n })\n export class MatHeaderRowDef extends CdkHeaderRowDef {}\n \n@@ -39,6 +41,7 @@ export class MatHeaderRowDef extends CdkHeaderRowDef {}\n   selector: '[matFooterRowDef]',\n   providers: [{provide: CdkFooterRowDef, useExisting: MatFooterRowDef}],\n   inputs: ['columns: matFooterRowDef', 'sticky: matFooterRowDefSticky'],\n+  standalone: true,\n })\n export class MatFooterRowDef extends CdkFooterRowDef {}\n \n@@ -51,6 +54,7 @@ export class MatFooterRowDef extends CdkFooterRowDef {}\n   selector: '[matRowDef]',\n   providers: [{provide: CdkRowDef, useExisting: MatRowDef}],\n   inputs: ['columns: matRowDefColumns', 'when: matRowDefWhen'],\n+  standalone: true,\n })\n export class MatRowDef<T> extends CdkRowDef<T> {}\n \n@@ -68,6 +72,8 @@ export class MatRowDef<T> extends CdkRowDef<T> {}\n   encapsulation: ViewEncapsulation.None,\n   exportAs: 'matHeaderRow',\n   providers: [{provide: CdkHeaderRow, useExisting: MatHeaderRow}],\n+  standalone: true,\n+  imports: [CdkCellOutlet],\n })\n export class MatHeaderRow extends CdkHeaderRow {}\n \n@@ -85,6 +91,8 @@ export class MatHeaderRow extends CdkHeaderRow {}\n   encapsulation: ViewEncapsulation.None,\n   exportAs: 'matFooterRow',\n   providers: [{provide: CdkFooterRow, useExisting: MatFooterRow}],\n+  standalone: true,\n+  imports: [CdkCellOutlet],\n })\n export class MatFooterRow extends CdkFooterRow {}\n \n@@ -102,6 +110,8 @@ export class MatFooterRow extends CdkFooterRow {}\n   encapsulation: ViewEncapsulation.None,\n   exportAs: 'matRow',\n   providers: [{provide: CdkRow, useExisting: MatRow}],\n+  standalone: true,\n+  imports: [CdkCellOutlet],\n })\n export class MatRow extends CdkRow {}\n \n@@ -109,6 +119,7 @@ export class MatRow extends CdkRow {}\n @Directive({\n   selector: 'ng-template[matNoDataRow]',\n   providers: [{provide: CdkNoDataRow, useExisting: MatNoDataRow}],\n+  standalone: true,\n })\n export class MatNoDataRow extends CdkNoDataRow {\n   override _contentClassName = 'mat-mdc-no-data-row';\ndiff --git a/src/material/table/table.spec.ts b/src/material/table/table.spec.ts\nindex ce1615ecebdad96bdb2d7f0b651882611a81a5bb..1ca2060e4b9b92c38dff09541fd2d727972beab1 100644\n--- a/src/material/table/table.spec.ts\n+++ b/src/material/table/table.spec.ts\n@@ -17,8 +17,11 @@ import {NoopAnimationsModule} from '@angular/platform-browser/animations';\n describe('MDC-based MatTable', () => {\n   beforeEach(waitForAsync(() => {\n     TestBed.configureTestingModule({\n-      imports: [MatTableModule, MatPaginatorModule, MatSortModule, NoopAnimationsModule],\n-      declarations: [\n+      imports: [\n+        MatTableModule,\n+        MatPaginatorModule,\n+        MatSortModule,\n+        NoopAnimationsModule,\n         MatTableApp,\n         MatTableWithWhenRowApp,\n         ArrayDataSourceMatTableApp,\n@@ -707,6 +710,8 @@ class FakeDataSource extends DataSource<TestData> {\n       <tr mat-footer-row *matFooterRowDef=\"columnsToRender\"></tr>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class MatTableApp {\n   dataSource: FakeDataSource | null = new FakeDataSource();\n@@ -741,6 +746,8 @@ class MatTableApp {\n       </tr>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class NativeHtmlTableApp {\n   dataSource: FakeDataSource | null = new FakeDataSource();\n@@ -794,6 +801,8 @@ class NativeHtmlTableApp {\n       <tr mat-row *matRowDef=\"let row; columns: columnsToRender\"></tr>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class NestedTableApp {\n   dataSource: FakeDataSource | null = new FakeDataSource();\n@@ -812,6 +821,8 @@ class NestedTableApp {\n       <tr mat-row *matRowDef=\"let row; columns: columnsToRender\"></tr>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class StickyTableApp {\n   dataSource = new FakeDataSource();\n@@ -839,6 +850,8 @@ class StickyTableApp {\n       <tr mat-footer-row *matFooterRowDef=\"['column_a']\"></tr>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class MatTableWithWhenRowApp {\n   multiTemplateDataRows = false;\n@@ -876,6 +889,8 @@ class MatTableWithWhenRowApp {\n \n     <mat-paginator [pageSize]=\"5\"></mat-paginator>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class ArrayDataSourceMatTableApp implements AfterViewInit {\n   underlyingDataSource = new FakeDataSource();\n@@ -928,6 +943,8 @@ class ArrayDataSourceMatTableApp implements AfterViewInit {\n       <tr mat-row *matRowDef=\"let row; columns: columnsToRender\"></tr>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class MatTableWithSortApp implements OnInit {\n   underlyingDataSource = new FakeDataSource();\n@@ -979,6 +996,8 @@ class MatTableWithSortApp implements OnInit {\n \n     <mat-paginator [pageSize]=\"5\"></mat-paginator>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class MatTableWithPaginatorApp implements OnInit {\n   underlyingDataSource = new FakeDataSource();\n@@ -1020,6 +1039,8 @@ class MatTableWithPaginatorApp implements OnInit {\n       </ng-container>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class TableWithNgContainerRow {\n   dataSource: FakeDataSource | null = new FakeDataSource();\n@@ -1057,6 +1078,8 @@ class TableWithNgContainerRow {\n       <mat-footer-row *matFooterRowDef=\"columnsToRender\"></mat-footer-row>\n     </mat-table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule, MatPaginatorModule, MatSortModule],\n })\n class MatFlexTableApp {\n   dataSource: FakeDataSource | null = new FakeDataSource();\ndiff --git a/src/material/table/table.ts b/src/material/table/table.ts\nindex 19e906855615d75ac4e7f06b8e5cefbccb016399..b1e9fe6a05b194d1bc7b0cc83f726745526e6808 100644\n--- a/src/material/table/table.ts\n+++ b/src/material/table/table.ts\n@@ -19,6 +19,10 @@ import {\n   _COALESCED_STYLE_SCHEDULER,\n   CDK_TABLE,\n   STICKY_POSITIONING_LISTENER,\n+  HeaderRowOutlet,\n+  DataRowOutlet,\n+  NoDataRowOutlet,\n+  FooterRowOutlet,\n } from '@angular/cdk/table';\n import {\n   _DisposeViewRepeaterStrategy,\n@@ -33,6 +37,7 @@ import {\n @Directive({\n   selector: 'mat-table[recycleRows], table[mat-table][recycleRows]',\n   providers: [{provide: _VIEW_REPEATER_STRATEGY, useClass: _RecycleViewRepeaterStrategy}],\n+  standalone: true,\n })\n export class MatRecycleRows {}\n \n@@ -70,6 +75,8 @@ export class MatRecycleRows {}\n   // See note on CdkTable for explanation on why this uses the default change detection strategy.\n   // tslint:disable-next-line:validate-decorators\n   changeDetection: ChangeDetectionStrategy.Default,\n+  standalone: true,\n+  imports: [HeaderRowOutlet, DataRowOutlet, NoDataRowOutlet, FooterRowOutlet],\n })\n export class MatTable<T> extends CdkTable<T> implements OnInit {\n   /** Overrides the sticky CSS class set by the `CdkTable`. */\ndiff --git a/src/material/table/testing/table-harness.spec.ts b/src/material/table/testing/table-harness.spec.ts\nindex b659cad6501e700153a7b831ec8cee70423f1425..56c28f65e36d454f629014840e78b4973fe1caee 100644\n--- a/src/material/table/testing/table-harness.spec.ts\n+++ b/src/material/table/testing/table-harness.spec.ts\n@@ -11,8 +11,7 @@ describe('MatTableHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatTableModule],\n-      declarations: [TableHarnessTest],\n+      imports: [MatTableModule, TableHarnessTest],\n     }).compileComponents();\n \n     fixture = TestBed.createComponent(TableHarnessTest);\n@@ -215,6 +214,8 @@ describe('MatTableHarness', () => {\n       <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\"></tr>\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatTableModule],\n })\n class TableHarnessTest {\n   displayedColumns: string[] = ['position', 'name', 'weight', 'symbol'];\ndiff --git a/src/material/table/text-column.ts b/src/material/table/text-column.ts\nindex 31616aaca24e736056ea782af3991a3fb06c2ac2..0af0cc00db42899b5f6ab39d4d45687d811faccf 100644\n--- a/src/material/table/text-column.ts\n+++ b/src/material/table/text-column.ts\n@@ -8,6 +8,7 @@\n \n import {CdkTextColumn} from '@angular/cdk/table';\n import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/core';\n+import {MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell} from './cell';\n \n /**\n  * Column that simply shows text content for the header and row cells. Assumes that the table\n@@ -38,5 +39,7 @@ import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/co\n   // an ExpressionChangedAfterItHasBeenCheckedError).\n   // tslint:disable-next-line:validate-decorators\n   changeDetection: ChangeDetectionStrategy.Default,\n+  standalone: true,\n+  imports: [MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell],\n })\n export class MatTextColumn<T> extends CdkTextColumn<T> {}\ndiff --git a/tools/public_api_guard/material/table.md b/tools/public_api_guard/material/table.md\nindex f61209d1df2536792e024d53c05904dfedd0d819..ac3d5cfabec8177d9c05ed39e21c93f9b7d839e1 100644\n--- a/tools/public_api_guard/material/table.md\n+++ b/tools/public_api_guard/material/table.md\n@@ -23,8 +23,8 @@ import { CdkTable } from '@angular/cdk/table';\n import { CdkTextColumn } from '@angular/cdk/table';\n import { DataSource } from '@angular/cdk/collections';\n import * as i0 from '@angular/core';\n-import * as i5 from '@angular/material/core';\n-import * as i6 from '@angular/cdk/table';\n+import * as i1 from '@angular/material/core';\n+import * as i2 from '@angular/cdk/table';\n import { MatPaginator } from '@angular/material/paginator';\n import { MatSort } from '@angular/material/sort';\n import { OnInit } from '@angular/core';\n@@ -33,7 +33,7 @@ import { Subscription } from 'rxjs';\n // @public\n export class MatCell extends CdkCell {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCell, \"mat-cell, td[mat-cell]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCell, \"mat-cell, td[mat-cell]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCell, never>;\n }\n@@ -41,7 +41,7 @@ export class MatCell extends CdkCell {\n // @public\n export class MatCellDef extends CdkCellDef {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCellDef, \"[matCellDef]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCellDef, \"[matCellDef]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCellDef, never>;\n }\n@@ -52,7 +52,7 @@ export class MatColumnDef extends CdkColumnDef {\n     set name(name: string);\n     protected _updateColumnCssClassName(): void;\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatColumnDef, \"[matColumnDef]\", never, { \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"name\": { \"alias\": \"matColumnDef\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatColumnDef, \"[matColumnDef]\", never, { \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"name\": { \"alias\": \"matColumnDef\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatColumnDef, never>;\n }\n@@ -60,7 +60,7 @@ export class MatColumnDef extends CdkColumnDef {\n // @public\n export class MatFooterCell extends CdkFooterCell {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatFooterCell, \"mat-footer-cell, td[mat-footer-cell]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatFooterCell, \"mat-footer-cell, td[mat-footer-cell]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatFooterCell, never>;\n }\n@@ -68,7 +68,7 @@ export class MatFooterCell extends CdkFooterCell {\n // @public\n export class MatFooterCellDef extends CdkFooterCellDef {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatFooterCellDef, \"[matFooterCellDef]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatFooterCellDef, \"[matFooterCellDef]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatFooterCellDef, never>;\n }\n@@ -76,7 +76,7 @@ export class MatFooterCellDef extends CdkFooterCellDef {\n // @public\n export class MatFooterRow extends CdkFooterRow {\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatFooterRow, \"mat-footer-row, tr[mat-footer-row]\", [\"matFooterRow\"], {}, {}, never, never, false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatFooterRow, \"mat-footer-row, tr[mat-footer-row]\", [\"matFooterRow\"], {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatFooterRow, never>;\n }\n@@ -84,7 +84,7 @@ export class MatFooterRow extends CdkFooterRow {\n // @public\n export class MatFooterRowDef extends CdkFooterRowDef {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatFooterRowDef, \"[matFooterRowDef]\", never, { \"columns\": { \"alias\": \"matFooterRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matFooterRowDefSticky\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatFooterRowDef, \"[matFooterRowDef]\", never, { \"columns\": { \"alias\": \"matFooterRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matFooterRowDefSticky\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatFooterRowDef, never>;\n }\n@@ -92,7 +92,7 @@ export class MatFooterRowDef extends CdkFooterRowDef {\n // @public\n export class MatHeaderCell extends CdkHeaderCell {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatHeaderCell, \"mat-header-cell, th[mat-header-cell]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatHeaderCell, \"mat-header-cell, th[mat-header-cell]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatHeaderCell, never>;\n }\n@@ -100,7 +100,7 @@ export class MatHeaderCell extends CdkHeaderCell {\n // @public\n export class MatHeaderCellDef extends CdkHeaderCellDef {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatHeaderCellDef, \"[matHeaderCellDef]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatHeaderCellDef, \"[matHeaderCellDef]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatHeaderCellDef, never>;\n }\n@@ -108,7 +108,7 @@ export class MatHeaderCellDef extends CdkHeaderCellDef {\n // @public\n export class MatHeaderRow extends CdkHeaderRow {\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatHeaderRow, \"mat-header-row, tr[mat-header-row]\", [\"matHeaderRow\"], {}, {}, never, never, false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatHeaderRow, \"mat-header-row, tr[mat-header-row]\", [\"matHeaderRow\"], {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatHeaderRow, never>;\n }\n@@ -116,7 +116,7 @@ export class MatHeaderRow extends CdkHeaderRow {\n // @public\n export class MatHeaderRowDef extends CdkHeaderRowDef {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatHeaderRowDef, \"[matHeaderRowDef]\", never, { \"columns\": { \"alias\": \"matHeaderRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matHeaderRowDefSticky\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatHeaderRowDef, \"[matHeaderRowDef]\", never, { \"columns\": { \"alias\": \"matHeaderRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matHeaderRowDefSticky\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatHeaderRowDef, never>;\n }\n@@ -126,7 +126,7 @@ export class MatNoDataRow extends CdkNoDataRow {\n     // (undocumented)\n     _contentClassName: string;\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatNoDataRow, \"ng-template[matNoDataRow]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatNoDataRow, \"ng-template[matNoDataRow]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatNoDataRow, never>;\n }\n@@ -134,7 +134,7 @@ export class MatNoDataRow extends CdkNoDataRow {\n // @public\n export class MatRecycleRows {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatRecycleRows, \"mat-table[recycleRows], table[mat-table][recycleRows]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatRecycleRows, \"mat-table[recycleRows], table[mat-table][recycleRows]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatRecycleRows, never>;\n }\n@@ -142,7 +142,7 @@ export class MatRecycleRows {\n // @public\n export class MatRow extends CdkRow {\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatRow, \"mat-row, tr[mat-row]\", [\"matRow\"], {}, {}, never, never, false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatRow, \"mat-row, tr[mat-row]\", [\"matRow\"], {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatRow, never>;\n }\n@@ -150,7 +150,7 @@ export class MatRow extends CdkRow {\n // @public\n export class MatRowDef<T> extends CdkRowDef<T> {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatRowDef<any>, \"[matRowDef]\", never, { \"columns\": { \"alias\": \"matRowDefColumns\"; \"required\": false; }; \"when\": { \"alias\": \"matRowDefWhen\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatRowDef<any>, \"[matRowDef]\", never, { \"columns\": { \"alias\": \"matRowDefColumns\"; \"required\": false; }; \"when\": { \"alias\": \"matRowDefWhen\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatRowDef<any>, never>;\n }\n@@ -162,7 +162,7 @@ export class MatTable<T> extends CdkTable<T> implements OnInit {\n     ngOnInit(): void;\n     protected stickyCssClass: string;\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatTable<any>, \"mat-table, table[mat-table]\", [\"matTable\"], {}, {}, never, [\"caption\", \"colgroup, col\"], false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatTable<any>, \"mat-table, table[mat-table]\", [\"matTable\"], {}, {}, never, [\"caption\", \"colgroup, col\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatTable<any>, never>;\n }\n@@ -199,13 +199,13 @@ export class MatTableModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<MatTableModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<MatTableModule, [typeof i1.MatTable, typeof i1.MatRecycleRows, typeof i2.MatHeaderCellDef, typeof i3.MatHeaderRowDef, typeof i2.MatColumnDef, typeof i2.MatCellDef, typeof i3.MatRowDef, typeof i2.MatFooterCellDef, typeof i3.MatFooterRowDef, typeof i2.MatHeaderCell, typeof i2.MatCell, typeof i2.MatFooterCell, typeof i3.MatHeaderRow, typeof i3.MatRow, typeof i3.MatFooterRow, typeof i3.MatNoDataRow, typeof i4.MatTextColumn], [typeof i5.MatCommonModule, typeof i6.CdkTableModule], [typeof i5.MatCommonModule, typeof i1.MatTable, typeof i1.MatRecycleRows, typeof i2.MatHeaderCellDef, typeof i3.MatHeaderRowDef, typeof i2.MatColumnDef, typeof i2.MatCellDef, typeof i3.MatRowDef, typeof i2.MatFooterCellDef, typeof i3.MatFooterRowDef, typeof i2.MatHeaderCell, typeof i2.MatCell, typeof i2.MatFooterCell, typeof i3.MatHeaderRow, typeof i3.MatRow, typeof i3.MatFooterRow, typeof i3.MatNoDataRow, typeof i4.MatTextColumn]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<MatTableModule, never, [typeof i1.MatCommonModule, typeof i2.CdkTableModule, typeof i3.MatTable, typeof i3.MatRecycleRows, typeof i4.MatHeaderCellDef, typeof i5.MatHeaderRowDef, typeof i4.MatColumnDef, typeof i4.MatCellDef, typeof i5.MatRowDef, typeof i4.MatFooterCellDef, typeof i5.MatFooterRowDef, typeof i4.MatHeaderCell, typeof i4.MatCell, typeof i4.MatFooterCell, typeof i5.MatHeaderRow, typeof i5.MatRow, typeof i5.MatFooterRow, typeof i5.MatNoDataRow, typeof i6.MatTextColumn], [typeof i1.MatCommonModule, typeof i3.MatTable, typeof i3.MatRecycleRows, typeof i4.MatHeaderCellDef, typeof i5.MatHeaderRowDef, typeof i4.MatColumnDef, typeof i4.MatCellDef, typeof i5.MatRowDef, typeof i4.MatFooterCellDef, typeof i5.MatFooterRowDef, typeof i4.MatHeaderCell, typeof i4.MatCell, typeof i4.MatFooterCell, typeof i5.MatHeaderRow, typeof i5.MatRow, typeof i5.MatFooterRow, typeof i5.MatNoDataRow, typeof i6.MatTextColumn]>;\n }\n \n // @public\n export class MatTextColumn<T> extends CdkTextColumn<T> {\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatTextColumn<any>, \"mat-text-column\", never, {}, {}, never, never, false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatTextColumn<any>, \"mat-text-column\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatTextColumn<any>, never>;\n }\n",
+      "complete_original_paths": [
+        "src/material/table/cell.ts",
+        "src/material/table/module.ts",
+        "src/material/table/row.ts",
+        "src/material/table/table.spec.ts",
+        "src/material/table/table.ts",
+        "src/material/table/testing/table-harness.spec.ts",
+        "src/material/table/text-column.ts",
+        "tools/public_api_guard/material/table.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+            "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+            "bytes": 6510
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/text-column.ts",
+            "sha256": "157c01cc18f67ff7e499442e6f16a7a23ec08284d069b2318a5d8bae11dc4431",
+            "bytes": 2578
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e83ec50165753cc41a6d7de66834392300ceb10c353171957e2124eb5ab7f542",
+            "bytes": 5995
+          }
+        ],
+        "diff_sha256": "232c62b1d91c013f897c9ba97bccb982ef23249f5ca7bea434c09a441cc31544",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch rearranges the modern table, cells, definitions, rows and text column as standalone declarations with new direct test imports. The legacy module owns the historical native/flex declarations and bridges to the public CDK Table classes. Keep the declared export graph and the documented outlet and definition bridges."
+      },
+      "previous_ledger_entry": {
+        "sha": "a03ddfe14b893b6da33798f392167a7ace5d263d",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/table): convert to standalone",
+        "files": [
+          "src/material/table/cell.ts",
+          "src/material/table/module.ts",
+          "src/material/table/row.ts",
+          "src/material/table/table.spec.ts",
+          "src/material/table/table.ts",
+          "src/material/table/testing/table-harness.spec.ts",
+          "src/material/table/text-column.ts",
+          "tools/public_api_guard/material/table.md"
+        ],
+        "diff_sha256": "1bd08ad760d573e1e68cf3a83df62d41daa7d2233bd9e9da71c9985b982607db",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a03ddfe14b893b6da33798f392167a7ace5d263d.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/table/cell.ts changes `standalone: true,`. That line is not in the legacy sources. @angular/material/table is exercised by projects/ngx-material-legacy/legacy-table/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+        }
+      },
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json",
+        "sha256": "2e1a589e0f7933d2b515ad334f2bdb879af628ab20a5937e30a93921b37c7e8f",
+        "bytes": 244014
+      }
+    },
+    {
+      "sha": "b6d81939c822684a4084b3081a2a42d885e1907d",
+      "subject": "fix(material/table): style no data row properly (#31895)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream patch distributes modern no-data row and cell classes through the CDK and adjusts modern harness selectors. The legacy no-data adapter supplies the historical row class and explicitly suppresses additional cell classes. Keep compatible native/flex structure, original harness selectors and the documented no-data bridge.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "b533af988a50c7ad1831bd52a9ebd6ee55bddcf8e950833ca06cadca61d6ccfc",
+      "diff": "diff --git a/goldens/cdk/table/index.api.md b/goldens/cdk/table/index.api.md\nindex f6c06e122fbad79379730d310886cd7568d64ce9..93a9abaafb671cf22c19e63f0f1e9dab59df6783 100644\n--- a/goldens/cdk/table/index.api.md\n+++ b/goldens/cdk/table/index.api.md\n@@ -249,7 +249,11 @@ export class CdkHeaderRowDef extends BaseRowDef implements CanStick, OnChanges {\n export class CdkNoDataRow {\n     constructor(...args: unknown[]);\n     // (undocumented)\n-    _contentClassName: string;\n+    _cellClassNames: string[];\n+    // (undocumented)\n+    _cellSelector: string;\n+    // (undocumented)\n+    _contentClassNames: string[];\n     // (undocumented)\n     templateRef: TemplateRef<any>;\n     // (undocumented)\ndiff --git a/goldens/material/table/index.api.md b/goldens/material/table/index.api.md\nindex 030ed971513f3c14cbe9bb357311c525a0c40655..a019f4778ae091474a8d757def1ce890d33847f3 100644\n--- a/goldens/material/table/index.api.md\n+++ b/goldens/material/table/index.api.md\n@@ -130,8 +130,9 @@ export class MatHeaderRowDef extends CdkHeaderRowDef {\n \n // @public\n export class MatNoDataRow extends CdkNoDataRow {\n+    constructor();\n     // (undocumented)\n-    _contentClassName: string;\n+    _cellSelector: string;\n     // (undocumented)\n     static ɵdir: i0.ɵɵDirectiveDeclaration<MatNoDataRow, \"ng-template[matNoDataRow]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\ndiff --git a/src/cdk/table/row.ts b/src/cdk/table/row.ts\nindex 9d89438e02293fa3b15c400099d299912fc422fc..588c83eaf525bb4f6665634328418364670adc8f 100644\n--- a/src/cdk/table/row.ts\n+++ b/src/cdk/table/row.ts\n@@ -366,7 +366,9 @@ export class CdkRow {}\n export class CdkNoDataRow {\n   templateRef = inject<TemplateRef<any>>(TemplateRef);\n \n-  _contentClassName = 'cdk-no-data-row';\n+  _contentClassNames = ['cdk-no-data-row', 'cdk-row'];\n+  _cellClassNames = ['cdk-cell', 'cdk-no-data-cell'];\n+  _cellSelector = 'td, cdk-cell, [cdk-cell], .cdk-cell';\n \n   constructor(...args: unknown[]);\n   constructor() {}\ndiff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex a8ffcfabcbeb8ce10c1602da8a52459648050141..c704690e11638fa482e3d89b9bad7f3c4fb1fd49 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -1419,7 +1419,13 @@ export class CdkTable<T>\n       // to figure out which one to add it to when there are multiple.\n       if (view.rootNodes.length === 1 && rootNode?.nodeType === this._document.ELEMENT_NODE) {\n         rootNode.setAttribute('role', 'row');\n-        rootNode.classList.add(noDataRow._contentClassName);\n+        rootNode.classList.add(...noDataRow._contentClassNames);\n+\n+        const cells = rootNode.querySelectorAll(noDataRow._cellSelector);\n+\n+        for (let i = 0; i < cells.length; i++) {\n+          cells[i].classList.add(...noDataRow._cellClassNames);\n+        }\n       }\n     } else {\n       container.clear();\ndiff --git a/src/material/table/row.ts b/src/material/table/row.ts\nindex 1f5a3042d0820521d1d27d417f4939cbc5ff97e1..1c0ac4b234c3ed97bec39535d5189fdde56ffcea 100644\n--- a/src/material/table/row.ts\n+++ b/src/material/table/row.ts\n@@ -130,5 +130,11 @@ export class MatRow extends CdkRow {}\n   providers: [{provide: CdkNoDataRow, useExisting: MatNoDataRow}],\n })\n export class MatNoDataRow extends CdkNoDataRow {\n-  override _contentClassName = 'mat-mdc-no-data-row';\n+  override _cellSelector = 'td, mat-cell, [mat-cell], .mat-cell';\n+\n+  constructor() {\n+    super();\n+    this._contentClassNames.push('mat-mdc-no-data-row', 'mat-mdc-row', 'mdc-data-table__row');\n+    this._cellClassNames.push('mat-mdc-cell', 'mdc-data-table__cell', 'mat-no-data-cell');\n+  }\n }\ndiff --git a/src/material/table/testing/cell-harness.ts b/src/material/table/testing/cell-harness.ts\nindex 420244fa3e1b650c8ea779b44889e2f310d4d254..47fa5ccc92f5b72c36e08e4bee628e4e4ed246fc 100644\n--- a/src/material/table/testing/cell-harness.ts\n+++ b/src/material/table/testing/cell-harness.ts\n@@ -56,7 +56,7 @@ export abstract class _MatCellHarnessBase extends ContentContainerComponentHarne\n /** Harness for interacting with an Angular Material table cell. */\n export class MatCellHarness extends _MatCellHarnessBase {\n   /** The selector for the host element of a `MatCellHarness` instance. */\n-  static hostSelector = '.mat-mdc-cell';\n+  static hostSelector = '.mat-mdc-cell:not(.mat-no-data-cell)';\n \n   /**\n    * Gets a `HarnessPredicate` that can be used to search for a table cell with specific attributes.\ndiff --git a/src/material/table/testing/row-harness.ts b/src/material/table/testing/row-harness.ts\nindex 70ad44a3c4998ddcb8a9de57273869c57cbf52f8..5db30792c7ce06f3e61a846bad7631b1cc5d01eb 100644\n--- a/src/material/table/testing/row-harness.ts\n+++ b/src/material/table/testing/row-harness.ts\n@@ -61,7 +61,7 @@ export abstract class _MatRowHarnessBase<\n /** Harness for interacting with an Angular Material table row. */\n export class MatRowHarness extends _MatRowHarnessBase<typeof MatCellHarness, MatCellHarness> {\n   /** The selector for the host element of a `MatRowHarness` instance. */\n-  static hostSelector = '.mat-mdc-row';\n+  static hostSelector = '.mat-mdc-row:not(.mat-mdc-no-data-row)';\n   protected _cellHarness = MatCellHarness;\n \n   /**\n",
+      "complete_original_paths": [
+        "goldens/cdk/table/index.api.md",
+        "goldens/material/table/index.api.md",
+        "src/cdk/table/row.ts",
+        "src/cdk/table/table.ts",
+        "src/material/table/row.ts",
+        "src/material/table/testing/cell-harness.ts",
+        "src/material/table/testing/row-harness.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.scss",
+            "sha256": "b44bf2db4265779e8f39ce8f2a1a61d8d527da2343655ba32af4b84bf7061b76",
+            "bytes": 1499
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/testing/row-harness.ts",
+            "sha256": "9a3a71945411443c023d33f46ee0ee7a228e2c1308be0f5940d9bcc107e17b0f",
+            "bytes": 1992
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/testing/cell-harness.ts",
+            "sha256": "5b60ba3ce6a7b814fdf26334bd8791dccaccf9499cb0b206f9fc9a3a3207658f",
+            "bytes": 1553
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e83ec50165753cc41a6d7de66834392300ceb10c353171957e2124eb5ab7f542",
+            "bytes": 5995
+          }
+        ],
+        "diff_sha256": "b533af988a50c7ad1831bd52a9ebd6ee55bddcf8e950833ca06cadca61d6ccfc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch distributes modern no-data row and cell classes through the CDK and adjusts modern harness selectors. The legacy no-data adapter supplies the historical row class and explicitly suppresses additional cell classes. Keep compatible native/flex structure, original harness selectors and the documented no-data bridge."
+      },
+      "previous_ledger_entry": {
+        "sha": "b6d81939c822684a4084b3081a2a42d885e1907d",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/table): style no data row properly (#31895)",
+        "files": [
+          "goldens/cdk/table/index.api.md",
+          "goldens/material/table/index.api.md",
+          "src/cdk/table/row.ts",
+          "src/cdk/table/table.ts",
+          "src/material/table/row.ts",
+          "src/material/table/testing/cell-harness.ts",
+          "src/material/table/testing/row-harness.ts"
+        ],
+        "diff_sha256": "4bd3224fc2f41c66ce9b4cdb206d9eb2b7d2a9e0b23ff43e8c3a212d90621bc4",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/b6d81939c822684a4084b3081a2a42d885e1907d.json",
+        "batch_id": "c04-small-cross-023-4903-source-v1",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "source-reviewed",
+        "reason": "The upstream patch changes CDK no-data row and cell class application, adds modern Material MDC classes, and excludes the modern no-data row and cells from harness selectors. Material 16 legacy row specifies mat-no-data-row; the owned adapter sets that row class, suppresses extra cell classes and uses legacy row/cell harness selectors. Retain that historical styling rather than copy the modern MDC classes. The current CDK still performs row creation and class application; the November 8 table exception specifically permits the existing no-data adapter fields but does not qualify their behavior. Native and flex transitions, exact class attributes including consumer-authored classes, and harness exclusion remain unexecuted and open.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+              "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+              "bytes": 6940
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+              "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+              "bytes": 3818
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+              "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+              "bytes": 53676
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/testing/row-harness.ts",
+              "sha256": "9a3a71945411443c023d33f46ee0ee7a228e2c1308be0f5940d9bcc107e17b0f",
+              "bytes": 1992
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/testing/cell-harness.ts",
+              "sha256": "5b60ba3ce6a7b814fdf26334bd8791dccaccf9499cb0b206f9fc9a3a3207658f",
+              "bytes": 1553
+            }
+          ],
+          "diff_sha256": "4d2b2e56eb1c9d9e6da1ed173a4e6058a26242ae8e7ba262fa4fbc15891adbb7",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The upstream patch changes CDK no-data row and cell class application, adds modern Material MDC classes, and excludes the modern no-data row and cells from harness selectors. Material 16 legacy row specifies mat-no-data-row; the owned adapter sets that row class, suppresses extra cell classes and uses legacy row/cell harness selectors. Retain that historical styling rather than copy the modern MDC classes. The current CDK still performs row creation and class application; the November 8 table exception specifically permits the existing no-data adapter fields but does not qualify their behavior. Native and flex transitions, exact class attributes including consumer-authored classes, and harness exclusion remain unexecuted and open."
+        }
+      },
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+        "sha256": "b1559352fde50755689c25ae088b6626ff7fab9070e3cd404150c586b0bca09d",
+        "bytes": 114345
+      }
+    }
+  ]
+}
