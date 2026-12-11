@@ -21,6 +21,8 @@ NATIVE = (
     ('MAIN_NATIVE_PNPM_12_21_PROOF', 'compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v3.json'),
     ('MAIN_NATIVE_PNPM_CURVE25519_PROOF', 'compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v3.json'),
 )
+CALLER_REVIEW_COMMIT = '15f50ff1dbf85a2facb64c1357c177adf0ba532e'
+CALLER_REVIEW_PATH = 'compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v7.json'
 
 
 def digest(raw):
@@ -61,33 +63,63 @@ def native_pins(source, commit, blob):
     return source
 
 
+def check_profile_selection(blob, freeze, select, select_parent, frozen, selected):
+    selected_profile = blob(select_parent, PROFILE)
+    assert profile_pin(frozen.decode(), UNSEALED, digest(selected_profile)).encode() == selected
+    marker = '<!-- npm-current-profile-checker-self-pin-v2 -->\n```json\n'
+    _, section = blob(select, REPLAY).decode().split(marker)
+    declaration = json.loads(section.split('\n```\n<!-- /npm-current-profile-checker-self-pin-v2 -->', 1)[0])
+    assert declaration['schema_version'] == 2 and declaration['line'] == 'main' and declaration['brace_manifest'] is None
+    assert declaration['profile'] == dict(**reference(PROFILE, selected_profile), commit=select_parent)
+    assert declaration['checker_body'] == dict(commit=freeze, sha256=digest(frozen), bytes=len(frozen))
+    frame = json.loads(blob(select_parent, REGISTRY))['current_frame']
+    assert frame['commit'] == freeze, 'current replay names a different checker source'
+
+
 def eligible_dependency_checker_source(git, blob, previous, commits):
-    assert len(commits) == 3, 'unexpected eligible dependency checker history'
-    prove,freeze,select = commits
+    assert len(commits) in (3, 4, 6), 'unexpected eligible dependency checker history'
+    prove, freeze, select = commits[:3]
     parents = []
     for commit in commits:
         name,parent = git('rev-list','--parents','-n','1',commit).split()
         assert name == commit
         parents.append(parent)
-    proof_parent,freeze_parent,select_parent = parents
+    proof_parent, freeze_parent, select_parent = parents[:3]
     shapes = [[f'M\t{CHECKER}', *(f'A\t{path}' for _,path in NATIVE)],
               [f'M\t{CHECKER}', *(f'D\t{path}' for path in PROFILES)], [f'M\t{CHECKER}',f'M\t{REPLAY}']]
+    if len(commits) >= 4:
+        assert commits[3] == CALLER_REVIEW_COMMIT
+        shapes.append([f'M\t{CHECKER}', f'A\t{CALLER_REVIEW_PATH}'])
+    if len(commits) == 6:
+        shapes.extend(shapes[1:3])
     for parent,commit,shape in zip(parents,commits,shapes,strict=True):
         assert sorted(git('diff','--name-status','--no-renames',parent,commit).splitlines()) == sorted(shape)
     assert git('ls-tree',proof_parent,'--',ROUTE_FRAME), 'eligible dependency context must precede the native proof'
     images = [blob(commit,CHECKER) for commit in commits]
-    for parent,body in zip(parents,[previous,*images[:2]],strict=True):
+    for parent,body in zip(parents,[previous,*images[:-1]],strict=True):
         assert blob(parent,CHECKER) == body, 'discontinuous dependency checker source'
     assert native_pins(previous.decode(),prove,blob).encode() == images[0]
     assert profile_pin(images[0].decode(),digest(blob(freeze_parent,PROFILE)),UNSEALED).encode() == images[1]
-    selected = blob(select_parent,PROFILE)
-    assert profile_pin(images[1].decode(),UNSEALED,digest(selected)).encode() == images[2]
-    marker = '<!-- npm-current-profile-checker-self-pin-v2 -->\n```json\n'
-    _,section = blob(select,REPLAY).decode().split(marker)
-    declaration = json.loads(section.split('\n```\n<!-- /npm-current-profile-checker-self-pin-v2 -->',1)[0])
-    assert declaration['schema_version'] == 2 and declaration['line'] == 'main' and declaration['brace_manifest'] is None
-    assert declaration['profile'] == dict(**reference(PROFILE,selected),commit=select_parent)
-    assert declaration['checker_body'] == dict(commit=freeze,sha256=digest(images[1]),bytes=len(images[1]))
-    frame = json.loads(blob(select_parent,REGISTRY))['current_frame']
-    assert frame['commit'] == freeze, 'current replay names a different checker source'
-    return images,parents
+    check_profile_selection(blob, freeze, select, select_parent, images[1], images[2])
+    caller_proof = None
+    if len(commits) >= 4:
+        assert parents[3] == select
+        caller_proof = reference(CALLER_REVIEW_PATH, blob(commits[3], CALLER_REVIEW_PATH))
+        old_path = CALLER_REVIEW_PATH.removesuffix('-v7.json') + '-v6.json'
+        old_proof = reference(old_path, blob(parents[3], old_path))
+
+        def pin(ref):
+            return ('MAIN_PRIVATE_NPM_GLOB_PROOF = {\n    "path": "' + ref['path'] + '\",\n'
+                    '    "sha256": "' + ref['sha256'] + '\",\n' + f'    "bytes": {ref["bytes"]},\n' + '}')
+
+        def canonical(match):
+            assert match[0] == pin(old_proof)
+            return pin(caller_proof)
+
+        pattern = (r'^MAIN_PRIVATE_NPM_GLOB_PROOF = \{\n    "path": "[^"\n]+",\n'
+                   r'    "sha256": "[a-f0-9]{64}",\n    "bytes": [1-9][0-9]*,\n\}$')
+        assert replace(images[2].decode(), pattern, canonical).encode() == images[3]
+    if len(commits) == 6:
+        assert profile_pin(images[3].decode(), digest(blob(parents[4],PROFILE)), UNSEALED).encode() == images[4]
+        check_profile_selection(blob, commits[4], commits[5], parents[5], images[4], images[5])
+    return images, parents, caller_proof

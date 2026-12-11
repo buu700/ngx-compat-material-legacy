@@ -22,6 +22,8 @@ const native = [
  ['MAIN_NATIVE_PNPM_12_21_PROOF','compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v3.json'],
  ['MAIN_NATIVE_PNPM_CURVE25519_PROOF','compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-curve25519-dalek-v3.json'],
 ];
+const callerReviewCommit = '15f50ff1dbf85a2facb64c1357c177adf0ba532e';
+const callerReviewPath = 'compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v7.json';
 
 const digest = raw => createHash('sha256').update(raw).digest('hex');
 const reference = (path,raw) => ({path,sha256:digest(raw),bytes:raw.length});
@@ -52,31 +54,9 @@ function repairPins(source, commit, blob) {
  return source;
 }
 
-/** Authenticate the three later changes to source already covered by the CLI review. */
-export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
- assert.equal(commits.length,3,'unexpected eligible dependency checker history');
- const [prove,freeze,select] = commits;
- const parents = commits.map(commit => {
-  const row = git('rev-list','--parents','-n','1',commit).split(' ');
-  assert.equal(row.length,2);
-  assert.equal(row[0],commit);
-  return row[1];
- });
- const [proofParent,freezeParent,selectParent] = parents;
- const shapes = [[`M\t${checkerPath}`,...native.map(([,path])=>`A\t${path}`)],
-  [`M\t${checkerPath}`,...profiles.map(path=>`D\t${path}`)],[`M\t${checkerPath}`,`M\t${replay}`]];
- for (const [i,shape] of shapes.entries()) {
-  assert.deepEqual(git('diff','--name-status','--no-renames',parents[i],commits[i]).split('\n').sort(),shape.sort());
- }
- assert.ok(git('ls-tree',proofParent,'--',routeFrame),'eligible dependency context must precede the native proof');
- const images = commits.map(commit=>blob(commit,checkerPath));
- for (const [i,body] of [previous,...images.slice(0,2)].entries()) {
-  assert.ok(blob(parents[i],checkerPath).equals(body),'discontinuous dependency checker source');
- }
- assert.ok(Buffer.from(repairPins(previous.toString(),prove,blob)).equals(images[0]));
- assert.ok(Buffer.from(profilePin(images[0].toString(),digest(blob(freezeParent,profile)),unsealed)).equals(images[1]));
- const selected = blob(selectParent,profile);
- assert.ok(Buffer.from(profilePin(images[1].toString(),unsealed,digest(selected))).equals(images[2]));
+function checkProfileSelection({blob,freeze,select,selectParent,frozen,selected}) {
+ const selectedProfile = blob(selectParent,profile);
+ assert.ok(Buffer.from(profilePin(frozen.toString(),unsealed,digest(selectedProfile))).equals(selected));
  const marker = '<!-- npm-current-profile-checker-self-pin-v2 -->\n```json\n';
  const sections = blob(select,replay).toString().split(marker);
  assert.equal(sections.length,2);
@@ -84,9 +64,59 @@ export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
  assert.equal(declaration.schema_version,2);
  assert.equal(declaration.line,'main');
  assert.equal(declaration.brace_manifest,null);
- assert.deepEqual(declaration.profile,{...reference(profile,selected),commit:selectParent});
- assert.deepEqual(declaration.checker_body,{commit:freeze,sha256:digest(images[1]),bytes:images[1].length});
+ assert.deepEqual(declaration.profile,{...reference(profile,selectedProfile),commit:selectParent});
+ assert.deepEqual(declaration.checker_body,{commit:freeze,sha256:digest(frozen),bytes:frozen.length});
  const frame = JSON.parse(blob(selectParent,registry)).current_frame;
  assert.equal(frame.commit,freeze,'current replay names a different checker source');
- return {images,parents};
+}
+
+/** Authenticate exact checker pin changes against their committed source. */
+export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
+ assert.ok([3,4,6].includes(commits.length),'unexpected eligible dependency checker history');
+ const [prove,freeze,select,callerReview,nextFreeze,nextSelect] = commits;
+ const parents = commits.map(commit => {
+  const row = git('rev-list','--parents','-n','1',commit).split(' ');
+  assert.equal(row.length,2);
+  assert.equal(row[0],commit);
+  return row[1];
+ });
+ const [proofParent,freezeParent,selectParent,callerParent,nextFreezeParent,nextSelectParent] = parents;
+ const shapes = [[`M\t${checkerPath}`,...native.map(([,path])=>`A\t${path}`)],
+  [`M\t${checkerPath}`,...profiles.map(path=>`D\t${path}`)],[`M\t${checkerPath}`,`M\t${replay}`]];
+ if (callerReview) {
+  assert.equal(callerReview,callerReviewCommit);
+  shapes.push([`M\t${checkerPath}`,`A\t${callerReviewPath}`]);
+ }
+ if (nextFreeze) shapes.push(shapes[1],shapes[2]);
+ for (const [i,shape] of shapes.entries()) {
+  assert.deepEqual(git('diff','--name-status','--no-renames',parents[i],commits[i]).split('\n').sort(),shape.sort());
+ }
+ assert.ok(git('ls-tree',proofParent,'--',routeFrame),'eligible dependency context must precede the native proof');
+ const images = commits.map(commit=>blob(commit,checkerPath));
+ for (const [i,body] of [previous,...images.slice(0,-1)].entries()) {
+  assert.ok(blob(parents[i],checkerPath).equals(body),'discontinuous dependency checker source');
+ }
+ assert.ok(Buffer.from(repairPins(previous.toString(),prove,blob)).equals(images[0]));
+ assert.ok(Buffer.from(profilePin(images[0].toString(),digest(blob(freezeParent,profile)),unsealed)).equals(images[1]));
+ checkProfileSelection({blob,freeze,select,selectParent,frozen:images[1],selected:images[2]});
+ let callerProof;
+ if (callerReview) {
+  assert.equal(callerParent,select);
+  callerProof = reference(callerReviewPath,blob(callerReview,callerReviewPath));
+  const oldProof = reference(callerReviewPath.replace('-v7.json','-v6.json'),
+   blob(callerParent,callerReviewPath.replace('-v7.json','-v6.json')));
+  const pin = ref => `MAIN_PRIVATE_NPM_GLOB_PROOF = {\n    "path": "${ref.path}",\n    "sha256": "${ref.sha256}",\n    "bytes": ${ref.bytes},\n}`;
+  const pattern = /^MAIN_PRIVATE_NPM_GLOB_PROOF = \{\n    "path": "[^"\n]+",\n    "sha256": "[a-f0-9]{64}",\n    "bytes": [1-9][0-9]*,\n\}$/gm;
+  const rebound = replace(images[2].toString(),pattern,match=>{
+   assert.equal(match[0],pin(oldProof));
+   return pin(callerProof);
+  });
+  assert.ok(Buffer.from(rebound).equals(images[3]));
+ }
+ if (nextFreeze) {
+  assert.ok(Buffer.from(profilePin(images[3].toString(),digest(blob(nextFreezeParent,profile)),unsealed)).equals(images[4]));
+  checkProfileSelection({blob,freeze:nextFreeze,select:nextSelect,selectParent:nextSelectParent,
+   frozen:images[4],selected:images[5]});
+ }
+ return {images,parents,callerProof};
 }
