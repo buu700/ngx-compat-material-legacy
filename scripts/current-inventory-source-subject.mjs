@@ -379,6 +379,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['diff','--name-status','--no-renames',auditContext.source_parent,auditContext.source_commit])
   .toString().trim(),'M\t'+auditContext.path);
  retainedHelperSteps.push(auditContext);
+ const packContext={
+  path:auditContext.path,source_parent:'8ba82baed963cc7eae6a30ff052d9f80928aba17',
+  source_commit:'9e2d154a7b2cee4312fb217d5591fd47464165bc',before:auditContext.after,
+  after:{path:auditContext.path,sha256:'cc3a88662ba4a4d28e1dd6e8a0dcebfe6854f8211a1709b120d36ba3f1a7e716',bytes:73402},
+ };
+ assert.equal(git(['rev-list','--parents','-n','1',packContext.source_commit]).toString().trim(),
+  packContext.source_commit+' '+packContext.source_parent);
+ assert.equal(git(['diff','--name-status','--no-renames',packContext.source_parent,packContext.source_commit])
+  .toString().trim(),'M\t'+packContext.path);
+ retainedHelperSteps.push(packContext);
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
@@ -668,6 +678,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    '05eaf2674a30071e2a9504c866023ce808d48a09','7c92eb017917d8e3989ceb1ab94c94312f1010a2',
    'ab8686d05c8cb630f9f13c6a0d4932d5853e4da398482014b6f10aac8a121e28',30244],
+  ['scripts/retained-current-consolidation-context.mjs',
+   '9e2d154a7b2cee4312fb217d5591fd47464165bc','9c47acacb9278630a1d622977ac237640c63f655',
+   '81a6e756a61b5ce46a76a5836cd3926cd4b1fbf8407b8091c7f55c54eedfb057',25768],
+  ['scripts/retained-validator-program-source.mjs',
+   '9c47acacb9278630a1d622977ac237640c63f655','b405f741a4db6500429f316dce9a4407cda1f587',
+   'a6cbf28e689076c74f8efb4fbda461274c3b98fe4405a431fc3b072ee356f0be',30670],
  ]){
   assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),'M\t'+path+'\n');
   selectReviewPrograms.push({path,source_parent:parent,source_commit:commit,
