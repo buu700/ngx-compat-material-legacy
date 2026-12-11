@@ -2206,7 +2206,7 @@ def physical_subject_binding(root: Path) -> dict:
         "compatibility/rc/tool-advisory-details-diagnostic.json",
     }
     if line == "main":
-        paths.add("testing/legacy-runner/karma.conf.cjs")
+        paths.update({"testing/legacy-runner/karma.conf.cjs", "patches/karma@6.4.4.patch"})
     paths.update(private_npm_source_paths(root))
     catalog = json.loads((root / "compatibility/toolchain-advisory-subjects.json").read_text())
     paths.update(catalog["pnpm_source"][key]["path"] for key in ("cargo_lock", "registry_attestations"))
