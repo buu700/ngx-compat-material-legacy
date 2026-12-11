@@ -1085,10 +1085,36 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  exact(git(['show',confinedOutputCommit+':'+confinedOutputPaths.path]),confinedOutputPaths);
  member(confinedOutputPaths);
  add(confinedOutputPaths);
+ const justfilePath = 'justfile';
+ const separateAuditCommit = '89602a23cc697c1966be6adcc28dafafc3c60b5b';
+ const separateAuditParent = 'b3ae1d195e7b6c476acdb27c2b1aec8305f7ffc2';
+ assert.equal(git(['rev-list','--parents','-n','1',separateAuditCommit]).toString().trim(),
+  separateAuditCommit+' '+separateAuditParent);
+ assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',justfilePath]).toString().trim(),
+  separateAuditCommit);
+ const justfileBefore = readLatest(justfilePath);
+ const previousJustfile = git(['show',separateAuditParent+':'+justfilePath]);
+ exact(previousJustfile,justfileBefore);
+ const auditRecipe = Buffer.from('\n[group("RC")]\n[positional-arguments]\naudit *args:\n'
+  +'    #!/bin/sh\n    exec just chainman exec -- python3 scripts/rc-product-verify.py --audit "$@"\n');
+ const currentJustfile = git(['show',separateAuditCommit+':'+justfilePath]);
+ assert.ok(currentJustfile.equals(Buffer.concat([previousJustfile,auditRecipe])));
+ identity(justfileBefore);
+ latestRefs.set(justfilePath,{path:justfilePath,sha256:sha(currentJustfile),bytes:currentJustfile.length});
+ const chainmanPath = 'chainman.toml';
+ const chainmanBefore = currentFrame.transitions.find(row=>row.path===chainmanPath).after;
+ const previousChainman = git(['show',separateAuditParent+':'+chainmanPath]);
+ exact(previousChainman,chainmanBefore);
+ const verifyTask = '[tasks.verify]\nsetup = ["javascript"]\ncommands = [["python3", "scripts/rc-verify.py"]]';
+ assert.equal(previousChainman.toString().split(verifyTask).length,2);
+ const currentChainman = git(['show',separateAuditCommit+':'+chainmanPath]);
+ assert.ok(currentChainman.equals(Buffer.from(previousChainman.toString().replace(
+  verifyTask,verifyTask.replace('scripts/rc-verify.py','scripts/rc-product-verify.py')))));
+ const chainmanAfter = {path:chainmanPath,sha256:sha(currentChainman),bytes:currentChainman.length};
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
    ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
-   selectBase, packPath, ...menuPaths, provenancePath, workflowPath, migrationPath,
+   selectBase, packPath, ...menuPaths, provenancePath, workflowPath, migrationPath, justfilePath,
    ...confinedPackPrograms.map(ref=>ref.path)]
    .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
@@ -1143,8 +1169,11 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   assert.deepEqual(readLatest(path), clean(before));
   const terminal = path === FIELD_SOURCE ? LABEL_SOURCE_PARENT : 'HEAD';
   const engineIo = engineIoInputs.find(ref=>ref.path===path);
+  let expectedCommits = commits;
+  if (engineIo) expectedCommits = [...commits,engineIoCommit,crossSpawnLock.commit];
+  if (path === chainmanPath) expectedCommits = [...commits,separateAuditCommit];
   assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..'+terminal, '--', path])
-   .toString().trim().split('\n'), engineIo ? [...commits,engineIoCommit,crossSpawnLock.commit] : commits);
+   .toString().trim().split('\n'), expectedCommits);
   identity(before);
   if (path === FIELD_SOURCE) {
    assert.deepEqual(clean(after),fieldBefore);
@@ -1155,7 +1184,9 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
    exact(git(['show',engineIoCommit+':'+path]),engineIo);
    identity(after);
   }
-  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : crossSpawnChanges.get(path)?.after ?? after);
+  if (path === chainmanPath) identity(chainmanBefore);
+  const reviewedSuccessor = path === chainmanPath ? chainmanAfter : crossSpawnChanges.get(path)?.after;
+  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : reviewedSuccessor ?? after);
  }
  for (const ref of currentFrame.support) { member(ref); add(ref); }
  for (const step of tooltip.transitions) {
