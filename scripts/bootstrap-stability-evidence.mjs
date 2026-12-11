@@ -63,9 +63,18 @@ const MAIN_BOOTSTRAP_SOURCE_BINDINGS = Object.freeze({
   sha256: '3a7054a7130e3bcf8c54027a51e84a154e9ccae7d25b52bd62321e4760ce01c1',
   bytes: 71707,
 });
-const MAIN_BOOTSTRAP_EVIDENCE = 'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json';
+const MAIN_BOOTSTRAP_EVIDENCE = 'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v2.json';
 const bootstrapEvidencePath = 'scripts/bootstrap-stability-evidence.mjs';
 const bootstrapEvidenceImage = readFileSync(new URL(import.meta.url));
+const browserLauncherBefore = {
+  path: 'scripts/browser-required-cells.mjs',
+  sha256: '6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac', bytes: 68112,
+};
+// Commit aadd8f90b1 bounds Chromium startup while retaining the browser cases.
+const browserLauncherCurrent = {
+  path: browserLauncherBefore.path,
+  sha256: '5a1500be2ace98a96d2d785c2e612638e422b5c152c9cf71495fbecf116258a6', bytes: 68792,
+};
 
 function readBoundSource(read, ref) {
   const raw = read(ref.path);
@@ -87,7 +96,11 @@ export function expectedMainBootstrapProof(entry, read) {
   readBoundSource(read, batch.preparation);
   readBoundSource(read, row.prior_evidence);
   readBoundSource(read, row.historical_evidence);
-  const refs = row.current_sources;
+  const refs = row.current_sources.map(ref => {
+    if (ref.path !== browserLauncherBefore.path) return ref;
+    assert.deepEqual(ref, browserLauncherBefore);
+    return browserLauncherCurrent;
+  });
   assert.equal(new Set(refs.map(ref => ref.path)).size, refs.length);
   for (const ref of refs) readBoundSource(read, ref);
   assert.ok(read(bootstrapEvidencePath).equals(bootstrapEvidenceImage), 'changed bootstrap evidence source');
