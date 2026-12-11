@@ -1,0 +1,120 @@
+diff --git a/lib/completion.js b/lib/completion.js
+index eb05852..16397b3 100644
+--- a/lib/completion.js
++++ b/lib/completion.js
+@@ -1,6 +1,6 @@
+ 'use strict'
+ 
+-const glob = require('glob')
++const { glob } = require('glob')
+ 
+ const CUSTOM = ['']
+ const BOOLEAN = false
+@@ -52,15 +52,15 @@ function sendCompletion (possibleWords, env) {
+ }
+ 
+ function sendCompletionFiles (env) {
+-  glob(env.last + '*', { mark: true, nocase: true }, (err, files) => {
+-    if (err) return console.error(err)
++  glob(env.last + '*', { mark: true, nocase: true }).then((files) => {
++    files.sort((a, b) => a.localeCompare(b, 'en'))
+ 
+     if (files.length === 1 && files[0].endsWith('/')) {
+       sendCompletionFiles({ last: files[0] })
+     } else {
+       console.log(files.join('\n'))
+     }
+-  })
++  }, (error) => console.error(error))
+ }
+ 
+ function complete (env) {
+diff --git a/lib/file-list.js b/lib/file-list.js
+index b4ec01d..574cd9c 100644
+--- a/lib/file-list.js
++++ b/lib/file-list.js
+@@ -2,7 +2,7 @@
+ 
+ const { promisify } = require('util')
+ const mm = require('minimatch')
+-const Glob = require('glob').Glob
++const { globSync } = require('glob')
+ const fs = require('graceful-fs')
+ const statAsync = promisify(fs.stat.bind(fs))
+ const pathLib = require('path')
+@@ -68,9 +68,12 @@ class FileList {
+           return
+         }
+ 
+-        const mg = new Glob(pathLib.normalize(pattern), { cwd: '/', follow: true, nodir: true, sync: true })
++        const matches = globSync(pathLib.normalize(pattern), {
++          cwd: '/', follow: true, nodir: true, stat: true, withFileTypes: true
++        })
++        const paths = new Map(matches.map((entry) => [entry.fullpath(), entry.mtime]))
+ 
+-        const files = mg.found
++        const files = [...paths.keys()].sort((a, b) => a.localeCompare(b, 'en'))
+           .filter((path) => {
+             if (this._findExcluded(path)) {
+               log.debug(`Excluded file "${path}"`)
+@@ -82,7 +85,7 @@ class FileList {
+               return true
+             }
+           })
+-          .map((path) => new File(path, mg.statCache[path].mtime, nocache, type, isBinary))
++          .map((path) => new File(path, paths.get(path), nocache, type, isBinary))
+ 
+         if (nocache) {
+           log.debug(`Not preprocessing "${pattern}" due to nocache`)
+@@ -92,7 +95,7 @@ class FileList {
+ 
+         this.buckets.set(pattern, files)
+ 
+-        if (_.isEmpty(mg.found)) {
++        if (paths.size === 0) {
+           log.warn(`Pattern "${pattern}" does not match any file.`)
+         } else if (_.isEmpty(files)) {
+           log.warn(`All files matched by "${pattern}" were excluded or matched by prior matchers.`)
+diff --git a/lib/init.js b/lib/init.js
+index f55f94e..0bd12df 100644
+--- a/lib/init.js
++++ b/lib/init.js
+@@ -2,7 +2,7 @@
+ 
+ const readline = require('readline')
+ const path = require('path')
+-const glob = require('glob')
++const { globSync } = require('glob')
+ const mm = require('minimatch')
+ const exec = require('child_process').exec
+ 
+@@ -60,7 +60,7 @@ function installPackage (pkgName) {
+ }
+ 
+ function validatePattern (pattern) {
+-  if (!glob.sync(pattern).length) {
++  if (!globSync(pattern).length) {
+     log.warn('There is no file matching this pattern.\n')
+   }
+ }
+diff --git a/lib/temp_dir.js b/lib/temp_dir.js
+index 225059b..1e4d43c 100644
+--- a/lib/temp_dir.js
++++ b/lib/temp_dir.js
+@@ -2,7 +2,7 @@
+ 
+ const path = require('path')
+ const fs = require('graceful-fs')
+-const rimraf = require('rimraf')
++const { rimraf } = require('rimraf')
+ const log = require('./logger').create('temp-dir')
+ 
+ const TEMP_DIR = require('os').tmpdir()
+@@ -26,6 +26,6 @@ module.exports = {
+ 
+   remove (path, done) {
+     log.debug(`Cleaning temp dir ${path}`)
+-    rimraf(path, done)
++    rimraf(path).then(() => done(), done)
+   }
+ }

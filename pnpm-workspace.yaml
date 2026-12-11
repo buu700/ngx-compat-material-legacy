@@ -29,6 +29,11 @@ allowBuilds:
 # Security: @angular/cli 22.1.8 pins @modelcontextprotocol/sdk@1.30.0 (GHSA-6qxp-vccf-f47h).
 # Fixed release 1.31.0 published 2026-09-28; 1.32.1 published 2026-10-05 (past seven-day age).
 overrides:
+  # Replace both glob paths from Karma 6.4.4 for GHSA-c6wh-w8c3-cv3g.
+  'karma@6.4.4>glob': 14.0.6
+  'karma@6.4.4>rimraf': 6.1.4
+  'rimraf@6.1.4>glob': 14.0.6
+  'glob@14.0.6>minimatch': 11.0.10
   '@modelcontextprotocol/sdk': 1.32.1
   '@angular/cli@22.1.8>zod': 4.6.6
   '@angular/forms@22.1.7>zod': 4.6.6
@@ -48,3 +53,6 @@ overrides:
   'socket.io@4.8.3>socket.io-adapter': 2.5.9
   # Pin the fixed 7.x release for GHSA-ghv9-86vm-4v8m.
   '@modelcontextprotocol/sdk@1.32.1>cross-spawn': 7.1.2
+
+patchedDependencies:
+  'karma@6.4.4': patches/karma@6.4.4.patch
