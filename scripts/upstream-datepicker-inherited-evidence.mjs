@@ -36,6 +36,31 @@ const prior=Object.freeze({
 });
 const cache=new Map(),hash=x=>createHash('sha256').update(x).digest('hex'),need=(v,m)=>{if(!v)throw Error(m)};
 const stable=x=>Array.isArray(x)?'['+x.map(stable).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}':JSON.stringify(x);
+
+function runDatepickerFixture(root, archive, artifactDigest, outputDir, browser) {
+ const invoke = () => {
+  const nonce = randomBytes(32).toString('hex');
+  const child = spawnSync(process.execPath, [
+   join(root, 'scripts/datepicker-inherited-native-run.mjs'), archive, artifactDigest, outputDir, nonce,
+  ], {
+   cwd: root,
+   env: {PATH: process.env.PATH, HOME: process.env.HOME, CHROME_BIN: browser, NODE_PATH: '', NODE_OPTIONS: '', LANG: 'C.UTF-8'},
+   encoding: 'utf8', timeout: 720000, maxBuffer: 24 * 1024 * 1024,
+  });
+  return {nonce, child};
+ };
+ const first = invoke();
+ const {child} = first;
+ // The supervised fixture has cleaned up its browser process group before
+ // returning this startup error. The next producer uses a fresh stage.
+ const noDebugger = /^Error: Chromium did not open debugging port 0\r?\n\r?\n[ \t]+at withChromium \(/m;
+ if (child.status === 1 && child.signal === null && !child.error && noDebugger.test(child.stderr)) {
+  console.error('Datepicker Chromium debugger did not start. Retrying the fixture once.');
+  return invoke();
+ }
+ return first;
+}
+
 export {datepickerInheritedRequirements};
 export function validateDatepickerInherited({root,entry,proof,request,line}){
  try{
@@ -50,8 +75,8 @@ export function validateDatepickerInherited({root,entry,proof,request,line}){
   const runDir=resolve(request.runDir),outDir=join(runDir,'evidence','upstream-audit-disposition',request.invocation);need(realpathSync(runDir)===runDir&&resolve(request.outputDir)===outDir,'wrong coordinator output directory');for(const p of [runDir,join(runDir,'evidence'),join(runDir,'evidence','upstream-audit-disposition'),outDir]){const st=lstatSync(p);need(st.isDirectory()&&!st.isSymbolicLink(),'invalid coordinator output directory');}
   const profile=selectInheritedNativeProfile(root),key=JSON.stringify([runDir,request.runId,request.invocation,request.binding,runtime.library,profile.id]);let live=cache.get(key);
   if(!live){
-   const run=JSON.parse(readEvidenceMember(runDir,'run.json')),lib=run.artifacts.find(x=>x.id==='library'),nonce=randomBytes(32).toString('hex');
-   const child=spawnSync(process.execPath,[join(root,'scripts/datepicker-inherited-native-run.mjs'),join(runDir,lib.path),runtime.library.sha256,outDir,nonce],{cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,CHROME_BIN:profile.browser,NODE_PATH:'',NODE_OPTIONS:'',LANG:'C.UTF-8'},encoding:'utf8',timeout:720000,maxBuffer:24*1024*1024});
+   const run=JSON.parse(readEvidenceMember(runDir,'run.json')),lib=run.artifacts.find(x=>x.id==='library');
+   const {nonce,child}=runDatepickerFixture(root,join(runDir,lib.path),runtime.library.sha256,outDir,profile.browser);
    need(child.status===0&&!child.signal&&!child.error,'datepicker producer failed: '+String(child.error?.message||child.stderr||child.status).slice(-1500));const observation=JSON.parse(child.stdout);
    need(observation.kind==='datepicker-inherited-live-native'&&observation.nonce===nonce&&observation.artifact_sha256===runtime.library.sha256&&observation.source_commit===request.binding.source_commit&&observation.source_tree===request.binding.source_tree&&observation.toolchain_profile===profile.id&&observation.fixture_exit_code===0&&observation.fixture_signal===null,'wrong producer/run binding');
    need(eq(Object.keys(observation.results).sort(),['zoneful','zoneless'])&&Object.values(observation.results).every(r=>r.browser===profile.browser_product&&r.rows?.nonce===nonce),'wrong browser observations');
