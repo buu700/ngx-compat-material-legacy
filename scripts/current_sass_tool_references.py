@@ -854,6 +854,8 @@ class CurrentSassToolReferences:
                 sha256='ba7a6d2c686f72bd051ed5af09ddab7277e3651ed629cfac2b276f178e027e47', bytes=1972)
             source_preflight_read_order_ref = dict(path='compatibility/rc/main-current-source-preflight-read-order-v1.json',
                 sha256='d05faa55bf438d099bd48dc1351cbcadd7d82604233cbdddba7a25d1df479ce5', bytes=1397)
+            karma_source_review_readers_ref = dict(path='compatibility/rc/main-current-karma-source-review-readers-v1.json',
+                sha256='4d455d7c8493bb2d640adb6e710c5197867a5a8e824925caff5723bb22e16a94', bytes=1884)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2218,6 +2220,7 @@ class CurrentSassToolReferences:
                 (split_audit_evidence_readers_ref,'main split audit and retained evidence source history',None),
                 (karma_dependency_readers_ref,'main Karma dependency reader source history',None),
                 (source_preflight_read_order_ref,'main source preflight read order',None),
+                (karma_source_review_readers_ref,'main source reviews for the Karma dependency change',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2322,6 +2325,8 @@ class CurrentSassToolReferences:
                     '4ae5667a3b9519a96d3e5725241fafd6302acbfd', 453),
                 source_preflight_read_order_ref['path']: ('beea9bc4b18adc4c23a3b5cb83b51dc32baa0036',
                     '280e47a9b864837f1042d920512740354189fc4e', 453),
+                karma_source_review_readers_ref['path']: ('73b42c8e5bf9f986af3ac2919df0e44078db52fe',
+                    '45a854e1e1648164ca6a00ce4633e5d21813abf9', 453),
             }
             additions = {
 
