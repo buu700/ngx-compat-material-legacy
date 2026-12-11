@@ -35,7 +35,7 @@ const policyFrames={
  '21.x':{commit:'ec3899a44639ff5f5453c1e7efb5acfd3d24be79',tree:'ad6d74ddf912e4af46bcb6db4797dd5ffdd0cb3a',tree_listing_sha256:'e665da55d9487188c57c2bb6c61f788099ed88c4217143dfd600f0c7708a593d',members:9212},
 };
 const rootDefault=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const pins={main:'a6a79cc68df0d7e0dd6e2eea25cfc06f9346cec37a38ff05d42341f570ae6828','21.x':'a30f461ff268842d13512bf35228a074c7c4adc658b7ab66ad00f102613d7e8e'};
+const pins={main:'aafcfe5a262c40dd866cad58cdfb7207befc318c03b56679b8849523984bdd4a','21.x':'a30f461ff268842d13512bf35228a074c7c4adc658b7ab66ad00f102613d7e8e'};
 const ids=['historical-menu-import','historical-menu-import-admission','menu-exit-context','selection-comparator-source','native-admission-source','tab-lifecycle-source',
  'native-individual-source','native-individual-admission','spec-fixture-context',
  'small-spec-source','followup-spec-source','peer-spec-source','control-case-context',
@@ -158,9 +158,9 @@ const checkerSealPath='scripts/check-dependency-eligibility.py';
 const checkerSealProfiles={v2:'compatibility/rc/parent-private-npm-current-profile-inputs-v2.json',v3:'compatibility/rc/parent-private-npm-current-profile-inputs-v3.json'};
 const checkerSealDocument='compatibility/rc/historical-source-replay.md';
 const mainCheckerBody = Object.freeze({
- commit: 'e2f5006af8bbc7a03c303eb8519946d82c642ccf',
+ commit: '002f734869c38a7d1b3430ea87a26783b48d986b',
  bytes: 170174,
- sha256: '2a633a187829f0934390765b9c8a5cf260cbb783aca5516028b1f7fe0f2a540c',
+ sha256: '34a90c9f66096897e024798042592d940e48a02cc7efc1cbedd6e308fa08539a',
 });
 const privateBraceManifest = 'compatibility/rc/main-brace-current-static-receipts-v1.json';
 const checkerSealMarkers={v2:['<!-- npm-current-profile-checker-self-pin-v1 -->','<!-- /npm-current-profile-checker-self-pin-v1 -->'],v3:['<!-- npm-current-profile-checker-self-pin-v2 -->','<!-- /npm-current-profile-checker-self-pin-v2 -->']};
