@@ -848,6 +848,8 @@ class CurrentSassToolReferences:
                 sha256='394147ba7fd83023d8c20c939789acc0a6c8fc84afbbfc7014921260965ea6b3', bytes=2522)
             browser_fault_memory_readers_ref = dict(path='compatibility/rc/main-current-browser-fault-memory-readers-v1.json',
                 sha256='457401800a2d7780db25888ef3bd2a1cc0e5c937664f26f685d288c32aad8cad', bytes=1980)
+            split_audit_evidence_readers_ref = dict(path='compatibility/rc/main-current-split-audit-evidence-readers-v1.json',
+                sha256='f105cfb37b48d403067e7bb4aff4dfe8877c42ae89ae183435f34f5b00bfb80c', bytes=11937)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2209,6 +2211,7 @@ class CurrentSassToolReferences:
                 (product_verification_stability_ref,'main product verification archive and Chromium startup source history',None),
                 (browser_launcher_readers_ref,'main browser launcher reader source history',None),
                 (browser_fault_memory_readers_ref,'main browser fault worker memory source history',None),
+                (split_audit_evidence_readers_ref,'main split audit and retained evidence source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2307,6 +2310,8 @@ class CurrentSassToolReferences:
                     '3a759dc7c0c062d105b674cca0d33a0d2fbfe7f4', 451),
                 browser_fault_memory_readers_ref['path']: ('db610f0089bc06094bc594f1e8ead5837e66b525',
                     '2552ef0dc1500772b04873af85e05b1c82089655', 451),
+                split_audit_evidence_readers_ref['path']: ('15f50ff1dbf85a2facb64c1357c177adf0ba532e',
+                    'fc4237c6efb092f05180b8a3e41358278b15a2a0', 453),
             }
             additions = {
 
@@ -2726,9 +2731,9 @@ class CurrentSassToolReferences:
                 previous_tip = preceding
                 previous_ref = ref
             self._member(dict(path='scripts/eligible-dependency-checker-source.mjs',
-                              sha256='bb0bea1fafb08d7969a127f5bd9d32c00fab1f105badc4571b23cf493023b101',bytes=5038))
+                              sha256='8b21e213bc27e808b03270af2f903812fd084e7d84ccb445ff35332a817fad68',bytes=6777))
             checker_helper = self._member(dict(path='scripts/eligible_dependency_checker_source.py',
-                sha256='6b40e9885f0739df1241b97b8a520c4ece60c2e8cc195f4cedc80f77ccafe3bc',bytes=4779))
+                sha256='e9a141c4d46598495e7608a2b824bd65ca25d695db0ff9cc5c1877451c10be6e',bytes=6537))
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()
@@ -2740,8 +2745,10 @@ class CurrentSassToolReferences:
                     def blob(commit, member):
                         return _git_images(self.root,[dict(commit=commit,path=member)])[commit,member]
 
-                    images, parents = namespace['eligible_dependency_checker_source'](
+                    images, parents, caller_proof = namespace['eligible_dependency_checker_source'](
                         browser_git,blob,current,observed[len(commits):])
+                    if caller_proof:
+                        self._member(caller_proof)
                     for image, parent in zip(images,parents,strict=True):
                         comparisons[after['sha256']] = (after,current,parent)
                         after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
@@ -4314,9 +4321,10 @@ class CurrentSassToolReferences:
             assert [ref['path'] for ref in menu_roster_step['support']] == [
                 'compatibility/f10/authored-use-reviews/main-current-lazy-menu-timing-v1.json']
             final_steps.append(menu_roster_step)
-            docs_roster = json.loads(self._member(dict(
+            docs_roster_ref = dict(
                 path='compatibility/rc/main-current-release-documentation-roster-v1.json',
-                sha256='b192656ce286c5a4d40c52c1367b8fe4f5dee75ff54f5e554da821c50d517cae', bytes=37582)))
+                sha256='b192656ce286c5a4d40c52c1367b8fe4f5dee75ff54f5e554da821c50d517cae', bytes=37582)
+            docs_roster = json.loads(self._member(docs_roster_ref))
             assert docs_roster['schema_version'] == 1 and docs_roster['line'] == 'main'
             assert docs_roster['role'] == 'Current authored-use roster for the reviewed release documentation'
             assert docs_roster['source_scope_only'] is True and docs_roster['artifact_or_audit_admission_granted'] is False
@@ -4329,6 +4337,23 @@ class CurrentSassToolReferences:
             assert [ref['path'] for ref in docs_roster_step['support']] == [
                 'compatibility/f10/authored-use-reviews/main-current-release-documentation-source-v1.json']
             final_steps.append(docs_roster_step)
+            audit_roster = json.loads(self._member(dict(
+                path='compatibility/rc/main-current-split-audit-guidance-roster-v1.json',
+                sha256='92f525c4a86a313a2aa077be148a9c26983e470ff2c855f265c3632a2516c84b', bytes=14253)))
+            assert audit_roster['schema_version'] == 1 and audit_roster['line'] == 'main'
+            assert audit_roster['role'] == 'Current authored-use roster for the split audit documentation'
+            assert audit_roster['source_scope_only'] is True and audit_roster['artifact_or_audit_admission_granted'] is False
+            assert audit_roster['previous'] == docs_roster_ref
+            audit_roster_step = audit_roster['transition']
+            assert audit_roster_step['source_commit'] == 'dd23b802471e0f5338104c9966949d5083d389d6'
+            assert audit_roster_step['before'] == docs_roster_step['after']
+            assert len(audit_roster_step['rows']) == 11
+            assert all(row['key'][0] in ('legacy-table/row.ts', 'legacy-table/cell.ts')
+                       for row in audit_roster_step['rows'])
+            assert audit_roster_step['support'] == audit_roster_step['evidence']
+            assert [ref['path'] for ref in audit_roster_step['support']] == [
+                'compatibility/f10/authored-use-reviews/main-split-audit-guidance-source-v1.json']
+            final_steps.append(audit_roster_step)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -4341,7 +4366,7 @@ class CurrentSassToolReferences:
                 _matches(images[step_parent, roster_path], step['before'])
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
-            assert previous_after == docs_roster_step['after']
+            assert previous_after == audit_roster_step['after']
             retained_bidi_commit = retained_bidi_step['source_commit']
             assert [row['key'] for row in retained_bidi_step['rows']] == [
                 ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
@@ -4372,7 +4397,8 @@ class CurrentSassToolReferences:
                     assert normalized == old
                 evidence = retained_bidi['evidence'] if step is retained_bidi_step else step['evidence']
                 if step in frozen_roster_steps or step in (
-                    authored_step, inert_roster_step, *modal_steps, radio_sort_step, menu_roster_step, docs_roster_step):
+                    authored_step, inert_roster_step, *modal_steps, radio_sort_step, menu_roster_step, docs_roster_step,
+                    audit_roster_step):
                     refs = [*step['support'], *evidence]
                 else:
                     refs = [*step['support'], evidence]

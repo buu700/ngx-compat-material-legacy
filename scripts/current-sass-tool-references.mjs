@@ -790,6 +790,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'394147ba7fd83023d8c20c939789acc0a6c8fc84afbbfc7014921260965ea6b3',bytes:2522};
   const browserFaultMemoryReadersRef={path:'compatibility/rc/main-current-browser-fault-memory-readers-v1.json',
    sha256:'457401800a2d7780db25888ef3bd2a1cc0e5c937664f26f685d288c32aad8cad',bytes:1980};
+  const splitAuditEvidenceReadersRef={path:'compatibility/rc/main-current-split-audit-evidence-readers-v1.json',
+   sha256:'f105cfb37b48d403067e7bb4aff4dfe8877c42ae89ae183435f34f5b00bfb80c',bytes:11937};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2139,6 +2141,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [productVerificationStabilityRef,'main product verification archive and Chromium startup source history',null],
    [browserLauncherReadersRef,'main browser launcher reader source history',null],
    [browserFaultMemoryReadersRef,'main browser fault worker memory source history',null],
+   [splitAuditEvidenceReadersRef,'main split audit and retained evidence source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2189,6 +2192,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [productVerificationStabilityRef,['55c31905d4f3e7880b8b1399305fb90a01754658','aadd8f90b1b87379ca1b263712fa0e2f1f5c320d',451]],
    [browserLauncherReadersRef,['d01dc3dfde69869d74945ce6b2c0bd33601212bb','3a759dc7c0c062d105b674cca0d33a0d2fbfe7f4',451]],
    [browserFaultMemoryReadersRef,['db610f0089bc06094bc594f1e8ead5837e66b525','2552ef0dc1500772b04873af85e05b1c82089655',451]],
+   [splitAuditEvidenceReadersRef,['15f50ff1dbf85a2facb64c1357c177adf0ba532e','fc4237c6efb092f05180b8a3e41358278b15a2a0',453]],
   ]);
   const additions=new Set([
 
@@ -2639,9 +2643,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   }
   for(const ref of [
    {path:'scripts/eligible-dependency-checker-source.mjs',
-    sha256:'bb0bea1fafb08d7969a127f5bd9d32c00fab1f105badc4571b23cf493023b101',bytes:5038},
+    sha256:'8b21e213bc27e808b03270af2f903812fd084e7d84ccb445ff35332a817fad68',bytes:6777},
    {path:'scripts/eligible_dependency_checker_source.py',
-    sha256:'6b40e9885f0739df1241b97b8a520c4ece60c2e8cc195f4cedc80f77ccafe3bc',bytes:4779},
+    sha256:'e9a141c4d46598495e7608a2b824bd65ca25d695db0ff9cc5c1877451c10be6e',bytes:6537},
   ]) member(ref);
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
@@ -2649,7 +2653,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.deepEqual(observed.slice(0,frame.commits.length),frame.commits);
     const commits=observed.slice(frame.commits.length);
     const blob=(commit,path)=>gitImages(root,[{commit,path}]).get(commit+':'+path);
-    const {images,parents}=eligibleDependencyCheckerSource({git,blob,previous:frame.current,commits});
+    const {images,parents,callerProof}=eligibleDependencyCheckerSource({git,blob,previous:frame.current,commits});
+    if(callerProof)member(callerProof);
     for(const [i,current] of images.entries()){
      frame.comparisons.set(frame.after.sha256,{ref:frame.after,bytes:frame.current,commit:parents[i]});
      frame.after={path,sha256:createHash('sha256').update(current).digest('hex'),bytes:current.length};
