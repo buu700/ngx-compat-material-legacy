@@ -21,10 +21,10 @@ import {browserPeerVersions} from '../scripts/browser-peer-versions.mjs';
 import {legacyDialogTitleLifetimeNativeOkay as okay} from '../scripts/dialog-title-lifetime-fixture.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),hash=raw=>createHash('sha256').update(raw).digest('hex');
 // The child protocol is deliberately not the public report schema.
-const WORKERS=Math.min(12,availableParallelism()),MAX_OUTPUT=4*1024*1024;
+const PARTITIONS=Math.min(12,availableParallelism()),MAX_OUTPUT=4*1024*1024;
 function partitionIndices(length,part){
- assert.ok(Number.isSafeInteger(length)&&length>=0);assert.ok(Number.isSafeInteger(part)&&part>=0&&part<WORKERS);
- return Array.from({length},(_,index)=>index).filter(index=>index%WORKERS===part);
+ assert.ok(Number.isSafeInteger(length)&&length>=0);assert.ok(Number.isSafeInteger(part)&&part>=0&&part<PARTITIONS);
+ return Array.from({length},(_,index)=>index).filter(index=>index%PARTITIONS===part);
 }
 function validateColdPartition(result,part,roster,report){
  assert.equal(result.error,null);assert.equal(result.code,0);assert.equal(result.signal,null);assert.equal(result.stderr,'');
@@ -35,23 +35,19 @@ function validateColdPartition(result,part,roster,report){
  assert.deepEqual(parsed.indices,partitionIndices(roster.length,part));
  return parsed.indices;
 }
-function startColdPool(){
- const workers=[];
- for(let part=0;part<WORKERS;part++){
-  const child=spawn(process.execPath,[fileURLToPath(import.meta.url),'--internal-cold-partition',String(part)],{cwd:root,stdio:['ignore','pipe','pipe','ipc']});
-  let stdout='',stderr='',error=null,bytes=0;
-  const collect=(stream,isError)=>stream.on('data',chunk=>{
-   bytes+=chunk.length;if(bytes>MAX_OUTPUT){error='child output exceeds limit';child.kill();return;}
-   if(isError)stderr+=chunk.toString('utf8');else stdout+=chunk.toString('utf8');
-  });
-  collect(child.stdout,false);collect(child.stderr,true);
-  const finished=new Promise(resolve=>{
-   child.on('error',failure=>{error=String(failure);});
-   child.on('close',(code,signal)=>resolve({code,signal,stdout,stderr,error}));
-  });
-  workers.push({child,finished});
- }
- return workers;
+function startColdPartition(part){
+ const child=spawn(process.execPath,[fileURLToPath(import.meta.url),'--internal-cold-partition',String(part)],{cwd:root,stdio:['ignore','pipe','pipe','ipc']});
+ let stdout='',stderr='',error=null,bytes=0;
+ const collect=(stream,isError)=>stream.on('data',chunk=>{
+  bytes+=chunk.length;if(bytes>MAX_OUTPUT){error='child output exceeds limit';child.kill();return;}
+  if(isError)stderr+=chunk.toString('utf8');else stdout+=chunk.toString('utf8');
+ });
+ collect(child.stdout,false);collect(child.stderr,true);
+ const finished=new Promise(resolve=>{
+  child.on('error',failure=>{error=String(failure);});
+  child.on('close',(code,signal)=>resolve({code,signal,stdout,stderr,error}));
+ });
+ return {child,finished};
 }
 async function stopColdPool(workers){
  for(const {child} of workers)if(child.exitCode===null&&child.signalCode===null)child.kill('SIGTERM');
@@ -74,7 +70,7 @@ const worker=args[0]==='--internal-cold-partition';
 if(worker){
  const lostParent=requireWorkerParent();
  assert.equal(args.length,2);assert.match(args[1],/^(?:0|[1-9][0-9]*)$/);const part=Number(args[1]);
- assert.ok(part<WORKERS);
+ assert.ok(part<PARTITIONS);
  let tamper=null;const read=path=>{const raw=readCheckerOwnerMember(root,path);return path===tamper?Buffer.concat([raw,Buffer.from(' ')]):raw;};
  const before=read('compatibility/f10/disposition-ledger/ledger.json'),subject=inspectBrowserReferenceSource({root,read});
  const roster=structuredClone(subject.bound),report=structuredClone(subject.report);
@@ -95,25 +91,37 @@ const sourceOnly=args[0]==='--source-metadata';if(sourceOnly)args.shift();
  if(!sourceOnly){
   const roster=structuredClone(subject.bound),semantic=structuredClone(subject.report);
   assert.equal(new Set(roster.map(ref=>ref.path)).size,roster.length);
-  const workers=startColdPool();
-  const onExit=()=>{for(const {child} of workers)if(child.exitCode===null&&child.signalCode===null)child.kill();};
-  const onInterrupt=async signal=>{await stopColdPool(workers);process.exit(signal==='SIGINT'?130:143);};
+  let activeWorker,interrupt;
+  const stopActive=()=>stopColdPool(activeWorker?[activeWorker]:[]);
+  const onExit=()=>{
+   const child=activeWorker?.child;
+   if(child&&child.exitCode===null&&child.signalCode===null)child.kill();
+  };
+  const onInterrupt=signal=>{
+   interrupt??=stopActive().then(()=>process.exit(signal==='SIGINT'?130:143));
+  };
   const onInt=()=>{void onInterrupt('SIGINT');},onTerm=()=>{void onInterrupt('SIGTERM');};
   process.once('exit',onExit);process.once('SIGINT',onInt);process.once('SIGTERM',onTerm);
   try{
+   // Each cold partition loads the full source graph. Keep at most one
+   // cold child while the parent holds its subject for late fault checks.
+   activeWorker=startColdPartition(0);
    for(const ref of subject.bound){try{tamper=ref.path;assert.throws(()=>subject.assertCurrent(),undefined,'late '+ref.path);late++;latePaths.push(ref.path);}finally{tamper=null;}}
    const seen=new Set();
-   await Promise.all(workers.map(async ({finished},part)=>{
-    const result=await finished;
+   for(let part=0;part<PARTITIONS;part++){
+    const result=await activeWorker.finished;
+    if(interrupt)await interrupt;
+    activeWorker=null;
     for(const index of validateColdPartition(result,part,roster,semantic)){
      assert.ok(Number.isSafeInteger(index)&&index>=0&&index<roster.length&&!seen.has(index));seen.add(index);
     }
-   }));
+    if(part+1<PARTITIONS)activeWorker=startColdPartition(part+1);
+   }
    assert.equal(seen.size,roster.length);
    for(let index=0;index<roster.length;index++){assert.ok(seen.has(index));cold++;coldPaths.push(roster[index].path);}
    assert.deepEqual(latePaths,subject.bound.map(ref=>ref.path));assert.deepEqual(coldPaths,subject.bound.map(ref=>ref.path));
   }finally{
-   await stopColdPool(workers);process.removeListener('exit',onExit);process.removeListener('SIGINT',onInt);process.removeListener('SIGTERM',onTerm);
+   await stopActive();process.removeListener('exit',onExit);process.removeListener('SIGINT',onInt);process.removeListener('SIGTERM',onTerm);
   }
  }
 
