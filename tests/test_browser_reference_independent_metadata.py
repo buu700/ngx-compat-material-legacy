@@ -40,7 +40,10 @@ class MetadataEvidenceTests(unittest.TestCase):
    (fixture/'.git').write_text('gitdir: '+gitdir+'\n')
    required=json.loads((root/h.MAIN_REQUIRED).read_bytes())
    transport=json.loads((root/h.CHROMIUM_TRANSPORT).read_bytes())
-   paths=[h.MAIN_REQUIRED,h.CHROMIUM_TRANSPORT,h.RELEASE_SESSIONS,h.NATIVE_EVIDENCE,transport['transport_test']['path']]
+   startup=json.loads((root/h.RIPPLE_STARTUP).read_bytes())
+   paths=[h.MAIN_REQUIRED,h.CHROMIUM_TRANSPORT,h.RELEASE_SESSIONS,h.NATIVE_EVIDENCE,
+          h.RIPPLE_STARTUP,h.VERIFICATION_STABILITY,transport['transport_test']['path']]
+   paths.extend(change['path'] for change in startup['updates'])
    paths.extend(ref['path'] for ref in required['terminal'])
    paths.extend(row['reference']['path'] for row in required['collaborators'])
    for path in paths:
@@ -59,7 +62,7 @@ class MetadataEvidenceTests(unittest.TestCase):
      helper.write_bytes(bad)
      with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)
     helper.write_bytes(original)
-   for path in (h.CHROMIUM_TRANSPORT,h.NATIVE_EVIDENCE):
+   for path in (h.CHROMIUM_TRANSPORT,h.NATIVE_EVIDENCE,h.VERIFICATION_STABILITY):
     packet=fixture/path;original=packet.read_bytes()
     packet.write_bytes(original+b' ')
     with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)

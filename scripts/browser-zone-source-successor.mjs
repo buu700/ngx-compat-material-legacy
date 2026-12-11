@@ -24,6 +24,8 @@ const NATIVE_EVIDENCE='compatibility/rc/main-current-registered-native-evidence-
 const NATIVE_EVIDENCE_HASH='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10';
 const RIPPLE_STARTUP='compatibility/rc/main-browser-ripple-frame-startup-source-v1.json';
 const RIPPLE_STARTUP_HASH='c0c8dd489f84865c13c6a2138030a80effcf0b478665d1eb8f55ab90f5e859be';
+const VERIFICATION_STABILITY='compatibility/rc/main-current-product-verification-stability-readers-v1.json';
+const VERIFICATION_STABILITY_HASH='e5a71980ca5d08c32e27790710cfb58306cb07dfb14745ccd6c9473a534efd1a';
 const HOVER_INPUT_COMMIT='a4148915ba6f0065f68ef7d566e0233b96be21b0';
 const SURFACE_PATH='scripts/browser-surface-families.mjs';
 const SANDBOX_MAIN_COMMIT='8e9e7316806fe9266373865b0784e9917659e5e8';
@@ -185,6 +187,26 @@ export function mainRequiredSources(root) {
   }
  }
  collaborators.push({path:RIPPLE_STARTUP,sha256:RIPPLE_STARTUP_HASH,bytes:startupRaw.length});
+ const stabilityRaw=physical(VERIFICATION_STABILITY);
+ assert.equal(hash(stabilityRaw),VERIFICATION_STABILITY_HASH);
+ const stability=JSON.parse(stabilityRaw);
+ const cellsPath=SANDBOX_MAIN_CELLS.path;
+ const deadlineStep=stability.steps.at(-1);
+ const {parent:deadlineParent,commit:deadlineCommit,updates:deadlineUpdates}=deadlineStep;
+ assert.equal(deadlineCommit,stability.source_tip);
+ assert.deepEqual(deadlineUpdates.map(update=>update.path),[cellsPath]);
+ const [{before:deadlineBefore,after:deadlineAfter}]=deadlineUpdates;
+ assert.deepEqual(deadlineBefore,terminal.get(cellsPath));
+ assert.equal(deadlineAfter.path,cellsPath);
+ assert.equal(gitText('rev-list','--parents','-n','1',deadlineCommit),deadlineCommit+' '+deadlineParent);
+ gitText('merge-base','--is-ancestor',startup.commit,deadlineParent);
+ gitText('merge-base','--is-ancestor',deadlineCommit,'HEAD');
+ assert.equal(gitText('diff','--name-only','--no-renames',deadlineParent,deadlineCommit),cellsPath);
+ image(deadlineParent,deadlineBefore);
+ image(deadlineCommit,deadlineAfter);
+ terminal.set(cellsPath,deadlineAfter);
+ identities.get(cellsPath).push(deadlineAfter);
+ collaborators.push({path:VERIFICATION_STABILITY,sha256:VERIFICATION_STABILITY_HASH,bytes:stabilityRaw.length});
  const qualify=ref=>{
   const candidates=identities.get(ref?.path);
   if(!candidates)return null;

@@ -18,6 +18,8 @@ NATIVE_EVIDENCE='compatibility/rc/main-current-registered-native-evidence-source
 NATIVE_EVIDENCE_HASH='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10'
 RIPPLE_STARTUP='compatibility/rc/main-browser-ripple-frame-startup-source-v1.json'
 RIPPLE_STARTUP_HASH='c0c8dd489f84865c13c6a2138030a80effcf0b478665d1eb8f55ab90f5e859be'
+VERIFICATION_STABILITY='compatibility/rc/main-current-product-verification-stability-readers-v1.json'
+VERIFICATION_STABILITY_HASH='e5a71980ca5d08c32e27790710cfb58306cb07dfb14745ccd6c9473a534efd1a'
 LEDGER='compatibility/f10/disposition-ledger/ledger.json'
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def match(raw,ref):
@@ -128,7 +130,7 @@ def _verify_main_terminal(root,row):
     git('merge-base','--is-ancestor',session_commit,'HEAD')
     assert git('diff','--name-only','--no-renames',session_parent,session_commit).decode().splitlines()==[ZONE_PATH]
     assert show(prior,session_parent)==transport_bytes
-    assert (root/ZONE_PATH).read_bytes()==show(revised,session_commit)
+    session_bytes=show(revised,session_commit)
     native_raw=(root/NATIVE_EVIDENCE).read_bytes()
     assert digest(native_raw)==NATIVE_EVIDENCE_HASH
     native=json.loads(native_raw)
@@ -169,6 +171,21 @@ def _verify_main_terminal(root,row):
         if path in current:
             assert current[path]==before and prior==show(before,commit)
             current[path]=after
+    stability_raw=(root/VERIFICATION_STABILITY).read_bytes()
+    assert digest(stability_raw)==VERIFICATION_STABILITY_HASH
+    stability=json.loads(stability_raw)
+    deadline=stability['steps'][-1]
+    deadline_parent,deadline_commit=deadline['parent'],deadline['commit']
+    assert deadline_commit==stability['source_tip']
+    update,=deadline['updates']
+    assert update['path']==ZONE_PATH and update['before']==revised
+    assert update['after']['path']==ZONE_PATH
+    assert git('rev-list','--parents','-n','1',deadline_commit).decode().split()==[deadline_commit,deadline_parent]
+    git('merge-base','--is-ancestor',startup_commit,deadline_parent)
+    git('merge-base','--is-ancestor',deadline_commit,'HEAD')
+    assert git('diff','--name-only','--no-renames',deadline_parent,deadline_commit).decode().splitlines()==[ZONE_PATH]
+    assert show(update['before'],deadline_parent)==session_bytes
+    assert (root/ZONE_PATH).read_bytes()==show(update['after'],deadline_commit)
     for ref in current.values():
         if ref['path'] not in (ZONE_PATH,SURFACE_PATH):
             assert (root/ref['path']).read_bytes()==show(ref,startup_commit)
