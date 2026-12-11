@@ -788,6 +788,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'e5a71980ca5d08c32e27790710cfb58306cb07dfb14745ccd6c9473a534efd1a',bytes:2611};
   const browserLauncherReadersRef={path:'compatibility/rc/main-current-browser-launcher-source-readers-v1.json',
    sha256:'394147ba7fd83023d8c20c939789acc0a6c8fc84afbbfc7014921260965ea6b3',bytes:2522};
+  const browserFaultMemoryReadersRef={path:'compatibility/rc/main-current-browser-fault-memory-readers-v1.json',
+   sha256:'457401800a2d7780db25888ef3bd2a1cc0e5c937664f26f685d288c32aad8cad',bytes:1980};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2136,6 +2138,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [releaseAuditReadersRef,'main product verification and release audit source history',null],
    [productVerificationStabilityRef,'main product verification archive and Chromium startup source history',null],
    [browserLauncherReadersRef,'main browser launcher reader source history',null],
+   [browserFaultMemoryReadersRef,'main browser fault worker memory source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2185,6 +2188,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [releaseAuditReadersRef,['b3ae1d195e7b6c476acdb27c2b1aec8305f7ffc2','89602a23cc697c1966be6adcc28dafafc3c60b5b',451]],
    [productVerificationStabilityRef,['55c31905d4f3e7880b8b1399305fb90a01754658','aadd8f90b1b87379ca1b263712fa0e2f1f5c320d',451]],
    [browserLauncherReadersRef,['d01dc3dfde69869d74945ce6b2c0bd33601212bb','3a759dc7c0c062d105b674cca0d33a0d2fbfe7f4',451]],
+   [browserFaultMemoryReadersRef,['db610f0089bc06094bc594f1e8ead5837e66b525','2552ef0dc1500772b04873af85e05b1c82089655',451]],
   ]);
   const additions=new Set([
 

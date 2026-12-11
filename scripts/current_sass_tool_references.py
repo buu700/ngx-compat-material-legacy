@@ -846,6 +846,8 @@ class CurrentSassToolReferences:
                 sha256='e5a71980ca5d08c32e27790710cfb58306cb07dfb14745ccd6c9473a534efd1a', bytes=2611)
             browser_launcher_readers_ref = dict(path='compatibility/rc/main-current-browser-launcher-source-readers-v1.json',
                 sha256='394147ba7fd83023d8c20c939789acc0a6c8fc84afbbfc7014921260965ea6b3', bytes=2522)
+            browser_fault_memory_readers_ref = dict(path='compatibility/rc/main-current-browser-fault-memory-readers-v1.json',
+                sha256='457401800a2d7780db25888ef3bd2a1cc0e5c937664f26f685d288c32aad8cad', bytes=1980)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2206,6 +2208,7 @@ class CurrentSassToolReferences:
                 (release_audit_readers_ref,'main product verification and release audit source history',None),
                 (product_verification_stability_ref,'main product verification archive and Chromium startup source history',None),
                 (browser_launcher_readers_ref,'main browser launcher reader source history',None),
+                (browser_fault_memory_readers_ref,'main browser fault worker memory source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2302,6 +2305,8 @@ class CurrentSassToolReferences:
                     'aadd8f90b1b87379ca1b263712fa0e2f1f5c320d', 451),
                 browser_launcher_readers_ref['path']: ('d01dc3dfde69869d74945ce6b2c0bd33601212bb',
                     '3a759dc7c0c062d105b674cca0d33a0d2fbfe7f4', 451),
+                browser_fault_memory_readers_ref['path']: ('db610f0089bc06094bc594f1e8ead5837e66b525',
+                    '2552ef0dc1500772b04873af85e05b1c82089655', 451),
             }
             additions = {
 
