@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /** Regressions for the shipped pack-library checker. Not release evidence. */
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
+import {delimiter, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {artifactNegativeObservations, packLibraryCaseIds} from './check-pack-library.mjs';
 import {writeAcceptanceReport} from './packed-consumer-evidence.mjs';
@@ -33,6 +33,48 @@ delete process.env.RC_RUN_ID;
 expect('negative probes pass', negatives.every(item => item.result === 'pass'), negatives.filter(item => item.result !== 'pass').map(item => item.case_id).join(','));
 
 const scratch = mkdtempSync(join(tmpdir(), 'pack-library-reg-'));
+const packRoot = join(scratch, 'pack-fixture');
+const bin = join(packRoot, 'bin');
+const dist = join(packRoot, 'dist', 'ngx-material-legacy');
+for (const dir of [bin, dist, join(packRoot, 'scripts'), join(packRoot, 'compatibility')]) {
+  mkdirSync(dir, {recursive: true});
+}
+for (const name of ['pack-library.mjs', 'npm-tooling-options.mjs']) {
+  copyFileSync(join(root, 'scripts', name), join(packRoot, 'scripts', name));
+}
+const pkg = {name: '@fixture/legacy', version: '1.0.0', description: 'Local pack regression'};
+writeFileSync(join(dist, 'package.json'), JSON.stringify(pkg));
+writeFileSync(join(packRoot, 'compatibility', 'library-package-metadata.json'), JSON.stringify(pkg));
+writeFileSync(join(bin, 'pnpm'), '#!/bin/sh\nexit 0\n', {mode: 0o755});
+writeFileSync(join(bin, 'git'), '#!/bin/sh\nif [ "$1" = rev-parse ]; then printf "%040d\\n" 1; fi\n', {mode: 0o755});
+writeFileSync(join(bin, 'npm'), `#!/usr/bin/env node
+const {writeFileSync} = require('node:fs');
+const {join} = require('node:path');
+writeFileSync(join(process.argv.at(-1), 'fixture-legacy-1.0.0.tgz'), 'pack fixture');
+console.log(process.env.PACK_REGRESSION_REPLY);
+`, {mode: 0o755});
+const packed = {name: pkg.name, filename: 'fixture-legacy-1.0.0.tgz'};
+const packCases = [
+  ['array', [packed], 0],
+  ['bare-object', packed, 0],
+  ['name-keyed', {[pkg.name]: packed}, 0],
+  ['multiple-names', {[pkg.name]: packed, other: packed}, 1],
+  ['wrong-name', {[pkg.name]: {...packed, name: '@fixture/other'}}, 1],
+];
+for (const [name, reply, exitCode] of packCases) {
+  const destination = join(packRoot, name);
+  const result = spawnSync(process.execPath, ['scripts/pack-library.mjs', '--out', destination, '--line', 'main'], {
+    cwd: packRoot,
+    encoding: 'utf8',
+    env: {...process.env, PATH: bin + delimiter + process.env.PATH, PACK_REGRESSION_REPLY: JSON.stringify(reply)},
+  });
+  expect(`pack JSON ${name}`, result.status === exitCode, result.stderr);
+  if (exitCode === 0 && result.status === 0) {
+    const metadata = JSON.parse(readFileSync(join(destination, 'pack-meta.json'), 'utf8'));
+    expect(`pack metadata ${name}`, metadata.tarball === packed.filename && metadata.package === pkg.name + '@' + pkg.version);
+  }
+}
+
 const runDir = join(scratch, 'run');
 const outDir = join(runDir, 'evidence', 'pack-library', 'regression-invocation');
 mkdirSync(outDir, {recursive: true});

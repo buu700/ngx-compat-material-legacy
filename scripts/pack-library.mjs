@@ -59,7 +59,7 @@ function run(cmd, cmdline, opts = {}) {
   if (res.status !== 0) process.exit(res.status ?? 1);
 }
 
-function npmPack(packageDir, destination) {
+function npmPack(packageDir, destination, packageName) {
   const res = spawnSync(
     'npm',
     ['pack', packageDir, '--json', '--pack-destination', destination],
@@ -77,7 +77,12 @@ function npmPack(packageDir, destination) {
     console.error(res.stdout);
     process.exit(1);
   }
-  const entries = Array.isArray(parsed) ? parsed : [parsed];
+  let entries = Array.isArray(parsed) ? parsed : [parsed];
+  if (!Array.isArray(parsed) && parsed && Object.hasOwn(parsed, packageName)) {
+    // npm 12 keys the pack records by package name.
+    const entry = parsed[packageName];
+    entries = Object.keys(parsed).length === 1 && entry?.name === packageName ? [entry] : [];
+  }
   if (entries.length !== 1 || typeof entries[0]?.filename !== 'string') {
     console.error(`npm pack --json returned ${entries.length} entries; expected one tarball`);
     process.exit(1);
@@ -111,7 +116,7 @@ writeFileSync(manifestPath, JSON.stringify(pkg, null, 2));
 const version = pkg.version;
 mkdirSync(outDir, {recursive: true});
 
-const packed = npmPack(dist, outDir);
+const packed = npmPack(dist, outDir, pkg.name);
 const tarballName = packed.filename;
 const tarballPath = join(outDir, tarballName);
 if (!existsSync(tarballPath)) {
