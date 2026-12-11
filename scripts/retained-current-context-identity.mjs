@@ -1019,13 +1019,24 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const packCommit = 'dc48d8fee5d2a644d151e366fff816c96042f5e6';
  const packParent = '5977611b7b146ee4a9346f05872d1aba8aaa3a21';
  const packAfter = {path:packPath,sha256:'525efabad4bea5bbce314c61d69f8addd4f25663539e3ed280744ed493665f22',bytes:5395};
+ const packFormatCommit = 'a8228f1a1507cb89141581593f8b787a2b340993';
+ const packFormatParent = '0d80304d97fbecba04567f54fda9275d8fee7ac9';
+ const packFormatAfter = {path:packPath,sha256:'3f910fb7f153b799367a30060ec218fbf69d7c6f87472012a17360edc7183852',bytes:5686};
  assert.equal(git(['rev-list','--parents','-n','1',packCommit]).toString().trim(),packCommit+' '+packParent);
- assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',packPath]).toString().trim(),packCommit);
+ assert.equal(git(['rev-list','--parents','-n','1',packFormatCommit]).toString().trim(),
+  packFormatCommit+' '+packFormatParent);
+ assert.deepEqual(git(['log','--format=%H','--reverse',latestCut+'..HEAD','--',packPath]).toString().trim().split('\n'),
+  [packCommit,packFormatCommit]);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',packFormatParent,packFormatCommit])
+  .toString().trim().split('\n'),['M\tscripts/pack-library-regressions.mjs','M\t'+packPath]);
  const packBefore = readLatest(packPath);
  exact(git(['show',packParent+':'+packPath]),packBefore);
  exact(git(['show',packCommit+':'+packPath]),packAfter);
+ exact(git(['show',packFormatParent+':'+packPath]),packAfter);
+ exact(git(['show',packFormatCommit+':'+packPath]),packFormatAfter);
  identity(packBefore);
- latestRefs.set(packPath,packAfter);
+ identity(packAfter);
+ latestRefs.set(packPath,packFormatAfter);
  const menuPaths = [
   'projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts',
   'projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
@@ -1158,11 +1169,40 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   assert.equal(update.after.path,prior.path);
   exact(git(['show',crossSpawnLock.parent+':'+prior.path]),prior);
   exact(git(['show',crossSpawnLock.commit+':'+prior.path]),update.after);
-  member(update.after);
   identity(prior);
   identity(update.after);
  }
  add(crossSpawnRef);
+ const karmaCommit = '4aa39f760b8cc704c2e2a71752bbf1c24a6cb6ba';
+ const karmaParent = '7e9bd2dfcfcd5ede566826e2f30058bf15470a70';
+ const karmaSetupCommit = 'a11316aea9918f7d343299a13147f6d3327b013a';
+ const karmaChainman = {path:chainmanPath,
+  sha256:'90f958fc4f641ee5a5ba5a47d3cc055f067ad7bd183457c27e002dca1e97a62a',bytes:1700};
+ const karmaInputs = new Map([
+  ['pnpm-lock.yaml',{path:'pnpm-lock.yaml',sha256:'6053cee23c7d294c6790e03635c9b7551471aa107f416f99d244986058906b51',bytes:161805}],
+  ['pnpm-workspace.yaml',{path:'pnpm-workspace.yaml',sha256:'f76f3a7ccc1d4b5a0b78e63171cb87980f15c77bf8c9bacc71aeefd695523e5e',bytes:2239}],
+ ]);
+ const karmaPatch = {path:'patches/karma@6.4.4.patch',
+  sha256:'bfa5bcc80aa2826581b36527f492e897bf7cf635719024df75e861d6e57fd35b',bytes:3779};
+ assert.equal(git(['rev-list','--parents','-n','1',karmaCommit]).toString().trim(),karmaCommit+' '+karmaParent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',karmaParent,karmaCommit]).toString().trim().split('\n'),
+  ['A\t'+karmaPatch.path,...[...karmaInputs.keys()].map(path=>'M\t'+path)]);
+ git(['merge-base','--is-ancestor',crossSpawnLock.commit,karmaParent]);
+ assert.equal(git(['rev-list','--parents','-n','1',karmaSetupCommit]).toString().trim(),
+  karmaSetupCommit+' '+karmaCommit);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',karmaCommit,karmaSetupCommit])
+  .toString().trim().split('\n'),['M\t'+chainmanPath,'M\tscripts/check-dependency-eligibility.py']);
+ git(['merge-base','--is-ancestor',karmaSetupCommit,'HEAD']);
+ for(const [path,after] of karmaInputs){
+  exact(git(['show',karmaParent+':'+path]),crossSpawnChanges.get(path).after);
+  exact(git(['show',karmaCommit+':'+path]),after);
+  member(after);
+ }
+ exact(git(['show',karmaCommit+':'+karmaPatch.path]),karmaPatch);
+ assert.equal(git(['log','--format=%H',karmaParent+'..HEAD','--',karmaPatch.path]).toString().trim(),karmaCommit);
+ add(karmaPatch);
+ exact(git(['show',karmaCommit+':'+chainmanPath]),chainmanAfter);
+ exact(git(['show',karmaSetupCommit+':'+chainmanPath]),karmaChainman);
  for (const {path, before, after, commits} of currentFrame.transitions) {
   assert.equal(before.path, path);
   assert.equal(after.path, path);
@@ -1170,8 +1210,8 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   const terminal = path === FIELD_SOURCE ? LABEL_SOURCE_PARENT : 'HEAD';
   const engineIo = engineIoInputs.find(ref=>ref.path===path);
   let expectedCommits = commits;
-  if (engineIo) expectedCommits = [...commits,engineIoCommit,crossSpawnLock.commit];
-  if (path === chainmanPath) expectedCommits = [...commits,separateAuditCommit];
+  if (engineIo) expectedCommits = [...commits,engineIoCommit,crossSpawnLock.commit,karmaCommit];
+  if (path === chainmanPath) expectedCommits = [...commits,separateAuditCommit,karmaSetupCommit];
   assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..'+terminal, '--', path])
    .toString().trim().split('\n'), expectedCommits);
   identity(before);
@@ -1184,8 +1224,11 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
    exact(git(['show',engineIoCommit+':'+path]),engineIo);
    identity(after);
   }
-  if (path === chainmanPath) identity(chainmanBefore);
-  const reviewedSuccessor = path === chainmanPath ? chainmanAfter : crossSpawnChanges.get(path)?.after;
+  if (path === chainmanPath) {
+   identity(chainmanBefore);
+   identity(chainmanAfter);
+  }
+  const reviewedSuccessor = path === chainmanPath ? karmaChainman : karmaInputs.get(path);
   latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : reviewedSuccessor ?? after);
  }
  for (const ref of currentFrame.support) { member(ref); add(ref); }
