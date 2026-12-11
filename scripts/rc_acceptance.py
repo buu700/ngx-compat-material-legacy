@@ -1296,17 +1296,30 @@ def evaluate_run(
         except (EvidenceError, TypeError, KeyError, AttributeError, OSError) as error:
             errors[cid] = [str(error)]
     # A relocated input, hardlink or copied report is still not assertion evidence.
-    reserved = [(key, record) for key, record in snapshot.files.items() if snapshot.roles[key] != "assertion-output"]
-    for cid, relative in assertion_paths:
+    if assertion_paths:
+        reserved_files = set()
+        reserved_contents = set()
         try:
-            path = contained_file(run_path.parent, relative)
-            record = snapshot.files[("run", relative)]
-            for (scope, reserved_rel), reserved_record in reserved:
-                other = contained_file(snapshot.roots[scope], reserved_rel)
-                require(not path.samefile(other) and (record["sha256"], record["bytes"]) != (reserved_record["sha256"], reserved_record["bytes"]),
-                        f"{cid}: input/report bytes cannot serve as assertion evidence: {relative}")
+            for key, record in snapshot.files.items():
+                if snapshot.roles[key] == "assertion-output":
+                    continue
+                scope, relative = key
+                stat = contained_file(snapshot.roots[scope], relative).stat()
+                reserved_files.add((stat.st_dev, stat.st_ino))
+                reserved_contents.add((record["sha256"], record["bytes"]))
         except (EvidenceError, OSError) as error:
-            errors[cid] = [str(error)]
+            for cid, _ in assertion_paths:
+                errors[cid] = [str(error)]
+        else:
+            for cid, relative in assertion_paths:
+                try:
+                    stat = contained_file(run_path.parent, relative).stat()
+                    record = snapshot.files[("run", relative)]
+                    require((stat.st_dev, stat.st_ino) not in reserved_files and
+                            (record["sha256"], record["bytes"]) not in reserved_contents,
+                        f"{cid}: input/report bytes cannot serve as assertion evidence: {relative}")
+                except (EvidenceError, OSError) as error:
+                    errors[cid] = [str(error)]
     try:
         snapshot.revalidate()
     except (EvidenceError, OSError) as error:
