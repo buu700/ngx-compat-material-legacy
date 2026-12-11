@@ -844,6 +844,8 @@ class CurrentSassToolReferences:
                 sha256='3147ca130ac68c430ff686d32e9e567c37c4c5ad0da12748501948b050f2b035', bytes=3306)
             product_verification_stability_ref = dict(path='compatibility/rc/main-current-product-verification-stability-readers-v1.json',
                 sha256='e5a71980ca5d08c32e27790710cfb58306cb07dfb14745ccd6c9473a534efd1a', bytes=2611)
+            browser_launcher_readers_ref = dict(path='compatibility/rc/main-current-browser-launcher-source-readers-v1.json',
+                sha256='394147ba7fd83023d8c20c939789acc0a6c8fc84afbbfc7014921260965ea6b3', bytes=2522)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2203,6 +2205,7 @@ class CurrentSassToolReferences:
                 (canonical_git_relay_readers_ref,'main canonical ledger Git relay source history',None),
                 (release_audit_readers_ref,'main product verification and release audit source history',None),
                 (product_verification_stability_ref,'main product verification archive and Chromium startup source history',None),
+                (browser_launcher_readers_ref,'main browser launcher reader source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2297,6 +2300,8 @@ class CurrentSassToolReferences:
                     '89602a23cc697c1966be6adcc28dafafc3c60b5b', 451),
                 product_verification_stability_ref['path']: ('55c31905d4f3e7880b8b1399305fb90a01754658',
                     'aadd8f90b1b87379ca1b263712fa0e2f1f5c320d', 451),
+                browser_launcher_readers_ref['path']: ('d01dc3dfde69869d74945ce6b2c0bd33601212bb',
+                    '3a759dc7c0c062d105b674cca0d33a0d2fbfe7f4', 451),
             }
             additions = {
 
