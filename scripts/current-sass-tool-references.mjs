@@ -801,7 +801,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const npmPackOutputReadersRef={path:'compatibility/rc/main-current-npm-pack-output-readers-v1.json',
    sha256:'53bda8f5555369e331a8054526fa556e9ce8dd63ffae974f0e224f88eaa9205b',bytes:3003};
   const retainedKarmaPackReadersRef={path:'compatibility/rc/main-current-retained-karma-npm-pack-readers-v1.json',
-   sha256:'9587d4a191c2160cb69d99c0b178e6f117506f35b166af3c8d807d7ec45fbed2',bytes:3518};
+   sha256:'af7b1c754978571a68f80f65a4f3da606741350a6ca526c52c91c5b0696580f1',bytes:3518};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
