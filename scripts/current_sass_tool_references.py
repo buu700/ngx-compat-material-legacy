@@ -863,7 +863,7 @@ class CurrentSassToolReferences:
             datepicker_audit_startup_ref = dict(path='compatibility/rc/main-current-datepicker-audit-startup-readers-v1.json',
                 sha256='ba92077a12088571404c166bbccdf7fcedab5808a34ceebdb8bd59c8e7a49d06', bytes=1475)
             rc_evidence_separation_ref = dict(path='compatibility/rc/main-current-rc-evidence-separation-readers-v1.json',
-                sha256='e32dbfc44196ba61957ac2ff4b4ee27a7fd45473a951e68b16ea1e3bf7c5c78d', bytes=3017)
+                sha256='7904199af3171289f6ba4b02a4fd6bb6493a443f338193fcdf731c5770c26997', bytes=3017)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2346,7 +2346,7 @@ class CurrentSassToolReferences:
                 datepicker_audit_startup_ref['path']: ('4181ee122d5518051a1be9ae055b9f39e13bff46',
                     '6560a04a4148d598d9e02ef3d909bef0c6577263', 453),
                 rc_evidence_separation_ref['path']: ('3986617c6d19b4c7ba81b1399019f8fbd8d4787d',
-                    '9008809970cb40f3a0a2aabed6a7ecb254f3ba34', 454),
+                    '9008809970cb40f3a0a2aabed6a7ecb254f3ba34', 453),
             }
             additions = {
 
