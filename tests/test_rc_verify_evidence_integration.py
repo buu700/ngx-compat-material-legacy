@@ -35,6 +35,37 @@ _BRIDGE_COMPONENTS = (
 lite = load('rc_lite_test', 'rc-verify-lite.py')
 
 
+@unittest.skipUnless(sys.platform == 'linux', 'uses the Linux Sass validator worker')
+class SassValidationWorkerTests(unittest.TestCase):
+    def test_combines_parent_and_worker_assertions_in_order(self):
+        parent = os.getpid()
+        bodies = [dict(worker=False, matches=True), dict(worker=True, matches=False),
+                  dict(worker=False, matches=False), dict(worker=True, matches=True)]
+
+        def check(body, invocation):
+            self.assertEqual(invocation, 'sass-invocation')
+            self.assertEqual(os.getpid() != parent, body['worker'])
+            return body['matches']
+
+        with patch.object(os, 'process_cpu_count', return_value=2):
+            result = verify._sass_assertion_results(bodies, 'sass-invocation', check)
+        self.assertEqual(result, [True, False, False, True])
+
+    def test_worker_exit_without_result_cannot_pass(self):
+        parent = os.getpid()
+
+        def check(body, _invocation):
+            if body['worker']:
+                self.assertNotEqual(os.getpid(), parent)
+                os._exit(7)
+            return True
+
+        with patch.object(os, 'process_cpu_count', return_value=2), contextlib.redirect_stderr(io.StringIO()) as error:
+            result = verify._sass_assertion_results([{'worker': False}, {'worker': True}], 'sass-invocation', check)
+        self.assertIsNone(result)
+        self.assertIn('Sass evidence worker returned no results', error.getvalue())
+
+
 class CoordinatorTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='rc-coordinator-test-')
@@ -544,6 +575,25 @@ class CoordinatorTests(unittest.TestCase):
             self.f.run_dir, self.f.run["run_id"], "main", "sass-seal", exit_code=0,
         )
         return acceptance.read_json(path)
+
+    def test_duplicate_accepted_sass_evidence_keeps_report_incomplete(self):
+        check_id = 'sass-seal'
+        invocation = self.run.invocation(check_id)
+        directory = self.f.run_dir / acceptance.assertion_directory(check_id, invocation)
+        first = directory / 'first.json'
+        second = directory / 'second.json'
+        body = dict(case_id='example', result='pass', kind='assertion')
+        write_json(first, dict(body, accepted=False))
+        write_json(second, dict(body, accepted=True))
+
+        def check(candidate, _invocation):
+            return candidate['accepted']
+
+        with patch.dict(verify._ASSERTION_BODY_CHECKS, {check_id: check}):
+            records = verify._roster_assertion_records(self.f.run_dir, check_id, invocation, ['example'])
+            self.assertEqual(records['example']['path'], second.relative_to(self.f.run_dir).as_posix())
+            write_json(first, dict(body, accepted=True))
+            self.assertIsNone(verify._roster_assertion_records(self.f.run_dir, check_id, invocation, ['example']))
 
     def test_sass_seal_pending_api_cases_keep_the_report_incomplete(self):
         row, ids = self._real_line_ids("sass-seal")
