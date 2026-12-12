@@ -806,6 +806,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'ba92077a12088571404c166bbccdf7fcedab5808a34ceebdb8bd59c8e7a49d06',bytes:1475};
   const rcEvidenceSeparationRef={path:'compatibility/rc/main-current-rc-evidence-separation-readers-v1.json',
    sha256:'7904199af3171289f6ba4b02a4fd6bb6493a443f338193fcdf731c5770c26997',bytes:3017};
+  const sassAssertionReadersRef={path:'compatibility/rc/main-current-sass-assertion-parallel-readers-v1.json',
+   sha256:'305e0687ee245e2bfc9384977044fd2319d388d42d36590b5335d837d83472e4',bytes:8067};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2163,6 +2165,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedKarmaPackReadersRef,'main retained Karma and npm pack source history',null],
    [datepickerAuditStartupRef,'main Datepicker audit browser startup retry source history',null],
    [rcEvidenceSeparationRef,'main RC evidence separation source history',null],
+   [sassAssertionReadersRef,'main parallel Sass assertion source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2221,6 +2224,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [retainedKarmaPackReadersRef,['8ba82baed963cc7eae6a30ff052d9f80928aba17','544a2d395f5ed882ae1af103a08827e33bf95573',453]],
    [datepickerAuditStartupRef,['4181ee122d5518051a1be9ae055b9f39e13bff46','6560a04a4148d598d9e02ef3d909bef0c6577263',453]],
    [rcEvidenceSeparationRef,['3986617c6d19b4c7ba81b1399019f8fbd8d4787d','9008809970cb40f3a0a2aabed6a7ecb254f3ba34',453]],
+   [sassAssertionReadersRef,['2ab7d3ae9478148e8ad44fa8227529328a20b608','7a60a2aa2abd1a119db4206f77b181df778a6f83',453]],
   ]);
   const additions=new Set([
 
@@ -4984,6 +4988,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     parent:'9008809970cb40f3a0a2aabed6a7ecb254f3ba34',commit:'e4ff117ccd5006e779eed4d8287eabba7e06abf9',
     programs:['scripts/current-native-tab-downstream-source.mjs'],
     support:['compatibility/rc/current-native-tab-downstream-source-epochs-v8.json',
+     'tests/current_native_tab_source_composition_v5_probe.mjs','tests/test_current_native_tab_source_composition_v5.py'],
+   },
+   {
+    ref:{path:'compatibility/rc/main-current-sass-assertion-downstream-readers-v1.json',
+     sha256:'220c0631bef9598e9a63b972f2d1a98db7d3f1ee3f6fe0a83e13ad852eac107f',bytes:1618},
+    role:'main-current-sass-assertion-downstream-readers',
+    parent:'fd0673549793f3f21fc00fff6f15f4cadc0eb422',commit:'45ef9f0143fd226b1a1ecc7b474fcd55e3802336',
+    programs:['scripts/current-native-tab-downstream-source.mjs'],
+    support:['compatibility/rc/current-native-tab-downstream-source-epochs-v9.json',
      'tests/current_native_tab_source_composition_v5_probe.mjs','tests/test_current_native_tab_source_composition_v5.py'],
    },
   ];
