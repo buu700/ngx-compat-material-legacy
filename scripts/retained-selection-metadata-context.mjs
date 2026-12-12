@@ -33,6 +33,15 @@ const PACKAGE_OUTPUT_STAGE={
     commits:['3c28cd15a7c7e580cc5d643a45894ccdc43a341a'],
   }],
 };
+const SASS_ASSERTION_STAGE={
+  source_commit:'50734c3ae64a0a1a5945d7e74bc93fef65ffc0eb',
+  source_tree:'c4df1732aa09e50cfb6a87cb0e23a57b7f4cc4a5',
+  transitions:[{
+    before:PACKAGE_OUTPUT_STAGE.transitions[0].after,
+    after:{path:'scripts/rc-verify.py',sha256:'21f25874dca4642073eb73b951ef56b893e4cb7cf8a62f1275d1399c67857698',bytes:107231},
+    commits:['50734c3ae64a0a1a5945d7e74bc93fef65ffc0eb'],
+  }],
+};
 const BASE='92ee0d1cd06a939ed21d790d542fdfeae808c746';
 const loaded=judgments.autocompleteSelectionSourceJudgments,toString=Function.prototype.toString;
 const FUNCTION_SHA='d6022fba2f9b729749efa3b61fdacd31c8134defae074f0ec3964009b2d23292';
@@ -127,7 +136,7 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   const priorMembers=new Map([...packet.current_source_members,...packet.support].map(ref=>[ref.path,clean(ref)]));
   const pathHistories=new Map(),transitionalIdentities=[];
   let start=BASE;
-  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage,PACKAGE_OUTPUT_STAGE]){
+  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage,PACKAGE_OUTPUT_STAGE,SASS_ASSERTION_STAGE]){
     const terminal=stage.source_commit;
     assert.match(terminal,/^[a-f0-9]{40}$/);
     git(['merge-base','--is-ancestor',start,terminal]);git(['merge-base','--is-ancestor',terminal,'HEAD']);
