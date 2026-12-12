@@ -868,6 +868,8 @@ class CurrentSassToolReferences:
                 sha256='305e0687ee245e2bfc9384977044fd2319d388d42d36590b5335d837d83472e4', bytes=8067)
             audit_source_contracts_ref = dict(path='compatibility/rc/main-current-audit-source-contract-readers-v1.json',
                 sha256='a8b43bd9d19c7e6cfaf27f598ac98237bd6700f5e99b5f398b683397f7105baf', bytes=1884)
+            audit_command_docs_ref = dict(path='compatibility/rc/main-current-audit-command-docs-readers-v1.json',
+                sha256='fcccd872e92a33820b4c3056c98a6f432fecbff877449b97ad6ff3dc640aed8d', bytes=1439)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2239,6 +2241,7 @@ class CurrentSassToolReferences:
                 (rc_evidence_separation_ref,'main RC evidence separation source history',None),
                 (sass_assertion_readers_ref,'main parallel Sass assertion source history',None),
                 (audit_source_contracts_ref,'main upstream source fault audit source history',None),
+                (audit_command_docs_ref,'main release audit command documentation source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2357,6 +2360,8 @@ class CurrentSassToolReferences:
                     '7a60a2aa2abd1a119db4206f77b181df778a6f83', 453),
                 audit_source_contracts_ref['path']: ('13faa6f46fae472c72dd1502cfa78e19cb09197c',
                     'd68e2ffe997b7214d9cdd2c5a5a99322e016fa4a', 453),
+                audit_command_docs_ref['path']: ('474595dd12c7abcdf90e2b8c57f978180f8a698a',
+                    '6e256f77eebd522acfcc6f82c5738b37d5ce6fbe', 453),
             }
             additions = {
 
