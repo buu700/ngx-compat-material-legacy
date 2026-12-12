@@ -1062,14 +1062,30 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const workflowBefore = readLatest(workflowPath);
  const workflowAfter = {path:workflowPath,
   sha256:'d0b47905f9503021272161b7c7c9e5002a85773ab3d124429ca0bade4082d940',bytes:20888};
+ const sandboxSource = {path:'compatibility/rc/main-current-hosted-chromium-sandbox-source-v1.json',
+  sha256:'6e972f6b4ca5b8e8f424fab74fe3d4e6f1493a534c0a666f07d6b7558a80de78',bytes:1328};
+ const sandbox = JSON.parse(member(sandboxSource));
+ const sandboxWorkflow = sandbox.workflow;
+ assert.deepEqual(sandboxWorkflow.before,workflowAfter);
+ assert.equal(sandboxWorkflow.after.path,workflowPath);
+ assert.equal(sandboxWorkflow.sandbox_helper.path,'scripts/ci-chromium-apparmor.sh');
+ assert.equal(git(['rev-list','--parents','-n','1',sandboxWorkflow.source_commit]).toString().trim(),
+  sandboxWorkflow.source_commit+' '+sandbox.source_base);
+ exact(git(['show',sandbox.source_base+':'+workflowPath]),workflowAfter);
+ exact(git(['show',sandboxWorkflow.source_commit+':'+workflowPath]),sandboxWorkflow.after);
+ exact(git(['show',sandboxWorkflow.source_commit+':'+sandboxWorkflow.sandbox_helper.path]),sandboxWorkflow.sandbox_helper);
+ member(sandboxWorkflow.sandbox_helper);
+ add(sandboxWorkflow.sandbox_helper);
+ add(sandboxSource);
  assert.equal(git(['rev-list','--parents','-n','1',workflowBudgetCommit]).toString().trim(),
   workflowBudgetCommit+' '+workflowBudgetParent);
  assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',workflowPath]).toString().trim(),
-  workflowBudgetCommit);
+  [sandboxWorkflow.source_commit,workflowBudgetCommit].join('\n'));
  exact(git(['show',workflowBudgetParent+':'+workflowPath]),workflowBefore);
  exact(git(['show',workflowBudgetCommit+':'+workflowPath]),workflowAfter);
  identity(workflowBefore);
- latestRefs.set(workflowPath,workflowAfter);
+ identity(workflowAfter);
+ latestRefs.set(workflowPath,sandboxWorkflow.after);
  const migrationPath = 'projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js';
  const migrationCommit = 'f8e71c9fe27ef159240be03b17ed69c714bea642';
  const migrationParent = '81674571484ee31409454b5329ad01a9369ac755';
