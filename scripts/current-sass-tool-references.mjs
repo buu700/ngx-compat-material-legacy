@@ -808,6 +808,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'7904199af3171289f6ba4b02a4fd6bb6493a443f338193fcdf731c5770c26997',bytes:3017};
   const sassAssertionReadersRef={path:'compatibility/rc/main-current-sass-assertion-parallel-readers-v1.json',
    sha256:'305e0687ee245e2bfc9384977044fd2319d388d42d36590b5335d837d83472e4',bytes:8067};
+  const auditSourceContractsRef={path:'compatibility/rc/main-current-audit-source-contract-readers-v1.json',
+   sha256:'a8b43bd9d19c7e6cfaf27f598ac98237bd6700f5e99b5f398b683397f7105baf',bytes:1884};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2166,6 +2168,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [datepickerAuditStartupRef,'main Datepicker audit browser startup retry source history',null],
    [rcEvidenceSeparationRef,'main RC evidence separation source history',null],
    [sassAssertionReadersRef,'main parallel Sass assertion source history',null],
+   [auditSourceContractsRef,'main upstream source fault audit source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2225,6 +2228,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [datepickerAuditStartupRef,['4181ee122d5518051a1be9ae055b9f39e13bff46','6560a04a4148d598d9e02ef3d909bef0c6577263',453]],
    [rcEvidenceSeparationRef,['3986617c6d19b4c7ba81b1399019f8fbd8d4787d','9008809970cb40f3a0a2aabed6a7ecb254f3ba34',453]],
    [sassAssertionReadersRef,['2ab7d3ae9478148e8ad44fa8227529328a20b608','7a60a2aa2abd1a119db4206f77b181df778a6f83',453]],
+   [auditSourceContractsRef,['13faa6f46fae472c72dd1502cfa78e19cb09197c','d68e2ffe997b7214d9cdd2c5a5a99322e016fa4a',453]],
   ]);
   const additions=new Set([
 

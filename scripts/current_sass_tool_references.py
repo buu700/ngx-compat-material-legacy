@@ -866,6 +866,8 @@ class CurrentSassToolReferences:
                 sha256='7904199af3171289f6ba4b02a4fd6bb6493a443f338193fcdf731c5770c26997', bytes=3017)
             sass_assertion_readers_ref = dict(path='compatibility/rc/main-current-sass-assertion-parallel-readers-v1.json',
                 sha256='305e0687ee245e2bfc9384977044fd2319d388d42d36590b5335d837d83472e4', bytes=8067)
+            audit_source_contracts_ref = dict(path='compatibility/rc/main-current-audit-source-contract-readers-v1.json',
+                sha256='a8b43bd9d19c7e6cfaf27f598ac98237bd6700f5e99b5f398b683397f7105baf', bytes=1884)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2236,6 +2238,7 @@ class CurrentSassToolReferences:
                 (datepicker_audit_startup_ref,'main Datepicker audit browser startup retry source history',None),
                 (rc_evidence_separation_ref,'main RC evidence separation source history',None),
                 (sass_assertion_readers_ref,'main parallel Sass assertion source history',None),
+                (audit_source_contracts_ref,'main upstream source fault audit source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2352,6 +2355,8 @@ class CurrentSassToolReferences:
                     '9008809970cb40f3a0a2aabed6a7ecb254f3ba34', 453),
                 sass_assertion_readers_ref['path']: ('2ab7d3ae9478148e8ad44fa8227529328a20b608',
                     '7a60a2aa2abd1a119db4206f77b181df778a6f83', 453),
+                audit_source_contracts_ref['path']: ('13faa6f46fae472c72dd1502cfa78e19cb09197c',
+                    'd68e2ffe997b7214d9cdd2c5a5a99322e016fa4a', 453),
             }
             additions = {
 
