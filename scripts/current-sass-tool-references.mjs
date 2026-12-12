@@ -816,6 +816,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'927292280f7785ce45d78a24774f201bbfead11fd33e52a2c20eed2572c968b7',bytes:1891};
   const tableLockReaderRef={path:'compatibility/rc/main-current-table-lock-readers-v1.json',
    sha256:'0815863e5987acd2e06db73733164f727e33da5d76252fd785b9a6ac353d1423',bytes:1444};
+  const hostedChromiumReaderRef={path:'compatibility/rc/main-current-hosted-chromium-sandbox-readers-v1.json',
+   sha256:'6a42e56a7deba24b1ddf302ba281351141bdf55e457335a8cc3df02d3c61ba75',bytes:6121};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2178,6 +2180,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [auditCommandDocsRef,'main release audit command documentation source history',null],
    [runtimeCoordinatorReviewRef,'main retained runtime coordinator source history',null],
    [tableLockReaderRef,'main inherited Table lockfile source history',null],
+   [hostedChromiumReaderRef,'main hosted Chromium sandbox source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2241,6 +2244,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [auditCommandDocsRef,['474595dd12c7abcdf90e2b8c57f978180f8a698a','6e256f77eebd522acfcc6f82c5738b37d5ce6fbe',453]],
    [runtimeCoordinatorReviewRef,['aea75a55b27a1c5583a393c2c53bef0571b88069','0f1b7e996a18d74979dee93fc02ddaad496dea60',453]],
    [tableLockReaderRef,['1ed6158c69868b2738f0b228476d98d553df4801','d05a1c07f28fcf574707a859eea87ef12a652ba6',453]],
+   [hostedChromiumReaderRef,['7a58d056a0154c6f024cd344d123724f0e815157','1e8b7778288570835698c8060fe366e83d831401',455]],
   ]);
   const additions=new Set([
 

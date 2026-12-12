@@ -874,6 +874,8 @@ class CurrentSassToolReferences:
                 sha256='927292280f7785ce45d78a24774f201bbfead11fd33e52a2c20eed2572c968b7', bytes=1891)
             table_lock_reader_ref = dict(path='compatibility/rc/main-current-table-lock-readers-v1.json',
                 sha256='0815863e5987acd2e06db73733164f727e33da5d76252fd785b9a6ac353d1423', bytes=1444)
+            hosted_chromium_reader_ref = dict(path='compatibility/rc/main-current-hosted-chromium-sandbox-readers-v1.json',
+                sha256='6a42e56a7deba24b1ddf302ba281351141bdf55e457335a8cc3df02d3c61ba75', bytes=6121)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2248,6 +2250,7 @@ class CurrentSassToolReferences:
                 (audit_command_docs_ref,'main release audit command documentation source history',None),
                 (runtime_coordinator_review_ref,'main retained runtime coordinator source history',None),
                 (table_lock_reader_ref,'main inherited Table lockfile source history',None),
+                (hosted_chromium_reader_ref,'main hosted Chromium sandbox source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2372,6 +2375,8 @@ class CurrentSassToolReferences:
                     '0f1b7e996a18d74979dee93fc02ddaad496dea60', 453),
                 table_lock_reader_ref['path']: ('1ed6158c69868b2738f0b228476d98d553df4801',
                     'd05a1c07f28fcf574707a859eea87ef12a652ba6', 453),
+                hosted_chromium_reader_ref['path']: ('7a58d056a0154c6f024cd344d123724f0e815157',
+                    '1e8b7778288570835698c8060fe366e83d831401', 455),
             }
             additions = {
 
