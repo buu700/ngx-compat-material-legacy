@@ -52,7 +52,7 @@ const members=new Map([
   ["scripts/companion-computed-cases.mjs", "a1f821021b0a726980897cd745df23538a89e58bbd8c9b2b82d77480a4cd148a"],
   ["scripts/companion-bridge-peer-oracle.mjs", "0d569ba0f3bb3d389b0cd0001b25dec373184a2606c566defab63cb4c058123e"],
   ["compatibility/rc/table-inherited-deps-main.json", "3117e18c03cba6173d2c0da57399d9383dc1f73a4fdddc7fee3b69e4e0140aef"],
-  ["pnpm-lock.yaml", "ad86a9876b9b3a244be659715fa525683545e474040d797984ebb6fe000b8c6d"],
+  ["pnpm-lock.yaml", "6053cee23c7d294c6790e03635c9b7551471aa107f416f99d244986058906b51"],
   ["toolchain-lock.json", "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e"],
   ["package.json", "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b"],
   ["scripts/upstream-packed-run-evidence.mjs", "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac"],
