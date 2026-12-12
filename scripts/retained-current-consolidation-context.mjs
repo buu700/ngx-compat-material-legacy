@@ -86,6 +86,9 @@ const CURRENT_IDENTITY_HISTORY = [
  {commit: '0a973189c8308b417d8a65b95d4024efc4bd3da3',
   ref: {path: IDENTITY_CONTINUATION.path,
    sha256: '92e0ada26240ab9705cef698f88be9473ab7a13bf258a4d46506ab7a0d81b6de', bytes: 73825}},
+ {commit: 'a87576566257f18b288facfe9cc92a2479df92df',
+  ref: {path: IDENTITY_CONTINUATION.path,
+   sha256: '5c550f46180189fdc194aa33a250a3fbf6d01a099dd764a2fba895830c524a33', bytes: 74936}},
 ];
 const CURRENT_FRAME_BUILD = {
  path: 'scripts/retained-current-build-context.mjs',
