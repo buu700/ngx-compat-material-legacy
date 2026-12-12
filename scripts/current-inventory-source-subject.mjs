@@ -743,6 +743,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    '329aef4630019414546a4a3733860691dd9dcdbf','57b8182b8bf7601dfb901ac4904f6fb51448da3f',
    'f56aa587f769077654148e9703d3131fb1e0d683aa54b5360c8b30f9974cc244',31096],
+  ['scripts/retained-current-consolidation-context.mjs',
+   '95f93924fb2c33c03fdd48a520c1c7693e4c5e15','9e96b417379b8b7e5b661815cf3738c0cbe6e287',
+   'fa47c808e2006ad2c86b27b3310a3556b8bd8cf6a5c9a88384d57127e8ca8d6f',26150],
+  ['scripts/retained-validator-program-source.mjs',
+   '9e96b417379b8b7e5b661815cf3738c0cbe6e287','fc797a9e5f35aa41d2e5b3eafca45ac93f662f38',
+   '0d093d176bceeb625c6e649861cf62d0e3c81cc234087a472db7cf6346510d3f',31522],
  ]){
   const changed=git(['diff','--name-status','--no-renames',parent,commit]).toString().trim().split('\n');
   assert.deepEqual(changed,commit==='329aef4630019414546a4a3733860691dd9dcdbf'?
