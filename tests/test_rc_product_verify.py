@@ -15,7 +15,7 @@ import test_rc_run_writer_and_sealer as fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = Path('scripts/rc-product-verify.py')
-AUDIT_CHECKS = {'dependency-eligibility', 'upstream-audit-disposition'}
+AUDIT_CHECKS = {'dependency-eligibility', 'upstream-audit-disposition', 'source-contract-regressions'}
 
 
 def read_json(path):
@@ -48,7 +48,6 @@ class ProductAuditTests(unittest.TestCase):
         subprocess.run(['git','add','--',ENTRY], cwd=case.root, check=True, capture_output=True)
         subprocess.run(['git','commit','-qm','Install synthetic product coordinator'], cwd=case.root,
                        check=True, capture_output=True)
-        case.env['SYNTHETIC_FAIL'] = 'scripts/check-dependency-eligibility.py'
         command = [sys.executable, '-B', ENTRY]
         options = dict(cwd=case.root, env=case.env, capture_output=True, text=True, timeout=45)
         verify = subprocess.run([*command,'--out',str(case.out),'--line','main'], **options)
@@ -61,19 +60,32 @@ class ProductAuditTests(unittest.TestCase):
         self.assertEqual(set(product['invocation_ids']), set(fixtures.acceptance.CHECK_CONTRACT)-AUDIT_CHECKS)
         self.assertTrue(AUDIT_CHECKS.isdisjoint(summary['completeness']['incomplete_checks']))
 
-        audited = case.root/'artifacts/audited'
-        audit = subprocess.run([*command,'--audit','--run',str(case.out/'run.json'),'--out',str(audited)], **options)
-        self.assertEqual(audit.returncode, 2, audit.stdout+audit.stderr)
-        self.assertTrue((audited/'closure-index.json').is_file(), audit.stdout+audit.stderr)
-        self.assertEqual({name: (case.out/name).read_bytes() for name in names}, original)
-        combined = read_json(audited/'execution-record.json')
-        self.assertEqual(combined['binding'], product['binding'])
-        self.assertEqual(combined['process_results']['dependency-eligibility'], 7)
-        self.assertEqual(set(combined['invocation_ids'])-product['invocation_ids'].keys(), AUDIT_CHECKS)
-        for check, invocation in product['invocation_ids'].items():
-            self.assertEqual(combined['invocation_ids'][check], invocation)
-        self.assertEqual((audited/'pack-execution.json').read_bytes(), (case.out/'pack-execution.json').read_bytes())
-        self.assertEqual(read_json(audited/'verify-summary.json')['audit_result'], 'incomplete')
+        for check in AUDIT_CHECKS:
+            self.assertFalse((case.out/'reports'/f'{check}.json').exists())
+
+        failures = {
+            'dependency-eligibility': 'scripts/check-dependency-eligibility.py',
+            'source-contract-regressions': 'scripts/check-source-contract-regressions.py',
+        }
+        for failed_check, script in failures.items():
+            with self.subTest(failed_check=failed_check):
+                case.env['SYNTHETIC_FAIL'] = script
+                audited = case.root/'artifacts'/f'audited-{failed_check}'
+                audit = subprocess.run([*command,'--audit','--run',str(case.out/'run.json'),'--out',str(audited)], **options)
+                self.assertEqual(audit.returncode, 2, audit.stdout+audit.stderr)
+                self.assertTrue((audited/'closure-index.json').is_file(), audit.stdout+audit.stderr)
+                self.assertEqual({name: (case.out/name).read_bytes() for name in names}, original)
+                combined = read_json(audited/'execution-record.json')
+                self.assertEqual(combined['binding'], product['binding'])
+                self.assertEqual(combined['process_results'][failed_check], 7)
+                self.assertEqual(set(combined['invocation_ids'])-product['invocation_ids'].keys(), AUDIT_CHECKS)
+                for check, invocation in product['invocation_ids'].items():
+                    self.assertEqual(combined['invocation_ids'][check], invocation)
+                self.assertEqual((audited/'pack-execution.json').read_bytes(), (case.out/'pack-execution.json').read_bytes())
+                audited_summary = read_json(audited/'verify-summary.json')
+                self.assertEqual(audited_summary['audit_result'], 'incomplete')
+                self.assertIn(failed_check, audited_summary['failed_required'])
+                self.assertTrue((audited/'reports'/'source-contract-regressions.json').is_file())
 
     @unittest.skipUnless(shutil.which('node') and shutil.which('git'), 'Node and Git are needed')
     def test_complete_product_evidence_still_requires_audit_to_seal(self):

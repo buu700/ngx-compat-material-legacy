@@ -24,7 +24,9 @@ spec = spec_from_file_location('rc_evidence_coordinator', Path(__file__).with_na
 coordinator = module_from_spec(spec)
 spec.loader.exec_module(coordinator)
 
-RELEASE_AUDIT_CHECKS = ('dependency-eligibility', 'upstream-audit-disposition')
+RELEASE_AUDIT_CHECKS = (
+    'dependency-eligibility', 'upstream-audit-disposition', 'source-contract-regressions',
+)
 
 
 def run_audit_checks(out_dir, run_id, line):
@@ -45,6 +47,8 @@ def run_audit_checks(out_dir, run_id, line):
         code = coordinator.run_node(script, arguments)
         coordinator.write_check_report(out_dir, run_id, line, check_id, exit_code=code, limitations=limitations)
         results[check_id] = 'pass' if code == 0 else 'fail'
+    # The fault suites qualify the upstream audit's source readers.
+    coordinator.run_source_contract_regressions(out_dir, run_id, line, results, [])
     return results
 
 
@@ -422,8 +426,6 @@ def main() -> int:
             "Owned helpers replace animations-module imports, deep private modules, and underscore platform imports. A packed digest is still scanned separately.",
         ],
     )
-
-    coordinator.run_source_contract_regressions(out_dir, run_id, line, results, implemented_ran)
 
     # Run the finite packed typeahead producer before the audit consumes its identity.
     if line == 'main':
