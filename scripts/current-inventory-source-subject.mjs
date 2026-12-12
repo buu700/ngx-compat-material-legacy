@@ -238,6 +238,39 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    preceding=commit;
   }
  }
+ const hostedChromiumRef={path:'compatibility/rc/main-current-hosted-chromium-sandbox-source-v1.json',
+  sha256:'6e972f6b4ca5b8e8f424fab74fe3d4e6f1493a534c0a666f07d6b7558a80de78',bytes:1328};
+ const hostedChromiumRaw=physical(hostedChromiumRef.path);
+ check(hostedChromiumRaw,hostedChromiumRef);
+ const hostedChromium=JSON.parse(hostedChromiumRaw);
+ assert.equal(hostedChromium.schema_version,1);
+ assert.equal(hostedChromium.line,'main');
+ assert.equal(hostedChromium.source_scope_only,true);
+ assert.equal(hostedChromium.artifact_or_audit_admission_granted,false);
+ const sandboxHelper=hostedChromium.workflow.sandbox_helper;
+ assert.equal(sandboxHelper.path,'scripts/ci-chromium-apparmor.sh');
+ assert.equal(hostedChromium.source_tip,hostedChromium.test.source_commit);
+ git(['merge-base','--is-ancestor',hostedChromium.source_tip,'HEAD']);
+ for(const [transition,parent,path,extraChanges] of [
+  [hostedChromium.workflow,hostedChromium.source_base,'.github/workflows/ci.yml',['A\t'+sandboxHelper.path]],
+  [hostedChromium.test,hostedChromium.workflow.source_commit,'tests/test_helper_ci.py',[]],
+ ]){
+  const {source_commit:commit,before,after}=transition;
+  assert.equal(before.path,path);
+  assert.equal(after.path,path);
+  assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+  assert.deepEqual(git(['diff','--name-status','--no-renames',parent,commit]).toString().trim().split('\n'),
+   ['M\t'+path,...extraChanges]);
+  const history=helperCiSources.get(path);
+  const old=git(['show',parent+':'+path]),current=git(['show',commit+':'+path]);
+  assert.deepEqual(history.at(-1).after,before);
+  assert.ok(equal(history.at(-1).current,old));
+  check(old,before);
+  check(current,after);
+  history.push({before,after,old,current,commit});
+ }
+ check(git(['show',hostedChromium.workflow.source_commit+':'+sandboxHelper.path]),sandboxHelper);
+ check(physical(sandboxHelper.path),sandboxHelper);
  const projectionPath=paths[1],projectionParent='184451b64af5d12746b8d6d66681b1ba4adb8b68';
  const projectionCommit='598ad3033128247dfc8765e665bc3df64407f88b';
  assert.ok(!helperCiSources.has(projectionPath));
@@ -399,6 +432,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(git(['diff','--name-only','--no-renames',sassVerifierContext.source_parent,sassVerifierContext.source_commit])
   .toString().trim().split('\n'),[sassVerifierContext.path,'scripts/retained-selection-metadata-context.mjs']);
  retainedHelperSteps.push(sassVerifierContext);
+ const hostedChromiumContext={
+  path:sassVerifierContext.path,source_parent:hostedChromium.source_tip,
+  source_commit:'a87576566257f18b288facfe9cc92a2479df92df',before:sassVerifierContext.after,
+  after:{path:sassVerifierContext.path,sha256:'5c550f46180189fdc194aa33a250a3fbf6d01a099dd764a2fba895830c524a33',bytes:74936},
+ };
+ assert.equal(git(['rev-list','--parents','-n','1',hostedChromiumContext.source_commit]).toString().trim(),
+  hostedChromiumContext.source_commit+' '+hostedChromiumContext.source_parent);
+ assert.deepEqual(git(['diff','--name-status','--no-renames',hostedChromiumContext.source_parent,hostedChromiumContext.source_commit])
+  .toString().trim().split('\n'),['A\t'+hostedChromiumRef.path,'M\t'+hostedChromiumContext.path]);
+ retainedHelperSteps.push(hostedChromiumContext);
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
@@ -2984,6 +3027,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(confinedOutput.helper.path,confinedOutput.helper);
  unique.set(helperCiRef.path,helperCiRef);
  unique.set(helperBudgetRef.path,helperBudgetRef);
+ unique.set(hostedChromiumRef.path,hostedChromiumRef);
+ unique.set(sandboxHelper.path,sandboxHelper);
  unique.set(retainedLocalTimeoutRef.path,retainedLocalTimeoutRef);
  unique.set(browserCheckerOwnerRef.path,browserCheckerOwnerRef);
  for(const [path,history] of retainedHelperPrograms)unique.set(path,history.at(-1).after);
