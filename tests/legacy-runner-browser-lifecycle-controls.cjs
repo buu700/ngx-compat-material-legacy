@@ -43,7 +43,7 @@ async function decorated(mode){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'l
  await proof('wrapped reused launcher PID',{processInfo:()=>wrapped,approvedNixBinary:nix},'fail',{...nixOpts,launcherIdentity:{...identity,starttime:41}});
  await proof('wrapped changed process group',{processInfo:()=>wrapped,approvedNixBinary:nix},'fail',{...nixOpts,launcherIdentity:{...identity,pgrp:71}});
  let ownerReads=0;await proof('wrapped owner lost before close',{processInfo:()=>++ownerReads===1?wrapped:null,approvedNixBinary:nix},'fail',nixOpts);
- await proof('wrapped launcher changed before close',{processInfo:()=>wrapped,approvedNixBinary:async()=>({binary:wrapped.exe,profile:'linux-arm64-nix',check(){throw Error('launcher changed')}})},'fail',nixOpts);
+ await proof('wrapped launcher changed before close',{processInfo:()=>wrapped,approvedNixBinary:async()=>({binary:wrapped.exe,profile:'linux-arm64-nix',async check(){throw Error('launcher changed')}})},'fail',nixOpts);
  await proof('foreign executable',{processInfo:()=>({pid:91,uid:process.getuid(),starttime:42,cmd:profileArg+' '+nonceArg,exe:'/tmp/impostor'})},'fail');
  await proof('snap process identity',{processInfo:()=>({pid:91,uid:process.getuid(),starttime:42,cmd:profileArg+' '+nonceArg,exe:'/snap/chromium/123/usr/lib/chromium-browser/chrome'})},'pass');
  let read=0;await proof('stale/reused PID',{processInfo:()=>({pid:91,uid:process.getuid(),starttime:++read===1?42:999,cmd:profileArg+' '+nonceArg,exe:'/usr/bin/chromium'} )},'fail');

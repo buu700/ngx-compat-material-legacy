@@ -30,28 +30,50 @@ function profileProcesses(profile){
  return found;
 }
 function sameAlive(item){const now=processInfo(item.pid);return !!now&&now.starttime===item.starttime&&now.state!=='Z';}
-// Pinned to the committed catalog at ae9e395e2. Changes require a reviewed pin update.
-const approvedCatalogSha256='250dcb18cc36074a73b4b22caf1101f30399a861c42727750e4d5911f5918cb7';
+// Pinned to the reviewed catalog at 063218cf5. checkNixProfile limits wrapped-browser approval.
+const approvedCatalogSha256='c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2';
+const wrappedBrowserProfiles={arm64:'linux-arm64-nix',x64:'linux-x64-nix-predicted-inputs'};
 function checkApprovedCatalog(bytes){
  if(createHash('sha256').update(bytes).digest('hex')!==approvedCatalogSha256)throw Error('approved browser catalog mismatch');
 }
 function checkNixProfile(selected,arch){
- const supported={arm64:'linux-arm64-nix',x64:'linux-x64-nix-predicted-inputs'};
- if(!Object.hasOwn(supported,arch)||selected.arch!==arch||selected.id!==supported[arch])throw Error('unsupported wrapped browser profile or architecture');
+ if(!Object.hasOwn(wrappedBrowserProfiles,arch)||selected?.arch!==arch||selected.id!==wrappedBrowserProfiles[arch])throw Error('unsupported wrapped browser profile or architecture');
 }
-// The catalog authenticates the exact launcher and binary; the profile name alone does not.
+// Browser ownership binds the executable pair. Inherited fixture toolchain
+// selection separately binds the Node, Python and tar used to run that fixture.
 async function approvedNixBinary(){
  const root=path.resolve(__dirname,'../..'),catalog=path.join(root,'compatibility/rc/inherited-native-profiles.json');
- const checkCatalog=()=>checkApprovedCatalog(fs.readFileSync(catalog));
- checkCatalog();
- const {selectInheritedNativeProfile}=await import('../../scripts/inherited-native-profiles.mjs');
- const selected=selectInheritedNativeProfile(root);
+ const readCatalog=()=>{
+  const bytes=fs.readFileSync(catalog);
+  checkApprovedCatalog(bytes);
+  return bytes;
+ };
+ const selected=JSON.parse(readCatalog()).profiles.find(profile=>profile.platform===process.platform&&
+  profile.id===wrappedBrowserProfiles[process.arch]);
  checkNixProfile(selected,process.arch);
- const check=()=>{checkCatalog();selected.check();checkCatalog();};
- check();
- const match=fs.readFileSync(selected.browser,'utf8').match(/exec -a "\$0" "([^"\n]+)"/);
+ const entry=process.env.CHROME_BIN;
+ if(!entry||!path.isAbsolute(entry)||selected.browser_layout!=='entry-is-launcher'||
+  selected.browser_entry!==selected.browser_launcher)throw Error('invalid approved launcher entry');
+ const launcher=fs.realpathSync(entry);
+ const readLauncher=()=>{
+  const bytes=fs.readFileSync(launcher);
+  if(createHash('sha256').update(bytes).digest('hex')!==selected.browser_launcher)throw Error('approved launcher hash mismatch');
+  return bytes;
+ };
+ const match=readLauncher().toString('utf8').match(/exec -a "\$0" "([^"\n]+)"/);
  if(!match||!path.isAbsolute(match[1]))throw Error('invalid approved launcher');
- return {binary:fs.realpathSync(match[1]),profile:selected.id,check};
+ const binary=fs.realpathSync(match[1]);
+ const check=async()=>{
+  readCatalog();
+  if(fs.realpathSync(entry)!==launcher||fs.realpathSync(match[1])!==binary)throw Error('approved browser path changed');
+  readLauncher();
+  const hash=createHash('sha256');
+  for await(const chunk of fs.createReadStream(binary))hash.update(chunk);
+  if(hash.digest('hex')!==selected.browser_binary)throw Error('approved browser binary hash mismatch');
+  readCatalog();
+ };
+ await check();
+ return {binary,profile:selected.id,check};
 }
 const real={activePort,version,socket,rpc,processInfo,listener,listenerGone,snapshotTree,profileProcesses,browserProcesses,sameAlive,pause,approvedNixBinary};
 /** Close only a browser whose debugger, process, listener, profile and nonce agree. */
@@ -72,7 +94,8 @@ async function closeOwned({profile,nonce,launcherPid,launcherIdentity,events,bas
   }
   if(!owner||owner.uid!==process.getuid()||(!approved&&!['chrome','chromium','chromium-browser','headless_shell'].includes(path.basename(owner.exe)))||!(' '+owner.cmd.replaceAll('\0',' ')+' ').includes(' '+profileFlag+' ')||!(' '+owner.cmd.replaceAll('\0',' ')+' ').includes(' '+nonceFlag+' ')||!io.listener(ep.port,pid))throw Error('browser process/listener ownership mismatch');
   proof.owner={pid,starttime:owner.starttime,exe:owner.exe,uid:owner.uid};const cdpPids=(info.processInfo||[]).map(x=>x.id).filter(Number.isInteger);proof.processes=io.snapshotTree(pid,cdpPids);proof.profile_before=io.profileProcesses(profile);if(!proof.processes.some(x=>x.pid===pid&&x.starttime===owner.starttime)||!proof.profile_before.some(x=>x.pid===pid&&x.starttime===owner.starttime))throw Error('browser process snapshot/census missing');
-  const ep2=io.activePort(profile),current=io.processInfo(pid);if(approved)approved.check();if(ep2.port!==ep.port||ep2.path!==ep.path||!current||current.uid!==owner.uid||current.starttime!==owner.starttime||current.pgrp!==owner.pgrp||current.exe!==owner.exe||!(' '+current.cmd.replaceAll('\0',' ')+' ').includes(' '+profileFlag+' ')||!(' '+current.cmd.replaceAll('\0',' ')+' ').includes(' '+nonceFlag+' ')||!io.listener(ep.port,pid))throw Error('browser ownership changed before close');const v2=await io.version(ep);if(v2.webSocketDebuggerUrl!==v.webSocketDebuggerUrl)throw Error('browser endpoint changed before close');const again=await io.rpc(ws,3,'Browser.getBrowserCommandLine');if(again?.arguments?.filter(x=>x===profileFlag).length!==1||again?.arguments?.filter(x=>x===nonceFlag).length!==1)throw Error('CDP profile/nonce changed before close');
+  if(approved)await approved.check();
+  const ep2=io.activePort(profile),current=io.processInfo(pid);if(ep2.port!==ep.port||ep2.path!==ep.path||!current||current.uid!==owner.uid||current.starttime!==owner.starttime||current.pgrp!==owner.pgrp||current.exe!==owner.exe||!(' '+current.cmd.replaceAll('\0',' ')+' ').includes(' '+profileFlag+' ')||!(' '+current.cmd.replaceAll('\0',' ')+' ').includes(' '+nonceFlag+' ')||!io.listener(ep.port,pid))throw Error('browser ownership changed before close');const v2=await io.version(ep);if(v2.webSocketDebuggerUrl!==v.webSocketDebuggerUrl)throw Error('browser endpoint changed before close');const again=await io.rpc(ws,3,'Browser.getBrowserCommandLine');if(again?.arguments?.filter(x=>x===profileFlag).length!==1||again?.arguments?.filter(x=>x===nonceFlag).length!==1)throw Error('CDP profile/nonce changed before close');
   proof.close_issued=true;onCloseIssued();try{await io.rpc(ws,4,'Browser.close');}catch(e){if(e?.message!=='Browser.close timed out')throw e;proof.close_response=String(e);}const preexisting=new Set(baseline.map(x=>x.pid+':'+x.starttime));const newBrowsers=()=>io.browserProcesses().filter(x=>!preexisting.has(x.pid+':'+x.starttime));for(let i=0;i<30;i++){proof.profile_remaining=io.profileProcesses(profile);proof.new_browser_remaining=newBrowsers();if(proof.processes.every(x=>!io.sameAlive(x))&&proof.profile_remaining.length===0&&proof.new_browser_remaining.length===0&&io.listenerGone(ep.port))break;await io.pause(100);}proof.remaining=proof.processes.filter(io.sameAlive);proof.profile_remaining=io.profileProcesses(profile);proof.new_browser_remaining=newBrowsers();proof.census_completed=true;proof.listener_gone=io.listenerGone(ep.port);if(proof.remaining.length||proof.profile_remaining.length||proof.new_browser_remaining.length||!proof.listener_gone)throw Error('owned browser processes, post-launch browser census or listener survived');if(events.some(e=>e.kind==='browser-error'||e.kind==='launcher-failure'||e.kind==='launcher-diagnostic-failure'||e.kind==='unexpected-exit'))throw Error('browser or launcher failed during close');proof.status='pass';
  }catch(e){proof.error=String(e?.message||e);}finally{if(ws)try{ws.close();}catch{}}
  return proof;
