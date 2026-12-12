@@ -19,6 +19,10 @@ const result=inspectHistoricalReplayCurrent({root}),{data,members,guard}=result,
 const originalEntries=data.entries.slice(0,13),originalWrappers=data.wrapper_edits.slice(0,11);
 const productPaths=members.filter(row=>row.path.startsWith('projects/ngx-material-legacy/')).map(row=>row.path).sort(),cases=[];
 const cached=path=>cache.get(path)||read(path),inspect=readMember=>verifyHistoricalCurrentSubjects({root,data,members,readMember,productPaths});
+const git=args=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,maxBuffer:16*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});
+const checkerPath = 'scripts/check-dependency-eligibility.py';
+const usesMainCheckerTransport = data.line === 'main' &&
+  !git(['show', data.current_frame.commit + ':' + checkerPath]).equals(cached(checkerPath));
 assert.deepEqual(inspect(cached),guard);
 for(const path of [HISTORICAL_REPLAY_INPUTS]){
  const bytes=Buffer.concat([read(path),Buffer.from(' ')]);assert.throws(()=>historicalReplayInputs({root,readMember:name=>name===path?bytes:cached(name)}),/input changed/);cases.push({id:'changed-pinned-registry',result:'rejected'});
@@ -38,11 +42,10 @@ for(const path of [
  ...data.current_head_tooling_paths,
 ]){
  const before=cached(path),changed=Buffer.concat([before,Buffer.from('\n// unreviewed caller data\n')]);
- const rejection = data.line === 'main' && path === 'compatibility/rc/historical-source-replay.md'
+ const rejection = usesMainCheckerTransport && path === 'compatibility/rc/historical-source-replay.md'
   ? {message:'nonphysical checker seal member '+path} : /changed/;
  assert.throws(()=>inspect(name=>name===path?changed:cached(name)),rejection,path);cases.push({id:'changed-current-subject-'+path,result:'rejected'});
 }
-const git=args=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,maxBuffer:16*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});
 for(const path of ['projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts','compatibility/f10/disposition-ledger/ledger.json']){
  const older=git(['show',data.entries[0].frame.commit+':'+path]);assert.notDeepEqual(older,cached(path));
  assert.throws(()=>inspect(name=>name===path?older:cached(name)),/changed/);cases.push({id:'authentic-old-caller-subject-is-not-replaced-'+path,result:'rejected'});
