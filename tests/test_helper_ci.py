@@ -295,7 +295,12 @@ class HelperCiTests(unittest.TestCase):
         else:
             reviewed = subprocess.check_output(['git', '--no-replace-objects', 'show',
                 '4b4893f56cbb5ce91cf698ec75449ba5e5e10943:.github/workflows/ci.yml'], cwd=ROOT, text=True)
-            self.assertEqual(current.split('  packed-consumer-aot:\n')[1], reviewed.split('  packed-consumer-aot:\n')[1])
+            reviewed_product_jobs = reviewed.split('  packed-consumer-aot:\n')[1]
+            chrome_version = '          "$CHROME_BIN" --version\n'
+            sandbox_setup = '          bash scripts/ci-chromium-apparmor.sh "$CHROME_WRAPPED"\n'
+            self.assertEqual(reviewed_product_jobs.count(chrome_version), 2)
+            self.assertEqual(current.split('  packed-consumer-aot:\n')[1],
+                             reviewed_product_jobs.replace(chrome_version, sandbox_setup + chrome_version))
         helper = current.split('  packed-consumer-aot:\n')[0]
         old_required = original.split('  helper-checks:\n')[1].split('    name: ')[1].splitlines()[0]
         gate = helper.split('  helper-checks:\n')[1]
