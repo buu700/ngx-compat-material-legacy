@@ -11,13 +11,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import multiprocessing
 import os
 import re
+import signal
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
+import threading
 import shutil
 import uuid
 from contextlib import contextmanager
@@ -27,7 +30,7 @@ from functools import lru_cache
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rc_acceptance import (
-    CHECK_CONTRACT, EvidenceError, binding_for, evaluate_run, read_json,
+    CHECK_CONTRACT, EvidenceError, binding_for, evaluate_run, parse_json, read_json,
     validate_matrix, checked_file, sha256_file as evidence_sha256,
     assertion_directory, expected_cases, prepack_binding_for, EvidenceSnapshot,
     TYPEAHEAD_CASES, validate_typeahead_observation,
@@ -1018,6 +1021,65 @@ def _contract_artifacts(row: dict) -> dict | None:
     return {aid: by_id[aid] for aid in wanted}
 
 
+def _sass_assertion_results(bodies, invocation, body_check):
+    """Run independent Sass body checks in two processes under one invocation."""
+    def validate(batch):
+        return [bool(body_check(body, invocation)) for body in batch]
+
+    if (len(bodies) < 2 or sys.platform != "linux" or (os.process_cpu_count() or 1) < 2
+            or threading.current_thread() is not threading.main_thread()
+            or threading.active_count() != 1 or signal.getsignal(signal.SIGTERM) != signal.SIG_DFL):
+        return validate(bodies)
+
+    context = multiprocessing.get_context("fork")
+    reader, writer = context.Pipe(duplex=False)
+
+    def validate_worker():
+        reader.close()
+        os.setsid()
+        with writer:
+            writer.send(validate(bodies[1::2]))
+
+    def cancel(signum, _frame):
+        raise SystemExit(128 + signum)
+
+    worker = context.Process(target=validate_worker, name="sass-evidence-validator")
+    with reader, writer:
+        previous_handler = signal.signal(signal.SIGTERM, cancel)
+        try:
+            worker.start()
+            writer.close()
+            first = validate(bodies[::2])
+            try:
+                second = reader.recv()
+            except (EOFError, OSError) as error:
+                print(f"verify: Sass evidence worker returned no results: {error}", file=sys.stderr)
+                return None
+            worker.join()
+            if (worker.exitcode != 0 or type(second) is not list or len(second) != len(bodies) // 2
+                    or any(type(result) is not bool for result in second)):
+                print("verify: Sass evidence worker returned incomplete results", file=sys.stderr)
+                return None
+            results = [False] * len(bodies)
+            results[::2] = first
+            results[1::2] = second
+            return results
+        finally:
+            try:
+                if worker.is_alive():
+                    try:
+                        if os.getpgid(worker.pid) == worker.pid:
+                            os.killpg(worker.pid, signal.SIGKILL)
+                        else:
+                            worker.kill()
+                    except ProcessLookupError:
+                        pass
+                    worker.join()
+                worker.close()
+            finally:
+                signal.signal(signal.SIGTERM, previous_handler)
+
+
 def _roster_assertion_records(run_dir: Path, check_id: str, invocation: str, expected: list[str]) -> dict | None:
     """Map rostered case ids to assertion files this run wrote.
 
@@ -1029,6 +1091,8 @@ def _roster_assertion_records(run_dir: Path, check_id: str, invocation: str, exp
         return None
     reserved = _reserved_evidence(run_dir)
     allowed = set(expected)
+    body_check = _ASSERTION_BODY_CHECKS.get(check_id)
+    sass_bodies = []
     found: dict = {}
     for path in sorted(directory.iterdir()):
         if not path.is_file() or path.is_symlink() or path.stat().st_nlink != 1:
@@ -1037,12 +1101,17 @@ def _roster_assertion_records(run_dir: Path, check_id: str, invocation: str, exp
             continue
         if path.name.endswith((".sha256", ".sha512", ".sha1")):
             continue
-        identity = (evidence_sha256(path), path.stat().st_size)
-        if identity in reserved:
-            continue
         try:
-            body = read_json(path)
-        except EvidenceError:
+            if check_id == "sass-seal":
+                raw = path.read_bytes()
+                identity = (hashlib.sha256(raw).hexdigest(), len(raw))
+                body = parse_json(raw, path)
+            else:
+                identity = (evidence_sha256(path), path.stat().st_size)
+                body = read_json(path)
+        except (EvidenceError, OSError):
+            continue
+        if identity in reserved:
             continue
         case_id = body.get("case_id")
         if body.get("result") != "pass" or body.get("kind") != "assertion":
@@ -1051,13 +1120,28 @@ def _roster_assertion_records(run_dir: Path, check_id: str, invocation: str, exp
             if isinstance(case_id, str) and case_id in found:
                 return None
             continue
-        body_check = _ASSERTION_BODY_CHECKS.get(check_id)
-        if body_check is not None and not body_check(body, invocation):
-            continue
         relative = path.relative_to(run_dir).as_posix()
         if not relative.startswith(prefix + "/"):
             continue
-        found[case_id] = {"path": relative, "sha256": identity[0], "bytes": identity[1]}
+        record = {"path": relative, "sha256": identity[0], "bytes": identity[1]}
+        if check_id == "sass-seal":
+            sass_bodies.append((body, record))
+        elif body_check is None or body_check(body, invocation):
+            found[case_id] = record
+    if sass_bodies:
+        outcomes = _sass_assertion_results([body for body, _ in sass_bodies], invocation, body_check)
+        if outcomes is None:
+            return None
+        for (body, record), passed in zip(sass_bodies, outcomes, strict=True):
+            case_id = body["case_id"]
+            if case_id in found:
+                return None
+            if passed:
+                try:
+                    checked_file(run_dir, record, "Sass assertion changed during validation", single_link=True)
+                except (EvidenceError, OSError):
+                    return None
+                found[case_id] = record
     if set(found) != allowed:
         return None
     return found
