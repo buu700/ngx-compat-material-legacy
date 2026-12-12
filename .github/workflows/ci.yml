@@ -311,6 +311,7 @@ jobs:
           test "$actual_chrome_sha" = "$expected_chrome_sha"
           test "$actual_wrapped_sha" = "$expected_wrapped_sha"
           printf 'CHROME_BIN_SHA256=%s\nCHROME_WRAPPED_SHA256=%s\n' "$actual_chrome_sha" "$actual_wrapped_sha"
+          bash scripts/ci-chromium-apparmor.sh "$CHROME_WRAPPED"
           "$CHROME_BIN" --version
           nix path-info --json "$CHROMIUM_STORE"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
@@ -445,6 +446,7 @@ jobs:
           test "$actual_chrome_sha" = "$expected_chrome_sha"
           test "$actual_wrapped_sha" = "$expected_wrapped_sha"
           printf 'CHROME_BIN_SHA256=%s\nCHROME_WRAPPED_SHA256=%s\n' "$actual_chrome_sha" "$actual_wrapped_sha"
+          bash scripts/ci-chromium-apparmor.sh "$CHROME_WRAPPED"
           "$CHROME_BIN" --version
           nix path-info --json "$CHROMIUM_STORE"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
