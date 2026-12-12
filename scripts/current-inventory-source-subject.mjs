@@ -389,6 +389,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['diff','--name-status','--no-renames',packContext.source_parent,packContext.source_commit])
   .toString().trim(),'M\t'+packContext.path);
  retainedHelperSteps.push(packContext);
+ const sassVerifierContext={
+  path:packContext.path,source_parent:'45ef9f0143fd226b1a1ecc7b474fcd55e3802336',
+  source_commit:'0a973189c8308b417d8a65b95d4024efc4bd3da3',before:packContext.after,
+  after:{path:packContext.path,sha256:'92e0ada26240ab9705cef698f88be9473ab7a13bf258a4d46506ab7a0d81b6de',bytes:73825},
+ };
+ assert.equal(git(['rev-list','--parents','-n','1',sassVerifierContext.source_commit]).toString().trim(),
+  sassVerifierContext.source_commit+' '+sassVerifierContext.source_parent);
+ assert.deepEqual(git(['diff','--name-only','--no-renames',sassVerifierContext.source_parent,sassVerifierContext.source_commit])
+  .toString().trim().split('\n'),[sassVerifierContext.path,'scripts/retained-selection-metadata-context.mjs']);
+ retainedHelperSteps.push(sassVerifierContext);
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
@@ -684,8 +694,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    '9c47acacb9278630a1d622977ac237640c63f655','b405f741a4db6500429f316dce9a4407cda1f587',
    'a6cbf28e689076c74f8efb4fbda461274c3b98fe4405a431fc3b072ee356f0be',30670],
+  ['scripts/retained-current-consolidation-context.mjs',
+   '0a973189c8308b417d8a65b95d4024efc4bd3da3','329aef4630019414546a4a3733860691dd9dcdbf',
+   'fc19ec28b5e23f5d449a4f58729063c1aa3fde00d9f2ca273b60d9792560123e',25959],
+  ['scripts/retained-validator-program-source.mjs',
+   '329aef4630019414546a4a3733860691dd9dcdbf','57b8182b8bf7601dfb901ac4904f6fb51448da3f',
+   'f56aa587f769077654148e9703d3131fb1e0d683aa54b5360c8b30f9974cc244',31096],
  ]){
-  assert.equal(git(['diff','--name-status','--no-renames',parent,commit]).toString(),'M\t'+path+'\n');
+  const changed=git(['diff','--name-status','--no-renames',parent,commit]).toString().trim().split('\n');
+  assert.deepEqual(changed,commit==='329aef4630019414546a4a3733860691dd9dcdbf'?
+   ['M\t'+path,'M\tscripts/retained-landscape-program-source.mjs']:['M\t'+path]);
   selectReviewPrograms.push({path,source_parent:parent,source_commit:commit,
    before:selectReviewPrograms.findLast(step=>step.path===path).after,after:{path,sha256,bytes}});
  }
@@ -2678,8 +2696,19 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  ];
  assert.deepEqual(git(['diff','--name-status','--no-renames',confinedOutput.parent,confinedOutput.commit])
   .toString().trim().split('\n').sort(),confinedOutputChanges.sort());
+ const sassVerifierCommit='50734c3ae64a0a1a5945d7e74bc93fef65ffc0eb';
+ const sassVerifierParent='2ab7d3ae9478148e8ad44fa8227529328a20b608';
+ const sassFixtureCommit='fd0673549793f3f21fc00fff6f15f4cadc0eb422';
+ const sassVerifierRef={path:browserCapture.path,
+  sha256:'21f25874dca4642073eb73b951ef56b893e4cb7cf8a62f1275d1399c67857698',bytes:107231};
+ assert.equal(git(['rev-list','--parents','-n','1',sassVerifierCommit]).toString().trim(),
+  sassVerifierCommit+' '+sassVerifierParent);
+ assert.equal(git(['rev-list','--parents','-n','1',sassFixtureCommit]).toString().trim(),
+  sassFixtureCommit+' '+sassVerifierCommit);
+ assert.equal(git(['diff','--name-only','--no-renames',sassVerifierParent,sassVerifierCommit]).toString().trim(),
+  browserCapture.path);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', browserCapture.base + '..HEAD', '--', browserCapture.path])
-  .toString().trim().split('\n'), [...browserCapture.commits,confinedOutput.commit]);
+  .toString().trim().split('\n'), [...browserCapture.commits,confinedOutput.commit,sassVerifierCommit]);
  const browserCaptureCommit = browserCapture.commits.at(-1);
  assert.equal(git(['rev-list', '--parents', '-n', '1', browserCaptureCommit]).toString().trim(),
   browserCaptureCommit + ' ' + browserCapture.source_parent);
@@ -2691,7 +2720,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(equal(browserCaptureAfter,git(['show',confinedOutput.parent+':'+browserCapture.path])));
  const confinedVerifier=git(['show',confinedOutput.commit+':'+browserCapture.path]);
  check(confinedVerifier,confinedOutput.verifier);
- assert.ok(equal(confinedVerifier,physical(browserCapture.path)));
+ assert.ok(equal(confinedVerifier,git(['show',sassVerifierParent+':'+browserCapture.path])));
+ const sassVerifier=git(['show',sassVerifierCommit+':'+browserCapture.path]);
+ check(sassVerifier,sassVerifierRef);
+ assert.ok(equal(sassVerifier,physical(browserCapture.path)));
  assert.deepEqual(browserCapture.support.map(ref => ref.path), [
   'compatibility/rc/fixed-report-catalog.json', 'scripts/browser-matrix-acceptance.mjs',
   'tests/test_rc_verify_evidence_integration.py',
@@ -2703,6 +2735,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256: 'b3355c8f6da45749a847f5d7ea0cb729907605f50a1c2c322b6f969b35283801',
   bytes: 83329,
  };
+ const sassFixtureRef={path:coordinatorFixture.path,
+  sha256:'aca2ae33abea51ad60824ddc78cd260741105f3b1e67fc06a6f9e69c0a644bfa',bytes:85835};
+ assert.equal(git(['diff','--name-only','--no-renames',sassVerifierCommit,sassFixtureCommit]).toString().trim(),
+  sassFixtureRef.path);
  const browserSupport = browserCapture.support.map(ref => {
   const committed = git(['show', browserCaptureCommit + ':' + ref.path]);
   check(committed, ref);
@@ -2712,17 +2748,21 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   }
   const {commit, parent, ...current} = coordinatorFixture;
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  assert.equal(git(['log', '--format=%H', browserCaptureCommit + '..HEAD', '--', ref.path]).toString().trim(), commit);
+  assert.deepEqual(git(['log', '--format=%H', '--reverse', browserCaptureCommit + '..HEAD', '--', ref.path])
+   .toString().trim().split('\n'),[commit,sassFixtureCommit]);
   assert.ok(equal(committed, git(['show', parent + ':' + ref.path])));
   const currentBytes = git(['show', commit + ':' + ref.path]);
   check(currentBytes, current);
-  assert.ok(equal(currentBytes, physical(ref.path)));
-  return current;
+  assert.ok(equal(currentBytes,git(['show',sassVerifierCommit+':'+ref.path])));
+  const sassFixture=git(['show',sassFixtureCommit+':'+ref.path]);
+  check(sassFixture,sassFixtureRef);
+  assert.ok(equal(sassFixture,physical(ref.path)));
+  return sassFixtureRef;
  });
  assert.ok(!lateImages.has(browserCapture.path));
  lateImages.set(browserCapture.path,{
-  update:{...browserCapture,after:confinedOutput.verifier},before:browserCaptureBefore,after:confinedVerifier,
-  intermediates:[{ref:browserCapture.after,bytes:browserCaptureAfter}],
+  update:{...browserCapture,after:sassVerifierRef},before:browserCaptureBefore,after:sassVerifier,
+  intermediates:[{ref:browserCapture.after,bytes:browserCaptureAfter},{ref:confinedOutput.verifier,bytes:confinedVerifier}],
  });
  check(git(['show',confinedOutput.commit+':'+confinedOutput.helper.path]),confinedOutput.helper);
  check(physical(confinedOutput.helper.path),confinedOutput.helper);
@@ -2829,6 +2869,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    path:landscapeProgramsPath,
    before:{path:landscapeProgramsPath,sha256:'fcaa116f2865804bb2ef730810ec9b3bd0f1a9fbbf17e3ae36764c39a024641a',bytes:10115},
    after:{path:landscapeProgramsPath,sha256:'2ff17b6b18655f924d91ddb1fe4212c14282fd8d7850ba7db0384ffd8e4d1336',bytes:10161},
+  }],
+ },{
+  parent:sassVerifierContext.source_parent,commit:sassVerifierContext.source_commit,
+  updates:[{
+   path:selectionMetadataPath,
+   before:{path:selectionMetadataPath,sha256:'28a98fb5012413a916e63cbd07147d7f3958bbe95d5c8b3e61322ec4a51d131d',bytes:18203},
+   after:{path:selectionMetadataPath,sha256:'fecde87f9e16de304616e3181545af33c2fbea03b4d4d91abfb814677deada51',bytes:18637},
+  }],
+ },{
+  parent:'0a973189c8308b417d8a65b95d4024efc4bd3da3',commit:'329aef4630019414546a4a3733860691dd9dcdbf',
+  updates:[{
+   path:landscapeProgramsPath,
+   before:{path:landscapeProgramsPath,sha256:'2ff17b6b18655f924d91ddb1fe4212c14282fd8d7850ba7db0384ffd8e4d1336',bytes:10161},
+   after:{path:landscapeProgramsPath,sha256:'8d8981304cdec2e3a294fbd57b2a338eb981edefae9e40e3342e099161e35ffc',bytes:10207},
   }],
  }];
  const selectionJudgmentStep={parent:selectionJudgmentParent,commit:selectionJudgmentCommit,updates:[{
