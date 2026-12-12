@@ -817,7 +817,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const tableLockReaderRef={path:'compatibility/rc/main-current-table-lock-readers-v1.json',
    sha256:'0815863e5987acd2e06db73733164f727e33da5d76252fd785b9a6ac353d1423',bytes:1444};
   const hostedChromiumReaderRef={path:'compatibility/rc/main-current-hosted-chromium-sandbox-readers-v1.json',
-   sha256:'6a42e56a7deba24b1ddf302ba281351141bdf55e457335a8cc3df02d3c61ba75',bytes:6121};
+   sha256:'6e356b5b5604de7c8673dcdf67dac52261908f9237d2a3d6bc0ae1f520f9b541',bytes:6121};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',

@@ -875,7 +875,7 @@ class CurrentSassToolReferences:
             table_lock_reader_ref = dict(path='compatibility/rc/main-current-table-lock-readers-v1.json',
                 sha256='0815863e5987acd2e06db73733164f727e33da5d76252fd785b9a6ac353d1423', bytes=1444)
             hosted_chromium_reader_ref = dict(path='compatibility/rc/main-current-hosted-chromium-sandbox-readers-v1.json',
-                sha256='6a42e56a7deba24b1ddf302ba281351141bdf55e457335a8cc3df02d3c61ba75', bytes=6121)
+                sha256='6e356b5b5604de7c8673dcdf67dac52261908f9237d2a3d6bc0ae1f520f9b541', bytes=6121)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
