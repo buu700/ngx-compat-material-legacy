@@ -15,7 +15,7 @@ class NativeTabV5Tests(unittest.TestCase):
     def test_closure_and_physical_mutation_controls(self):
         with tempfile.TemporaryDirectory(prefix='t03-v5-fixture-') as temp:
             root = Path(temp)
-            names = [f'compatibility/rc/current-native-tab-downstream-source-epochs-v{n}.json' for n in range(1, 9)]
+            names = [f'compatibility/rc/current-native-tab-downstream-source-epochs-v{n}.json' for n in range(1, 10)]
             paths = set(names + ['scripts/current-native-tab-downstream-source.mjs', 'compatibility/rc/remaining-native-admission-tab-repair-source-inputs.json'])
             v4 = json.loads((ROOT / names[3]).read_bytes())['lines']['main']
             inputs = json.loads((ROOT / 'compatibility/rc/remaining-native-admission-tab-repair-source-inputs.json').read_bytes())
@@ -36,8 +36,8 @@ class NativeTabV5Tests(unittest.TestCase):
             child = subprocess.run([NODE, str(ROOT / 'tests/current_native_tab_source_composition_v5_probe.mjs'), str(root)], cwd=ROOT, text=True, capture_output=True, timeout=90)
             self.assertEqual(child.returncode, 0, child.stderr)
             result = json.loads(child.stdout)
-            self.assertEqual((result['result'], result['historical'], result['closure_sources'], result['cold'], result['late']), ('pass',41,24,7,7))
-            self.assertEqual((result['current_transitions'], result['current_controls']), (25, 4))
+            self.assertEqual((result['result'], result['historical'], result['closure_sources'], result['cold'], result['late']), ('pass',41,24,8,8))
+            self.assertEqual((result['current_transitions'], result['current_controls']), (27, 5))
             self.assertEqual((result['source_only'], result['g11']), (True,'not-passed'))
 
 if __name__ == '__main__': unittest.main()

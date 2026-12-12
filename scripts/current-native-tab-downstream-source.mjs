@@ -24,6 +24,7 @@ const V5='compatibility/rc/current-native-tab-downstream-source-epochs-v5.json';
 const V6='compatibility/rc/current-native-tab-downstream-source-epochs-v6.json';
 const V7='compatibility/rc/current-native-tab-downstream-source-epochs-v7.json';
 const V8='compatibility/rc/current-native-tab-downstream-source-epochs-v8.json';
+const V9='compatibility/rc/current-native-tab-downstream-source-epochs-v9.json';
 const V1_SHA='ec6359421bcc2c4638e13bdcfdf9743c3ad5f7ad59d5d51b59c744ce843bccaa';
 const V2_SHA='c814f18b33bd5fc99060bddacc26123b180119f77c64ce838281a4ac9e955c73';
 const V3_SHA='0fb93cd9a5f3b6618e296a14c01c8098cbccc9610115e78c4bdddc564b1562b5';
@@ -36,6 +37,9 @@ const V7_SHA='6a310bb056b085d61c06fb5eebfa8c5ccb26044342daffe20308fe96c491c499';
 const V7_PARENT='f4fe4c37c6040c10d518f4748f485d282216fdd0',V7_COMMIT='d7a419da04ae36ac1eeaf5409d1d58392bf536c9';
 const V8_SHA='889cde0e8281b7c52169eb6028c8cdc9346afcd6d4f188911ef775b097ea1004';
 const V8_PARENT='3986617c6d19b4c7ba81b1399019f8fbd8d4787d',V8_COMMIT='67ca127f3a162f31b311723a1934e4f437d8ce19';
+const V9_SHA='430daac5227c5e1b368864e19e6fd05c75c0d9950684f1f668ba7ad28a45ec5a';
+const V9_PARENT='2ab7d3ae9478148e8ad44fa8227529328a20b608',V9_COMMIT='fd0673549793f3f21fc00fff6f15f4cadc0eb422';
+const V9_VERIFIER='50734c3ae64a0a1a5945d7e74bc93fef65ffc0eb';
 const INPUTS='compatibility/rc/remaining-native-admission-tab-repair-source-inputs.json';
 const INPUT_SHA='92a1e6c683bf36815471b90674b949f8972f1fbdc7c1d736c60ec79de7d1ce0e';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -74,11 +78,11 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
  };
  assert.ok(read===undefined||typeof read==='function');
  const supplied=read??physical;
- const images=[[V1,V1_SHA],[V2,V2_SHA],[V3,V3_SHA],[V4,V4_SHA],[V5,V5_SHA],[V6,V6_SHA],[V7,V7_SHA],[V8,V8_SHA]].map(([path,expected])=>{
+ const images=[[V1,V1_SHA],[V2,V2_SHA],[V3,V3_SHA],[V4,V4_SHA],[V5,V5_SHA],[V6,V6_SHA],[V7,V7_SHA],[V8,V8_SHA],[V9,V9_SHA]].map(([path,expected])=>{
   const bytes=physical(path);assert.equal(sha(bytes),expected,'changed T03 packet '+path);
   return {path,bytes,packet:JSON.parse(bytes)};
  });
- const [v1,v2,v3,v4,v5,v6,v7,v8]=images.map(item=>item.packet);
+ const [v1,v2,v3,v4,v5,v6,v7,v8,v9]=images.map(item=>item.packet);
  assert.equal(v1.schema_version,1);assert.equal(v2.schema_version,2);assert.equal(v3.schema_version,3);
  assert.equal(v2.predecessor_packet_sha256,V1_SHA);
  assert.deepEqual(v3.previous_packet,{path:V2,sha256:V2_SHA,bytes:images[1].bytes.length});
@@ -154,6 +158,26 @@ export function createCurrentNativeTabDownstreamSource({root=process.cwd(),line,
  assert.deepEqual(ref(evaluatorPath,evaluatorBytes),after);
  sourceUpdates.set(evaluatorPath,{...evaluator,intermediate:before,after,bytes:evaluatorBytes,
   authority:'current-native-tab-downstream-source-epochs-v8'});
+ assert.equal(v9.schema_version,9);assert.equal(v9.role,v3.role);assert.equal(v9.line,line);
+ assert.deepEqual(v9.previous_packet,ref(V8,images[7].bytes));
+ assert.equal(v9.source_parent,V9_PARENT);assert.equal(v9.source_commit,V9_COMMIT);
+ assert.equal(v9.source_scope_only,true);assert.equal(v9.actual_native_packed_browser_floor_qualified,false);
+ assert.equal(v9.g11_claim,'not-passed');
+ gitText('merge-base','--is-ancestor',V9_COMMIT,'HEAD');
+ assert.equal(gitText('rev-list','--parents','-n','1',V9_VERIFIER),`${V9_VERIFIER} ${V9_PARENT}`);
+ assert.equal(gitText('rev-list','--parents','-n','1',V9_COMMIT),`${V9_COMMIT} ${V9_VERIFIER}`);
+ const v9Paths=['scripts/rc-verify.py','tests/test_rc_verify_evidence_integration.py'];
+ assert.deepEqual(v9.transitions.map(row=>row.after.path),v9Paths);
+ for(const [i,{before,after}] of v9.transitions.entries()){
+  const [parent,commit]=i===0?[V9_PARENT,V9_VERIFIER]:[V9_VERIFIER,V9_COMMIT];
+  const path=v9Paths[i],prior=sourceUpdates.get(path);
+  assert.equal(gitText('diff','--name-only','--no-renames',parent,commit),path);
+  assert.deepEqual(prior.after,before);
+  assert.deepEqual(ref(path,git(root,parent,path)),before);
+  const bytes=git(root,commit,path);
+  assert.deepEqual(ref(path,bytes),after);
+  sourceUpdates.set(path,{...prior,intermediate:before,after,bytes,authority:'current-native-tab-downstream-source-epochs-v9'});
+ }
  const usedUpdates=new Set();
  function currentSource(previous,bytes){
   const update=sourceUpdates.get(previous.path);
