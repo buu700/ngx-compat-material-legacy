@@ -882,6 +882,8 @@ class CurrentSassToolReferences:
                 sha256='07e9080fc861d2dc41bf3b6a2a5cb42569fd0bb485efece53c1a6ed7877967de', bytes=1426)
             pnpm_bootstrap_reader_ref = dict(path='compatibility/rc/main-current-pnpm-bootstrap-readers-v1.json',
                 sha256='0e3049c29a831f157e3841f40bdcf48862d349861b91c8032b73c95177551f18', bytes=4344)
+            pnpm_bootstrap_table_reader_ref = dict(path='compatibility/rc/main-current-pnpm-bootstrap-table-readers-v1.json',
+                sha256='678c3074f71a88493c981fe392b7bb1e6c6329bd4dec9cc404c474026863c5c4', bytes=2414)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2260,6 +2262,7 @@ class CurrentSassToolReferences:
                 (hosted_browser_runtime_reader_ref,'main hosted browser runtime source history',None),
                 (hosted_browser_auxiliary_reader_ref,'main hosted browser auxiliary source qualification',None),
                 (pnpm_bootstrap_reader_ref,'main retained pnpm bootstrap source readers',None),
+                (pnpm_bootstrap_table_reader_ref,'main retained Table pnpm bootstrap source readers',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2392,6 +2395,8 @@ class CurrentSassToolReferences:
                     '612906db29216234daeca0c3efa84fcdd19bcd09', 462),
                 pnpm_bootstrap_reader_ref['path']: ('87ac0205e07bfb55a4faafab1ad198aec3aace52',
                     '93c887ba220717e1a2686b4e8b385d9b47f134b2', 463),
+                pnpm_bootstrap_table_reader_ref['path']: ('0bdcb230752d54a9cadd085742855f6d5d6ca84c',
+                    '0ef90f60b9e133580ffdd0cc9a3b9649fddd5bd0', 463),
             }
             additions = {
 
