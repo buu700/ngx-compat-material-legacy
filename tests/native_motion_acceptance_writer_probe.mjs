@@ -131,7 +131,17 @@ const current = JSON.parse(continuation);
 assert.equal(current.path, change.path);
 assert.equal(current.line, SOURCE_LINE);
 assert.equal(current.before_sha256, change.current_sha256);
-let recovered = raw;
+const privateDisplayCheck = '  // The WebKit driver checks Xvfb by starting its private display.\n';
+const helpCheck = [
+  "  const xvfb = spawnSync('Xvfb', ['-help'], {encoding: 'utf8', timeout: 5000});",
+  '  if (xvfb.error || xvfb.status !== 0) {',
+  "    missing.push('webkit');",
+  "    notes.push('Private Xvfb unavailable');",
+  '  }',
+  '',
+].join('\n');
+assert.equal(raw.split(privateDisplayCheck).length, 2);
+let recovered = raw.replace(privateDisplayCheck, helpCheck);
 for (const receipt of [current, change]) {
   assert.equal(hash(recovered), receipt.current_sha256);
   for (const edit of [...receipt.edits].reverse()) {
