@@ -2805,10 +2805,15 @@ class CurrentSassToolReferences:
                     preceding = commit
                 previous_tip = preceding
                 previous_ref = ref
-            self._member(dict(path='scripts/eligible-dependency-checker-source.mjs',
-                              sha256='c33510e96abbab0258cc53b2b473ef4c0d65e4136eca87f6d35659cbe386947e',bytes=12775))
-            checker_helper = self._member(dict(path='scripts/eligible_dependency_checker_source.py',
-                sha256='a6487faafeb26c0327f6d532b50052510df908d81ddb5a324bf248c5afe878a0',bytes=12389))
+            private_npm_refresh_helpers = {
+                'scripts/eligible-dependency-checker-source.mjs': (
+                    'c33510e96abbab0258cc53b2b473ef4c0d65e4136eca87f6d35659cbe386947e', 12775),
+                'scripts/eligible_dependency_checker_source.py': (
+                    'a6487faafeb26c0327f6d532b50052510df908d81ddb5a324bf248c5afe878a0', 12389),
+            }
+            helper_bytes = {path: self._member(dict(path=path, sha256=digest, bytes=size))
+                            for path, (digest, size) in private_npm_refresh_helpers.items()}
+            checker_helper = helper_bytes['scripts/eligible_dependency_checker_source.py']
             namespace = {}
             exec(compile(checker_helper,'scripts/eligible_dependency_checker_source.py','exec'),namespace)
 
@@ -2816,7 +2821,7 @@ class CurrentSassToolReferences:
                 return _git_images(self.root,[dict(commit=commit,path=member)])[commit,member]
 
             source_paths = ('scripts/check-dependency-eligibility.py', 'chainman.toml',
-                            'pnpm-lock.yaml', 'pnpm-workspace.yaml')
+                            'pnpm-lock.yaml', 'pnpm-workspace.yaml', *private_npm_refresh_helpers)
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()
@@ -2828,6 +2833,20 @@ class CurrentSassToolReferences:
                             browser_git,checker_blob,current,successors)
                         if caller_proof:
                             self._member(caller_proof)
+                    elif path in private_npm_refresh_helpers:
+                        commit = '4836a15e5db7413e8438796e3b51e6579561445b'
+                        parent = '700abb1c4977452467948e65d36dd1cf18195700'
+                        assert successors == [commit]
+                        assert browser_git('rev-list', '--parents', '-n', '1', commit) == f'{commit} {parent}'
+                        assert browser_git('diff', '--name-only', '--no-renames', parent, commit).splitlines() == [
+                            'scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py',
+                            *private_npm_refresh_helpers, 'scripts/historical-source-replay.mjs',
+                        ]
+                        assert checker_blob(parent, path) == current
+                        updated = checker_blob(commit, path)
+                        assert updated == helper_bytes[path]
+                        images = [updated]
+                        parents = [parent]
                     else:
                         commit, = successors
                         if path == 'chainman.toml':

@@ -2701,15 +2701,18 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    previousTip=preceding;
    previousRef=ref;
   }
-  for(const ref of [
+  const privateNpmRefreshHelpers=[
    {path:'scripts/eligible-dependency-checker-source.mjs',
     sha256:'c33510e96abbab0258cc53b2b473ef4c0d65e4136eca87f6d35659cbe386947e',bytes:12775},
    {path:'scripts/eligible_dependency_checker_source.py',
     sha256:'a6487faafeb26c0327f6d532b50052510df908d81ddb5a324bf248c5afe878a0',bytes:12389},
-  ]) member(ref);
+  ];
+  for(const ref of privateNpmRefreshHelpers) member(ref);
+  const refreshHelperPaths=privateNpmRefreshHelpers.map(ref=>ref.path);
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
-   if([checkerPath,'chainman.toml','pnpm-lock.yaml','pnpm-workspace.yaml'].includes(path) && observed.length>frame.commits.length){
+   if([checkerPath,'chainman.toml','pnpm-lock.yaml','pnpm-workspace.yaml',...refreshHelperPaths].includes(path) &&
+      observed.length>frame.commits.length){
     assert.deepEqual(observed.slice(0,frame.commits.length),frame.commits);
     const commits=observed.slice(frame.commits.length);
     const blob=(commit,path)=>gitImages(root,[{commit,path}]).get(commit+':'+path);
@@ -2718,6 +2721,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      const verified=eligibleDependencyCheckerSource({git,blob,previous:frame.current,commits});
      ({images,parents}=verified);
      if(verified.callerProof)member(verified.callerProof);
+    }else if(refreshHelperPaths.includes(path)){
+     const commit='4836a15e5db7413e8438796e3b51e6579561445b';
+     const parent='700abb1c4977452467948e65d36dd1cf18195700';
+     assert.deepEqual(commits,[commit]);
+     assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+     assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),[
+      'scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py',
+      ...refreshHelperPaths,'scripts/historical-source-replay.mjs',
+     ]);
+     assert.ok(equalBytes(blob(parent,path),frame.current));
+     const current=blob(commit,path);
+     const ref=privateNpmRefreshHelpers.find(ref=>ref.path===path);
+     assert.ok(equalBytes(current,member(ref)));
+     images=[current];
+     parents=[parent];
     }else{
      assert.equal(commits.length,1);
      const [commit]=commits;
