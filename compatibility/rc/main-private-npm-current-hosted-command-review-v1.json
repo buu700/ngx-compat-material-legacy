@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "role": "main-private-npm-current-command-source-review",
+  "line": "main",
+  "prior_source_parent": "fd2affccdc0844b3534eedb9f1f20de4cf2672b1",
+  "reviewed_source_commit": "47ded0bb475ba33666284ba5342c3b6facd41891",
+  "prior_profile_sha256": "652e16a44e569e63050cea2c452efd479e5bd4827ef6dc12cd578f3028ea959c",
+  "reviewed_changed_paths": 42,
+  "npm_command_scope": "unchanged-maintained-tool-owned-npm",
+  "groups": [
+    {
+      "role": "build-and-install-inputs",
+      "observations": "Setup now fingerprints the exact Karma patch. The pnpm graph selects the patched Karma tar input and pinned glob and minimatch dependencies. npm commands, repository npm configuration, the npm package version, and the private npm data roots remain the same.",
+      "changed": [
+        {
+          "path": "chainman.toml",
+          "role": "source_files",
+          "bytes": 1700,
+          "sha256": "90f958fc4f641ee5a5ba5a47d3cc055f067ad7bd183457c27e002dca1e97a62a",
+          "reviewed_diff_sha256": "af6ba1eb7a6ef4be9832ab9130112db7e45643328af2f065f6398f5bf2f3a2fb"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "role": "source_files",
+          "bytes": 161805,
+          "sha256": "6053cee23c7d294c6790e03635c9b7551471aa107f416f99d244986058906b51",
+          "reviewed_diff_sha256": "dcef9e912a52028f722992feaf4944c6f58a124c36e52acd41e412e0801e06eb"
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "role": "input_files",
+          "bytes": 2239,
+          "sha256": "f76f3a7ccc1d4b5a0b78e63171cb87980f15c77bf8c9bacc71aeefd695523e5e",
+          "reviewed_diff_sha256": "319c5a3b621d71ba540516f50c7e89a3db5815e791b808dc43c1fb3f8e74ee39"
+        }
+      ]
+    },
+    {
+      "role": "hosted-browser-producers-and-controls",
+      "observations": "Hosted Chromium gains a profile for its owned executable. Native GTK uses a privately started Xvfb, preferring the system executable when present. The owned Chrome lifecycle verifies the real wrapper and binary against the reviewed platform profile. The fixture and CI controls follow the browser changes. These changes preserve package manager arguments and inputs.",
+      "changed": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "role": "source_files",
+          "bytes": 21018,
+          "sha256": "7817033e1db4e8991713e3841f10abf59eb6cd406efdf5a593b9d2269131cac3",
+          "reviewed_diff_sha256": "b5f527caa689b7fc35d3f3422247e3c0273deed23dd2557e2a4e631c2e4b22cb"
+        },
+        {
+          "path": "scripts/browser-matrix-acceptance.mjs",
+          "role": "source_files",
+          "bytes": 16901,
+          "sha256": "8eb194ce43ef78269c47f9d55f58feed6b5165e5b8ff544d2a3bf47c4331a12c",
+          "reviewed_diff_sha256": "e300140b4f30f3fcfcdbe898528763d1440784530fa13da213b76d5e1b2dd851"
+        },
+        {
+          "path": "scripts/browser-pointer-input.mjs",
+          "role": "source_files",
+          "bytes": 3586,
+          "sha256": "506bba4b0387dac9695a2518857d57270350a29baa5240021dd930344ba44370",
+          "reviewed_diff_sha256": "0ea9276540a8d893a31b14fa7f50c8bfc912c30147fecbff604da80b15812eb8"
+        },
+        {
+          "path": "scripts/ci-chromium-apparmor.sh",
+          "role": "source_files",
+          "bytes": 886,
+          "sha256": "f833ccc3f0526614ec622626677299b9ec2f0cfbc16c4fca526cb5b4c8ecd0dc",
+          "reviewed_diff_sha256": "768e1442b43933ac77f2400399bea096ed0fd5c5e0d3afa247faa4cb02748ed5"
+        },
+        {
+          "path": "scripts/native-motion-acceptance.mjs",
+          "role": "source_files",
+          "bytes": 13043,
+          "sha256": "3178e1036c4aa5c258d30df6a262ba6e1faed666b3849b7156820f2e156041b9",
+          "reviewed_diff_sha256": "44e284c951280ae665741eaa1521b5d771427358105a2c770ab2b04dece234df"
+        },
+        {
+          "path": "testing/legacy-runner/owned-chrome-lifecycle.cjs",
+          "role": "support_files",
+          "bytes": 15656,
+          "sha256": "f591548e6dd88792d94fc54ea7d9d9a461ef350d31046a3ca212c49f7d0e4aec",
+          "reviewed_diff_sha256": "7920ffb38fa2a62574454ac6cc9936f1bb9fd7917a5cbe60f299eb17db15bdc1"
+        },
+        {
+          "path": "tests/browser_pointer_input_probe.mjs",
+          "role": "support_files",
+          "bytes": 4242,
+          "sha256": "675d344742ebf766014206ff6d025f4a9f746119b610312946c2e66a7376887b",
+          "reviewed_diff_sha256": "3614b0618872d6a3645fd894eb9fc938af25e33a1ada2c50231b37afe115aafe"
+        },
+        {
+          "path": "tests/legacy-runner-browser-lifecycle-controls.cjs",
+          "role": "support_files",
+          "bytes": 17487,
+          "sha256": "cee6535cb04cb80176d0926749cbe95ff7964d1978f171958692c4b9a5cb72d4",
+          "reviewed_diff_sha256": "32b3e43f53cef53e2aa3030bb2ae593b9be77a9be963169c2f89a16061f26c59"
+        },
+        {
+          "path": "tests/native_motion_acceptance_writer_probe.mjs",
+          "role": "support_files",
+          "bytes": 12834,
+          "sha256": "420a71f90b8f669a70f9999e0c775d7e5d42ca50e51d11b5e17e12c93cf36ed4",
+          "reviewed_diff_sha256": "535e0308d8c14bd10c293d57832856a7059fcf6b63d55707fc8bf87ce91b7fb3"
+        },
+        {
+          "path": "tests/test_helper_ci.py",
+          "role": "support_files",
+          "bytes": 23546,
+          "sha256": "00cecc424efd14e6d16ee06bc69c1d537dd36856712f4541eee640ac59873216",
+          "reviewed_diff_sha256": "0258f45263293a9d60160dfbe99781557279e698fa13ff801b0db34cd2d76c07"
+        }
+      ]
+    },
+    {
+      "role": "pack-producer-and-controls",
+      "observations": "The npm pack subprocess retains its original invocation and accepts the corresponding npm 12 keyed JSON report as well as array reports. The consumer still requires exactly one selected package row and its filename in the owned output directory.",
+      "changed": [
+        {
+          "path": "scripts/pack-library-regressions.mjs",
+          "role": "source_files",
+          "bytes": 6370,
+          "sha256": "4d7d4902082f9a4db19aa7c1228ab8572d642899bacd1b04833a7d0536b2288c",
+          "reviewed_diff_sha256": "949c70928ccd8c6c6ff4e878585fde652178e11205c8b670146c86a176af2143"
+        },
+        {
+          "path": "scripts/pack-library.mjs",
+          "role": "source_files",
+          "bytes": 5686,
+          "sha256": "3f910fb7f153b799367a30060ec218fbf69d7c6f87472012a17360edc7183852",
+          "reviewed_diff_sha256": "07872aa44760a43b6a8ef87fc2c58ea7e5c2169ed3a4cd30f10509f3fdb116df"
+        }
+      ]
+    },
+    {
+      "role": "product-and-audit-evidence",
+      "observations": "Product collection and audit admission use separate invocations. The evaluator indexes retained assertion evidence and retains the full coverage checks. The Datepicker retry is limited to Chromium debugger startup with a fresh nonce, and Table evidence pins the patched lock. No npm caller gained execution authority or changed its command.",
+      "changed": [
+        {
+          "path": "scripts/rc-product-verify.py",
+          "role": "source_files",
+          "bytes": 31756,
+          "sha256": "dcd3fb3d9b3b981185943260a29b616791db7b56e81569da888a94b242b1a3ce",
+          "reviewed_diff_sha256": "2038cbf2807e6aa7ec94d1d78ae97aa47ebef5d18aa41f033ca575dd71a4ace9"
+        },
+        {
+          "path": "scripts/rc-verify.py",
+          "role": "source_files",
+          "bytes": 107231,
+          "sha256": "21f25874dca4642073eb73b951ef56b893e4cb7cf8a62f1275d1399c67857698",
+          "reviewed_diff_sha256": "9fef3421ef958b8b0386456c48ce92daeca1b8e0bb5ff6bb834678ad81ca1fbe"
+        },
+        {
+          "path": "scripts/rc_acceptance.py",
+          "role": "source_files",
+          "bytes": 90164,
+          "sha256": "0172b36f99f49693f20b2c0dfad2738b60e390d3dff477357905cec3ee933344",
+          "reviewed_diff_sha256": "79e54bc5b22762ab46fde1d6ca6caf6c3a2d86b458039791b6cace2b3216edb7"
+        },
+        {
+          "path": "scripts/upstream-datepicker-inherited-evidence.mjs",
+          "role": "source_files",
+          "bytes": 8921,
+          "sha256": "4bec36c584916519a65e3faf9ffc0aabd759494e4d3a5d41b8f4fc353e79e103",
+          "reviewed_diff_sha256": "bbbd099d98ed823fb3a0892ac5ed9dd40c18ab68b7a0eda9e6c0ecab122c81f3"
+        },
+        {
+          "path": "scripts/upstream-table-inherited-evidence.mjs",
+          "role": "source_files",
+          "bytes": 12290,
+          "sha256": "a2c20265d2a4fca2610850c1f563a10cc3fff72f9934fb94d1e48770ed53289c",
+          "reviewed_diff_sha256": "a1ad7b8d66b74112b279026901b2dd8415b576ddb419060131a104cee1cf871c"
+        },
+        {
+          "path": "tests/test_rc_product_verify.py",
+          "role": "support_files",
+          "bytes": 9236,
+          "sha256": "49854e693b027e0b3f9d620d1a21ebb1ab3ea1e4c2289529da7b15d16ab4525d",
+          "reviewed_diff_sha256": "757d28224d19e0c6be47beb6c4acba1de15790322e9f28a115de270c3f1f70e9"
+        },
+        {
+          "path": "tests/test_rc_verify_evidence_integration.py",
+          "role": "support_files",
+          "bytes": 85835,
+          "sha256": "aca2ae33abea51ad60824ddc78cd260741105f3b1e67fc06a6f9e69c0a644bfa",
+          "reviewed_diff_sha256": "9ec2b451f25f56a1797120428f37e856746609eef7f1dd70e9d2317fd751676a"
+        }
+      ]
+    },
+    {
+      "role": "source-and-historical-evidence-readers",
+      "observations": "Source readers authenticate the exact lock, wrappers, evaluator, and browser and audit evidence updates. Cached reader preflight checks the same members in size order. The refreshed profile reader authenticates the DATA and selects a single new checker literal. Both source readers bind the two helper afterimages and the exact parent and changed paths of their registration commit. These operations read source and evidence without adding npm execution.",
+      "changed": [
+        {
+          "path": "scripts/browser-reference-source.mjs",
+          "role": "source_files",
+          "bytes": 40644,
+          "sha256": "dac11a516d712c7e49d562f0f6b3f75c1fcfb9a0886b734eac01d7f33da431cc",
+          "reviewed_diff_sha256": "74c71e15eb2bd2de624a2ffb31be6f892c6fd367dc77c88dc943da4618a84dea"
+        },
+        {
+          "path": "scripts/current-inventory-source-subject.mjs",
+          "role": "source_files",
+          "bytes": 293251,
+          "sha256": "ea57cf938afa1c8c2018fa3c51286ff712553b386e9349082f33f8ea03b7904a",
+          "reviewed_diff_sha256": "78e80f2a2e33558200e185e308b6faa3787bb433a5afaea565afee54bec46a5a"
+        },
+        {
+          "path": "scripts/current-native-tab-downstream-source.mjs",
+          "role": "source_files",
+          "bytes": 23237,
+          "sha256": "3318202930510a7f7e9ded7839ef6f3bbd9d79a3c7e77647cfedb0c7a37697dc",
+          "reviewed_diff_sha256": "dbda707816f141d0ffb3f05950fd50917a8727b7c58567dd2b12996878e908e4"
+        },
+        {
+          "path": "scripts/current-sass-tool-references.mjs",
+          "role": "source_files",
+          "bytes": 529751,
+          "sha256": "2e799fe7c5c2ad3b0c3f967ed8cf99e1e1eec0cbd5ccd9fe935f73ab213a826b",
+          "reviewed_diff_sha256": "8457eff816f5bf4a8df52ab1c2564b85cb8bd044e6f521c3a2c69e450c995ea7"
+        },
+        {
+          "path": "scripts/current_sass_tool_references.py",
+          "role": "source_files",
+          "bytes": 646346,
+          "sha256": "2ccba8975d0fde95401f4b8538e27ead21e21bb81131d5bc59418b35260eb668",
+          "reviewed_diff_sha256": "32cd2be0c8b96e77b73e683767e2f893d0064a822f8eee00cb26f7f333601329"
+        },
+        {
+          "path": "scripts/eligible-dependency-checker-source.mjs",
+          "role": "source_files",
+          "bytes": 12775,
+          "sha256": "c33510e96abbab0258cc53b2b473ef4c0d65e4136eca87f6d35659cbe386947e",
+          "reviewed_diff_sha256": "94c067cbe0b473135c27cfa4962a4f1114382f3a64cd67ef03e882603c08c675"
+        },
+        {
+          "path": "scripts/eligible_dependency_checker_source.py",
+          "role": "source_files",
+          "bytes": 12389,
+          "sha256": "a6487faafeb26c0327f6d532b50052510df908d81ddb5a324bf248c5afe878a0",
+          "reviewed_diff_sha256": "b4cae4532ad65b04446626ef1c61d0c7f609217c4a6d95e0e70114cc06383577"
+        },
+        {
+          "path": "scripts/historical-source-replay.mjs",
+          "role": "source_files",
+          "bytes": 46549,
+          "sha256": "bc458d8e5da373e79a7edfc20b390046f55ee76c55d4bbb5da1f80085d590672",
+          "reviewed_diff_sha256": "f97bf1ddf61469c82cfdec4fcbe25c532970b7ea860a57d684377173f0df3222"
+        },
+        {
+          "path": "scripts/hosted-browser-runtime-source.mjs",
+          "role": "source_files",
+          "bytes": 2478,
+          "sha256": "dbf66a200c34dd54213539442a3ccea806b9631401999cf4a70858a1d7e3054a",
+          "reviewed_diff_sha256": "ec59dcdaaa62f3dcd808f25fb1b21e8b423f34d4c47428c81ea8afbc3aaba893"
+        },
+        {
+          "path": "scripts/inventory-rc-acceptance-source-successor.mjs",
+          "role": "source_files",
+          "bytes": 14761,
+          "sha256": "e2325cedfad41cfeedba5f947ec9660288a7eb22cb21a7456a80e4404b0dc047",
+          "reviewed_diff_sha256": "9f63a2fa586c1c92638f0f0d3d80fedaa17202cbf356cf84e6da32bbcdf5c133"
+        },
+        {
+          "path": "scripts/retained-current-consolidation-context.mjs",
+          "role": "source_files",
+          "bytes": 26150,
+          "sha256": "fa47c808e2006ad2c86b27b3310a3556b8bd8cf6a5c9a88384d57127e8ca8d6f",
+          "reviewed_diff_sha256": "3030fd7847d23f3cfe34fe40ac210f9252ae5683ca6ea636d4e41b8f86efd4e1"
+        },
+        {
+          "path": "scripts/retained-current-context-identity.mjs",
+          "role": "source_files",
+          "bytes": 74936,
+          "sha256": "5c550f46180189fdc194aa33a250a3fbf6d01a099dd764a2fba895830c524a33",
+          "reviewed_diff_sha256": "6c019b76cf03900a8abb4ba8782222cc6083217768d981cee141dc421ebc565d"
+        },
+        {
+          "path": "scripts/retained-landscape-program-source.mjs",
+          "role": "source_files",
+          "bytes": 10207,
+          "sha256": "8d8981304cdec2e3a294fbd57b2a338eb981edefae9e40e3342e099161e35ffc",
+          "reviewed_diff_sha256": "3985c1f7c5e31e87db83b28a5449282f0dfb00aa72d01611078af1f53d6b50d0"
+        },
+        {
+          "path": "scripts/retained-selection-metadata-context.mjs",
+          "role": "source_files",
+          "bytes": 18637,
+          "sha256": "fecde87f9e16de304616e3181545af33c2fbea03b4d4d91abfb814677deada51",
+          "reviewed_diff_sha256": "e74c0c6c14fb9ca3c60815258a16da65469bc4e25795951a25809ccf5f13cbe5"
+        },
+        {
+          "path": "scripts/retained-validator-program-source.mjs",
+          "role": "source_files",
+          "bytes": 31522,
+          "sha256": "0d093d176bceeb625c6e649861cf62d0e3c81cc234087a472db7cf6346510d3f",
+          "reviewed_diff_sha256": "c98d50c373b6373613fd52776c500219c043132b2e8091fb40537efacef30ac8"
+        },
+        {
+          "path": "scripts/source-reader-preflight.mjs",
+          "role": "source_files",
+          "bytes": 2800,
+          "sha256": "31108d7f6fe2a045039386972bccf58b62df28ab774da344a47ab29db7d7591c",
+          "reviewed_diff_sha256": "c97ab0d7345fd2a12b6ebe4ca9541f1bfdc887048d6c367adf4533f08aaa12a5"
+        },
+        {
+          "path": "tests/current_native_tab_source_composition_v5_probe.mjs",
+          "role": "support_files",
+          "bytes": 3836,
+          "sha256": "75ca2c1cc5468b6fa893508995abfb0c62a05417ae35fb3818df406214489296",
+          "reviewed_diff_sha256": "d870f95983f13a20311da70517853bbd6ba0d61d8cab5641de0dac2a296b5ea2"
+        },
+        {
+          "path": "tests/historical_source_replay_probe.mjs",
+          "role": "support_files",
+          "bytes": 14418,
+          "sha256": "318c2d78e3eb26a4e78457448bd182b37e5a90197059f30f78cbacd4f3db314e",
+          "reviewed_diff_sha256": "55685029283a9ff179a2e6ddd0d31352b6e2e93fe60d83f9207413a28f496f5f"
+        },
+        {
+          "path": "tests/inventory_rc_acceptance_successor_probe.mjs",
+          "role": "support_files",
+          "bytes": 2436,
+          "sha256": "3515cb12098bee665c1a5c346307a6e286b78be9c420449ead1d57569deff7d6",
+          "reviewed_diff_sha256": "2b465cc461fe1e55d2e11a9238011dd451497618243b1a2abeb15eca43e85057"
+        },
+        {
+          "path": "tests/test_current_native_tab_source_composition_v5.py",
+          "role": "support_files",
+          "bytes": 2694,
+          "sha256": "5be26967be51f6b70b70d7cccd574f40279e5ba561a3998bc5d692765e6ac1d3",
+          "reviewed_diff_sha256": "0dc914d4b02dab3ac9b96b5dc069fc71f7c40f7596a9b5cde00d5e45da7c5388"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "This review covers command preconditions and source identity.",
+    "External npm archive admission and current dependency and security evidence remain separate release requirements."
+  ]
+}
