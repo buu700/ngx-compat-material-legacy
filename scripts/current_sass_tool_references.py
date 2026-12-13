@@ -2807,9 +2807,9 @@ class CurrentSassToolReferences:
                 previous_ref = ref
             private_npm_refresh_helpers = {
                 'scripts/eligible-dependency-checker-source.mjs': (
-                    'c33510e96abbab0258cc53b2b473ef4c0d65e4136eca87f6d35659cbe386947e', 12775),
+                    'bf6d08a2b40f1326e4b112107931b1573c59a37504faf60dfec9feec1ea0cdc2', 13758),
                 'scripts/eligible_dependency_checker_source.py': (
-                    'a6487faafeb26c0327f6d532b50052510df908d81ddb5a324bf248c5afe878a0', 12389),
+                    'c2cf855c575f79a548a93a8c98cc03db793a8f9f442e50afa8f96af3b153d1a3', 13442),
             }
             helper_bytes = {path: self._member(dict(path=path, sha256=digest, bytes=size))
                             for path, (digest, size) in private_npm_refresh_helpers.items()}
@@ -2833,20 +2833,27 @@ class CurrentSassToolReferences:
                             browser_git,checker_blob,current,successors)
                         if caller_proof:
                             self._member(caller_proof)
+                        if len(successors) >= 9:
+                            self._member(namespace['pnpm_12_28_review_reference'](checker_blob))
                     elif path in private_npm_refresh_helpers:
-                        commit = '4836a15e5db7413e8438796e3b51e6579561445b'
-                        parent = '700abb1c4977452467948e65d36dd1cf18195700'
-                        assert successors == [commit]
-                        assert browser_git('rev-list', '--parents', '-n', '1', commit) == f'{commit} {parent}'
-                        assert browser_git('diff', '--name-only', '--no-renames', parent, commit).splitlines() == [
-                            'scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py',
-                            *private_npm_refresh_helpers, 'scripts/historical-source-replay.mjs',
-                        ]
-                        assert checker_blob(parent, path) == current
-                        updated = checker_blob(commit, path)
-                        assert updated == helper_bytes[path]
-                        images = [updated]
-                        parents = [parent]
+                        transitions = (
+                            ('4836a15e5db7413e8438796e3b51e6579561445b', '700abb1c4977452467948e65d36dd1cf18195700',
+                             ['scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py',
+                              *private_npm_refresh_helpers, 'scripts/historical-source-replay.mjs']),
+                            ('5a1129918fec917e9b5a7ad026179c65c23a46d4', 'a78531d19fd676dfd11adba4d6b7585f36f6d57d',
+                             [*private_npm_refresh_helpers, 'scripts/historical-source-replay.mjs']),
+                        )
+                        assert successors == [commit for commit, _, _ in transitions]
+                        previous = current
+                        images, parents = [], []
+                        for commit, parent, paths in transitions:
+                            assert browser_git('rev-list', '--parents', '-n', '1', commit) == f'{commit} {parent}'
+                            assert browser_git('diff', '--name-only', '--no-renames', parent, commit).splitlines() == paths
+                            assert checker_blob(parent, path) == previous
+                            previous = checker_blob(commit, path)
+                            images.append(previous)
+                            parents.append(parent)
+                        assert previous == helper_bytes[path]
                     else:
                         commit, = successors
                         if path == 'chainman.toml':

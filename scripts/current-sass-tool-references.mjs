@@ -2703,9 +2703,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   }
   const privateNpmRefreshHelpers=[
    {path:'scripts/eligible-dependency-checker-source.mjs',
-    sha256:'c33510e96abbab0258cc53b2b473ef4c0d65e4136eca87f6d35659cbe386947e',bytes:12775},
+    sha256:'bf6d08a2b40f1326e4b112107931b1573c59a37504faf60dfec9feec1ea0cdc2',bytes:13758},
    {path:'scripts/eligible_dependency_checker_source.py',
-    sha256:'a6487faafeb26c0327f6d532b50052510df908d81ddb5a324bf248c5afe878a0',bytes:12389},
+    sha256:'c2cf855c575f79a548a93a8c98cc03db793a8f9f442e50afa8f96af3b153d1a3',bytes:13442},
   ];
   for(const ref of privateNpmRefreshHelpers) member(ref);
   const refreshHelperPaths=privateNpmRefreshHelpers.map(ref=>ref.path);
@@ -2721,21 +2721,29 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      const verified=eligibleDependencyCheckerSource({git,blob,previous:frame.current,commits});
      ({images,parents}=verified);
      if(verified.callerProof)member(verified.callerProof);
+     if(verified.pnpmProof)member(verified.pnpmProof);
     }else if(refreshHelperPaths.includes(path)){
-     const commit='4836a15e5db7413e8438796e3b51e6579561445b';
-     const parent='700abb1c4977452467948e65d36dd1cf18195700';
-     assert.deepEqual(commits,[commit]);
-     assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
-     assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),[
-      'scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py',
-      ...refreshHelperPaths,'scripts/historical-source-replay.mjs',
-     ]);
-     assert.ok(equalBytes(blob(parent,path),frame.current));
-     const current=blob(commit,path);
+     const transitions=[
+      ['4836a15e5db7413e8438796e3b51e6579561445b','700abb1c4977452467948e65d36dd1cf18195700',
+       ['scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py',
+        ...refreshHelperPaths,'scripts/historical-source-replay.mjs']],
+      ['5a1129918fec917e9b5a7ad026179c65c23a46d4','a78531d19fd676dfd11adba4d6b7585f36f6d57d',
+       [...refreshHelperPaths,'scripts/historical-source-replay.mjs']],
+     ];
+     assert.deepEqual(commits,transitions.map(([commit])=>commit));
+     let previous=frame.current;
+     images=[];
+     parents=[];
+     for(const [commit,parent,paths] of transitions){
+      assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+      assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),paths);
+      assert.ok(equalBytes(blob(parent,path),previous));
+      previous=blob(commit,path);
+      images.push(previous);
+      parents.push(parent);
+     }
      const ref=privateNpmRefreshHelpers.find(ref=>ref.path===path);
-     assert.ok(equalBytes(current,member(ref)));
-     images=[current];
-     parents=[parent];
+     assert.ok(equalBytes(previous,member(ref)));
     }else{
      assert.equal(commits.length,1);
      const [commit]=commits;
