@@ -16,11 +16,14 @@ import {isDeepStrictEqual, types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {execSourceGit, sourceVerificationGitImage} from './source-verification-git.mjs';
 import {checkerPath,eligibleDependencyCheckerSource,karmaDependencySource,karmaPatchBindingSource} from './eligible-dependency-checker-source.mjs';
+import {mainPnpmBootstrapTransition} from './main-pnpm-bootstrap-source.mjs';
 import * as planner from './canonical-source-guard-plan.mjs';
 const {composeCanonicalSourceGuards}=planner;
 
 const SELF='scripts/current-sass-tool-references.mjs';
 const requireLocal=createRequire(import.meta.url);
+const PNPM_BOOTSTRAP_INPUTS={path:'compatibility/rc/main-current-pnpm-bootstrap-source-inputs-v1.json',
+ sha256:'fb83476880836e14b4f4829144720c107ee2cbd52a2df3cf1d58eea0432d15ed',bytes:1709};
 const DOMAIN_PACKET=Object.freeze({path:'compatibility/rc/current-tool-domain-source-successor-v1.json',sha256:'8995184d9e73a6a9aaaebd4c17df00913f12f59ba19a8b1ef3c639777d32d18b',bytes:158538});
 const CHECKER_PACKET=Object.freeze({path:'compatibility/rc/current-tool-checker-source-successor-v1.json',sha256:'f295a815a7723fba08656833fe4b2796fd9ce6e126ee2a245c54dc96bdded517',bytes:9056});
 const MATRIX_OWNER=Object.freeze({path:'scripts/current-tool-matrix-source.mjs',sha256:'42d5d1251e8cacf69f0d1519bd6ba9a356c9c9eaac0bf5c5af1eb8aba5b20f1c',bytes:24939});
@@ -178,6 +181,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const terminalSassReaders = new Map();
  const verifierSassReaders = new Map();
  const buildInputPaths = [];
+ const bootstrapComparisons = new Map();
+ let pnpmBootstrap;
  let formMatrixEntrypointSha;
  let formInventoryOwner;
  let matrixControl;
@@ -211,6 +216,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if (ref.sha256===terminal.before.sha256) {
     matches(terminal.old,ref);
     return Buffer.from(terminal.old);
+   }
+   const intermediate=bootstrapComparisons.get(ref.path);
+   if (intermediate?.ref.sha256===ref.sha256) {
+    matches(intermediate.raw,ref);
+    return Buffer.from(intermediate.raw);
    }
   }
   const nodeApi = nodeReader(ref.path);
@@ -2753,7 +2763,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      const ref=privateNpmRefreshHelpers.find(ref=>ref.path===path);
      assert.ok(equalBytes(previous,member(ref)));
     }else{
-     assert.equal(commits.length,1);
+     const bootstrapCommit=path==='pnpm-lock.yaml'?pnpmBootstrap?.commit:undefined;
+     assert.equal(commits.length,bootstrapCommit?2:1);
      const [commit]=commits;
      const verified=path==='chainman.toml'?
       karmaPatchBindingSource({git,blob,previous:frame.current,commit}):
@@ -2761,6 +2772,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      member(verified.patch);
      images=[verified.setup??verified.current];
      parents=[git('rev-parse',commit+'^')];
+     if(bootstrapCommit){
+      assert.equal(commits[1],bootstrapCommit);
+      const bootstrapParent=git('rev-parse',bootstrapCommit+'^');
+      assert.ok(equalBytes(blob(bootstrapParent,path),images[0]));
+      const bootstrapLock=blob(bootstrapCommit,path);
+      matches(bootstrapLock,pnpmBootstrap.inputs.get(path));
+      images.push(bootstrapLock);
+      parents.push(bootstrapParent);
+     }
     }
     for(const [i,current] of images.entries()){
      frame.comparisons.set(frame.after.sha256,{ref:frame.after,bytes:frame.current,commit:parents[i]});
@@ -2805,6 +2825,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  assertPlanner();
  if(line==='main'){
   assert.ok(equalBytes(read(packagePath),packageImage),'package line changed during planner selection');
+  member({path:'scripts/main-pnpm-bootstrap-source.mjs',
+   sha256:'a60d9e55b4ebb359fa6dc9f97d5c7de5d024081fa9a989908877f20cbd582258',bytes:3137});
+  const bootstrapPacket=JSON.parse(member(PNPM_BOOTSTRAP_INPUTS));
+  assert.equal(bootstrapPacket.line,line);
+  const bootstrapEnv={PATH:process.env.PATH,LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',
+   GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
+  pnpmBootstrap=mainPnpmBootstrapTransition(args=>runGit(['--no-replace-objects',...args],{cwd:root,env:bootstrapEnv}));
+  if(pnpmBootstrap){
+   for(const {path,sha256,bytes} of bootstrapPacket.files){
+    const ref={path,sha256,bytes};
+    assert.deepEqual(pnpmBootstrap.references.get(path),ref);
+    member(ref);
+   }
+  }
   loadBrowserReaders();
   const frame = JSON.parse(member({
    path: 'compatibility/rc/main-retained-build-current-source-frame-v1.json', sha256: '9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169', bytes: 9428,
@@ -2830,14 +2864,26 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.equal(rows.length, 1);
    const [row] = rows;
    const before = reference(path, images.get(parent + ':' + path));
-   const after = reference(path, images.get(commit + ':' + path));
+   let after = reference(path, images.get(commit + ':' + path));
    assert.deepEqual(before, {path: row.before.path, sha256: row.before.sha256, bytes: row.before.bytes});
    assert.deepEqual(after, {path: row.after.path, sha256: row.after.sha256, bytes: row.after.bytes});
-   assert.deepEqual(git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).split('\n'), row.commits);
-   const old = images.get(parent + ':' + path), current = images.get(commit + ':' + path);
+   const old = images.get(parent + ':' + path);
+   let current = images.get(commit + ':' + path), commits = row.commits;
+   const prospective = pnpmBootstrap?.inputs.get(path);
+   if (prospective) {
+    const revision = pnpmBootstrap.commit, previous = git('rev-parse',revision+'^');
+    const pair = gitImages(root,[{commit:previous,path},{commit:revision,path}]);
+    assert.ok(equalBytes(pair.get(previous+':'+path),current));
+    bootstrapComparisons.set(path, {ref:after,raw:current});
+    current = pair.get(revision+':'+path);
+    after = prospective;
+    matches(current,after);
+    commits = [...commits,revision];
+   }
+   assert.deepEqual(git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).split('\n'), commits);
    assert.ok(equalBytes(read(path), current));
    assert.equal(terminalSassReaders.has(path), false);
-   terminalSassReaders.set(path, {before, after, old, current, base: parent, commits: row.commits});
+   terminalSassReaders.set(path, {before, after, old, current, base: parent, commits});
   }
  }
  let plannerBefore;
@@ -3487,8 +3533,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    matches(images.get(previous+':'+path),before);
    assert.ok(equalBytes(member(after),images.get(tableParent+':'+path)));
    const historyEnd=path==='pnpm-lock.yaml'?tableParent:'HEAD';
+   const toolCommits=historyEnd==='HEAD'&&pnpmBootstrap?.inputs.has(path)?[...commits,pnpmBootstrap.commit]:commits;
    assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',previous+'..'+historyEnd,'--',path])
-    .toString().trim().split('\n'),commits);
+    .toString().trim().split('\n'),toolCommits);
    assert.equal(hash(inventoryGit(['diff','--full-index','--no-ext-diff','--no-textconv',previous,tableParent,'--',path])),patch);
   }
   for(const {path,before,after} of tableVerifier.programs){
@@ -5467,6 +5514,8 @@ assert.deepEqual(v4.product_paths,[]);
   const {before, after, old, current} = terminalSassReaders.get(path);
   const row = {path, before, after, identities: new Map()};
   addIdentity(row, before, old);
+  const intermediate=bootstrapComparisons.get(path);
+  if(intermediate)addIdentity(row,intermediate.ref,intermediate.raw);
   addIdentity(row, after, current);
   rows.set(path, row);
  }

@@ -64,6 +64,8 @@ for line, anchor in {'21.x': {'before': {'path': 'scripts/current-sass-inspectio
 for line, anchors in {'21.x': {'scripts/sass-ordinary-card-gate.mjs': {'before': {'path': 'scripts/sass-ordinary-card-gate.mjs', 'sha256': '39ad6a5a0d0d43748ef14fed2cb716af7f4cd05149c16f287856fbbb01f14633', 'bytes': 24949}, 'packet': {'path': 'compatibility/rc/parent-t14-focused-21-final-compat-v1.json', 'sha256': '5bd0e2501e2346c9028e69c7c5397ba58ca9cf600634375dace8802e9d77a287', 'bytes': 387987}, 'source_input_index': 545}, 'scripts/sass_ordinary_card_gate.py': {'before': {'path': 'scripts/sass_ordinary_card_gate.py', 'sha256': '979d3a33c0a60ea77240a2614b0b78fa447f737a72052d99916b5330eadfc165', 'bytes': 15552}, 'packet': {'path': 'compatibility/rc/parent-t14-focused-21-final-compat-v1.json', 'sha256': '5bd0e2501e2346c9028e69c7c5397ba58ca9cf600634375dace8802e9d77a287', 'bytes': 387987}, 'source_input_index': 577}}, 'main': {'scripts/sass-ordinary-card-gate.mjs': {'before': {'path': 'scripts/sass-ordinary-card-gate.mjs', 'sha256': '39ad6a5a0d0d43748ef14fed2cb716af7f4cd05149c16f287856fbbb01f14633', 'bytes': 24949}, 'packet': {'path': 'compatibility/rc/parent-t14-focused-main-final-compat-v1.json', 'sha256': 'b2340423afc90abef7c86ec7c748a23e9bcf13be416bc75b3b87fb900a31a090', 'bytes': 346656}, 'source_input_index': 526}, 'scripts/sass_ordinary_card_gate.py': {'before': {'path': 'scripts/sass_ordinary_card_gate.py', 'sha256': '979d3a33c0a60ea77240a2614b0b78fa447f737a72052d99916b5330eadfc165', 'bytes': 15552}, 'packet': {'path': 'compatibility/rc/parent-t14-focused-main-final-compat-v1.json', 'sha256': 'b2340423afc90abef7c86ec7c748a23e9bcf13be416bc75b3b87fb900a31a090', 'bytes': 346656}, 'source_input_index': 560}}}.items():
     V3_REGRESSION_SOURCE_ANCHORS[line].update(anchors)
 INPUTS_SHA = '51dd68c4a501f1994e2db726abcac3844b08b27bec7cb076ec079c7193cb5c24'
+PNPM_BOOTSTRAP_INPUTS = dict(path='compatibility/rc/main-current-pnpm-bootstrap-source-inputs-v1.json',
+    sha256='fb83476880836e14b4f4829144720c107ee2cbd52a2df3cf1d58eea0432d15ed', bytes=1709)
 _IMAGE = Path(__file__).read_bytes()
 
 
@@ -117,6 +119,35 @@ def _matches(raw, ref):
 
 def _tool_path(path):
     return type(path) is str and re.fullmatch(r'(?:scripts|tests)/[a-zA-Z0-9_.-]+\.(?:mjs|cjs|py)', path)
+
+
+def _pnpm_bootstrap_transition(git, blob, packet):
+    """Identify the exact optional Main bootstrap successor without evaluating Git programs."""
+    assert packet['schema_version'] == 1 and packet['line'] == 'main'
+    assert packet['source_scope_only'] is True and packet['artifact_or_audit_admission_granted'] is False
+    base = packet['source_base']
+    git('merge-base', '--is-ancestor', base, 'HEAD')
+    history = git('log', '--format=%H', '--reverse', base + '..HEAD', '--', 'pnpm-lock.yaml')
+    if not history:
+        return None
+    assert re.fullmatch('[a-f0-9]{40}', history), 'unexpected pnpm bootstrap lock history'
+    commit, parent = git('rev-list', '--parents', '-n', '1', history).split()
+    assert commit == history and re.fullmatch('[a-f0-9]{40}', parent)
+    git('merge-base', '--is-ancestor', base, parent)
+    expected = [f"{row['status']}\t{row['path']}" for row in packet['files']]
+    assert sorted(git('diff', '--name-status', '--no-renames', parent, commit).splitlines()) == sorted(expected), (
+        'unexpected pnpm bootstrap source changes')
+    refs = {}
+    for row in packet['files']:
+        path = row['path']
+        if row['status'] == 'M':
+            assert blob(parent, path) == blob(base, path), 'unexpected pnpm bootstrap predecessor ' + path
+        assert re.fullmatch(r'100644 blob [a-f0-9]{40}\t' + re.escape(path),
+                            git('ls-tree', commit, '--', path)), 'invalid pnpm bootstrap source member ' + path
+        ref = {key: row[key] for key in ('path', 'sha256', 'bytes')}
+        _matches(blob(commit, path), ref)
+        refs[path] = ref
+    return commit, refs
 
 
 # Process-local authenticated immutable Git blobs only; current inputs are never cached.
@@ -248,10 +279,13 @@ class CurrentSassToolReferences:
         self._node_api_readers = {}
         self._node_sass_readers = {}
         self._terminal_sass_readers = {}
+        self._bootstrap_comparisons = {}
         self._terminal_reader_commits = {}
         self._verifier_sass_readers = {}
         form_field_admission = {}
         build_input_paths = []
+        pnpm_bootstrap = None
+        bootstrap_refs = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
         def bind_image(path, raw):
@@ -2830,6 +2864,12 @@ class CurrentSassToolReferences:
             def checker_blob(commit, member):
                 return _git_images(self.root,[dict(commit=commit,path=member)])[commit,member]
 
+            bootstrap = _pnpm_bootstrap_transition(browser_git, checker_blob,
+                json.loads(self._member(PNPM_BOOTSTRAP_INPUTS)))
+            if bootstrap:
+                pnpm_bootstrap, bootstrap_refs = bootstrap
+                for ref in bootstrap_refs.values():
+                    self._member(ref)
             source_paths = ('scripts/check-dependency-eligibility.py', 'chainman.toml',
                             'pnpm-lock.yaml', 'pnpm-workspace.yaml', *private_npm_refresh_helpers)
             for path, frame in frames.items():
@@ -2865,7 +2905,9 @@ class CurrentSassToolReferences:
                             parents.append(parent)
                         assert previous == helper_bytes[path]
                     else:
-                        commit, = successors
+                        next_lock = pnpm_bootstrap if path == 'pnpm-lock.yaml' else None
+                        assert len(successors) == (2 if next_lock else 1)
+                        commit = successors[0]
                         if path == 'chainman.toml':
                             updated, patch = namespace['karma_patch_binding_source'](browser_git,checker_blob,current,commit)
                         else:
@@ -2873,6 +2915,14 @@ class CurrentSassToolReferences:
                         self._member(patch)
                         images = [updated]
                         parents = [browser_git('rev-parse',commit+'^')]
+                        if next_lock:
+                            assert successors[1] == next_lock
+                            bootstrap_parent = browser_git('rev-parse',next_lock+'^')
+                            assert checker_blob(bootstrap_parent,path) == updated
+                            lock = checker_blob(next_lock,path)
+                            _matches(lock,bootstrap_refs[path])
+                            images.append(lock)
+                            parents.append(bootstrap_parent)
                     for image, parent in zip(images,parents,strict=True):
                         comparisons[after['sha256']] = (after,current,parent)
                         after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
@@ -2930,10 +2980,20 @@ class CurrentSassToolReferences:
                 old, current = images[parent, path], images[commit, path]
                 _matches(old, before)
                 _matches(current, after)
-                assert git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).splitlines() == row['commits']
+                commits = row['commits']
+                prospective = bootstrap_refs.get(path)
+                if prospective:
+                    previous = git('rev-parse', pnpm_bootstrap + '^')
+                    pair = _git_images(self.root,[dict(commit=rev,path=path) for rev in (previous,pnpm_bootstrap)])
+                    assert pair[previous,path] == current
+                    self._bootstrap_comparisons[path] = (after,current)
+                    current, after = pair[pnpm_bootstrap,path], prospective
+                    _matches(current, after)
+                    commits = [*commits,pnpm_bootstrap]
+                assert git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).splitlines() == commits
                 assert self._read(path) == current and path not in self._terminal_sass_readers
                 self._terminal_sass_readers[path] = (before, after, old, current, parent)
-                self._terminal_reader_commits[path] = row['commits']
+                self._terminal_reader_commits[path] = commits
         planner_before = None
         planner_old = dict(path='scripts/canonical-source-guard-plan.mjs', sha256='4f632a3fe97975804edf5b89c1cc5abadc002ef78fe16c3a40edbadde460fc9f', bytes=4609)
         planner_current = dict(path=planner_old['path'], sha256='3a3663ce06af2107f55c410fff458100a808593fa9a968e18a94d8490c7fc664', bytes=5014)
@@ -3573,6 +3633,8 @@ class CurrentSassToolReferences:
                 _matches(tool_images[tool_previous,path],before)
                 assert self._member(after) == tool_images[table_parent,path]
                 history_end = table_parent if path == 'pnpm-lock.yaml' else 'HEAD'
+                if history_end == 'HEAD' and path in bootstrap_refs:
+                    commits = [*commits,pnpm_bootstrap]
                 assert admission_git('log','--format=%H','--reverse',
                     tool_previous+'..'+history_end,'--',path).splitlines() == commits
                 delta = admission_git('diff','--full-index','--no-ext-diff','--no-textconv',tool_previous,table_parent,'--',path)
@@ -6633,6 +6695,9 @@ class CurrentSassToolReferences:
             row = dict(path=path, before={k: before[k] for k in ('sha256', 'bytes')},
                        after={k: after[k] for k in ('sha256', 'bytes')}, identities={})
             self._add(row, before, old)
+            intermediate = self._bootstrap_comparisons.get(path)
+            if intermediate:
+                self._add(row, *intermediate)
             self._add(row, after, current)
             self._rows[path] = row
         for row in self._rows.values():
@@ -6693,6 +6758,10 @@ class CurrentSassToolReferences:
             if ref['sha256'] == before['sha256']:
                 _matches(old, ref)
                 return old
+            intermediate = self._bootstrap_comparisons.get(ref['path'])
+            if intermediate and ref['sha256'] == intermediate[0]['sha256']:
+                _matches(intermediate[1], ref)
+                return intermediate[1]
             before_runtime = old
         reader = self._browser_readers.get(ref['path']) or self._form_field_readers.get(ref['path'])
         node_api = self._node_api_readers.get(ref['path']) or self._node_sass_readers.get(ref['path'])
