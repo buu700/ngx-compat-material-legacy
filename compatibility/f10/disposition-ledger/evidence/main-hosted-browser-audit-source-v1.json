@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Main hosted browser source review successor",
+  "status": "reviewed",
+  "source_scope_only": true,
+  "same_run_runtime_evidence_required": true,
+  "g11_claim": "not-passed",
+  "prior_karma_review": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-karma-dependency-tool-source-v1.json",
+    "sha256": "48f4e6f1fa6dd21ab50b09dfd3b66ec5b0a92abfa982d6b0a3008c9596eeb861",
+    "bytes": 609759
+  },
+  "source_transitions": [
+    {
+      "commit": "eb4ad8c489a00d846aa90dcd752431299b3ff710",
+      "before": {
+        "path": ".github/workflows/ci.yml",
+        "sha256": "d0b47905f9503021272161b7c7c9e5002a85773ab3d124429ca0bade4082d940",
+        "bytes": 20888
+      },
+      "after": {
+        "path": ".github/workflows/ci.yml",
+        "sha256": "7817033e1db4e8991713e3841f10abf59eb6cd406efdf5a593b9d2269131cac3",
+        "bytes": 21018
+      },
+      "review": "The two hosted jobs run the existing sandbox setup before starting Chromium. Existing executable hashes, toolchain selection and test commands are unchanged."
+    },
+    {
+      "commit": "8c41244031a1144d0792cc9bc4d882bb4b182a66",
+      "before": {
+        "path": "scripts/browser-matrix-acceptance.mjs",
+        "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+        "bytes": 17018
+      },
+      "after": {
+        "path": "scripts/browser-matrix-acceptance.mjs",
+        "sha256": "8eb194ce43ef78269c47f9d55f58feed6b5165e5b8ff544d2a3bf47c4331a12c",
+        "bytes": 16901
+      },
+      "review": "WebKitGTK establishes readiness when launching its private Xvfb session. The browser engine and runtime roster and individual observations retain their contract."
+    },
+    {
+      "commit": "8c41244031a1144d0792cc9bc4d882bb4b182a66",
+      "before": {
+        "path": "scripts/native-motion-acceptance.mjs",
+        "sha256": "477133de5c0f4a6eacdb3953223a8347e970590be14b96a2dc1f22e6fc169b8a",
+        "bytes": 13172
+      },
+      "after": {
+        "path": "scripts/native-motion-acceptance.mjs",
+        "sha256": "3178e1036c4aa5c258d30df6a262ba6e1faed666b3849b7156820f2e156041b9",
+        "bytes": 13043
+      },
+      "review": "WebKitGTK establishes readiness when launching its private Xvfb session. The motion, cleanup and reversal assertions retain their contract."
+    },
+    {
+      "commit": "4e60c156385b8c53065f67f1b605d0dfa95a28f1",
+      "before": {
+        "path": "testing/legacy-runner/owned-chrome-lifecycle.cjs",
+        "sha256": "e3178631d4a3b00e9f003d8c701421179d51d61d9a3167de18bf00407899aaa6",
+        "bytes": 14663
+      },
+      "after": {
+        "path": "testing/legacy-runner/owned-chrome-lifecycle.cjs",
+        "sha256": "f591548e6dd88792d94fc54ea7d9d9a461ef350d31046a3ca212c49f7d0e4aec",
+        "bytes": 15656
+      },
+      "review": "The historical runner validates the exact wrapper and underlying Chromium executable before recording ownership. The historical suite retains its own discovery and one-shot Karma lifecycle."
+    }
+  ],
+  "reviewed_rows": [
+    {
+      "sha": "0064b4218b375b30b65bf1c13530d8620f20d980",
+      "scope": "tab_completion_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json",
+      "members": [
+        {
+          "member_index": 5,
+          "path": "scripts/native-motion-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "10db3e30f94c8cfd160679da7ba22e4c6c0dd8bb",
+      "scope": "ripple_replay_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-bounded-browser-startup-source-v1.json",
+      "members": [
+        {
+          "member_index": 5,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "20bf71c40f565c59101b63b5a878d2ddb7fe251d",
+      "scope": "historical_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v2.json",
+      "members": [
+        {
+          "member_index": 29,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "231f94f5557bb58afc0070585688b3014d541eb2",
+      "scope": "media_matcher_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-bounded-browser-startup-source-v1.json",
+      "members": [
+        {
+          "member_index": 5,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "43d34030e3421049be6a561f54eed3864d36e361",
+      "scope": "source_evidence",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-karma-dependency-tool-source-v1.json",
+      "members": [
+        {
+          "member_index": 2,
+          "path": ".github/workflows/ci.yml"
+        }
+      ]
+    },
+    {
+      "sha": "7c9c898faac8daac1bbb20a0807168a74360760d",
+      "scope": "historical_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v2.json",
+      "members": [
+        {
+          "member_index": 29,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "878700d10ab042b6a62c6f86f4fcc24d5a0ae685",
+      "scope": "progress_csp_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-collections-progress-csp-v1-select-generated-progress-current-v1.json",
+      "members": [
+        {
+          "member_index": 5,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "8e1711216f7d07324e311e0f6ada3d2426c7891e",
+      "scope": "historical_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v2.json",
+      "members": [
+        {
+          "member_index": 29,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "cf3506adf1af1556d705dbb651e7e96a7141b81d",
+      "scope": "progress_csp_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-collections-progress-csp-v1-select-generated-progress-current-v1.json",
+      "members": [
+        {
+          "member_index": 5,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "cf456a2d43837497367662e7de22f1b2bcbf4f00",
+      "scope": "form_field_hover_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-bounded-browser-startup-source-v1.json",
+      "members": [
+        {
+          "member_index": 6,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "d8a6c3edd8d406b3f1b1c26805612eac8856b745",
+      "scope": "content_observer_behavior",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-bounded-browser-startup-source-v1.json",
+      "members": [
+        {
+          "member_index": 6,
+          "path": "scripts/browser-matrix-acceptance.mjs"
+        }
+      ]
+    },
+    {
+      "sha": "f81b620f62179350d008b069d0d7228695a00ce0",
+      "scope": "source_evidence",
+      "original_evidence_review": "compatibility/f10/disposition-ledger/evidence/main-karma-dependency-tool-source-v1.json",
+      "members": [
+        {
+          "member_index": 3,
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "member_index": 7,
+          "path": "testing/legacy-runner/owned-chrome-lifecycle.cjs"
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "sha": "43d34030e3421049be6a561f54eed3864d36e361",
+      "subject": "build: update cross-repo angular dependencies (#31186)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream workflow changes advance dev-infra and framework dependencies. A viewport listener test changes the observation from ApplicationRef.tick to a registered afterNextRender callback. Keep the maintained toolchain and evidence requirements independent. The local legacy table constructor adapter retains its specific viewport-token boundary and delegates remaining injection requests to the parent.",
+      "affected_branches": [
+        "main"
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-compiler-build-source-applicability",
+        "diff_sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream workflow changes advance dev-infra and framework dependencies. A viewport listener test changes the observation from ApplicationRef.tick to a registered afterNextRender callback. Keep the maintained toolchain and evidence requirements independent. The local legacy table constructor adapter retains its specific viewport-token boundary and delegates remaining injection requests to the parent.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-43d34030e3421049be6a561f54eed3864d36e361.json",
+            "sha256": "f19774f7a2258d42ecc031fddd30dde4b5f63ecc31b3e62c02e75074d151e22d",
+            "bytes": 140232
+          },
+          {
+            "path": "compatibility/rc/mixed-compiler-build-source-43d34030e3421049be6a561f54eed3864d36e361.original.patch",
+            "sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+            "bytes": 301928
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "7817033e1db4e8991713e3841f10abf59eb6cd406efdf5a593b9d2269131cac3",
+            "bytes": 21018
+          },
+          {
+            "path": "chainman.toml",
+            "sha256": "90f958fc4f641ee5a5ba5a47d3cc055f067ad7bd183457c27e002dca1e97a62a",
+            "bytes": 1700
+          },
+          {
+            "path": "toolchain-lock.json",
+            "sha256": "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e",
+            "bytes": 2064
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          }
+        ]
+      },
+      "diff_sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+      "patch_file": "compatibility/rc/mixed-compiler-build-source-43d34030e3421049be6a561f54eed3864d36e361.original.patch",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-split-audit-command-source-scope-v1.json",
+        "sha256": "d51474c165d27cb4047735fbb95c10d2d905260414985992e04ce2415c761097",
+        "bytes": 101632
+      },
+      "reviewed_source_changes": {
+        "chainman.toml": {
+          "before": {
+            "path": "chainman.toml",
+            "sha256": "785545ae619d5fdb3b6577eb688f7fde95ea7e30a2a241c00e7ca521e6a51136",
+            "bytes": 1669
+          },
+          "after": {
+            "path": "chainman.toml",
+            "sha256": "90f958fc4f641ee5a5ba5a47d3cc055f067ad7bd183457c27e002dca1e97a62a",
+            "bytes": 1700
+          },
+          "conclusion": "The JavaScript setup inputs now include the Karma patch. Existing task commands, package commands, and tool and browser selection are byte-identical."
+        }
+      }
+    },
+    {
+      "sha": "f81b620f62179350d008b069d0d7228695a00ce0",
+      "subject": "build: switch karma tests to `rules_browsers` (#30820)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Bazel rules_browsers transition rewires the initializer imports, bundler and Karma bootstrap. The maintained historical runner loads Zone and Angular testing through public package imports, uses one-shot Karma, and binds its own discovery and browser lifecycle. Its zoneful and zoneless consumer checks keep their separate runtime setup.",
+      "affected_branches": [
+        "main"
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-build-harness-source-applicability",
+        "diff_sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Bazel rules_browsers transition rewires the initializer imports, bundler and Karma bootstrap. The maintained historical runner loads Zone and Angular testing through public package imports, uses one-shot Karma, and binds its own discovery and browser lifecycle. Its zoneful and zoneless consumer checks keep their separate runtime setup.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f81b620f62179350d008b069d0d7228695a00ce0.json",
+            "sha256": "8ec0548a7f73f4999326fe8f748560c62ca89b1dc013d2d8d23a85ba82e7311a",
+            "bytes": 45978
+          },
+          {
+            "path": "compatibility/rc/mixed-build-harness-source-f81b620f62179350d008b069d0d7228695a00ce0.original.patch",
+            "sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+            "bytes": 21372
+          },
+          {
+            "path": "chainman.toml",
+            "sha256": "90f958fc4f641ee5a5ba5a47d3cc055f067ad7bd183457c27e002dca1e97a62a",
+            "bytes": 1700
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "sha256": "7817033e1db4e8991713e3841f10abf59eb6cd406efdf5a593b9d2269131cac3",
+            "bytes": 21018
+          },
+          {
+            "path": "testing/legacy-runner/init-test-env.ts",
+            "sha256": "c74c044e7869eb96e8a704b62e36e4c27a2115cb3e0b4815ebb634035f4de15c",
+            "bytes": 2827
+          },
+          {
+            "path": "testing/legacy-runner/build.mjs",
+            "sha256": "d2ad861fa584e7d0ba57aab60101cef46dfe2be5828f0f3df1dc8cd0e3bebb94",
+            "bytes": 8080
+          },
+          {
+            "path": "testing/legacy-runner/karma.conf.cjs",
+            "sha256": "1a4789fe581af6903a6cdf719d9548632a885879c8b3929ed6a3f839d588c9e0",
+            "bytes": 1910
+          },
+          {
+            "path": "testing/legacy-runner/owned-chrome-lifecycle.cjs",
+            "sha256": "f591548e6dd88792d94fc54ea7d9d9a461ef350d31046a3ca212c49f7d0e4aec",
+            "bytes": 15656
+          },
+          {
+            "path": "patches/karma@6.4.4.patch",
+            "sha256": "bfa5bcc80aa2826581b36527f492e897bf7cf635719024df75e861d6e57fd35b",
+            "bytes": 3779
+          }
+        ]
+      },
+      "diff_sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+      "patch_file": "compatibility/rc/mixed-build-harness-source-f81b620f62179350d008b069d0d7228695a00ce0.original.patch",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "previous_source_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-split-audit-command-source-scope-v1.json",
+        "sha256": "d51474c165d27cb4047735fbb95c10d2d905260414985992e04ce2415c761097",
+        "bytes": 101632
+      },
+      "reviewed_source_changes": {
+        "chainman.toml": {
+          "before": {
+            "path": "chainman.toml",
+            "sha256": "785545ae619d5fdb3b6577eb688f7fde95ea7e30a2a241c00e7ca521e6a51136",
+            "bytes": 1669
+          },
+          "after": {
+            "path": "chainman.toml",
+            "sha256": "90f958fc4f641ee5a5ba5a47d3cc055f067ad7bd183457c27e002dca1e97a62a",
+            "bytes": 1700
+          },
+          "conclusion": "The JavaScript setup inputs now include the Karma patch. Existing task commands, package commands, and tool and browser selection are byte-identical."
+        }
+      },
+      "karma_patch_review": {
+        "patch": {
+          "path": "patches/karma@6.4.4.patch",
+          "sha256": "bfa5bcc80aa2826581b36527f492e897bf7cf635719024df75e861d6e57fd35b",
+          "bytes": 3779
+        },
+        "conclusion": "The patch updates Karma file discovery, shell completion, initialization, and temporary-directory removal for the replacement APIs. The historical test roster, public testing imports, owned browser lifecycle, and zone setup retain their exact reviewed paths."
+      }
+    }
+  ],
+  "ledger": {
+    "before": {
+      "path": "compatibility/f10/disposition-ledger/ledger.json",
+      "sha256": "9baab3de10ad397695a1b01c1240b57fdf7317697a04254884c81bab6f0646b8",
+      "bytes": 11084580
+    },
+    "after": {
+      "path": "compatibility/f10/disposition-ledger/ledger.json",
+      "sha256": "b7ea21aab38a280fb173b3ca04d277d2f7f0c2f2e358e45c0ec6cb4bc99a4a9c",
+      "bytes": 11084578
+    },
+    "unchanged_raw_rows": 1685
+  }
+}
