@@ -82,6 +82,9 @@ function currentBrowserAuxiliarySources(root,line,read) {
   }
   refs.set(path,known);
  }
+ for(const [path,{before,after}] of runtime.transitions){
+  if(!refs.has(path))refs.set(path,[before,after]);
+ }
  const buildFrameRef={path:'compatibility/rc/main-retained-build-current-source-frame-v1.json',
   sha256:'9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169',bytes:9428};
  const buildFrameBytes=readCheckerOwnerMember(root,buildFrameRef.path);
