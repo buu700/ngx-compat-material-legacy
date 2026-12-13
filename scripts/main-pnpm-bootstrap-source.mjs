@@ -55,5 +55,5 @@ export function mainPnpmBootstrapTransition(git) {
     assert.equal(createHash('sha256').update(raw).digest('hex'), sha256, path);
     references.set(path, {path, sha256, bytes});
   }
-  return {commit, inputs: new Map(buildPaths.map(path => [path, references.get(path)]))};
+  return {commit, inputs: new Map(buildPaths.map(path => [path, references.get(path)])), references};
 }
