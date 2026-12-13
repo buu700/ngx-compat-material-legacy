@@ -28,6 +28,8 @@ const callerReviewPath = 'compatibility/rc/tool-advisory-triage/main-npm-11.21.2
 const karmaPatchCommit = '4aa39f760b8cc704c2e2a71752bbf1c24a6cb6ba';
 const karmaBindingCommit = 'a11316aea9918f7d343299a13147f6d3327b013a';
 export const mainNpmRefreshCheckerBase = karmaBindingCommit;
+export const mainPnpm1228CheckerBase = 'a78531d19fd676dfd11adba4d6b7585f36f6d57d';
+const pnpm1228Review = 'compatibility/rc/tool-advisory-triage/main-pnpm-12.28.0-release-review-v1.json';
 const npmRefreshSourceBase = '700abb1c4977452467948e65d36dd1cf18195700';
 const karmaSourceParent = '7e9bd2dfcfcd5ede566826e2f30058bf15470a70';
 const karmaPatch = 'patches/karma@6.4.4.patch';
@@ -83,7 +85,7 @@ function checkProfileSelection({blob,freeze,select,selectParent,frozen,selected}
 }
 
 /** Authenticate the exact freeze, DATA and pin-only continuation of the Karma checker. */
-export function checkRefreshedPrivateNpmSelection({git,blob,select,previous}) {
+export function checkRefreshedPrivateNpmSelection({git,blob,select,previous,base=karmaBindingCommit}) {
  const parentOf = commit => {
   const [name,parent,...extra] = git('rev-list','--parents','-n','1',commit).split(' ');
   assert.equal(name,commit);
@@ -93,7 +95,8 @@ export function checkRefreshedPrivateNpmSelection({git,blob,select,previous}) {
  };
  const data = parentOf(select), frameBind = parentOf(data);
  const freeze = parentOf(frameBind), beforeFreeze = parentOf(freeze);
- git('merge-base','--is-ancestor',npmRefreshSourceBase,beforeFreeze);
+ assert.ok([karmaBindingCommit,mainPnpm1228CheckerBase].includes(base));
+ git('merge-base','--is-ancestor',base===karmaBindingCommit?npmRefreshSourceBase:base,beforeFreeze);
  for (const [before,after,shape] of [
   [beforeFreeze,freeze,profiles.map(path=>`D\t${path}`)],
   [freeze,frameBind,[`M\t${registry}`,`M\t${replayTool}`]],
@@ -112,10 +115,11 @@ export function checkRefreshedPrivateNpmSelection({git,blob,select,previous}) {
   return match[0].replace(match[1],digest(updatedRegistry));
  });
  assert.equal(tooling,blob(frameBind,replayTool).toString());
- const body = blob(karmaBindingCommit,checkerPath);
+ const body = blob(base,checkerPath);
  assert.ok(previous.equals(body),'private npm checker predecessor changed');
+ assert.ok(blob(beforeFreeze,checkerPath).equals(body),'private npm checker freeze predecessor changed');
  const oldProfile = blob(beforeFreeze,profile);
- assert.ok(oldProfile.equals(blob(karmaBindingCommit,profile)),'private npm profile predecessor changed');
+ assert.ok(oldProfile.equals(blob(base,profile)),'private npm profile predecessor changed');
  const newProfile = blob(data,profile);
  const oldPacket = JSON.parse(oldProfile), newPacket = JSON.parse(newProfile);
  assert.equal(newPacket.lines.main.source_parent,frameBind);
@@ -125,7 +129,7 @@ export function checkRefreshedPrivateNpmSelection({git,blob,select,previous}) {
   'private npm checker changed beyond the profile pin');
  const declaration = {
   schema_version:2,line:'main',profile:{...reference(profile,newProfile),commit:data},
-  checker_body:{commit:karmaBindingCommit,sha256:digest(body),bytes:body.length},brace_manifest:null,
+  checker_body:{commit:base,sha256:digest(body),bytes:body.length},brace_manifest:null,
  };
  const marker = '<!-- npm-current-profile-checker-self-pin-v2 -->';
  const end = '<!-- /npm-current-profile-checker-self-pin-v2 -->';
@@ -168,8 +172,8 @@ export function karmaPatchBindingSource({git,blob,previous,commit}) {
 
 /** Authenticate exact checker pin changes against their committed source. */
 export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
- assert.ok([3,4,6,7,8].includes(commits.length),'unexpected eligible dependency checker history');
- const [prove,freeze,select,callerReview,nextFreeze,nextSelect,karmaBinding,refresh] = commits;
+ assert.ok([3,4,6,7,8,9,10].includes(commits.length),'unexpected eligible dependency checker history');
+ const [prove,freeze,select,callerReview,nextFreeze,nextSelect,karmaBinding,refresh,pnpm1228,pnpmRefresh] = commits;
  const parents = commits.map(commit => {
   const row = git('rev-list','--parents','-n','1',commit).split(' ');
   assert.equal(row.length,2);
@@ -189,6 +193,8 @@ export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
   shapes.push([`M\t${chainman}`,`M\t${checkerPath}`]);
  }
  if (refresh) shapes.push(shapes[2]);
+ if (pnpm1228) shapes.push([`M\t${checkerPath}`,`A\t${pnpm1228Review}`]);
+ if (pnpmRefresh) shapes.push(shapes[2]);
  for (const [i,shape] of shapes.entries()) {
   assert.deepEqual(git('diff','--name-status','--no-renames',parents[i],commits[i]).split('\n').sort(),shape.sort());
  }
@@ -226,5 +232,13 @@ export function eligibleDependencyCheckerSource({git,blob,previous,commits}) {
   assert.ok(Buffer.from(checker).equals(images[6]));
  }
  if (refresh) checkRefreshedPrivateNpmSelection({git,blob,select:refresh,previous:images[6]});
- return {images,parents,callerProof};
+ if (!pnpm1228) return {images,parents,callerProof};
+ assert.equal(pnpm1228,mainPnpm1228CheckerBase);
+ assert.equal(parents[8],refresh);
+ const pnpmProof = reference(pnpm1228Review,blob(pnpm1228,pnpm1228Review));
+ assert.equal(pnpmProof.sha256,'fbae5ce047d7d7d5f19377b04d4f08b462deb7cacb8a1a1b8a659ef1851dc868');
+ if (pnpmRefresh) checkRefreshedPrivateNpmSelection({
+  git,blob,select:pnpmRefresh,previous:images[8],base:mainPnpm1228CheckerBase,
+ });
+ return {images,parents,callerProof,pnpmProof};
 }

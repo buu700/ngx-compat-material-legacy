@@ -15,7 +15,7 @@ import {tmpdir} from 'node:os';
 import {gunzipSync} from 'node:zlib';
 import {delimiter,dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {checkRefreshedPrivateNpmSelection, mainNpmRefreshCheckerBase} from './eligible-dependency-checker-source.mjs';
+import {checkRefreshedPrivateNpmSelection, mainNpmRefreshCheckerBase, mainPnpm1228CheckerBase} from './eligible-dependency-checker-source.mjs';
 export const HISTORICAL_REPLAY_INPUTS='compatibility/rc/historical-source-replay-inputs.json';
 export const SOURCE_INTEGRATION_HISTORY_INPUTS='compatibility/rc/source-integration-history-inputs.json';
 const integrationPins={"main":"226f7f2ff77ba23eed0668865665e27eca455f19966f70efae08382f6a02c1e7","21.x":"980b384a361257883208433a8b6dc41590678aaa7791015474d41e62979c1084"};
@@ -207,7 +207,8 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  checkerSealObject(descriptor, mainCurrent
   ? ['schema_version','line','profile','checker_body','brace_manifest'] : ['schema_version','line','profile']);
  assert.equal(descriptor.line,data.line,'foreign checker seal line');
- const refreshed = mainCurrent && data.line === 'main' && descriptor.checker_body?.commit === mainNpmRefreshCheckerBase;
+ const refreshed = mainCurrent && data.line === 'main' &&
+  [mainNpmRefreshCheckerBase, mainPnpm1228CheckerBase].includes(descriptor.checker_body?.commit);
  if(version==='v3')assert.equal(git(root,['ls-tree','-z',data.current_frame.commit,'--',checkerSealProfile]).length,0,'v3 profile must be absent from source frame');
  let sourceText = beforeText;
  if (mainCurrent) {
@@ -220,7 +221,7 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
    const ownedGit = (...args) => git(root,args).toString().trim();
    const select = ownedGit('log','-1','--format=%H',toolingCommit,'--',checkerSealPath);
    const blob = (commit,path) => git(root,['show',commit+':'+path]);
-   const verified = checkRefreshedPrivateNpmSelection({git:ownedGit,blob,select,previous:before});
+   const verified = checkRefreshedPrivateNpmSelection({git:ownedGit,blob,select,previous:before,base:checkerBody.commit});
    assert.deepEqual(descriptor,verified.declaration);
    assert.deepEqual(data.current_frame,verified.frame);
    git(root,['merge-base','--is-ancestor',checkerBody.commit,frameCommit]);
