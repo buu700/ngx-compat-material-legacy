@@ -184,6 +184,42 @@ class CoordinatorTests(unittest.TestCase):
                     code = verify.run_node('scripts/check-upstream-audit-disposition.mjs', [], record=False)
                 self.assertEqual(code, 0)
 
+    def test_failed_upstream_audit_keeps_current_assertions(self):
+        check_id = 'upstream-audit-disposition'
+        self.run.invocations[check_id] = self.f.invocations[check_id]
+        self.run.record_exit(check_id, 1)
+        self.f.exits[check_id] = 1
+        report = self.f.reports[check_id]
+        report.update(coverage='incomplete', result='fail', exit_code=1)
+        self.f.save_report(check_id)
+        path = self.f.run_dir / f'reports/{check_id}.json'
+        original = path.read_bytes()
+
+        verify.write_check_report(self.f.run_dir, report['run_id'], 'main', check_id, exit_code=1)
+
+        self.assertEqual(path.read_bytes(), original)
+        write_json(self.f.matrix_path, self.f.matrix)
+        self.assertEqual(self.f.evaluate()['incomplete_checks'][check_id],
+                         [f'{check_id}: child failed or was not invoked (exit=1)'])
+
+    def test_failed_upstream_audit_wraps_a_stale_report(self):
+        check_id = 'upstream-audit-disposition'
+        invocation = self.run.invocation(check_id)
+        self.run.record_exit(check_id, 1)
+        report = self.f.reports[check_id]
+        report.update(coverage='incomplete', result='fail', exit_code=1, invocation_id='old-upstream-invocation')
+        self.f.save_report(check_id)
+
+        verify.write_check_report(self.f.run_dir, report['run_id'], 'main', check_id, exit_code=1)
+
+        wrapper = acceptance.read_json(self.f.run_dir / f'reports/{check_id}.json')
+        self.assertEqual(wrapper['invocation_id'], invocation)
+        self.assertEqual(wrapper['coverage'], 'slice')
+        self.assertEqual(wrapper['exit_code'], 1)
+        record, = wrapper['outputs']
+        self.assertEqual(record['path'], f'reports/details/{check_id}-child.json')
+        self.assertEqual(acceptance.read_json(acceptance.checked_file(self.f.run_dir, record, 'child report')), report)
+
     def test_missing_detail_after_zero_exit_becomes_failure(self):
         with patch.object(verify.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)):
             with contextlib.redirect_stderr(io.StringIO()):

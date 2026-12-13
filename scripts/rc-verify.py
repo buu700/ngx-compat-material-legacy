@@ -748,6 +748,17 @@ def write_check_report(
         child = read_json(report_path)
         if child.get('coverage') == 'complete':
             return
+        # Upstream admission can fail while producing current live evidence
+        # that the evaluator must still replay. Keep the bound child report
+        # visible to those readers. Its recorded nonzero exit still fails.
+        if (check_id == 'upstream-audit-disposition' and ACTIVE_RUN is not None
+                and ACTIVE_RUN.exit_codes.get(check_id) == exit_code == 1
+                and child.get('coverage') == 'incomplete'
+                and child.get('result') == 'fail'
+                and type(child.get('exit_code')) is int and child['exit_code'] == exit_code
+                and all(child.get(key) == payload[key] for key in
+                        ('run_id', 'check_id', 'line', 'binding', 'invocation_id'))):
+            return
         details = reports / 'details'
         details.mkdir(exist_ok=True)
         original = details / f'{check_id}-child.json'
