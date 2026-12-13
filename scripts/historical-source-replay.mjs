@@ -15,6 +15,7 @@ import {tmpdir} from 'node:os';
 import {gunzipSync} from 'node:zlib';
 import {delimiter,dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {checkRefreshedPrivateNpmSelection, mainNpmRefreshCheckerBase} from './eligible-dependency-checker-source.mjs';
 export const HISTORICAL_REPLAY_INPUTS='compatibility/rc/historical-source-replay-inputs.json';
 export const SOURCE_INTEGRATION_HISTORY_INPUTS='compatibility/rc/source-integration-history-inputs.json';
 const integrationPins={"main":"226f7f2ff77ba23eed0668865665e27eca455f19966f70efae08382f6a02c1e7","21.x":"980b384a361257883208433a8b6dc41590678aaa7791015474d41e62979c1084"};
@@ -193,7 +194,6 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  const version=earlierMainFrame ? 'v3' : Object.keys(checkerSealProfiles).find(v=>checkerSealProfiles[v]===paths[0][1]);
  assert.ok(version,'unregistered checker profile handoff');
  const checkerSealProfile=checkerSealProfiles[version],[checkerSealBegin,checkerSealEnd]=checkerSealMarkers[version];
- if(version==='v3')assert.equal(git(root,['ls-tree','-z',data.current_frame.commit,'--',checkerSealProfile]).length,0,'v3 profile must be absent from source frame');
  const document=current(checkerSealDocument),headDocument=git(root,['show',toolingCommit+':'+checkerSealDocument]);
  assert.ok(checkerSealEqual(document,headDocument),'checker seal document differs from HEAD');
  const text=document.toString('utf8');assert.ok(checkerSealEqual(document,Buffer.from(text)));
@@ -207,18 +207,32 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  checkerSealObject(descriptor, mainCurrent
   ? ['schema_version','line','profile','checker_body','brace_manifest'] : ['schema_version','line','profile']);
  assert.equal(descriptor.line,data.line,'foreign checker seal line');
+ const refreshed = mainCurrent && data.line === 'main' && descriptor.checker_body?.commit === mainNpmRefreshCheckerBase;
+ if(version==='v3')assert.equal(git(root,['ls-tree','-z',data.current_frame.commit,'--',checkerSealProfile]).length,0,'v3 profile must be absent from source frame');
  let sourceText = beforeText;
  if (mainCurrent) {
   assert.equal(version, 'v3');
   assert.equal(data.line, 'main');
-  assert.deepEqual(descriptor.checker_body, mainCheckerBody);
-  const source = git(root, ['show',mainCheckerBody.commit+':'+checkerSealPath]);
-  assert.equal(source.length, mainCheckerBody.bytes);
-  assert.equal(hash(source), mainCheckerBody.sha256);
-  const checkerInFrame = checkerSealEqual(before, source);
+  const checkerBody = refreshed ? descriptor.checker_body : mainCheckerBody;
+  const source = git(root, ['show',checkerBody.commit+':'+checkerSealPath]);
   const frameCommit = data.current_frame.commit;
-  git(root, ['merge-base','--is-ancestor', ...(checkerInFrame
-   ? [mainCheckerBody.commit,frameCommit] : [frameCommit,mainCheckerBody.commit])]);
+  if (refreshed) {
+   const ownedGit = (...args) => git(root,args).toString().trim();
+   const select = ownedGit('log','-1','--format=%H',toolingCommit,'--',checkerSealPath);
+   const blob = (commit,path) => git(root,['show',commit+':'+path]);
+   const verified = checkRefreshedPrivateNpmSelection({git:ownedGit,blob,select,previous:before});
+   assert.deepEqual(descriptor,verified.declaration);
+   assert.deepEqual(data.current_frame,verified.frame);
+   git(root,['merge-base','--is-ancestor',checkerBody.commit,frameCommit]);
+   git(root,['merge-base','--is-ancestor',select,toolingCommit]);
+  } else {
+   assert.deepEqual(descriptor.checker_body, mainCheckerBody);
+   assert.equal(source.length, mainCheckerBody.bytes);
+   assert.equal(hash(source), mainCheckerBody.sha256);
+   const checkerInFrame = checkerSealEqual(before, source);
+   git(root, ['merge-base','--is-ancestor', ...(checkerInFrame
+    ? [mainCheckerBody.commit,frameCommit] : [frameCommit,mainCheckerBody.commit])]);
+  }
   sourceText = source.toString('utf8');
   assert.ok(checkerSealEqual(source, Buffer.from(sourceText)));
   assert.equal(sourceText.match(/^NPM_CURRENT_PRIVATE_PROFILE_PATH = "([^"]+)"$/m)?.[1], checkerSealProfile);
@@ -252,7 +266,7 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  const literal='NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "'+ref.sha256+'"';
  let expected=sourceText.slice(0,pins[0].index)+literal+sourceText.slice(pins[0].index+pins[0][0].length);
  if (mainCurrent) {
-  git(root, ['merge-base','--is-ancestor',mainCheckerBody.commit,sourceParent]);
+  git(root, ['merge-base','--is-ancestor',descriptor.checker_body.commit,sourceParent]);
   const brace=descriptor.brace_manifest;
   if (brace !== null) {
    checkerSealObject(brace, ['path','sha256','bytes','commit']);

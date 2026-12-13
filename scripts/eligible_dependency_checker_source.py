@@ -16,6 +16,7 @@ PROFILES = (PROFILE, 'compatibility/rc/parent-private-npm-current-profile-review
             'compatibility/rc/parent-main-private-npm-current-support-retirements-v3.json')
 REPLAY = 'compatibility/rc/historical-source-replay.md'
 REGISTRY = 'compatibility/rc/historical-source-replay-inputs.json'
+REPLAY_TOOL = 'scripts/historical-source-replay.mjs'
 UNSEALED = 'f528c30e6ac85b5e0284b4386ea752fcf1ca67ef27c09f3dd918a42b4328be0b'
 NATIVE = (
     ('MAIN_NATIVE_PNPM_12_21_PROOF', 'compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v3.json'),
@@ -25,6 +26,7 @@ CALLER_REVIEW_COMMIT = '15f50ff1dbf85a2facb64c1357c177adf0ba532e'
 CALLER_REVIEW_PATH = 'compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v7.json'
 KARMA_PATCH_COMMIT = '4aa39f760b8cc704c2e2a71752bbf1c24a6cb6ba'
 KARMA_BINDING_COMMIT = 'a11316aea9918f7d343299a13147f6d3327b013a'
+NPM_REFRESH_SOURCE_BASE = '700abb1c4977452467948e65d36dd1cf18195700'
 KARMA_SOURCE_PARENT = '7e9bd2dfcfcd5ede566826e2f30058bf15470a70'
 KARMA_PATCH = 'patches/karma@6.4.4.patch'
 CHAINMAN = 'chainman.toml'
@@ -85,6 +87,60 @@ def check_profile_selection(blob, freeze, select, select_parent, frozen, selecte
     assert frame['commit'] == freeze, 'current replay names a different checker source'
 
 
+def check_refreshed_private_npm_selection(git, blob, select, previous):
+    """Authenticate the exact freeze, DATA and pin-only continuation of the Karma checker."""
+    def parent_of(commit):
+        name, parent = git('rev-list', '--parents', '-n', '1', commit).split()
+        assert name == commit and re.fullmatch(r'[a-f0-9]{40}', parent)
+        return parent
+
+    data = parent_of(select)
+    frame_bind = parent_of(data)
+    freeze = parent_of(frame_bind)
+    before_freeze = parent_of(freeze)
+    git('merge-base', '--is-ancestor', NPM_REFRESH_SOURCE_BASE, before_freeze)
+    for before, after, shape in (
+            (before_freeze, freeze, [f'D\t{path}' for path in PROFILES]),
+            (freeze, frame_bind, [f'M\t{REGISTRY}', f'M\t{REPLAY_TOOL}']),
+            (frame_bind, data, [f'A\t{path}' for path in PROFILES]),
+            (data, select, [f'M\t{CHECKER}', f'M\t{REPLAY}'])):
+        assert sorted(git('diff', '--name-status', '--no-renames', before, after).splitlines()) == sorted(shape)
+    previous_registry, updated_registry = blob(freeze, REGISTRY), blob(frame_bind, REGISTRY)
+    updated = json.loads(updated_registry)
+    frame = updated['current_frame']
+    assert frame['commit'] == freeze
+    assert updated == dict(json.loads(previous_registry), current_frame=frame)
+
+    def frame_pin(match):
+        assert match[1] == digest(previous_registry)
+        return match[0].replace(match[1], digest(updated_registry))
+
+    tooling = replace(blob(freeze, REPLAY_TOOL).decode(), r"^const pins=\{main:'([a-f0-9]{64})',", frame_pin)
+    assert tooling.encode() == blob(frame_bind, REPLAY_TOOL)
+
+    body = blob(KARMA_BINDING_COMMIT, CHECKER)
+    assert previous == body, 'private npm checker predecessor changed'
+    old_profile = blob(before_freeze, PROFILE)
+    assert old_profile == blob(KARMA_BINDING_COMMIT, PROFILE), 'private npm profile predecessor changed'
+    new_profile = blob(data, PROFILE)
+    old_packet, new_packet = json.loads(old_profile), json.loads(new_profile)
+    assert new_packet['lines']['main']['source_parent'] == frame_bind
+    assert new_packet['lines']['21.x'] == old_packet['lines']['21.x']
+    assert new_packet['historical_artifacts'] == old_packet['historical_artifacts']
+    expected = profile_pin(body.decode(), digest(old_profile), digest(new_profile)).encode()
+    assert expected == blob(select, CHECKER), 'private npm checker changed beyond the profile pin'
+
+    declaration = dict(schema_version=2, line='main', profile=dict(**reference(PROFILE, new_profile), commit=data),
+                       checker_body=dict(commit=KARMA_BINDING_COMMIT, sha256=digest(body), bytes=len(body)),
+                       brace_manifest=None)
+    marker = '<!-- npm-current-profile-checker-self-pin-v2 -->'
+    end = '<!-- /npm-current-profile-checker-self-pin-v2 -->'
+    block = marker + '\n```json\n' + json.dumps(declaration, indent=2) + '\n```\n' + end
+    doc = blob(data, REPLAY).decode()
+    assert replace(doc, marker + r'[\s\S]*?' + end, lambda _: block) == blob(select, REPLAY).decode(), (
+        'private npm selection changed the replay document outside its descriptor')
+
+
 def karma_patch_reference(blob, commit):
     patch = reference(KARMA_PATCH, blob(commit, KARMA_PATCH))
     assert patch['sha256'] == 'bfa5bcc80aa2826581b36527f492e897bf7cf635719024df75e861d6e57fd35b'
@@ -114,7 +170,7 @@ def karma_patch_binding_source(git, blob, previous, commit):
 
 
 def eligible_dependency_checker_source(git, blob, previous, commits):
-    assert len(commits) in (3, 4, 6, 7), 'unexpected eligible dependency checker history'
+    assert len(commits) in (3, 4, 6, 7, 8), 'unexpected eligible dependency checker history'
     prove, freeze, select = commits[:3]
     parents = []
     for commit in commits:
@@ -129,9 +185,11 @@ def eligible_dependency_checker_source(git, blob, previous, commits):
         shapes.append([f'M\t{CHECKER}', f'A\t{CALLER_REVIEW_PATH}'])
     if len(commits) >= 6:
         shapes.extend(shapes[1:3])
-    if len(commits) == 7:
+    if len(commits) >= 7:
         assert commits[6] == KARMA_BINDING_COMMIT
         shapes.append([f'M\t{CHAINMAN}', f'M\t{CHECKER}'])
+    if len(commits) == 8:
+        shapes.append(shapes[2])
     for parent,commit,shape in zip(parents,commits,shapes,strict=True):
         assert sorted(git('diff','--name-status','--no-renames',parent,commit).splitlines()) == sorted(shape)
     assert git('ls-tree',proof_parent,'--',ROUTE_FRAME), 'eligible dependency context must precede the native proof'
@@ -162,9 +220,11 @@ def eligible_dependency_checker_source(git, blob, previous, commits):
     if len(commits) >= 6:
         assert profile_pin(images[3].decode(), digest(blob(parents[4],PROFILE)), UNSEALED).encode() == images[4]
         check_profile_selection(blob, commits[4], commits[5], parents[5], images[4], images[5])
-    if len(commits) == 7:
+    if len(commits) >= 7:
         karma_patch_binding_source(git, blob, blob(KARMA_PATCH_COMMIT, CHAINMAN), commits[6])
         checker = replace(images[5].decode(), r'^        paths\.add\("testing/legacy-runner/karma\.conf\.cjs"\)$',
                           lambda _: f'        paths.update({{"testing/legacy-runner/karma.conf.cjs", "{KARMA_PATCH}"}})')
         assert checker.encode() == images[6]
+    if len(commits) == 8:
+        check_refreshed_private_npm_selection(git, blob, commits[7], images[6])
     return images, parents, caller_proof

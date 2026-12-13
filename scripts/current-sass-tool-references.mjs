@@ -2703,9 +2703,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   }
   for(const ref of [
    {path:'scripts/eligible-dependency-checker-source.mjs',
-    sha256:'656f9b5f8316a481d0309a968727db367974d11b3e09dbae9bd511160f5c001f',bytes:9302},
+    sha256:'c33510e96abbab0258cc53b2b473ef4c0d65e4136eca87f6d35659cbe386947e',bytes:12775},
    {path:'scripts/eligible_dependency_checker_source.py',
-    sha256:'a76a3d8001d7eb4f29b1660f002ff7ef54960ec36b1b13d1ffec968477038429',bytes:8963},
+    sha256:'a6487faafeb26c0327f6d532b50052510df908d81ddb5a324bf248c5afe878a0',bytes:12389},
   ]) member(ref);
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
