@@ -20,9 +20,12 @@ import {currentMainFormFieldPeerStateSource} from './current-main-form-field-pee
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
 import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
+import {mainPnpmBootstrapTransition} from './main-pnpm-bootstrap-source.mjs';
 
 const SELF='scripts/retained-current-context-identity.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-retained-current-context-v1.json',sha256:'d47e05229546ccceec4e84d6cdffc5a430a2db2a0b019094b491878a8645af60',bytes:1351942};
+const BOOTSTRAP_SOURCE = {path:'scripts/main-pnpm-bootstrap-source.mjs',
+ sha256:'55874aeb4f4732bdbe9384bbe9eea4bf625dc35e490421103af145b62be8a08a',bytes:3125};
 const PRODUCT_CONTINUATION = {path: 'compatibility/rc/retained-current-context-product-continuation-v1.json',
  sha256: '28b681a7aec237d7a8fa89b3398cc60a50456bac20892bbb8d233ec905f9b977', bytes: 7302};
 const CURRENT_BUILD_FRAME = {path: 'compatibility/rc/main-retained-build-current-source-frame-v1.json',
@@ -1215,10 +1218,14 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.deepEqual(git(['diff','--name-status','--no-renames',karmaCommit,karmaSetupCommit])
   .toString().trim().split('\n'),['M\t'+chainmanPath,'M\tscripts/check-dependency-eligibility.py']);
  git(['merge-base','--is-ancestor',karmaSetupCommit,'HEAD']);
+ member(BOOTSTRAP_SOURCE);
+ add(BOOTSTRAP_SOURCE);
+ const bootstrap = mainPnpmBootstrapTransition(git);
  for(const [path,after] of karmaInputs){
   exact(git(['show',karmaParent+':'+path]),crossSpawnChanges.get(path).after);
   exact(git(['show',karmaCommit+':'+path]),after);
-  member(after);
+  identity(after);
+  member(bootstrap?.inputs.get(path) ?? after);
  }
  exact(git(['show',karmaCommit+':'+karmaPatch.path]),karmaPatch);
  assert.equal(git(['log','--format=%H',karmaParent+'..HEAD','--',karmaPatch.path]).toString().trim(),karmaCommit);
@@ -1234,6 +1241,8 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   let expectedCommits = commits;
   if (engineIo) expectedCommits = [...commits,engineIoCommit,crossSpawnLock.commit,karmaCommit];
   if (path === chainmanPath) expectedCommits = [...commits,separateAuditCommit,karmaSetupCommit];
+  const bootstrapInput = bootstrap?.inputs.get(path);
+  if (bootstrapInput) expectedCommits = [...expectedCommits,bootstrap.commit];
   assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..'+terminal, '--', path])
    .toString().trim().split('\n'), expectedCommits);
   identity(before);
@@ -1251,7 +1260,8 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
    identity(chainmanAfter);
   }
   const reviewedSuccessor = path === chainmanPath ? karmaChainman : karmaInputs.get(path);
-  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : reviewedSuccessor ?? after);
+  if (bootstrapInput) identity(reviewedSuccessor ?? after);
+  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : bootstrapInput ?? reviewedSuccessor ?? after);
  }
  for (const ref of currentFrame.support) { member(ref); add(ref); }
  for (const step of tooltip.transitions) {
