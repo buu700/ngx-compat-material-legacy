@@ -21,6 +21,7 @@ import {
 } from './current-historical-spec-inventory.mjs';
 import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 import {execSourceGit, sourceVerificationGitImage} from './source-verification-git.mjs';
+import {hostedBrowserRuntimeSource} from './hosted-browser-runtime-source.mjs';
 const SELF='scripts/current-inventory-source-subject.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-current-inventory-source-routing-v2.json',sha256:'3815beb1e21779e54deaee5da2bf7bb316732e98a3dc9938ef6d2fdf18707280',bytes:24306};
 const CONTINUATION={path:'compatibility/rc/main-current-inventory-source-routing-v3.json',sha256:'d533e0e694d406ec9968b4748fb9da4a846a88df413fa800bae384403ea3402b',bytes:13219};
@@ -2788,9 +2789,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256:'aca2ae33abea51ad60824ddc78cd260741105f3b1e67fc06a6f9e69c0a644bfa',bytes:85835};
  assert.equal(git(['diff','--name-only','--no-renames',sassVerifierCommit,sassFixtureCommit]).toString().trim(),
   sassFixtureRef.path);
+ const browserRuntime=hostedBrowserRuntimeSource(physical,git,
+  'dbf66a200c34dd54213539442a3ccea806b9631401999cf4a70858a1d7e3054a');
  const browserSupport = browserCapture.support.map(ref => {
   const committed = git(['show', browserCaptureCommit + ':' + ref.path]);
   check(committed, ref);
+  const runtime=browserRuntime.transitions.get(ref.path);
+  if(runtime){
+   assert.deepEqual(ref,runtime.before);
+   return runtime.after;
+  }
   if (ref.path !== coordinatorFixture.path) {
    assert.ok(equal(committed, physical(ref.path)));
    return ref;
@@ -3026,7 +3034,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  for(const {update,before,after,intermediates} of lateImages.values()){assert.equal(rows.has(update.path),false);const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}
  const metadataInventory=metadataImages.get('testing/legacy-runner/historical-inventory.json');assert.equal(rows.has(metadataInventory.update.path),false);const inventoryImages=new Map([[metadataInventory.update.before.sha256,{ref:{...metadataInventory.update.before},bytes:Buffer.from(metadataInventory.before)}],[metadataInventory.update.after.sha256,{ref:{...metadataInventory.update.after},bytes:Buffer.from(metadataInventory.after)}]]);for(const item of metadataInventory.intermediates??[])inventoryImages.set(item.ref.sha256,item);rows.set(metadataInventory.update.path,{before:{...metadataInventory.update.before},after:{...metadataInventory.update.after},images:inventoryImages});
  for(const {update,before,after,intermediate,intermediates} of callerImages.values()){if(update.path==='scripts/historical-repair-live-source-successor.mjs'||update.path==='scripts/inventory-finite-tool-successor.mjs')continue;const row=rows.get(update.path);if(row){assert.deepEqual(row.after,update.before);assert.ok(equal(row.images.get(update.before.sha256).bytes,before));if(intermediate)row.images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])row.images.set(item.ref.sha256,item);row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}else{const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);if(intermediate)images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}}
- const unique=new Map();
+ for(const {before,after,commit} of browserRuntime.transitions.values()){
+  const row=rows.get(before.path);
+  const previous=git(['show',commit+'^:'+before.path]);
+  const current=git(['show',commit+':'+after.path]);
+  if(row){
+   assert.deepEqual(row.after,before);
+   assert.ok(equal(row.images.get(before.sha256).bytes,previous));
+   row.after={...after};
+   row.images.set(after.sha256,{ref:{...after},bytes:current});
+  }else{
+   rows.set(before.path,{before:{...before},after:{...after},images:new Map([
+    [before.sha256,{ref:{...before},bytes:previous}],
+    [after.sha256,{ref:{...after},bytes:current}],
+   ])});
+  }
+ }
+ const unique=new Map(browserRuntime.bound.map(ref=>[ref.path,ref]));
  unique.set(validationSourceRef.path,validationSourceRef);
  unique.set(retainedHelperRef.path,retainedHelperRef);
  unique.set(crossSpawnRetainedRef.path,crossSpawnRetainedRef);

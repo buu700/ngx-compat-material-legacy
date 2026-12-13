@@ -20,6 +20,7 @@ import {browserSurfaceSourceSuccessor} from './browser-surface-source-successor.
 import {inventoryFiniteToolSuccessor} from './inventory-finite-tool-successor.mjs';
 import {browserFormZoneSourceSuccessor} from './browser-form-zone-source-successor.mjs';
 import {replaceHistoricalConsumerEntries} from './historical-consumer-wrapper-metadata.mjs';
+import {hostedBrowserRuntimeSource} from './hosted-browser-runtime-source.mjs';
 const SELF='scripts/browser-reference-source.mjs',INPUT='compatibility/rc/c04-browser-reference-source-inputs.json';
 const PINS={"main":"4b0167af85263a3fb652806e25186e8500e02424749adb860610519d28817e6c","21.x":"5a8bd910e0d9a64a73558b5da0f48abdf8546b455d8db0fcb921678a0ee0a5ae"};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
@@ -29,7 +30,7 @@ function original(root,commit,path){
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
  return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:8*1024*1024});
 }
-function currentBrowserAuxiliarySources(root,line) {
+function currentBrowserAuxiliarySources(root,line,read) {
  if(line!=='main')return {qualify:()=>null,bound:[]};
  const base='874969c2a1112b68b341d63cb913e40b732d613a';
  const fixture='2efa04459b3099c7b8405ec5beaa4000a742b48d';
@@ -45,7 +46,10 @@ function currentBrowserAuxiliarySources(root,line) {
    '1e286fa5743452a6b13f71ad799475c65fadf23e174f64c65024d55fc46ed59c',2881],
  ];
  const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
- const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+ const gitRaw=args=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env});
+ const git=(...args)=>gitRaw(args).toString().trim();
+ const runtime=hostedBrowserRuntimeSource(read,gitRaw,
+  'dbf66a200c34dd54213539442a3ccea806b9631401999cf4a70858a1d7e3054a');
  const timing={
   path:'scripts/checkbox-timer-lifetime-fixture.mjs',
   parent:'508cdcf8beced29ffec1142412c6a5d4d3c98df5',
@@ -57,12 +61,18 @@ function currentBrowserAuxiliarySources(root,line) {
  assert.equal(git('diff','--name-only','--no-renames',timing.parent,timing.commit),timing.path);
  const refs=new Map();
  for(const [path,commit,beforeHash,beforeBytes,afterHash,afterBytes] of rows){
+  const successor=runtime.transitions.get(path);
   const commits=path===timing.path?[commit,timing.commit]:[commit];
+  if(successor)commits.push(successor.commit);
   assert.deepEqual(git('log','--format=%H','--reverse',base+'..HEAD','--',path).split('\n'),commits);
   const before=original(root,base,path),after=original(root,commit,path);
   assert.equal(hash(before),beforeHash);assert.equal(before.length,beforeBytes);
   assert.equal(hash(after),afterHash);assert.equal(after.length,afterBytes);
   const known=[{sha256:beforeHash,bytes:beforeBytes},{sha256:afterHash,bytes:afterBytes}];
+  if(successor){
+   assert.deepEqual(successor.before,{path,sha256:afterHash,bytes:afterBytes});
+   known.push(successor.after);
+  }
   if(path===timing.path){
    assert.ok(original(root,timing.parent,path).equals(after));
    const current=original(root,timing.commit,path);
@@ -105,7 +115,7 @@ function currentBrowserAuxiliarySources(root,line) {
   const current=candidates.at(-1);
   return {...ref,sha256:current.sha256,...(ref.bytes===undefined?{}:{bytes:current.bytes})};
  };
- return {qualify,bound:[buildFrameRef]};
+ return {qualify,bound:[buildFrameRef,...runtime.bound]};
 }
 export const BROWSER_REFERENCE_PACKET='compatibility/rc/c04-browser-reference-proposal.json';
 export const BROWSER_REFERENCE_LEDGER='compatibility/f10/disposition-ledger/ledger.json';
@@ -189,7 +199,7 @@ function finishInspection(read){
  const surface=browserSurfaceSourceSuccessor({root,read,line});
  const formZone=browserFormZoneSourceSuccessor({root,read,line});
  const workflow=inventoryFiniteToolSuccessor({root,read,line});
- const auxiliary=currentBrowserAuxiliarySources(root,line);
+ const auxiliary=currentBrowserAuxiliarySources(root,line,read);
  const suppliedPackage=read(packagePath);assert.ok(Buffer.isBuffer(suppliedPackage)&&suppliedPackage.equals(physicalPackage));assert.ok(readCheckerOwnerMember(root,packagePath).equals(physicalPackage));
  if(!tools)tools=browserOwnerSourceSubject({root,read});
  const bound=new Map([...tools.bound,...zone.bound,...surface.bound,...formZone.bound,...workflow.bound,...auxiliary.bound].map(ref=>[ref.path,{...ref}]));
