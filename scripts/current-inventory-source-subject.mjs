@@ -443,6 +443,30 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(git(['diff','--name-status','--no-renames',hostedChromiumContext.source_parent,hostedChromiumContext.source_commit])
   .toString().trim().split('\n'),['A\t'+hostedChromiumRef.path,'M\t'+hostedChromiumContext.path]);
  retainedHelperSteps.push(hostedChromiumContext);
+ const pnpmBootstrapHelper={path:'scripts/main-pnpm-bootstrap-source.mjs',
+  sha256:'a60d9e55b4ebb359fa6dc9f97d5c7de5d024081fa9a989908877f20cbd582258',bytes:3137};
+ let bootstrapBefore=hostedChromiumContext.after;
+ for(const [parent,commit,helperChange,sha256,bytes] of [
+  ['87ac0205e07bfb55a4faafab1ad198aec3aace52','6c43cf266324c7e395a6a8e8ca5b26ad190191b0',
+   'A','1a224c4b370923fa03e68ee9b369a59132de2b30cd3473b949151b72874a49bd',75540],
+  ['6c43cf266324c7e395a6a8e8ca5b26ad190191b0','c9db77fa11f5f13206d1287d7e3c84a77be70330',
+   'M','5991d34d85a88b83ea1516317b05f07ef83c8768de79b80d584c4e9156d10967',75618],
+ ]){
+  const path=hostedChromiumContext.path;
+  assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+  assert.deepEqual(git(['diff','--name-status','--no-renames',parent,commit]).toString().trim().split('\n'),
+   [helperChange+'\t'+pnpmBootstrapHelper.path,'M\t'+path]);
+  const after={path,sha256,bytes};
+  retainedHelperSteps.push({path,source_parent:parent,source_commit:commit,before:bootstrapBefore,after});
+  bootstrapBefore=after;
+ }
+ const pnpmHelperCommit='c9db77fa11f5f13206d1287d7e3c84a77be70330';
+ assert.deepEqual(git(['log','--format=%H','--reverse','87ac0205e07bfb55a4faafab1ad198aec3aace52..HEAD',
+  '--',pnpmBootstrapHelper.path]).toString().trim().split('\n'),
+  ['6c43cf266324c7e395a6a8e8ca5b26ad190191b0',pnpmHelperCommit]);
+ const bootstrapHelperImage=git(['show',pnpmHelperCommit+':'+pnpmBootstrapHelper.path]);
+ check(bootstrapHelperImage,pnpmBootstrapHelper);
+ assert.ok(equal(physical(pnpmBootstrapHelper.path),bootstrapHelperImage));
  const retainedHelperBlobs=readHistoricalBlobs(git,retainedHelperSteps.flatMap(step=>[
   {commit:step.source_parent,path:step.path},{commit:step.source_commit,path:step.path},
  ]));
@@ -750,6 +774,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    '9e96b417379b8b7e5b661815cf3738c0cbe6e287','fc797a9e5f35aa41d2e5b3eafca45ac93f662f38',
    '0d093d176bceeb625c6e649861cf62d0e3c81cc234087a472db7cf6346510d3f',31522],
+  ['scripts/retained-current-consolidation-context.mjs',
+   'c9db77fa11f5f13206d1287d7e3c84a77be70330','d3e92fc3b9d592432ea7359680b26178bd6a01bd',
+   '320dbf64c5b553a473542474c50ab2aee9a36f8b4a3a9b27f938fe8c462f84db',26532],
  ]){
   const changed=git(['diff','--name-status','--no-renames',parent,commit]).toString().trim().split('\n');
   assert.deepEqual(changed,commit==='329aef4630019414546a4a3733860691dd9dcdbf'?
@@ -3061,6 +3088,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(sandboxHelper.path,sandboxHelper);
  unique.set(retainedLocalTimeoutRef.path,retainedLocalTimeoutRef);
  unique.set(browserCheckerOwnerRef.path,browserCheckerOwnerRef);
+ unique.set(pnpmBootstrapHelper.path,pnpmBootstrapHelper);
  for(const [path,history] of retainedHelperPrograms)unique.set(path,history.at(-1).after);
  unique.set(sourceVerificationGitImage.path, sourceVerificationGitImage);
  unique.set(overlayCiRef.path,overlayCiRef);
