@@ -1,6 +1,8 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 /** Main-only finite inherited table live execution. Does not decide G11. */
 import {createHash,randomBytes} from 'node:crypto';import {spawnSync} from 'node:child_process';import {writeFileSync,lstatSync,realpathSync} from 'node:fs';import {join,resolve} from 'node:path';import {isDeepStrictEqual as eq} from 'node:util';import {readEvidenceMember,validatePackedConsumerRun} from './upstream-packed-run-evidence.mjs';import {verifyTableLiveBody} from './table-inherited-live-evidence.mjs';import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
+import {mainPnpmBootstrapTransition} from './main-pnpm-bootstrap-source.mjs';
+import {createRequire} from 'node:module';
 const subjects=new Map([
  ['27dae25a420e76817a1209f373326084ae6dd11c','47e892b47ed2aa20c923cfffd2d16678db74f658c41b8c03914178560d5a4945'],
  ['3b6ca5c9880996b57e08caffb408f6c12ed78de4','041149dad79ac5c7e41b02607b5474178d87096024a4df965a53dd36cdc633bb'],
@@ -56,9 +58,26 @@ const members=new Map([
   ["toolchain-lock.json", "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e"],
   ["package.json", "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b"],
   ["scripts/upstream-packed-run-evidence.mjs", "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac"],
+  ["scripts/main-pnpm-bootstrap-source.mjs", "a60d9e55b4ebb359fa6dc9f97d5c7de5d024081fa9a989908877f20cbd582258"],
+  ["scripts/source-verification-git.mjs", "b56900bcd33f8992eee7fe8d191f07a4f28456c9416851dfe221d4e209bf854b"],
 ]);
 const kind='main-table-inherited-native',hash=b=>createHash('sha256').update(b).digest('hex'),need=(x,m)=>{if(!x)throw Error(m)},cache=new Map();
-export function tablePinnedMembers(){return [...members.entries()].map(([path,sha256])=>({path,sha256}));}
+const lockPath = 'pnpm-lock.yaml';
+const requireLocal = createRequire(import.meta.url);
+export function tablePinnedMembers(root) {
+ const pins = new Map(members);
+ if (root !== undefined && hash(readEvidenceMember(root,lockPath)) !== pins.get(lockPath)) {
+  const env = {PATH:process.env.PATH,LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',
+   GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
+  const {execSourceGit} = requireLocal('./source-verification-git.mjs');
+  const git = args => execSourceGit(['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],
+   {cwd:root,env,timeout:30_000});
+  const bootstrap = mainPnpmBootstrapTransition(git);
+  need(bootstrap, 'table source identity changed: '+lockPath);
+  for (const path of [lockPath,'toolchain-lock.json','package.json']) pins.set(path,bootstrap.inputs.get(path).sha256);
+ }
+ return [...pins].map(([path,sha256])=>({path,sha256}));
+}
 export function tableOutputDirectoryOk(request){try{
  if(!request||typeof request.runDir!=='string'||typeof request.outputDir!=='string'||typeof request.invocation!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]{0,191}$/.test(request.invocation))return false;
  const base=resolve(request.runDir);if(realpathSync(base)!==base)return false;const expected=join(base,'evidence','upstream-audit-disposition',request.invocation);if(resolve(request.outputDir)!==expected)return false;
@@ -69,7 +88,9 @@ export function validateTableInherited({root,entry,proof,request,line}){
  try{
   const expected=tableInheritedRequirements(entry?.sha,line);need(expected&&proof?.proof_kind===kind&&proof.diff_sha256===expected.patch&&eq(proof.affected_branches,['main']),'wrong table subject');
   need(proof.reachable_behavior?.kind==='executed-delegation'&&proof.reachable_behavior.id==='table-inherited-native/'+entry.sha,'wrong table delegation');
-  for(const [path,digest] of members)need(hash(readEvidenceMember(root,path))===digest,'table source identity changed: '+path);
+  const pins=tablePinnedMembers(root);
+  for(const {path,sha256} of pins)need(hash(readEvidenceMember(root,path))===sha256,'table source identity changed: '+path);
+  const sourcePins=Object.fromEntries(pins.map(({path,sha256})=>[path,sha256]));
   const runtime=validatePackedConsumerRun({root,request});need(runtime.ok,'packed run not accepted: '+runtime.detail);need(tableOutputDirectoryOk(request),'invalid table assertion output directory');
   const profile=selectInheritedNativeProfile(root);profile.check();
   const recordHash=members.get(profile.id==='linux-x64-nix-node24.22.3-chromium151'?'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json':
@@ -79,11 +100,11 @@ export function validateTableInherited({root,entry,proof,request,line}){
    const child=spawnSync(process.execPath,[join(root,'scripts/table-inherited-native-run.mjs'),join(request.runDir,lib.path),runtime.library.sha256,request.outputDir,nonce],{cwd:root,env,encoding:'utf8',timeout:240000,maxBuffer:8*1024*1024});
    need(child.status===0&&!child.error&&!child.signal,'table producer failed: '+String(child.error?.message||child.stderr||child.status).slice(-1000));const observation=JSON.parse(child.stdout);
    const body={run_id:request.runId,invocation_id:request.invocation,binding:request.binding,source_commit:request.binding.source_commit,source_tree:request.binding.source_tree,library:runtime.library,role:'table-inherited-live-evidence',...observation};
-   const combined=verifyTableLiveBody(body,{binding:request.binding,runId:request.runId,invocation:request.invocation,library:runtime.library,profile:{id:profile.id,browser_product:profile.browser_product,recordHash},sourcePins:Object.fromEntries(members)});
-   for(const [path,digest] of members)if(Object.hasOwn(observation.source_before,path))need(observation.source_before[path]===digest,'table producer source mismatch '+path);
+   const combined=verifyTableLiveBody(body,{binding:request.binding,runId:request.runId,invocation:request.invocation,library:runtime.library,profile:{id:profile.id,browser_product:profile.browser_product,recordHash},sourcePins});
+   for(const {path,sha256} of pins)if(Object.hasOwn(observation.source_before,path))need(observation.source_before[path]===sha256,'table producer source mismatch '+path);
    profile.check();const output=`table-live-${nonce}.json`,bytes=Buffer.from(JSON.stringify(body)+'\n');writeFileSync(join(request.outputDir,output),bytes,{flag:'wx'});live={output,sha256:hash(bytes),bytes:bytes.length,nonce,run_id:request.runId,invocation_id:request.invocation,library:runtime.library,modes:combined};cache.set(key,live);
   }
-  const raw=readEvidenceMember(request.runDir,`evidence/upstream-audit-disposition/${request.invocation}/${live.output}`);need(raw.length===live.bytes&&hash(raw)===live.sha256,'table live evidence changed');const replay=verifyTableLiveBody(JSON.parse(raw),{binding:request.binding,runId:request.runId,invocation:request.invocation,library:runtime.library,profile:{id:profile.id,browser_product:profile.browser_product,recordHash},sourcePins:Object.fromEntries(members)});need(eq(replay,live.modes),'table cached observations changed');
+  const raw=readEvidenceMember(request.runDir,`evidence/upstream-audit-disposition/${request.invocation}/${live.output}`);need(raw.length===live.bytes&&hash(raw)===live.sha256,'table live evidence changed');const replay=verifyTableLiveBody(JSON.parse(raw),{binding:request.binding,runId:request.runId,invocation:request.invocation,library:runtime.library,profile:{id:profile.id,browser_product:profile.browser_product,recordHash},sourcePins});need(eq(replay,live.modes),'table cached observations changed');
   need(['zoneless','zoneful'].every(mode=>live.modes[mode].cases[entry.sha]===true),'table case failed');return{ok:true,detail:'Fixed producer ran the same packed artifact with the minimum peer and native browser; observation mutation controls are not upstream implementation mutants. Full audit remains separate.',execution:'live-packed-native-table',...live};
  }catch(error){return{ok:false,detail:error.message}}
 }

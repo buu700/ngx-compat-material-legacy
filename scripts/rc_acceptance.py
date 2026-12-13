@@ -873,7 +873,11 @@ def validate_table_live_outputs(snapshot, root, run_path, run, report, binding, 
     live_outputs = [r for r in outputs if isinstance(r, dict) and isinstance(r.get("path"), str)
                     and r["path"].startswith(prefix + "table-live-")]
     require(len(live_outputs) == len(expected) and {r.get("path") for r in live_outputs} == set(expected), "table: missing, duplicate or substituted live output")
-    for path in TABLE_LOADED_FILES:
+    bootstrap_reader = "scripts/main-pnpm-bootstrap-source.mjs"
+    table_loaded = TABLE_LOADED_FILES
+    if (root / bootstrap_reader).is_file():
+        table_loaded |= {bootstrap_reader, "scripts/source-verification-git.mjs"}
+    for path in table_loaded:
         key = ("repository", path)
         if key in snapshot.files:
             checked_file(root, snapshot.files[key], "table existing source identity")
