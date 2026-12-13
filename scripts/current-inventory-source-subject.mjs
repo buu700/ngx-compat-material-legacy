@@ -2778,14 +2778,24 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const sassFixtureCommit='fd0673549793f3f21fc00fff6f15f4cadc0eb422';
  const sassVerifierRef={path:browserCapture.path,
   sha256:'21f25874dca4642073eb73b951ef56b893e4cb7cf8a62f1275d1399c67857698',bytes:107231};
+ const auditReportCommit='e436c7afc61446dd3016818304631a641aeef887';
+ const auditReportParent='59821247d685af39e3f8633e072aa7e5891d26a9';
+ const auditReportVerifierRef={path:browserCapture.path,
+  sha256:'5ccc218e294b61064fda77da28e20d38380e9e523d3bdeb8870ae549d5ed213b',bytes:107983};
+ const auditReportFixtureRef={path:'tests/test_rc_verify_evidence_integration.py',
+  sha256:'71e8618c8a3e9ada1b74663c34468b506a05d962d3ae807ea1bd5e7233c0f902',bytes:87705};
  assert.equal(git(['rev-list','--parents','-n','1',sassVerifierCommit]).toString().trim(),
   sassVerifierCommit+' '+sassVerifierParent);
  assert.equal(git(['rev-list','--parents','-n','1',sassFixtureCommit]).toString().trim(),
   sassFixtureCommit+' '+sassVerifierCommit);
  assert.equal(git(['diff','--name-only','--no-renames',sassVerifierParent,sassVerifierCommit]).toString().trim(),
   browserCapture.path);
+ assert.equal(git(['rev-list','--parents','-n','1',auditReportCommit]).toString().trim(),
+  auditReportCommit+' '+auditReportParent);
+ assert.deepEqual(git(['diff','--name-only','--no-renames',auditReportParent,auditReportCommit])
+  .toString().trim().split('\n'),[auditReportVerifierRef.path,auditReportFixtureRef.path]);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', browserCapture.base + '..HEAD', '--', browserCapture.path])
-  .toString().trim().split('\n'), [...browserCapture.commits,confinedOutput.commit,sassVerifierCommit]);
+  .toString().trim().split('\n'), [...browserCapture.commits,confinedOutput.commit,sassVerifierCommit,auditReportCommit]);
  const browserCaptureCommit = browserCapture.commits.at(-1);
  assert.equal(git(['rev-list', '--parents', '-n', '1', browserCaptureCommit]).toString().trim(),
   browserCaptureCommit + ' ' + browserCapture.source_parent);
@@ -2800,7 +2810,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(equal(confinedVerifier,git(['show',sassVerifierParent+':'+browserCapture.path])));
  const sassVerifier=git(['show',sassVerifierCommit+':'+browserCapture.path]);
  check(sassVerifier,sassVerifierRef);
- assert.ok(equal(sassVerifier,physical(browserCapture.path)));
+ assert.ok(equal(sassVerifier,git(['show',auditReportParent+':'+browserCapture.path])));
+ const auditReportVerifier=git(['show',auditReportCommit+':'+browserCapture.path]);
+ check(auditReportVerifier,auditReportVerifierRef);
+ assert.ok(equal(auditReportVerifier,physical(browserCapture.path)));
  assert.deepEqual(browserCapture.support.map(ref => ref.path), [
   'compatibility/rc/fixed-report-catalog.json', 'scripts/browser-matrix-acceptance.mjs',
   'tests/test_rc_verify_evidence_integration.py',
@@ -2833,20 +2846,25 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   const {commit, parent, ...current} = coordinatorFixture;
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   assert.deepEqual(git(['log', '--format=%H', '--reverse', browserCaptureCommit + '..HEAD', '--', ref.path])
-   .toString().trim().split('\n'),[commit,sassFixtureCommit]);
+   .toString().trim().split('\n'),[commit,sassFixtureCommit,auditReportCommit]);
   assert.ok(equal(committed, git(['show', parent + ':' + ref.path])));
   const currentBytes = git(['show', commit + ':' + ref.path]);
   check(currentBytes, current);
   assert.ok(equal(currentBytes,git(['show',sassVerifierCommit+':'+ref.path])));
   const sassFixture=git(['show',sassFixtureCommit+':'+ref.path]);
   check(sassFixture,sassFixtureRef);
-  assert.ok(equal(sassFixture,physical(ref.path)));
-  return sassFixtureRef;
+  assert.ok(equal(sassFixture,git(['show',auditReportParent+':'+ref.path])));
+  assert.equal(ref.path,auditReportFixtureRef.path);
+  const auditReportFixture=git(['show',auditReportCommit+':'+ref.path]);
+  check(auditReportFixture,auditReportFixtureRef);
+  assert.ok(equal(auditReportFixture,physical(ref.path)));
+  return auditReportFixtureRef;
  });
  assert.ok(!lateImages.has(browserCapture.path));
  lateImages.set(browserCapture.path,{
-  update:{...browserCapture,after:sassVerifierRef},before:browserCaptureBefore,after:sassVerifier,
-  intermediates:[{ref:browserCapture.after,bytes:browserCaptureAfter},{ref:confinedOutput.verifier,bytes:confinedVerifier}],
+  update:{...browserCapture,after:auditReportVerifierRef},before:browserCaptureBefore,after:auditReportVerifier,
+  intermediates:[{ref:browserCapture.after,bytes:browserCaptureAfter},{ref:confinedOutput.verifier,bytes:confinedVerifier},
+   {ref:sassVerifierRef,bytes:sassVerifier}],
  });
  check(git(['show',confinedOutput.commit+':'+confinedOutput.helper.path]),confinedOutput.helper);
  check(physical(confinedOutput.helper.path),confinedOutput.helper);
