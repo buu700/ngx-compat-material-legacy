@@ -1221,6 +1221,12 @@ MAIN_NATIVE_PNPM_CURVE25519_PROOF = {
     "bytes": 5184,
 }
 MAIN_NATIVE_PNPM_CURVE25519_ADVISORY = "RUSTSEC-2026-0620"
+MAIN_NATIVE_PNPM_12_28_COMMIT = "cb96b2d49cf10cef666a7b0e83b28ee8d2a82889"
+MAIN_NATIVE_PNPM_12_28_PROOF = {
+    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.28.0-release-review-v1.json",
+    "sha256": "fbae5ce047d7d7d5f19377b04d4f08b462deb7cacb8a1a1b8a659ef1851dc868",
+    "bytes": 91881,
+}
 MAIN_PRIVATE_NPM_GLOB_PROOF = {
     "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v7.json",
     "sha256": "885dbf41ce7df52a1dbe1574c39fe72711062762787730ff41b3e7f88ee5ea4d",
@@ -1542,6 +1548,92 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
     return result
 
 
+def classify_main_native_pnpm_12_28_findings(root: Path, observation: dict) -> dict:
+    """Apply the finite Linux pnpm 12.28 release review to a fresh tool inventory."""
+    ref = MAIN_NATIVE_PNPM_12_28_PROOF
+    proof = json.loads(_tool_proof_bytes(root, ref["path"], ref))
+    inventory = observation["inventory"]
+    source = inventory["pnpm_source"]
+    package = json.loads(_tool_proof_bytes(root, "projects/ngx-material-legacy/package.json"))
+    tools = json.loads(_tool_proof_bytes(root, "toolchain-lock.json"))
+    nix = json.loads(_tool_proof_bytes(root, "nix/tool-sources.json"))
+    if (proof["schema_version"] != 1 or proof["line"] != "main"
+            or proof["role"] != "pnpm-native-12.28.0-release-review" or not package["version"].startswith("22.")
+            or source != proof["source"] or source["commit"] != MAIN_NATIVE_PNPM_12_28_COMMIT
+            or source["tag"] != "v12.28.0" or tools["repository"]["pnpm"] != "12.28.0"
+            or nix["pnpm"] != proof["nix_pnpm"]):
+        raise ValueError("pnpm 12.28 release review differs from the selected source or toolchain")
+    pins = {pin["name"]: pin for pin in proof["pnpm_archive_pins"]}
+    archives = {archive["name"]: archive for archive in inventory["archives"] if archive["name"] in pins}
+    if (set(pins) != {"pnpm", "@pnpm/exe.linux-x64"} or set(archives) != set(pins)
+            or any(archives[name].get(key) != value for name, pin in pins.items() for key, value in pin.items())):
+        raise ValueError("pnpm 12.28 archive identities differ from the release review")
+    workspace_paths = {"package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".npmrc", "SECURITY.md",
+                       "flake.nix", "projects/ngx-material-legacy/package.json", "patches/karma@6.4.4.patch"}
+    if set(proof["workspace_inputs"]) != workspace_paths:
+        raise ValueError("pnpm 12.28 release review has an incomplete workspace input roster")
+    for path, expected in proof["workspace_inputs"].items():
+        _tool_proof_bytes(root, path, expected)
+
+    expected_counts = {"x86_64-unknown-linux-gnu": 639, "aarch64-unknown-linux-gnu": 637}
+    if (set(proof["target_graphs"]) != set(expected_counts) or proof["edges"] != ["normal", "build"]
+            or proof["package_root"] != ["pnpm-cli", "0.0.1"]):
+        raise ValueError("pnpm 12.28 release review has a different CLI target or edge scope")
+    graphs = {}
+    for target, size in expected_counts.items():
+        entries = proof["target_graphs"][target]["packages"]
+        graph = {tuple(entry) for entry in entries}
+        if len(entries) != size or len(graph) != size or tuple(proof["package_root"]) not in graph:
+            raise ValueError("pnpm 12.28 release graph population differs from the reviewed targets")
+        graphs[target] = graph
+    executables = proof["executables"]
+    if (set(executables) != {"x64", "arm64"}
+            or executables["x64"]["archive_sha256"] != pins["@pnpm/exe.linux-x64"]["archive_sha256"]
+            or verified_native_pnpm(executables) is None):
+        raise ValueError("reviewed pnpm 12.28 native executable unavailable")
+
+    graph_absence = "native-release-graph-absent"
+    public_signature = "native-pnpm-public-signature-verification"
+    expected_rules = {
+        ("crates.io/bincode@1.3.3", "RUSTSEC-2025-0141"): graph_absence,
+        ("crates.io/chrono@0.4.45", "RUSTSEC-2026-0543"): graph_absence,
+        ("crates.io/crypto-bigint@0.5.5", "RUSTSEC-2026-0387"): public_signature,
+        ("crates.io/curve25519-dalek@4.1.3", "RUSTSEC-2026-0620"): "native-pnpm-curve25519-dalek-backend-unavailable",
+        ("crates.io/h2@0.3.27", "RUSTSEC-2026-0258"): graph_absence,
+        ("crates.io/humantime@2.4.0", "RUSTSEC-2026-0542"): graph_absence,
+        ("crates.io/rsa@0.9.10", "GHSA-c38w-74pg-36hr"): public_signature,
+        ("crates.io/rsa@0.9.10", "RUSTSEC-2023-0071"): public_signature,
+    }
+    reviewed = {(record["subject_id"], record["advisory_id"]): record for record in proof["records"]}
+    if set(reviewed) != set(expected_rules) or len(proof["records"]) != len(reviewed):
+        raise ValueError("pnpm 12.28 advisory review does not match the finite release scope")
+    for key, rule in expected_rules.items():
+        subject, _ = key
+        package_id = tuple(subject.removeprefix("crates.io/").rsplit("@", 1))
+        present = [package_id in graph for graph in graphs.values()]
+        if any(value != (rule != graph_absence) for value in present) or parse_time(reviewed[key]["modified"]) is None:
+            raise ValueError("pnpm 12.28 release graph differs from its advisory review")
+
+    result = {"unresolved": [], "not_applicable": [], "classified": [], "errors": []}
+    for row in observation["rows"]:
+        unresolved = False
+        for vuln in row["vulns"]:
+            key = row["id"], vuln["id"]
+            record = reviewed.get(key)
+            subject = {"subject_id": key[0], "advisory_id": key[1]}
+            valid = record is not None and parse_time(record["modified"]) == parse_time(vuln.get("modified"))
+            result["classified"].append({**subject, "classification": "not-applicable" if valid else "unresolved",
+                "rule_id": expected_rules[key] if valid else None, "source_proof_sha256": ref["sha256"] if valid else None,
+                "private_profile_evidence": None})
+            if valid:
+                result["not_applicable"].append(subject)
+            else:
+                unresolved = True
+        if unresolved:
+            result["unresolved"].append(row["id"])
+    return result
+
+
 def classify_tool_findings(root: Path, observation: dict, now: datetime | None = None) -> dict:
     """Raw hits stay intact; only exact reviewed tool/advisory/source scopes close."""
     result = {"unresolved": list(observation.get("unresolved", [])), "not_applicable": [], "classified": [], "errors": []}
@@ -1552,6 +1644,8 @@ def classify_tool_findings(root: Path, observation: dict, now: datetime | None =
             return result
         if observation["inventory"]["pnpm_source"]["commit"] == MAIN_NATIVE_PNPM_12_21_COMMIT:
             return classify_main_native_pnpm_12_21_findings(root, observation)
+        if observation["inventory"]["pnpm_source"]["commit"] == MAIN_NATIVE_PNPM_12_28_COMMIT:
+            return classify_main_native_pnpm_12_28_findings(root, observation)
         review = json.loads(_tool_proof_bytes(root, "compatibility/rc/tool-advisory-dispositions.json"))
         proof = tool_disposition_evidence(root, review)
         records = {}
