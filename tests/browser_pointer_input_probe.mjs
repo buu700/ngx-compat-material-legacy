@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
+import {existsSync} from 'node:fs';
 import {pointerPoint, cdpPointerClick, bidiPointerClick, withPrivateXDisplay, servicePointerRequest} from '../scripts/browser-pointer-input.mjs';
 
 const point = {x: 110.5, y: 60}, sent = [];
@@ -43,7 +44,7 @@ await servicePointerRequest({...driver, evaluate: async () => 'true'}, action); 
 let killed = 0, ownedDisplay;
 function serverFactory(announcement, fault) {
   return (binary, args, options) => {
-    assert.equal(binary, 'Xvfb');
+    assert.equal(binary, existsSync('/usr/bin/Xvfb') ? '/usr/bin/Xvfb' : 'Xvfb');
     assert.deepEqual(args, ['-displayfd', '1', '-screen', '0', '1280x900x24', '-nolisten', 'tcp']);
     assert.equal(options.env, undefined, 'no existing shared DISPLAY is selected as the input target');
     const child = new EventEmitter(); child.stdout = new EventEmitter(); child.stderr = new EventEmitter();
