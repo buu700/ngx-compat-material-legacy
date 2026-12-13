@@ -920,6 +920,8 @@ class CurrentSassToolReferences:
                 sha256='678c3074f71a88493c981fe392b7bb1e6c6329bd4dec9cc404c474026863c5c4', bytes=2414)
             hosted_browser_upstream_review_ref = dict(path='compatibility/rc/main-current-hosted-browser-audit-readers-v1.json',
                 sha256='8ebc50af166b2d63cee47700c4741e2483fbe0371d98a4e0d9d2ae0c7824dfc2', bytes=1881)
+            audit_report_retention_ref = dict(path='compatibility/rc/main-current-audit-report-retention-readers-v1.json',
+                sha256='02ceb49da6177769a677cd754a947f1ce4747897d12f3e256020b45e03346392', bytes=2581)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2300,6 +2302,7 @@ class CurrentSassToolReferences:
                 (pnpm_bootstrap_reader_ref,'main retained pnpm bootstrap source readers',None),
                 (pnpm_bootstrap_table_reader_ref,'main retained Table pnpm bootstrap source readers',None),
                 (hosted_browser_upstream_review_ref,'main hosted browser upstream review source history',None),
+                (audit_report_retention_ref,'main audit report retention source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2436,6 +2439,8 @@ class CurrentSassToolReferences:
                     '0ef90f60b9e133580ffdd0cc9a3b9649fddd5bd0', 463),
                 hosted_browser_upstream_review_ref['path']: ('bc93d291907fa154b454d39a869c6b3a78e93386',
                     '85808912b3a8f817dbebaeb6a7bac2f6d25ab83a', 463),
+                audit_report_retention_ref['path']: ('59821247d685af39e3f8633e072aa7e5891d26a9',
+                    '82f09fa7eac9fbb8daa17e46417be18fa74f68fe', 463),
             }
             additions = {
 
