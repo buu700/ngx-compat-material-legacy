@@ -262,8 +262,22 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const version=JSON.parse(packageImage).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
  const runGit=line==='main'?execSourceGit:(args,options)=>execFileSync('git',args,options);
  const gitImages=(root,requests)=>readGitImages(root,requests,runGit);
- if(line==='main')matches(read(sourceVerificationGitImage.path),sourceVerificationGitImage);
  if(line==='main'){
+  matches(read(sourceVerificationGitImage.path),sourceVerificationGitImage);
+  member({path:'scripts/main-pnpm-bootstrap-source.mjs',
+   sha256:'a60d9e55b4ebb359fa6dc9f97d5c7de5d024081fa9a989908877f20cbd582258',bytes:3137});
+  const bootstrapPacket=JSON.parse(member(PNPM_BOOTSTRAP_INPUTS));
+  assert.equal(bootstrapPacket.line,line);
+  const bootstrapEnv={PATH:process.env.PATH,LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',
+   GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
+  pnpmBootstrap=mainPnpmBootstrapTransition(args=>runGit(['--no-replace-objects',...args],{cwd:root,env:bootstrapEnv}));
+  if(pnpmBootstrap){
+   for(const {path,sha256,bytes} of bootstrapPacket.files){
+    const ref={path,sha256,bytes};
+    assert.deepEqual(pnpmBootstrap.references.get(path),ref);
+    member(ref);
+   }
+  }
   const transportRef={path:'compatibility/rc/main-chromium-verifier-tool-source-v1.json',
    sha256:'a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes:4486};
   const sessionRef={path:'compatibility/rc/main-browser-release-session-verifier-tool-source-v1.json',
@@ -2825,20 +2839,6 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  assertPlanner();
  if(line==='main'){
   assert.ok(equalBytes(read(packagePath),packageImage),'package line changed during planner selection');
-  member({path:'scripts/main-pnpm-bootstrap-source.mjs',
-   sha256:'a60d9e55b4ebb359fa6dc9f97d5c7de5d024081fa9a989908877f20cbd582258',bytes:3137});
-  const bootstrapPacket=JSON.parse(member(PNPM_BOOTSTRAP_INPUTS));
-  assert.equal(bootstrapPacket.line,line);
-  const bootstrapEnv={PATH:process.env.PATH,LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',
-   GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
-  pnpmBootstrap=mainPnpmBootstrapTransition(args=>runGit(['--no-replace-objects',...args],{cwd:root,env:bootstrapEnv}));
-  if(pnpmBootstrap){
-   for(const {path,sha256,bytes} of bootstrapPacket.files){
-    const ref={path,sha256,bytes};
-    assert.deepEqual(pnpmBootstrap.references.get(path),ref);
-    member(ref);
-   }
-  }
   loadBrowserReaders();
   const frame = JSON.parse(member({
    path: 'compatibility/rc/main-retained-build-current-source-frame-v1.json', sha256: '9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169', bytes: 9428,
