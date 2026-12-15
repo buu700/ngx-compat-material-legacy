@@ -8,7 +8,8 @@
  */
 import {waitForAsync, ComponentFixture, TestBed} from '@angular/core/testing';
 import {ANIMATION_MODULE_TYPE, Component, DebugElement} from '@angular/core';
-import {MatLegacyPseudoCheckbox, LEGACY_ANIMATIONS_TEST_OVERRIDE, MATERIAL_ANIMATIONS} from '@ngx-compat/material-legacy/legacy-core';
+import {MediaMatcher} from '@angular/cdk/layout';
+import {MatLegacyPseudoCheckbox, MATERIAL_ANIMATIONS} from '@ngx-compat/material-legacy/legacy-core';
 import {By} from '@angular/platform-browser';
 import {
   dispatchFakeEvent,
@@ -277,7 +278,7 @@ describe('owned pseudo-checkbox construction and motion', () => {
   it('keeps historical host classes, mutable mode and independent view lifetimes', () => {
     TestBed.configureTestingModule({imports: [MatLegacyPseudoCheckbox], providers: [
       {provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations'},
-      {provide: LEGACY_ANIMATIONS_TEST_OVERRIDE, useValue: 'enabled'},
+      {provide: MediaMatcher, useValue: {matchMedia: () => ({matches: false})}},
     ]});
     const first = TestBed.createComponent(MatLegacyPseudoCheckbox);
     const second = TestBed.createComponent(MatLegacyPseudoCheckbox);
@@ -300,6 +301,10 @@ describe('owned pseudo-checkbox construction and motion', () => {
     expect(element.classList.contains('mat-pseudo-checkbox-disabled')).toBe(false);
     expect(element.classList.contains('mat-pseudo-checkbox-indeterminate')).toBe(true);
     expect(element.classList.contains('mat-pseudo-checkbox-minimal')).toBe(true);
+    first.componentInstance._animationMode = 'NoopAnimations';
+    first.changeDetectorRef.markForCheck();
+    first.detectChanges();
+    expect(element.classList.contains('_mat-animation-noopable')).toBe(true);
     first.destroy();
     expect(second.componentRef.hostView.destroyed).toBe(false);
     second.detectChanges();

@@ -35,6 +35,10 @@ export const LEGACY_ANIMATIONS_TEST_OVERRIDE = new InjectionToken<LegacyAnimatio
  * Must be called in an injection context.
  */
 export function getLegacyAnimationsState(): LegacyAnimationsState {
+  return readLegacyAnimationsState(true);
+}
+
+function readLegacyAnimationsState(includeModeToken: boolean): LegacyAnimationsState {
   const testOverride = inject(LEGACY_ANIMATIONS_TEST_OVERRIDE, {optional: true});
   if (testOverride) {
     return testOverride;
@@ -45,7 +49,7 @@ export function getLegacyAnimationsState(): LegacyAnimationsState {
     return 'di-disabled';
   }
 
-  if (inject(ANIMATION_MODULE_TYPE, {optional: true}) === 'NoopAnimations') {
+  if (includeModeToken && inject(ANIMATION_MODULE_TYPE, {optional: true}) === 'NoopAnimations') {
     return 'di-disabled';
   }
 
@@ -64,12 +68,21 @@ export function getLegacyAnimationsState(): LegacyAnimationsState {
  * no ambient policy to read; their supplied animation-mode arguments still apply.
  */
 export function legacyAnimationsDisabled(): boolean {
+  return animationsDisabledInContext(true);
+}
+
+/** Read the ambient policy for a component that handles its mutable mode separately. */
+export function legacyAnimationsDisabledWithoutMode(): boolean {
+  return animationsDisabledInContext(false);
+}
+
+function animationsDisabledInContext(includeModeToken: boolean): boolean {
   try {
     assertInInjectionContext(legacyAnimationsDisabled);
   } catch {
     return false;
   }
-  return getLegacyAnimationsState() !== 'enabled';
+  return readLegacyAnimationsState(includeModeToken) !== 'enabled';
 }
 
 /** Zero-duration params used when dialog (and similar) should noop motion. */

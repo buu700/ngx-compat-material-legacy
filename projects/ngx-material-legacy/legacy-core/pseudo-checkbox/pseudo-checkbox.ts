@@ -18,9 +18,8 @@ import {
   ANIMATION_MODULE_TYPE,
   Inject,
   Optional,
-  assertInInjectionContext,
 } from '@angular/core';
-import {legacyAnimationsDisabled} from '../internal/legacy-animations';
+import {legacyAnimationsDisabledWithoutMode} from '../internal/legacy-animations';
 
 /** Possible states for a pseudo checkbox. */
 export type MatLegacyPseudoCheckboxState = 'unchecked' | 'checked' | 'indeterminate';
@@ -59,18 +58,9 @@ export class MatLegacyPseudoCheckbox {
    */
   @Input() appearance: 'minimal' | 'full' = 'full';
 
-  private _diAnimationsDisabled = false;
+  private _diAnimationsDisabled = legacyAnimationsDisabledWithoutMode();
 
-  constructor(@Optional() @Inject(ANIMATION_MODULE_TYPE) public _animationMode?: string) {
-    // Historical callers can construct this decorative control outside Angular.
-    let inContext = true;
-    try {
-      assertInInjectionContext(MatLegacyPseudoCheckbox);
-    } catch {
-      inContext = false;
-    }
-    this._diAnimationsDisabled = inContext ? legacyAnimationsDisabled() : false;
-  }
+  constructor(@Optional() @Inject(ANIMATION_MODULE_TYPE) public _animationMode?: string) {}
 
   /** Keep the original mutable animation mode and the owned motion policy. */
   protected get _animationsDisabled(): boolean {
