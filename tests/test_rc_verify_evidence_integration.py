@@ -35,6 +35,73 @@ def load(name, filename):
 verify = load('rc_verify_test', 'rc-verify.py')
 
 
+class SeparateReleaseAuditTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='rc-audit-test-')
+        self.addCleanup(temporary.cleanup)
+        self.fixture = CompleteFixture(Path(temporary.name), line='21.x')
+        fixture = self.fixture
+        root = patch.object(verify, 'ROOT', fixture.root)
+        matrix = patch.object(verify, 'MATRIX_PATH', fixture.matrix_path)
+        source = patch.object(verify, 'source_fingerprint', return_value=fixture.run['execution_inputs'])
+        active = patch.object(verify, 'ACTIVE_RUN', None)
+        for patcher in (root, matrix, source, active):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.audit_reports = {}
+        self.audit_invocations = {}
+        for cid in verify.RELEASE_AUDIT_CHECKS:
+            self.audit_invocations[cid] = fixture.invocations.pop(cid)
+            fixture.exits.pop(cid)
+            path = fixture.run_dir / 'reports' / f'{cid}.json'
+            self.audit_reports[cid] = path.read_bytes()
+            path.unlink()
+            for output in fixture.reports[cid]['outputs']:
+                (fixture.run_dir / output['path']).unlink()
+        fixture.save_execution_record()
+
+    def test_audit_preserves_product_inputs_and_records_a_real_failure(self):
+        fixture = self.fixture
+        evidence = verify.RunEvidence(fixture.run, fixture.run_dir, fixture.matrix_sha)
+        evidence.invocations.update(fixture.invocations)
+        evidence.exit_codes.update(fixture.exits)
+        completeness = verify.evaluate_evidence(evidence, product_only=True)
+        self.assertEqual(completeness['automatic_product_result'], 'pass')
+        self.assertEqual(completeness['pending_audit_checks'], list(verify.RELEASE_AUDIT_CHECKS))
+        write_json(fixture.run_dir / 'verify-summary.json', {
+            'role': 'rc-verify-orchestration', 'run_id': fixture.run['run_id'], 'out': str(fixture.run_dir),
+            'pending_audit_checks': list(verify.RELEASE_AUDIT_CHECKS), 'completeness': completeness,
+            'implemented_ran': list(fixture.invocations),
+            'results': dict.fromkeys(fixture.invocations, 'pass'), 'failed_required': [],
+        })
+        original = verify.write_closure(fixture.run_dir)
+        audited = fixture.root / 'artifacts/audited'
+        failing = 'dependency-eligibility'
+
+        def run_audit(out, run_id, line):
+            self.assertEqual((out, run_id, line), (audited, fixture.run['run_id'], '21.x'))
+            self.assertEqual(verify.ACTIVE_RUN.invocations, fixture.invocations)
+            for cid, report in self.audit_reports.items():
+                verify.ACTIVE_RUN.invocations[cid] = self.audit_invocations[cid]
+                verify.ACTIVE_RUN.exit_codes[cid] = 1 if cid == failing else 0
+                (out / 'reports' / f'{cid}.json').write_bytes(report)
+                for output in fixture.reports[cid]['outputs']:
+                    # Recreate the exact assertion from the synthetic fixture.
+                    file = out / output['path']
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_text('Synthetic passing assertions for evaluator testing only.\n')
+            return {cid: 'fail' if cid == failing else 'pass' for cid in self.audit_reports}
+
+        with patch.object(verify, 'run_release_audit_checks', side_effect=run_audit):
+            self.assertEqual(verify.audit_existing_run(['--run', str(fixture.run_path), '--out', str(audited)]), 2)
+        self.assertEqual(verify.check_closure(fixture.run_dir, fixture.root), original)
+        verify.check_closure(audited, fixture.root)
+        summary = acceptance.read_json(audited / 'verify-summary.json')
+        self.assertEqual(summary['audit_result'], 'incomplete')
+        self.assertIn(failing, summary['completeness']['incomplete_checks'])
+        self.assertEqual((audited / 'library.tgz').read_bytes(), (fixture.run_dir / 'library.tgz').read_bytes())
+
+
 class CaptureFixedReportTests(unittest.TestCase):
     """Existing diagnostics survive; new observations belong to this run; missing child output fails."""
 

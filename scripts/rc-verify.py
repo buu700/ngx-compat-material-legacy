@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Finite RC automatic product gate (RC-02.04 incremental orchestration).
-
-Packs once into --out, runs every currently implemented automatic check against
-that artifact, and fails closed for any required check that is missing,
-unknown, unimplemented, or red. Does not publish, does not run private Cyph,
-and does not claim G01–G13 while required cells remain open.
-"""
+"""Pack and verify a product, or audit a preserved product verification run."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -27,11 +22,11 @@ from functools import lru_cache
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rc_acceptance import (
-    CHECK_CONTRACT, EvidenceError, binding_for, evaluate_run, read_json,
+    CHECK_CONTRACT, EvidenceError, binding_for, contained_file, evaluate_run, read_json,
     validate_matrix, checked_file, sha256_file as evidence_sha256,
     assertion_directory, expected_cases, prepack_binding_for,
 )
-from archive_run_closure import ClosureError, write_closure
+from archive_run_closure import INDEX_NAME, ClosureError, check_closure, write_closure
 from historical_inventory_source import check_inventory_source_bindings
 from owned_rendered_admission import owned_rendered_ok
 from migration_workspace_admission import old_workspace_assertion_ok, workspace_support_records
@@ -59,6 +54,9 @@ from consumer_floor_admission import floor_assertion_ok, floor_support_records
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX_PATH = ROOT / "compatibility/rc/matrices/full-verify.json"
 ACTIVE_RUN = None
+RELEASE_AUDIT_CHECKS = (
+    'dependency-eligibility', 'source-contract-regressions', 'upstream-audit-disposition',
+)
 
 # Shared finite list of legacy fixed outputs; capture requires fresh child output.
 _fixed_reports = read_json(ROOT / "compatibility/rc/fixed-report-catalog.json")["reports"]
@@ -1447,33 +1445,155 @@ def write_line_coordinator_report(
 
 
 
+def run_output_directory(out_dir: Path) -> Path:
+    out_dir = out_dir.resolve()
+    bases = ((ROOT / "artifacts").resolve(), Path(tempfile.gettempdir()).resolve())
+    if not any(out_dir != base and out_dir.is_relative_to(base) for base in bases):
+        fail("--out must be under artifacts/ or the process temp directory")
+    return out_dir
+
+
+def write_execution_record(evidence: RunEvidence) -> None:
+    record = {
+        'schema_version': 1, 'run_id': evidence.manifest['run_id'], 'binding': evidence.binding,
+        'invocation_ids': evidence.invocations, 'process_results': evidence.exit_codes,
+        'recorded_at': datetime.now(timezone.utc).isoformat(),
+    }
+    record_path = evidence.run_dir / 'execution-record.json'
+    record_path.write_text(json.dumps(record, indent=2) + '\n')
+    evidence.manifest['execution_record'] = {
+        'path': record_path.name, 'sha256': evidence_sha256(record_path), 'bytes': record_path.stat().st_size,
+    }
+    (evidence.run_dir / 'run.json').write_text(json.dumps(evidence.manifest, indent=2) + '\n')
+
+
+def evaluate_evidence(evidence: RunEvidence, *, product_only: bool = False) -> dict:
+    if product_only and set(RELEASE_AUDIT_CHECKS) & (evidence.invocations.keys() | evidence.exit_codes.keys()):
+        raise EvidenceError('product verification must not invoke release audit checks')
+    result = evaluate_run(ROOT, evidence.run_dir / 'run.json', matrix_sha256=evidence.matrix_digest,
+                          binding=evidence.binding, process_results=evidence.exit_codes,
+                          invocation_ids=evidence.invocations)
+    if product_only:
+        for check in RELEASE_AUDIT_CHECKS:
+            result['incomplete_checks'].pop(check, None)
+        result['automatic_product_result'] = 'incomplete' if result['incomplete_checks'] else 'pass'
+        result['pending_audit_checks'] = list(RELEASE_AUDIT_CHECKS)
+    return result
+
+
+def run_release_audit_checks(out_dir: Path, run_id: str, line: str) -> dict:
+    results = {}
+    code = run_node(
+        'scripts/check-dependency-eligibility.py',
+        ['--lookup', '--report', str(out_dir / 'dependency-eligibility-observation.json')],
+    )
+    write_check_report(out_dir, run_id, line, 'dependency-eligibility', exit_code=code, limitations=[
+        'Live registry maturity and advisory disposition for release dependencies and the toolchain.',
+    ])
+    results['dependency-eligibility'] = 'pass' if code == 0 else 'fail'
+
+    run_source_contract_regressions(out_dir, run_id, line, results, [])
+
+    code = run_node(
+        'scripts/check-upstream-audit-disposition.mjs',
+        ['--admission', '--line', line, '--report', str(out_dir / 'upstream-audit-structural.json')],
+    )
+    write_check_report(out_dir, run_id, line, 'upstream-audit-disposition', exit_code=code, limitations=[
+        'Consumes the product run and its source-bound dependency observation.',
+    ])
+    results['upstream-audit-disposition'] = 'pass' if code == 0 else 'fail'
+    return results
+
+
+def audit_existing_run(argv: list[str]) -> int:
+    global ACTIVE_RUN
+    parser = argparse.ArgumentParser(prog='just audit')
+    parser.add_argument('--run', type=Path, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args(argv)
+    run_path = (ROOT / args.run).resolve(strict=True)
+    if run_path.name != 'run.json':
+        raise EvidenceError('--run must name a product run.json')
+    source_dir = run_path.parent
+    out_dir = run_output_directory(ROOT / args.out)
+    if out_dir.is_relative_to(source_dir) or out_dir.exists():
+        raise EvidenceError('--out must be a new directory outside the product run')
+
+    original = check_closure(source_dir, ROOT)
+    summary = read_json(source_dir / 'verify-summary.json')
+    draft = read_json(run_path)
+    before = source_fingerprint(ROOT)
+    if (draft.get('stage') != 'draft' or draft.get('purpose') != 'candidate'
+            or summary.get('role') != 'rc-verify-orchestration'
+            or summary.get('pending_audit_checks') != list(RELEASE_AUDIT_CHECKS)
+            or 'source-drift' in summary['completeness']['incomplete_checks']):
+        raise EvidenceError('audit requires a product-only candidate run with stable source inputs')
+    if not before['clean'] or before != draft.get('execution_inputs'):
+        raise EvidenceError('the checkout differs from the product verification source')
+    record = read_json(checked_file(source_dir, draft.get('execution_record'), 'product execution record'))
+    matrix_digest = evidence_sha256(MATRIX_PATH)
+    evidence = RunEvidence(draft, out_dir, matrix_digest)
+    if (record.get('schema_version') != 1 or record.get('run_id') != draft['run_id']
+            or record.get('binding') != evidence.binding):
+        raise EvidenceError('product execution record differs from its run')
+    evidence.invocations.update(record['invocation_ids'])
+    evidence.exit_codes.update(record['process_results'])
+    if set(RELEASE_AUDIT_CHECKS) & (evidence.invocations.keys() | evidence.exit_codes.keys()):
+        raise EvidenceError('product execution record already contains audit invocations')
+
+    shutil.copytree(source_dir, out_dir, symlinks=True)
+    if check_closure(out_dir, ROOT) != original:
+        raise EvidenceError('product closure changed during copying')
+    (out_dir / INDEX_NAME).unlink()
+    ACTIVE_RUN = evidence
+    audit_results = run_release_audit_checks(out_dir, draft['run_id'], draft['source']['line'])
+    if source_fingerprint(ROOT) != before:
+        raise EvidenceError('source, checker or tool inputs changed during audit')
+    for member in original['files']:
+        path = contained_file(out_dir, member['path'])
+        if (path.stat().st_nlink != 1 or path.stat().st_size != member['bytes']
+                or evidence_sha256(path) != member['sha256']):
+            raise EvidenceError(f'product closure changed during audit: {member["path"]}')
+    write_execution_record(evidence)
+    completeness = evaluate_evidence(evidence)
+    if source_fingerprint(ROOT) != before:
+        raise EvidenceError('source, checker or tool inputs changed during audit evaluation')
+    audit_passed = (set(RELEASE_AUDIT_CHECKS) <= set(completeness['complete_checks'])
+                    and 'run' not in completeness['incomplete_checks'])
+    summary.update(
+        role='rc-audit-orchestration', out=str(out_dir), completeness=completeness,
+        implemented_ran=[*summary['implemented_ran'], *audit_results],
+        results={**summary['results'], **audit_results},
+        failed_required=[*summary['failed_required'], *(key for key, value in audit_results.items() if value != 'pass')],
+        pending_audit_checks=[], audit_result='pass' if audit_passed else 'incomplete',
+        finished_at=datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
+    )
+    (out_dir / 'verify-summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    write_closure(out_dir)
+    for check in RELEASE_AUDIT_CHECKS:
+        reasons = completeness['incomplete_checks'].get(check, ())
+        if reasons:
+            print(f'audit: incomplete {check}: {reasons[0]}', file=sys.stderr)
+    print(f"audit: {summary['audit_result']}. Independent review and release admission remain pending.")
+    return 0 if audit_passed else 2
+
+
 def main() -> int:
     global ACTIVE_RUN
     ACTIVE_RUN = None
     if sys.argv[1:2] == ['--check-run']:
         return check_existing_run(sys.argv[2:])
+    if sys.argv[1:2] == ['--audit']:
+        return audit_existing_run(sys.argv[2:])
     if sys.argv[1:] == ['--check-matrix']:
         validate_matrix(read_json(MATRIX_PATH))
         print('verify: matrix structure valid; no product checks executed')
         return 0
     out_dir, line = parse_args(sys.argv[1:])
+    out_dir = run_output_directory(out_dir)
     check_inventory_source_bindings(
         json.loads((ROOT / "testing/legacy-runner/historical-inventory.json").read_text()),
         json.loads((ROOT / "testing/legacy-runner/historical-specs.json").read_text()))
-    out_dir = out_dir.resolve()
-    allowed_bases = ((ROOT / "artifacts").resolve(), Path(tempfile.gettempdir()).resolve())
-    allowed = False
-    for base in allowed_bases:
-        try:
-            relative_out = out_dir.relative_to(base)
-            if str(relative_out) == '.':
-                continue
-            allowed = True
-            break
-        except ValueError:
-            continue
-    if not allowed:
-        fail("--out must be under artifacts/ or the process temp directory")
     if out_dir.exists() and any(out_dir.iterdir()):
         fail(f"--out must be an empty or nonexisting directory: {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1481,7 +1601,7 @@ def main() -> int:
     if not MATRIX_PATH.is_file():
         fail(f"missing full-verify matrix: {MATRIX_PATH}")
     matrix = read_json(MATRIX_PATH)
-    required = list(validate_matrix(matrix).values())
+    required = [row for check, row in validate_matrix(matrix).items() if check not in RELEASE_AUDIT_CHECKS]
     expected_matrix_digest = evidence_sha256(MATRIX_PATH)
     source_before_obs = observe_inputs(ROOT)
     source_before = source_before_obs['fingerprint']
@@ -1779,23 +1899,6 @@ def main() -> int:
     results["source-policy"] = "pass" if code == 0 else "fail"
     implemented_ran.append("source-policy")
 
-    code = run_node(
-        "scripts/check-dependency-eligibility.py",
-        ["--lookup", "--report", str(out_dir / "dependency-eligibility-observation.json")],
-    )
-    write_check_report(
-        out_dir, run_id, line, "dependency-eligibility", exit_code=code,
-        limitations=[
-            "This run queries OSV and registry publish times. A non-200, stale, truncated, or missing-time result stays unknown.",
-            "HTTP 200 metadata is not security clearance. Unresolved findings and packages younger than seven days block the check.",
-            "Vendor hash and license-file observations do not clear G08, G11, or G13. g11_claim stays not-passed.",
-        ],
-    )
-    results["dependency-eligibility"] = "pass" if code == 0 else "fail"
-    implemented_ran.append("dependency-eligibility")
-
-
-
     # m3-coexistence: fresh 21.x workspace compile of inclusion order plus the
     # nested/lazy/overlay and shared-style cases.
     code = run_node(
@@ -1817,23 +1920,6 @@ def main() -> int:
     )
     results["m3-coexistence"] = "pass" if code == 0 else "fail"
     implemented_ran.append("m3-coexistence")
-
-    run_source_contract_regressions(out_dir, run_id, line, results, implemented_ran)
-
-    code = run_node(
-        "scripts/check-upstream-audit-disposition.mjs",
-        ["--admission", "--line", line, "--report", str(out_dir / "upstream-audit-structural.json")],
-    )
-    write_check_report(
-        out_dir, run_id, line, "upstream-audit-disposition", exit_code=code,
-        limitations=[
-            "Structural seed coverage is not disposition admission or security clearance.",
-            "Sensitive, inherited, and material behavior rows still lack individual proof; the symbol seed is open.",
-            "Current advisory admission consumes this run’s complete, source-bound dependency producer; g11_claim stays not-passed.",
-        ],
-    )
-    results["upstream-audit-disposition"] = "pass" if code == 0 else "fail"
-    implemented_ran.append("upstream-audit-disposition")
 
     # Diagnostic ranges and actual artifact-bound runtime configurations share one invocation.
     diagnostic_code = run_node(
@@ -1901,18 +1987,8 @@ def main() -> int:
         missing.append(check_id)
         results[check_id] = "missing"
 
-    record = {
-        'schema_version': 1, 'run_id': run_id, 'binding': ACTIVE_RUN.binding,
-        'invocation_ids': ACTIVE_RUN.invocations, 'process_results': ACTIVE_RUN.exit_codes,
-        'recorded_at': datetime.now(timezone.utc).isoformat(),
-    }
-    record_path = out_dir / 'execution-record.json'
-    record_path.write_text(json.dumps(record, indent=2) + '\n')
-    draft['execution_record'] = {'path': record_path.name, 'sha256': evidence_sha256(record_path), 'bytes': record_path.stat().st_size}
-    run_path.write_text(json.dumps(draft, indent=2) + '\n')
-    completeness = evaluate_run(ROOT, run_path, matrix_sha256=expected_matrix_digest,
-        binding=ACTIVE_RUN.binding, process_results=ACTIVE_RUN.exit_codes,
-        invocation_ids=ACTIVE_RUN.invocations)
+    write_execution_record(ACTIVE_RUN)
+    completeness = evaluate_evidence(ACTIVE_RUN, product_only=True)
     source_after_obs = observe_inputs(ROOT)
     source_drift = describe_input_drift(source_before_obs, source_after_obs)
     (out_dir / 'source-inputs.json').write_text(json.dumps({
@@ -1940,13 +2016,14 @@ def main() -> int:
         "completeness": completeness,
         "missing_required": missing,
         "failed_required": failed,
+        "pending_audit_checks": list(RELEASE_AUDIT_CHECKS),
         "g01_claimed": False,
         "g_gates_claimed": [],
         "finished_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "limitations": [
-            "Incremental RC-02.04 orchestration only.",
-            "Missing required matrix cells keep this gate failed.",
-            "Does not claim G01-G13 or RC engineering ready.",
+            "Product verification retains the exact product reports for a separate release audit.",
+            "Missing required product matrix cells keep verification incomplete.",
+            "Final admission also requires audit and independent review.",
         ],
     }
     (out_dir / "verify-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
@@ -1974,7 +2051,7 @@ def main() -> int:
         print(f"verify: incomplete {cid}: {reasons[0]}")
     if archive_error or missing or failed or completeness['automatic_product_result'] != 'pass':
         return 2
-    print('verify: automatic prerequisites complete; independent review and release admission remain pending')
+    print('verify: product checks complete. Audit and independent review remain pending.')
     return 0
 
 
@@ -1984,6 +2061,6 @@ if __name__ == "__main__":
             with verifier_lock(ROOT):
                 raise SystemExit(main())
         raise SystemExit(main())
-    except (EvidenceError, OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (ClosureError, EvidenceError, OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f'verify: {error}', file=sys.stderr)
         raise SystemExit(2)
