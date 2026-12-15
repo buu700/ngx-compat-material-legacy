@@ -24,17 +24,22 @@ export function exactApiArtifact({tarball}, digest) {
   return actual === digest || (digest === corePredecessor && actual === coreContinuation) ? actual : null;
 }
 
+export function predecessorApiDeclarationImage(path, image, artifact) {
+  if (artifact !== coreContinuation || path !== 'types/ngx-compat-material-legacy-legacy-core.d.ts') return image;
+  if (image.bytes !== 36299 || image.sha256 !== '0e14b80ae0975d850ed60660357945f0ab88a4573c0966fb5cf8ef17c95a1f97') {
+    throw Error('Unexpected owned core declaration in the continued API closure');
+  }
+  return {bytes: 36295, sha256: '995add572e5412bb703fcc065c5115857dc893861839defed6a3feb6682d8afa'};
+}
+
 // Compare the reviewed source roster after compiling the current physical package.
 // Callers retain the actual closure fingerprint in the resulting proof.
 export function predecessorApiDeclarationRows(rows, artifact) {
   if (artifact !== coreContinuation) return rows;
   return rows.map(row => {
-    if (row.package !== '@ngx-compat/material-legacy' || row.version !== '21.0.0-rc.0' ||
-        row.path !== 'types/ngx-compat-material-legacy-legacy-core.d.ts') return row;
-    if (row.bytes !== 36299 || row.sha256 !== '0e14b80ae0975d850ed60660357945f0ab88a4573c0966fb5cf8ef17c95a1f97') {
-      throw Error('Unexpected owned core declaration in the continued API closure');
-    }
-    return {...row, bytes:36295, sha256:'995add572e5412bb703fcc065c5115857dc893861839defed6a3feb6682d8afa'};
+    if (row.package !== '@ngx-compat/material-legacy' || row.version !== '21.0.0-rc.0') return row;
+    const image = predecessorApiDeclarationImage(row.path, {bytes: row.bytes, sha256: row.sha256}, artifact);
+    return {...row, ...image};
   });
 }
 

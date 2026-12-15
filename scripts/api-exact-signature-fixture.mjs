@@ -10,7 +10,7 @@ import {readFileSync, realpathSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
-import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
+import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationImage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 
 const require = createRequire(import.meta.url);
@@ -45,8 +45,10 @@ export function prepareExactSignatureFixture(surface, declarations, context, {ev
     const names = Object.keys(evidence.files).map(name => {
       const file = declarations.get(name), candidate = join(context.packageRoot, 'types', name);
       assert.equal(realpathSync(file.fileName), realpathSync(candidate));
-      assert.equal(hash(file.text), evidence.files[name]);
-      assert.equal(hash(readFileSync(candidate)), evidence.files[name]);
+      const bytes = readFileSync(candidate);
+      assert.ok(bytes.equals(Buffer.from(file.text)));
+      const previous = predecessorApiDeclarationImage('types/' + name, {bytes: bytes.length, sha256: hash(bytes)}, artifact);
+      assert.equal(previous.sha256, evidence.files[name]);
       return file.fileName;
     });
     const fixture = join(context.packageRoot, 'types', fixtureName);
