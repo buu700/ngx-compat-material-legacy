@@ -10,6 +10,8 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {CYPH_ANIMATION_REEXPORT_TAR_SHA, MENU_LAZY_EXIT_ARCHIVE_BYTES,
   menuLazyExitPredecessor, hasMenuLazyExitImage, cyphAnimationReexportArchiveSize, cyphAnimationReexportPredecessor}
   from './api-menu-lazy-exit-image.mjs';
+import {MOTION_API_ARCHIVE_SHA, MOTION_API_ARCHIVE_BYTES,
+  pseudoCheckboxMotionPredecessor} from './api-pseudo-checkbox-motion-image.mjs';
 
 export const API_SELECT_MODAL_OWNERSHIP_SHA =
   '3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189';
@@ -77,6 +79,13 @@ export function qualifySelectModalOwnershipArchive(archive, packageRoot) {
   try {
     assert.ok(Buffer.isBuffer(archive));
     const artifactHash = hash(archive);
+    if (artifactHash === MOTION_API_ARCHIVE_SHA) {
+      assert.equal(archive.length, MOTION_API_ARCHIVE_BYTES);
+      const files = combinedTarMembers(archive, 550);
+      if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
+      pseudoCheckboxMotionPredecessor(files);
+      return true;
+    }
     assert.ok(isSelectModalOwnershipImage(artifactHash));
     const cyphArchiveSize = cyphAnimationReexportArchiveSize(artifactHash);
     const menuTiming = hasMenuLazyExitImage(artifactHash);

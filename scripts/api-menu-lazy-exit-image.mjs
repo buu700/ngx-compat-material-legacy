@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {MOTION_API_ARCHIVE_SHA} from './api-pseudo-checkbox-motion-image.mjs';
 
 export const API_MENU_LAZY_EXIT_SHA =
   '04d4c0ae89d09937efc765de4b7a7bdd10ebdabd61301fe6ed88403d4234602f';
@@ -37,7 +38,8 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const reference = (path, bytes) => ({path, sha256: hash(bytes), bytes: bytes.length});
 
 export function hasMenuLazyExitImage(artifactHash) {
-  return artifactHash === API_MENU_LAZY_EXIT_SHA || cyphAnimationReexportArchives.has(artifactHash);
+  return artifactHash === API_MENU_LAZY_EXIT_SHA || artifactHash === MOTION_API_ARCHIVE_SHA ||
+    cyphAnimationReexportArchives.has(artifactHash);
 }
 
 export function cyphAnimationReexportArchiveSize(artifactHash) {
