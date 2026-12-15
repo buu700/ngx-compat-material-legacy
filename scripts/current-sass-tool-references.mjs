@@ -141,7 +141,7 @@ function current21xVerificationTools(root, member) {
   'scripts/sass_ordered_legacy_button_admission.py', 'tests/test_sass_ordered_legacy_button_contract.py',
  ]);
  const next = JSON.parse(member({path:'compatibility/rc/21x-verification-tool-reference-continuation-v2.json',
-  sha256:'7a64fa869e514f6757c383fcf55ed5265968d7f556733df9922de3b1232349d3', bytes:4023}));
+  sha256:'62f2e06643ad794ac854ad43556fee020d93df188fa1c05aa72813622cd8105f', bytes:5049}));
  assert.equal(next.schema_version, 2);
  assert.equal(next.line, packet.line);
  assert.equal(next.role, packet.role);

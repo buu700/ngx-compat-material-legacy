@@ -183,7 +183,7 @@ def _current_21x_verification_tools(root, member):
         'scripts/sass_ordered_legacy_button_admission.py', 'tests/test_sass_ordered_legacy_button_contract.py',
     ]
     next_packet = json.loads(member(dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v2.json',
-        sha256='7a64fa869e514f6757c383fcf55ed5265968d7f556733df9922de3b1232349d3', bytes=4023)))
+        sha256='62f2e06643ad794ac854ad43556fee020d93df188fa1c05aa72813622cd8105f', bytes=5049)))
     assert next_packet['schema_version'] == 2 and next_packet['line'] == packet['line']
     assert next_packet['role'] == packet['role'] and next_packet['previous'] == ref
     assert next_packet['source_parent'] == commit and next_packet['artifact_or_audit_admission_granted'] is False
