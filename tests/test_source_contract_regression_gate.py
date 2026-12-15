@@ -2,7 +2,6 @@
 # Copyright (c) 2026 Ryan Lester.
 # Use of this source code is governed by the MIT license in LICENSE.
 """Exercise mandatory RC mechanics with synthetic evidence, never G11 credit."""
-import ast
 import copy
 import importlib.util
 import json
@@ -177,17 +176,19 @@ class CoordinatorExecutionTests(unittest.TestCase):
                 self.assertEqual(implemented, [CHECK])
                 self.assertEqual(acceptance.read_json(report_path), child_body)
 
-    def test_actual_main_calls_regressions_once_before_upstream_admission(self):
-        tree = ast.parse((ROOT / 'scripts/rc-verify.py').read_text())
-        main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
-        calls = [node for node in ast.walk(main) if isinstance(node, ast.Call)]
-        regressions = [node for node in calls if isinstance(node.func, ast.Name) and node.func.id == 'run_source_contract_regressions']
-        upstream = [node for node in calls if isinstance(node.func, ast.Name) and node.func.id == 'run_node'
-                    and node.args and isinstance(node.args[0], ast.Constant)
-                    and node.args[0].value == 'scripts/check-upstream-audit-disposition.mjs']
-        self.assertEqual(len(regressions), 1)
-        self.assertEqual(len(upstream), 1)
-        self.assertLess(regressions[0].lineno, upstream[0].lineno)
+    def test_audit_runs_regressions_once_before_upstream_admission(self):
+        with patch.object(verify, 'run_node', return_value=0) as run, patch.object(verify, 'write_check_report'):
+            results = verify.run_release_audit_checks(Path('/unused'), 'test-run', '21.x')
+        self.assertEqual([call.args[0] for call in run.call_args_list], [
+            'scripts/check-dependency-eligibility.py',
+            'scripts/check-source-contract-regressions.py',
+            'scripts/check-upstream-audit-disposition.mjs',
+        ])
+        self.assertEqual(results, {
+            'dependency-eligibility': 'pass',
+            CHECK: 'pass',
+            'upstream-audit-disposition': 'pass',
+        })
         self.assertEqual(verify.SCRIPT_CHECKS['scripts/check-source-contract-regressions.py'], CHECK)
 
 
