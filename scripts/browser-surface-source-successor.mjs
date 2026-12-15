@@ -61,6 +61,14 @@ export function browserSurfaceSourceSuccessor({root,read,line}){
  }
  const assertCurrent=()=>{sweep();for(const ref of bound){const now=current(ref.path);assert.equal(hash(now),ref.sha256,'changed browser surface successor '+ref.path);assert.equal(now.length,ref.bytes);}sweep();};
  // Expected selector only: callers immediately perform fresh physical/input/physical checks.
- const qualify=ref=>{const row=rows.find(item=>item.path===ref?.path);if(!row)return null;const found=ref.sha256===row.before.sha256?row.before:ref.sha256===row.after.sha256?row.after:null;assert.ok(found,'unknown browser surface predecessor '+ref.path);if(ref.bytes!==undefined)assert.equal(ref.bytes,found.bytes);const current=active.get(ref.path);return {...ref,sha256:current.sha256,...(ref.bytes===undefined?{}:{bytes:current.bytes})};};
+ const qualify = ref => {
+  const row = rows.find(item => item.path === ref?.path);
+  if (!row) return null;
+  const current = active.get(ref.path);
+  const found = [row.before, row.after, current].find(image => image.sha256 === ref.sha256);
+  assert.ok(found, 'unknown browser surface predecessor ' + ref.path);
+  if (ref.bytes !== undefined) assert.equal(ref.bytes, found.bytes);
+  return {...ref, sha256: current.sha256, ...(ref.bytes === undefined ? {} : {bytes: current.bytes})};
+ };
  assertCurrent();return {before:{...rows[0].before},after:{...active.get(rows[0].path)},bound:structuredClone(bound),qualify,assertCurrent,assertPhysical:sweep};
 }
