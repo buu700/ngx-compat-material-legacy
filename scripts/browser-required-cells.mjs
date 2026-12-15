@@ -398,6 +398,7 @@ ${chipFocusLifecycleFixtureMembers()}
       disposeRippleFrame() {lab.rippleFrameLab?.dispose();},
       scrollRippleFrame() {lab.rippleFrameLab?.scrollIntoView();},
       rippleFrameTargetBox() {return lab.rippleFrameLab?.targetBox();},
+      rippleFramePointerTarget() {return lab.rippleFrameLab?.pointerTarget();},
       finishRippleFrame() {
         if (!lab.rippleFrameLab) return Promise.reject(new Error('ripple parent unavailable'));
         return lab.rippleFrameLab.finish();
@@ -997,9 +998,18 @@ function withWebKitDisplay(origin, fn, options, display) {
       const agent = await evaluate('navigator.userAgent');
       await fn({
         evaluate,
-        pointerClick: async point => {
-          const response = await request({cmd: 'pointer', ...pointerPoint(point)});
-          if (!response.ok) throw new Error(response.error || 'webkit pointer input failed');
+        pointerClick: async (point, waitForPointer) => {
+          const sendPointer = async pressed => {
+            const response = await request({cmd: 'pointer', ...pointerPoint(point), pressed});
+            if (!response.ok) throw new Error(response.error || 'webkit pointer input failed');
+          };
+          await sendPointer(true);
+          try {
+            // WebKit must process mousedown and establish capture before X11 sends the release.
+            await waitForPointer('mousedown');
+          } finally {
+            await sendPointer(false);
+          }
         },
         goto: async url => {
           const response = await request({cmd: 'load', url});

@@ -68,7 +68,17 @@ export async function servicePointerRequest(driver, action) {
   }
   const point = pointerPoint(action);
   if (typeof driver.pointerClick !== 'function') throw new Error('Native pointer driver unavailable');
-  await driver.pointerClick(point);
+  const waitForPointer = async type => {
+    const deadline = Date.now() + 1000;
+    do {
+      const observed = await driver.evaluate(`window.__pointerObserved(${action.id}, ${JSON.stringify(type)})`);
+      if (observed === true || observed === 'true') return;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    } while (Date.now() < deadline);
+    throw new Error(`Browser did not deliver trusted ${type} to the requested target`);
+  };
+  await driver.pointerClick(point, waitForPointer);
+  await waitForPointer('mouseup');
   const accepted = await driver.evaluate(`window.__pointerDone(${action.id})`);
   if (accepted !== true && accepted !== 'true') throw new Error('Browser pointer request lost its owner');
 }

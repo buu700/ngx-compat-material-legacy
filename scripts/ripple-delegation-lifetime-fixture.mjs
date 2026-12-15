@@ -207,9 +207,13 @@ export class RippleDelegationFrameLab {
     } catch (error) {this.dispose(); throw error;}
   }
   scrollIntoView() {this.frame?.scrollIntoView({block: 'center'});}
+  pointerTarget(): HTMLElement {
+    if (!this.frame?.isConnected || !this.child) throw new Error('ripple child unavailable');
+    return this.child.rippleDelegationTarget();
+  }
   targetBox() {
     if (!this.frame?.isConnected || !this.child) throw new Error('ripple child unavailable');
-    const frame = this.frame.getBoundingClientRect(), box = this.child.rippleDelegationTarget().getBoundingClientRect();
+    const frame = this.frame.getBoundingClientRect(), box = this.pointerTarget().getBoundingClientRect();
     return {x: frame.x + this.frame.clientLeft + box.x, y: frame.y + this.frame.clientTop + box.y,
       width: box.width, height: box.height};
   }

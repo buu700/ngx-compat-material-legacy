@@ -26,11 +26,30 @@ assert.deepEqual(sent[0][1].actions[0], {type: 'pointer', id: 'legacy-pointer', 
 for (const wrong of [null, {}, {x: NaN, y: 0}, {x: -1, y: 0}, {x: '10', y: 0}, {x: 1, y: Infinity}]) {
   assert.throws(() => pointerPoint(wrong), /finite viewport/);
 }
-let acknowledged = false, clicked = false;
+let acknowledged = false;
+const levels = [];
 const action = {id: 1, type: 'pointer-click', ...point};
-const driver = {async pointerClick(p) {assert.deepEqual(p, point); clicked = true;},
-  async evaluate(expression) {assert.equal(clicked, true); assert.equal(expression, 'window.__pointerDone(1)'); acknowledged = true; return true;}};
-await servicePointerRequest(driver, action); assert.equal(acknowledged, true);
+const driver = {
+  async pointerClick(p, waitForPointer) {
+    assert.deepEqual(p, point);
+    levels.push('press');
+    await waitForPointer('mousedown');
+    levels.push('release');
+  },
+  async evaluate(expression) {
+    if (expression === 'window.__pointerObserved(1, "mousedown")') {
+      assert.deepEqual(levels, ['press']);
+      return true;
+    }
+    assert.deepEqual(levels, ['press', 'release']);
+    if (expression === 'window.__pointerObserved(1, "mouseup")') return true;
+    assert.equal(expression, 'window.__pointerDone(1)');
+    acknowledged = true;
+    return true;
+  },
+};
+await servicePointerRequest(driver, action);
+assert.equal(acknowledged, true);
 for (const wrong of [{...action, id: 0}, {...action, id: '1'}, {...action, type: 'click'}]) {
   await assert.rejects(() => servicePointerRequest(driver, wrong), /Invalid browser pointer/);
 }
@@ -38,8 +57,15 @@ await assert.rejects(() => servicePointerRequest({evaluate: driver.evaluate}, ac
 acknowledged = false;
 await assert.rejects(() => servicePointerRequest({...driver, pointerClick: async () => {throw Error('input rejected');}}, action), /input rejected/);
 assert.equal(acknowledged, false, 'failed driver input must not acknowledge or call DOM click');
-await assert.rejects(() => servicePointerRequest({...driver, evaluate: async () => false}, action), /lost its owner/);
-await servicePointerRequest({...driver, evaluate: async () => 'true'}, action); // WebKit JSON IPC primitive.
+const nativeClick = async () => {};
+await assert.rejects(() => servicePointerRequest({...driver, pointerClick: nativeClick,
+  evaluate: async expression => expression.includes('__pointerObserved')}, action), /lost its owner/);
+await assert.rejects(() => servicePointerRequest({...driver, pointerClick: nativeClick,
+  evaluate: async expression => {
+    assert.equal(expression, 'window.__pointerObserved(1, "mouseup")');
+    return false;
+  }}, action), /did not deliver trusted mouseup/);
+await servicePointerRequest({...driver, pointerClick: nativeClick, evaluate: async () => 'true'}, action);
 
 let killed = 0, ownedDisplay;
 function serverFactory(announcement, fault) {

@@ -60,7 +60,7 @@ view.connect('load-failed', on_load_failed)
 
 busy = {'on': False}
 
-def click_on_owned_display(display: str, x: int, y: int) -> bool:
+def send_pointer_on_owned_display(display: str, x: int, y: int, pressed: bool) -> bool:
     """Deliver a server-side pointer event using the owned private X server."""
     x11 = ctypes.CDLL('libX11.so.6')
     xtest = ctypes.CDLL('libXtst.so.6')
@@ -76,12 +76,11 @@ def click_on_owned_display(display: str, x: int, y: int) -> bool:
     if not connection:
         return False
     try:
-        if not xtest.XTestFakeMotionEvent(connection, -1, x, y, 0):
+        if pressed and not xtest.XTestFakeMotionEvent(connection, -1, x, y, 0):
             return False
-        pressed = xtest.XTestFakeButtonEvent(connection, 1, 1, 0)
-        released = xtest.XTestFakeButtonEvent(connection, 1, 0, 0)
+        sent = xtest.XTestFakeButtonEvent(connection, 1, int(pressed), 0)
         x11.XSync(connection, 0)
-        return bool(pressed and released)
+        return bool(sent)
     finally:
         x11.XCloseDisplay(connection)
 
@@ -124,8 +123,8 @@ def on_stdin(_source, _condition) -> bool:
         if not display or display != os.environ.get('DISPLAY'):
             reply({'ok': False, 'error': 'pointer input requires an owned private X display'})
             return True
-        x, y = message.get('x'), message.get('y')
-        if (isinstance(x, bool) or isinstance(y, bool) or not isinstance(x, (int, float)) or
+        x, y, pressed = message.get('x'), message.get('y'), message.get('pressed')
+        if (not isinstance(pressed, bool) or isinstance(x, bool) or isinstance(y, bool) or not isinstance(x, (int, float)) or
                 not isinstance(y, (int, float)) or not math.isfinite(x) or not math.isfinite(y) or
                 not 0 <= x < view.get_allocated_width() or not 0 <= y < view.get_allocated_height() or
                 not view.get_has_window()):
@@ -134,8 +133,8 @@ def on_stdin(_source, _condition) -> bool:
         try:
             located, left, top = view.get_window().get_origin()
             scale = view.get_scale_factor()
-            sent = bool(located and click_on_owned_display(display,
-                        round((left + x) * scale), round((top + y) * scale)))
+            sent = bool(located and send_pointer_on_owned_display(display,
+                        round((left + x) * scale), round((top + y) * scale), pressed))
         except OSError:
             sent = False
         reply({'ok': sent, 'error': '' if sent else 'native X11 pointer delivery failed'})
