@@ -39,8 +39,23 @@ class CloseoutAdmissionTests(unittest.TestCase):
                     eligibility.coordinator_request(ROOT)
 
     def test_advisory_producer_runs_after_dependency_lookup(self):
-        source = (ROOT / 'scripts/rc-verify.py').read_text().split('def main() -> int:', 1)[1]
-        self.assertLess(source.index('"scripts/check-dependency-eligibility.py"'), source.index('"scripts/check-upstream-audit-disposition.mjs"'))
+        spec = importlib.util.spec_from_file_location('closeout_verify', ROOT / 'scripts/rc-verify.py')
+        verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verify)
+        with (
+            patch.object(verify, 'run_node', side_effect=[1, 0]) as run,
+            patch.object(verify, 'write_check_report'),
+            patch.object(verify, 'run_source_contract_regressions'),
+        ):
+            results = verify.run_release_audit_checks(Path('/unused'), 'test-run', '21.x')
+        self.assertEqual([call.args[0] for call in run.call_args_list], [
+            'scripts/check-dependency-eligibility.py',
+            'scripts/check-upstream-audit-disposition.mjs',
+        ])
+        self.assertEqual(results, {
+            'dependency-eligibility': 'fail',
+            'upstream-audit-disposition': 'pass',
+        })
 
 
 ELIGIBILITY=eligibility
