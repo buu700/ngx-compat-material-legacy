@@ -19,7 +19,9 @@ import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, realpathSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {SCENARIOS as TOKEN_SCENARIOS} from './companion-bridge-peer-oracle.mjs';
+import {
+  historicalProof, historicalStepperValue, SCENARIOS as TOKEN_SCENARIOS,
+} from './companion-bridge-peer-oracle.mjs';
 const RICH_THEMES = TOKEN_SCENARIOS.filter(theme => theme.customTypography);
 export const RICH_THEME_IDS = RICH_THEMES.map(theme => theme.id);
 
@@ -467,6 +469,27 @@ export function oracleScss() {
   const rules = Object.keys(THEMES).map((name) =>
     `.ccs-oracle-${name} { ${COMPANIONS.map((c) => `@include mat.${c}-theme($ccs-theme-${name});`).join(' ')} }`);
   return `@use '@angular/material' as mat;\n${themeSass('mat', {m2Prefix: 'm2-'})}\n${rules.join('\n')}\n`;
+}
+
+/** The 21.x contract preserves tagged M2 Stepper hover and focus state layers. */
+export function historicalStepperOracle(line) {
+  if (line !== '21.x') return null;
+  const tokens = [
+    '--mat-stepper-header-hover-state-layer-color',
+    '--mat-stepper-header-focus-state-layer-color',
+  ];
+  const scenarios = Object.fromEntries(Object.entries(THEMES).map(([name, theme]) => [
+    name, RICH_THEME_IDS.includes(name) ? name : theme.type === 'dark' ? 'alternate' : 'contract',
+  ]));
+  const css = Object.entries(scenarios).map(([name, scenario]) => {
+    const properties = tokens.map((token) => {
+      const value = historicalStepperValue(line, scenario, token);
+      if (!value) throw new Error(`tagged Stepper oracle missing ${token} for ${scenario}`);
+      return `  ${token}: ${value};`;
+    });
+    return `.ccs-oracle-${name} {\n${properties.join('\n')}\n}`;
+  }).join('\n');
+  return {css, evidence: {...historicalProof, tokens, scenarios}};
 }
 
 /** Candidate stylesheet: named public themes and the separate bridge aggregate. */

@@ -10,6 +10,28 @@ def node(body):
 
 
 class RichRenderedScenarioTests(unittest.TestCase):
+    def test_21x_stepper_oracle_uses_tagged_hover_and_focus_colors(self):
+        result = node("""
+import assert from 'node:assert/strict';
+import {parseCustomProperties} from './scripts/companion-bridge-peer-oracle.mjs';
+const oracle = cases.historicalStepperOracle('21.x');
+assert.equal(cases.historicalStepperOracle('main'), null);
+assert.match(oracle.evidence.fixture_sha256, /^[a-f0-9]{64}$/);
+assert.deepEqual(oracle.evidence.tokens, [
+    '--mat-stepper-header-hover-state-layer-color',
+    '--mat-stepper-header-focus-state-layer-color',
+]);
+const rules = parseCustomProperties(oracle.css, '.unused');
+assert.deepEqual(Object.keys(rules), Object.keys(cases.THEMES).map(name => '.ccs-oracle-' + name));
+for (const [name, theme] of Object.entries(cases.THEMES)) {
+    const value = theme.type === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.04)';
+    assert.deepEqual(rules['.ccs-oracle-' + name],
+        Object.fromEntries(oracle.evidence.tokens.map(token => [token, value])));
+}
+out(true);
+""")
+        self.assertTrue(result)
+
     def test_rich_inputs_and_all_consumers_are_required(self):
         result=node("""
 import assert from 'node:assert/strict';

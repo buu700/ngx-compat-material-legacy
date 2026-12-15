@@ -11,7 +11,8 @@
  * install of the packed library. The same DOM is themed twice:
  *   - oracle: the installed peer's own M2 theme (mat.m2-define-*-theme plus
  *     mat.<companion>-theme), compiled from the consumer's @angular/material
- *     only, with no legacy package on the Sass load path;
+ *     only, with no legacy package on the Sass load path. The 21.x oracle
+ *     applies two state-layer colors from the tagged Material 16 Stepper;
  *   - candidate: the packed library's public companion bridges
  *     (legacy.all-current-companion-bridges) for the same theme inputs.
  * Each rostered case reads the computed property of the element that
@@ -51,7 +52,8 @@ import {
   BINDINGS, CHECK_ID, COMPANIONS, DEFAULT_SCENARIOS, DIMENSIONS, GROUP_DIMENSIONS, GROUP_ORACLE,
   NEGATIVE_SCENARIO, PEER_PACKAGE, SCENARIOS,
   assessCase, assessNotApplicable, assessOracle, candidateScss, caseFileName, compilePeerOnly,
-  deriveRoster, oracleScss, peerDimensionTokens, peerIdentity, peerKeywordTokens, sentinelCss, sentinelTable,
+  deriveRoster, historicalStepperOracle, oracleScss, peerDimensionTokens, peerIdentity,
+  peerKeywordTokens, sentinelCss, sentinelTable,
 } from './companion-computed-cases.mjs';
 
 export {COMPANIONS, DIMENSIONS};
@@ -144,19 +146,21 @@ export function assertionBodies({dimensionCases, oracleCases}, ctx) {
     peer_package: ctx.identity.package,
     peer_version: ctx.identity.version,
     peer_package_json_sha256: ctx.identity.package_json_sha256,
-    oracle: 'current peer components themed by the peer M2 theme (mat.m2-define-*-theme + mat.<companion>-theme), compiled from the consumer peer only, rendered in the same Chromium page and DOM as the candidate',
+    oracle: 'current peer components themed by the peer M2 theme, rendered in the same Chromium page and DOM as the candidate',
     candidate: 'packed library public companion theme mixins and separate legacy.all-current-companion-bridges for the same theme inputs',
     oracle_css_sha256: ctx.oracleCssSha256,
     candidate_css_sha256: ctx.candidateCssSha256,
     tarball_sha256: ctx.tarballSha256,
     browser: ctx.browser,
   };
+  const historicalStepper = ctx.isolation.historical_stepper;
   const bodies = [];
   for (const result of dimensionCases) {
     const {case_id: caseId, result: outcome, ...rest} = result;
     bodies.push({...common, group: GROUP_DIMENSIONS, case_id: caseId, result: outcome,
       peer_source_file: ctx.dimensionTokens[result.companion]?.peer_source_file ?? null,
       peer_source_sha256: ctx.dimensionTokens[result.companion]?.peer_source_sha256 ?? null,
+      ...(historicalStepper?.tokens.includes(result.token) ? {historical_stepper_oracle: historicalStepper} : {}),
       ...rest});
   }
   for (const result of oracleCases) {
@@ -1008,18 +1012,24 @@ async function renderLine({tarball, line, runId, expectPeerVersion, matrixGroups
   const roster = deriveRoster(dimensionTokens);
   if (line === '21.x') errors.push(...compareRoster(roster.groups, matrixGroups));
   const oracle = compilePeerOnly(sass, nodeModules, oracleScss(), 'ccs-oracle.scss', identity);
+  const historicalStepper = historicalStepperOracle(line);
+  const oracleCss = historicalStepper ? `${oracle.css}\n${historicalStepper.css}` : oracle.css;
   const isolation = {
     peer_only: true,
     load_paths: ['<consumer>/node_modules'],
     peer_realpath_prefix: relative(consumer, identity.realpath),
     loaded_files: oracle.loaded_files,
     legacy_package_loaded: false,
+    peer_css_sha256: oracle.sha256,
+    historical_stepper: historicalStepper ? {
+      ...historicalStepper.evidence, css_sha256: sha256(historicalStepper.css),
+    } : null,
   };
   const candidate = compileCandidate(sass, nodeModules, installed, identity);
   const sentinels = sentinelTable(roster.rostered);
   await buildLab(consumer, env, versions);
   const dist = join(consumer, 'dist');
-  writeFileSync(join(dist, 'theme.css'), `${oracle.css}\n${candidate.css}\n`);
+  writeFileSync(join(dist, 'theme.css'), `${oracleCss}\n${candidate.css}\n`);
   writeFileSync(join(dist, 'index.html'), INDEX_HTML);
   const rendered = await withChromium(dist, async (cdp) => ({browser: cdp.browser, ...(await observe(cdp, roster.rostered, sentinels))}));
   const assessed = assessAll({roster, observations: rendered.observations, sentinels, dimensionTokens, identity, isolation});
@@ -1028,7 +1038,7 @@ async function renderLine({tarball, line, runId, expectPeerVersion, matrixGroups
   return {
     line, runId, errors, identity, versions, roster, assessed, failed, isolation,
     browser: rendered.browser, environment: rendered.environment, applied: rendered.applied,
-    tarballSha256: sha256File(tarball), oracleCssSha256: oracle.sha256, candidateCssSha256: candidate.sha256,
+    tarballSha256: sha256File(tarball), oracleCssSha256: sha256(oracleCss), candidateCssSha256: candidate.sha256,
     dimensionTokens, sentinels,badgeHighContrast,
   };
 }
