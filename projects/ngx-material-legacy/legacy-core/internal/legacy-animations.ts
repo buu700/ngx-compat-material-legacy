@@ -39,11 +39,7 @@ export const LEGACY_ANIMATIONS_TEST_OVERRIDE = new InjectionToken<LegacyAnimatio
  * Resolves whether legacy overlay motion should run.
  * Must be called in an injection context.
  */
-export function getLegacyAnimationsState(): LegacyAnimationsState {
-  return readLegacyAnimationsState(true);
-}
-
-function readLegacyAnimationsState(includeModeToken: boolean): LegacyAnimationsState {
+export function getLegacyAnimationsState(includeModeToken = true): LegacyAnimationsState {
   const testOverride = inject(LEGACY_ANIMATIONS_TEST_OVERRIDE, {optional: true});
   if (testOverride) {
     return testOverride;
@@ -72,22 +68,13 @@ function readLegacyAnimationsState(includeModeToken: boolean): LegacyAnimationsS
  * Historical explicit constructors can run outside DI. In that case there is
  * no ambient policy to read; their supplied animation-mode arguments still apply.
  */
-export function legacyAnimationsDisabled(): boolean {
-  return animationsDisabledInContext(true);
-}
-
-/** Read the ambient policy for a component that handles its mutable mode separately. */
-export function legacyAnimationsDisabledWithoutMode(): boolean {
-  return animationsDisabledInContext(false);
-}
-
-function animationsDisabledInContext(includeModeToken: boolean): boolean {
+export function legacyAnimationsDisabled(includeModeToken = true): boolean {
   try {
     assertInInjectionContext(legacyAnimationsDisabled);
   } catch {
     return false;
   }
-  return readLegacyAnimationsState(includeModeToken) !== 'enabled';
+  return getLegacyAnimationsState(includeModeToken) !== 'enabled';
 }
 
 /** Preserve explicit historical constructor modes while applying ambient policy. */
