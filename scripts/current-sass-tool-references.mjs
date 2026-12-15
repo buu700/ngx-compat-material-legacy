@@ -140,19 +140,52 @@ function current21xVerificationTools(root, member) {
   'compatibility/rc/fixed-report-catalog.json', 'scripts/sass-ordered-legacy-button-contract.mjs',
   'scripts/sass_ordered_legacy_button_admission.py', 'tests/test_sass_ordered_legacy_button_contract.py',
  ]);
+ const next = JSON.parse(member({path:'compatibility/rc/21x-verification-tool-reference-continuation-v2.json',
+  sha256:'7a64fa869e514f6757c383fcf55ed5265968d7f556733df9922de3b1232349d3', bytes:4023}));
+ assert.equal(next.schema_version, 2);
+ assert.equal(next.line, packet.line);
+ assert.equal(next.role, packet.role);
+ assert.deepEqual(next.previous, input);
+ assert.equal(next.source_parent, commit);
+ assert.equal(next.artifact_or_audit_admission_granted, false);
+ const tip = next.source_commit;
+ git('merge-base', '--is-ancestor', commit, tip);
+ git('merge-base', '--is-ancestor', tip, 'HEAD');
+ assert.equal(git('rev-parse', tip + '^{tree}'), next.source_tree);
+ const updates = new Map(next.transitions.map(row => [row.before.path, row]));
+ assert.equal(updates.size, next.transitions.length);
+ for (const [path, row] of updates) {
+  const registered = transitions.find(item => item.after.path === path);
+  if (registered) assert.deepEqual(row.before, registered.after);
+  else {
+   assert.equal(path, 'scripts/select_dialog_finite_source_successor_v4.py');
+   transitions.push({before:row.before, after:row.before, commits:[]});
+  }
+  assert.equal(row.after.path, path);
+  assert.ok(row.commits.length);
+ }
  const requests = [...transitions.flatMap(({before, commits}) => [parent, commit, ...commits].map(id => ({commit:id,path:before.path}))),
-  ...inputs.map(ref => ({commit,path:ref.path}))];
+  ...inputs.map(ref => ({commit,path:ref.path})),
+  ...transitions.flatMap(({before: {path}}) => [tip, ...(updates.get(path)?.commits ?? [])].map(id => ({commit:id,path})))];
  const images = gitImages(root, requests);
  for (const ref of inputs) assert.ok(equalBytes(member(ref), images.get(commit + ':' + ref.path)));
  return new Map(transitions.map(({before, after, commits}) => {
   assert.equal(before.path, after.path);
   const {path} = before, archived = images.get(parent + ':' + path), live = images.get(commit + ':' + path);
   matches(archived, before);
-  assert.ok(equalBytes(member(after), live));
-  assert.deepEqual(git('log', '--format=%H', '--reverse', parent + '..' + commit, '--', path).split('\n'), commits);
+  matches(live, after);
+  assert.deepEqual(git('log', '--format=%H', '--reverse', parent + '..' + commit, '--', path).split('\n').filter(Boolean), commits);
   const intermediate = commits.map(id => images.get(id + ':' + path));
-  assert.ok(equalBytes(intermediate.at(-1), live));
-  return [path, {before, after, archived, live, intermediate}];
+  assert.ok(equalBytes(intermediate.at(-1) ?? archived, live));
+  const update = updates.get(path);
+  const commitsSince = update?.commits ?? [];
+  assert.deepEqual(git('log', '--format=%H', '--reverse', commit + '..' + tip, '--', path).split('\n').filter(Boolean), commitsSince);
+  const latest = update?.after ?? after;
+  const current = images.get(tip + ':' + path);
+  assert.ok(equalBytes(member(latest), current));
+  intermediate.push(...commitsSince.map(id => images.get(id + ':' + path)));
+  assert.ok(equalBytes(intermediate.at(-1), current));
+  return [path, {before, after:latest, archived, live:current, intermediate}];
  }));
 }
 
