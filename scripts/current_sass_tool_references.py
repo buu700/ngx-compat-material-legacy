@@ -924,6 +924,8 @@ class CurrentSassToolReferences:
                 sha256='02ceb49da6177769a677cd754a947f1ce4747897d12f3e256020b45e03346392', bytes=2581)
             pseudo_checkbox_motion_reader_ref = dict(path='compatibility/rc/main-current-pseudo-checkbox-motion-readers-v1.json',
                 sha256='2bc3496a47ff3f5d60c37b245238e219fcf66f0768a30e206c206b1bf1c1f2bf', bytes=19394)
+            audit_routing_test_ref = dict(path='compatibility/rc/main-current-audit-routing-test-source-v1.json',
+                sha256='001f4da49bf809a04e544ef5367b674d0a6bc7f8cd0975b167506736b6d832d4', bytes=1083)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2306,6 +2308,7 @@ class CurrentSassToolReferences:
                 (hosted_browser_upstream_review_ref,'main hosted browser upstream review source history',None),
                 (audit_report_retention_ref,'main audit report retention source history',None),
                 (pseudo_checkbox_motion_reader_ref,'main pseudo-checkbox motion source history',None),
+                (audit_routing_test_ref,'main audit routing test source history',[['tests/test_source_contract_regression_gate.py']]),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',

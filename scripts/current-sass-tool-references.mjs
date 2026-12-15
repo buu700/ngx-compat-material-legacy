@@ -856,6 +856,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'02ceb49da6177769a677cd754a947f1ce4747897d12f3e256020b45e03346392',bytes:2581};
   const pseudoCheckboxMotionReaderRef={path:'compatibility/rc/main-current-pseudo-checkbox-motion-readers-v1.json',
    sha256:'2bc3496a47ff3f5d60c37b245238e219fcf66f0768a30e206c206b1bf1c1f2bf',bytes:19394};
+  const auditRoutingTestRef={path:'compatibility/rc/main-current-audit-routing-test-source-v1.json',
+   sha256:'001f4da49bf809a04e544ef5367b674d0a6bc7f8cd0975b167506736b6d832d4',bytes:1083};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2226,6 +2228,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [hostedBrowserUpstreamReviewRef,'main hosted browser upstream review source history',null],
    [auditReportRetentionRef,'main audit report retention source history',null],
    [pseudoCheckboxMotionReaderRef,'main pseudo-checkbox motion source history',null],
+   [auditRoutingTestRef,'main audit routing test source history',[['tests/test_source_contract_regression_gate.py']]],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
