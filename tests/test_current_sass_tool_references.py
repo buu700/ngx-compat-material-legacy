@@ -70,8 +70,8 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
             old = json.loads((ROOT / PREVIOUS_INPUTS['path']).read_bytes())['branches'][line]
             historical = json.loads((ROOT / branch['historical_registry']['path']).read_bytes())
             expected_paths = {r['path'] for r in historical['tool_transitions']} | {r['path'] for r in branch['updates']} | {r['path'] for r in next_branch['updates']}
-            continued = {row['before']['path'] for path in (CONTINUATION, CONTINUATION_V2)
-                         for row in json.loads((ROOT / path).read_bytes())['transitions']} if line == '21.x' else set()
+            continued = {row['before']['path']: row for path in (CONTINUATION, CONTINUATION_V2)
+                         for row in json.loads((ROOT / path).read_bytes())['transitions']} if line == '21.x' else {}
             expected_paths.update(continued)
             self.assertEqual(result['transitions'], len(expected_paths))
             self.assertEqual(result['v1_current_identities'], 95 if line == '21.x' else 19)
