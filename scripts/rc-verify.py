@@ -25,7 +25,7 @@ from functools import lru_cache
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rc_acceptance import (
-    CHECK_CONTRACT, EvidenceError, binding_for, contained_file, evaluate_run, read_json,
+    CHECK_CONTRACT, EvidenceError, binding_for, contained_file, evaluate_run, parse_json, read_json,
     validate_matrix, checked_file, sha256_file as evidence_sha256,
     assertion_directory, expected_cases, prepack_binding_for,
 )
@@ -871,7 +871,9 @@ def _roster_assertion_records(run_dir: Path, check_id: str, invocation: str, exp
                 return None
             if passed:
                 try:
-                    checked_file(run_dir, record, "Sass assertion changed during validation", single_link=True)
+                    assertion = checked_file(run_dir, record, "Sass assertion changed during validation")
+                    if assertion.stat().st_nlink != 1:
+                        return None
                 except (EvidenceError, OSError):
                     return None
                 found[case_id] = record
