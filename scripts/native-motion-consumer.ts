@@ -188,8 +188,10 @@ export class MotionRoot {
     let notifications = 0;
     const ref = this.dialog.open(DialogBody, zero ? {enterAnimationDuration: '0ms', exitAnimationDuration: '0ms'} : {});
     ref.afterOpened().subscribe(() => { notifications += 1; });
-    await this.waitFor(() => !!document.querySelector('mat-dialog-container') && notifications >= 1);
-    const el = document.querySelector('mat-dialog-container') as HTMLElement;
+    const container = () => document.getElementById(ref.id);
+    await this.waitFor(() => notifications >= 1 && this.visible(container()), 1200,
+      () => ({id: ref.id, notifications, opacity: container() && getComputedStyle(container()!).opacity}));
+    const el = container()!;
     const mode = zero ? 'zero' : this.mode();
     const observation = {
       selector: el.tagName === 'MAT-DIALOG-CONTAINER' ? 'mat-dialog-container' : '',
