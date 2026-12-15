@@ -182,8 +182,9 @@ def _current_21x_verification_tools(root, member):
         'compatibility/rc/fixed-report-catalog.json', 'scripts/sass-ordered-legacy-button-contract.mjs',
         'scripts/sass_ordered_legacy_button_admission.py', 'tests/test_sass_ordered_legacy_button_contract.py',
     ]
-    next_packet = json.loads(member(dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v2.json',
-        sha256='62f2e06643ad794ac854ad43556fee020d93df188fa1c05aa72813622cd8105f', bytes=5049)))
+    next_ref = dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v2.json',
+        sha256='62f2e06643ad794ac854ad43556fee020d93df188fa1c05aa72813622cd8105f', bytes=5049)
+    next_packet = json.loads(member(next_ref))
     assert next_packet['schema_version'] == 2 and next_packet['line'] == packet['line']
     assert next_packet['role'] == packet['role'] and next_packet['previous'] == ref
     assert next_packet['source_parent'] == commit and next_packet['artifact_or_audit_admission_granted'] is False
@@ -202,11 +203,39 @@ def _current_21x_verification_tools(root, member):
             previous[path] = row['before']
             transitions.append(dict(before=row['before'], after=row['before'], commits=[]))
         assert row['after']['path'] == path and row['commits']
+    final = json.loads(member(dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
+        sha256='48f6a6754d34be7d290e9e1665b5e89b0089c62407b508ffeaaadc20cfcf99ed', bytes=3989)))
+    assert final['schema_version'] == 3 and final['line'] == packet['line'] and final['role'] == packet['role']
+    assert final['previous'] == next_ref and final['source_parent'] == tip
+    assert final['artifact_or_audit_admission_granted'] is False
+    source_owner_paths = [
+        'scripts/upstream-base-class-removal-admission.cjs',
+        'scripts/base-class-removal-owner-source.mjs',
+        'scripts/base-class-removal-canonical-stage.mjs',
+        'scripts/browser-zone-source-successor.mjs',
+        'scripts/browser-surface-source-successor.mjs',
+    ]
+    assert [row['before']['path'] for row in final['transitions']] == [
+        'scripts/rc-verify.py', 'scripts/browser-required-cells.mjs', *source_owner_paths,
+    ]
+    final_commit = final['source_commit']
+    git('merge-base', '--is-ancestor', tip, final_commit)
+    git('merge-base', '--is-ancestor', final_commit, 'HEAD')
+    assert git('rev-parse', final_commit + '^{tree}') == final['source_tree']
+    continuations = {row['before']['path']: row for row in final['transitions']}
+    for path in source_owner_paths:
+        before = continuations[path]['before']
+        previous[path] = before
+        transitions.append(dict(before=before, after=before, commits=[]))
+    for path, row in continuations.items():
+        assert row['before'] == updates.get(path, {}).get('after', previous[path])
+        assert row['after']['path'] == path and row['commits']
     requests = [dict(commit=revision, path=row['before']['path'])
                 for row in transitions for revision in (parent, commit, *row['commits'])]
     requests.extend(dict(commit=commit, path=ref['path']) for ref in inputs)
     requests.extend(dict(commit=revision, path=path) for path in previous
-                    for revision in (tip, *updates.get(path, {}).get('commits', ())))
+                    for revision in (tip, *updates.get(path, {}).get('commits', ()),
+                                     final_commit, *continuations.get(path, {}).get('commits', ())))
     images = _git_images(root, requests)
     for ref in inputs:
         assert member(ref) == images[(commit, ref['path'])]
@@ -224,11 +253,18 @@ def _current_21x_verification_tools(root, member):
         update = updates.get(path, {})
         commits_since = update.get('commits', [])
         assert git('log', '--format=%H', '--reverse', commit + '..' + tip, '--', path).splitlines() == commits_since
-        latest = update.get('after', after)
-        current = images[(tip, path)]
-        assert member(latest) == current
+        previous_live = images[(tip, path)]
+        _matches(previous_live, update.get('after', after))
         intermediate.extend(images[(revision, path)] for revision in commits_since)
-        assert intermediate[-1] == current
+        assert (intermediate[-1] if intermediate else archived) == previous_live
+        continuation = continuations.get(path, {})
+        final_commits = continuation.get('commits', [])
+        assert git('log', '--format=%H', '--reverse', tip + '..' + final_commit, '--', path).splitlines() == final_commits
+        latest = continuation.get('after', update.get('after', after))
+        current = images[(final_commit, path)]
+        assert member(latest) == current
+        intermediate.extend(images[(revision, path)] for revision in final_commits)
+        assert (intermediate[-1] if intermediate else archived) == current
         result[path] = (before, latest, archived, current, intermediate)
     return result
 
