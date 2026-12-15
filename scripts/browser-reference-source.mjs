@@ -22,8 +22,8 @@ const PINS={"main":"4b0167af85263a3fb652806e25186e8500e02424749adb860610519d2881
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
 const VERIFICATION_CONTINUATION = Object.freeze({
  path: 'compatibility/rc/21x-browser-reference-source-continuation-v1.json',
- sha256: 'd37bd1649977f1613c1476032988056acfc02693855a178be1120d45f22d6161',
- bytes: 5043,
+ sha256: 'da10c2c92a54e8a1140a7a3086a9ab29131b9da80baa67f20c933e898cbb6cd2',
+ bytes: 6286,
 });
 function sourceGit(root, ...args){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
@@ -51,9 +51,10 @@ function verificationContinuation(root, reviewed, member) {
  assert.deepEqual(transitions.map(row => row.before.path), [
   '.github/workflows/ci.yml', 'scripts/browser-matrix-acceptance.mjs', 'scripts/browser-pointer-input.mjs',
   'scripts/ripple-delegation-lifetime-fixture.mjs', 'scripts/run-browser-matrix-slice.mjs',
-  'scripts/snack-motion-fixture.mjs', 'tests/browser_peer_versions_probe.mjs',
+  'scripts/snack-motion-fixture.mjs', 'tests/browser_peer_versions_probe.mjs', 'scripts/browser-required-probe.js',
  ]);
- const registered = new Map(reviewed.source_members.map(ref => [ref.path, ref]));
+ const registered = new Map([...reviewed.source_members, ...reviewed.transitions.map(row => row.after)]
+  .map(ref => [ref.path, ref]));
  return new Map(transitions.map(({before, successors}) => {
   const {path} = before;
   assert.deepEqual(before, registered.get(path));
@@ -106,10 +107,12 @@ export function inspectBrowserReferenceSource({root,read=path=>readCheckerOwnerM
   const old=original(root,row.before.commit,row.path);assert.equal(hash(old),row.before.sha256);assert.equal(old.length,row.before.bytes);
   assert.ok(gunzipSync(member(row.before.capture)).equals(old),'capture differs from untouched Git source');
   const zoneTransition=row.path===zone.after.path,surfaceTransition=row.path===surface.after.path,formTransition=row.path===formZone.after.path;
-  const current=zoneTransition||surfaceTransition||formTransition?original(root,packet.source_parent,row.path):member(row.after);
+  const continuedTransition = continued.get(row.path);
+  const current=zoneTransition||surfaceTransition||formTransition||continuedTransition?original(root,packet.source_parent,row.path):member(row.after);
   if(zoneTransition){assert.deepEqual(row.after,zone.before);assert.equal(hash(current),zone.before.sha256);assert.equal(current.length,zone.before.bytes);zone.assertCurrent();}
   else if(surfaceTransition){assert.deepEqual(row.after,surface.before);assert.equal(hash(current),surface.before.sha256);assert.equal(current.length,surface.before.bytes);member(surface.after);surface.assertCurrent();}
   else if(formTransition){assert.deepEqual(row.after,formZone.before);assert.equal(hash(current),formZone.before.sha256);assert.equal(current.length,formZone.before.bytes);member(formZone.after);formZone.assertCurrent();}
+  else if(continuedTransition){assert.equal(hash(current),row.after.sha256);assert.equal(current.length,row.after.bytes);member(continuedTransition);}
   else assert.ok(original(root,packet.source_parent,row.path).equals(current),'current source differs from reviewed parent');
   let expected=old.toString();for(const edit of row.literal_edits){assert.equal(expected.split(edit.before).length,2,'ambiguous browser source edit');expected=expected.replace(edit.before,edit.after);}
   assert.equal(current.toString(),expected,'unreviewed browser helper transition');
