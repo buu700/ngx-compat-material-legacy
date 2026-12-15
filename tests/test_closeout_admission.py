@@ -15,6 +15,27 @@ eligibility = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(eligibility)
 
 class CloseoutAdmissionTests(unittest.TestCase):
+    def test_sass_roster_reads_and_hashes_assertion_bytes(self):
+        spec = importlib.util.spec_from_file_location('sass_roster_verify', ROOT / 'scripts/rc-verify.py')
+        verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verify)
+        check_id = 'sass-seal'
+        invocation = 'test-invocation'
+        case_id = 'mixin/button-typography'
+        with tempfile.TemporaryDirectory() as directory:
+            run_dir = Path(directory)
+            relative = Path(verify.assertion_directory(check_id, invocation)) / 'button-typography.json'
+            assertion = run_dir / relative
+            assertion.parent.mkdir(parents=True)
+            assertion.write_text(json.dumps({'case_id': case_id, 'kind': 'assertion', 'result': 'pass'}))
+            records = verify._roster_assertion_records(run_dir, check_id, invocation, [case_id])
+            self.assertEqual(records, {case_id: {
+                'path': relative.as_posix(), 'sha256': verify.evidence_sha256(assertion),
+                'bytes': assertion.stat().st_size,
+            }})
+            assertion.write_text('{')
+            self.assertIsNone(verify._roster_assertion_records(run_dir, check_id, invocation, [case_id]))
+
     def test_both_lines_roster_the_present_producers(self):
         groups = {}
         for group, case in re.findall(r"\['([^']+)', '(upstream-audit/[^']+)',", (ROOT / 'scripts/check-upstream-audit-disposition.mjs').read_text()):
