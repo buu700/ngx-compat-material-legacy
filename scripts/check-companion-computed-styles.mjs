@@ -799,12 +799,17 @@ export async function withChromium(distDir, run, {debugPort: portOverride = null
       } catch { await sleep(250); }
     }
     if (!version) throw new Error(`Chromium did not open debugging port ${debugPort}\n${spawnError || chromeLog.slice(-1000)}`);
-    let pages = [];
-    for (let i = 0; i < 20 && pages.length === 0; i += 1) {
-      pages = (await jsonGet(`http://127.0.0.1:${debugPort}/json/list`)).filter((target) => target.type === 'page' && target.url === pageUrl);
+    let pages = [], pageTimeout;
+    for (let i = 0; i < 20 && pages.length === 0 && !failedStart(); i += 1) {
+      try {
+        pages = (await jsonGet(`http://127.0.0.1:${debugPort}/json/list`)).filter((target) => target.type === 'page' && target.url === pageUrl);
+      } catch (error) {
+        if (error?.name !== 'TimeoutError') throw error;
+        pageTimeout = error;
+      }
       if (!pages.length) await sleep(100);
     }
-    if (pages.length !== 1) throw new Error('Chromium opened no unique owned page');
+    if (pages.length !== 1) throw new Error('Chromium opened no unique owned page', {cause: pageTimeout});
     ownedPage = pages[0];
     ws = new WebSocket(localSocket(ownedPage.webSocketDebuggerUrl));
     const opened = await bounded(new Promise((resolveOpen, reject) => {
