@@ -6,6 +6,7 @@
  * found in the LICENSE file at https://angular.io/license
  */
 import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
 
 export function pointerPoint(point) {
   if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.y < 0) {
@@ -33,7 +34,9 @@ export async function bidiPointerClick(send, context, point) {
 
 /** GTK test input warps the mouse. Always own a separate X server, even in CI. */
 export async function withPrivateXDisplay(fn, spawnServer = spawn) {
-  const server = spawnServer('Xvfb', ['-displayfd', '1', '-screen', '0', '1280x900x24', '-nolisten', 'tcp'],
+  // The GTK driver uses system Python. The toolchain shell can omit system executables from PATH.
+  const binary = existsSync('/usr/bin/Xvfb') ? '/usr/bin/Xvfb' : 'Xvfb';
+  const server = spawnServer(binary, ['-displayfd', '1', '-screen', '0', '1280x900x24', '-nolisten', 'tcp'],
     {stdio: ['ignore', 'pipe', 'pipe']});
   try {
     const display = await new Promise((resolve, reject) => {
