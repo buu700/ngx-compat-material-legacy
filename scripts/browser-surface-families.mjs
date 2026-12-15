@@ -242,11 +242,12 @@ export class LabRoot {
     (window as any).__closeoutAngularZoneEntered=ngZone.run(() => NgZone.isInAngularZone());
     const refs: LegacyRippleRef[]=[];
     let fallback: LegacyRippleRef | null=null;
-    const launch=() => {
+    let persistentRef: LegacyRippleRef | null=null;
+    const launch=(persistent=true) => {
       const host=document.getElementById('core-contrast-ripple');
       if(!host)throw Error('core contrast ripple host missing');
       const renderer=new LegacyRippleRenderer({rippleDisabled:false,rippleConfig:{}},ngZone,host,platform);
-      const ref=renderer.fadeInRipple(0,0,{centered:true,radius:12,persistent:true,animation:{enterDuration:60,exitDuration:60}});
+      const ref=renderer.fadeInRipple(0,0,{centered:true,radius:12,persistent,animation:{enterDuration:60,exitDuration:60}});
       refs.push(ref);return ref;
     };
     const snapshot=(ref:LegacyRippleRef) => ({state:LegacyRippleState[ref.state],connected:ref.element.isConnected});
@@ -266,8 +267,11 @@ export class LabRoot {
         ref.element.dispatchEvent(new Event('transitionend'));steps.push(snapshot(ref));
         return {...styles,lifecycle:steps.map(s=>s.state),connected:steps.map(s=>s.connected)};
       },
-      startFallback:() => {fallback=launch();return {initial_state:LegacyRippleState[fallback.state],initial_connected:fallback.element.isConnected};},
+      startFallback:() => {fallback=launch(false);return {initial_state:LegacyRippleState[fallback.state],initial_connected:fallback.element.isConnected};},
       readFallback:() => ({final_state:fallback?LegacyRippleState[fallback.state]:null,final_connected:fallback?.element.isConnected??null}),
+      startPersistent:() => {persistentRef=launch();return snapshot(persistentRef);},
+      readPersistent:() => persistentRef?snapshot(persistentRef):null,
+      fadePersistent:() => {persistentRef?.fadeOut();return persistentRef?snapshot(persistentRef):null;},
       cleanup:() => {for(const ref of refs){ref.fadeOut();ref.element.dispatchEvent(new Event('transitioncancel'));}}
     };
     (window as any).__closeoutRippleColor={
@@ -392,6 +396,8 @@ let rippleColorBinding = null;
 let contentObserver = null;
 
 let version = null;
+// Use the shared Chromium desktop input settings so hover media queries and
+// pointer events observe the same device capabilities.
 await withChromium(join(consumer, 'dist'), async ({send, browser}) => {
   version = {Browser: browser};
   const evaluate = async (expression) => {
@@ -472,11 +478,17 @@ try {
       background_color:style?.backgroundColor??null,state_layer_color:token('state-layer-color'),
       hover_token:token('hover-state-layer-opacity'),focus_token:token('focus-state-layer-opacity')};
   })()`);
+  const hoverTargetPoint = (id, selector) => evaluate(`(() => {
+    const target=document.querySelector('#'+${JSON.stringify(id)}+' '+${JSON.stringify(selector)});
+    target?.scrollIntoView({block:'center'});
+    const rect=target?.getBoundingClientRect();
+    return rect&&{x:rect.x+rect.width/2,y:rect.y+rect.height/2,width:rect.width,height:rect.height};
+  })()`);
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
   await sleep(200);
   peerFormHover={baseline:await hoverOpacity(),hover_media:await evaluate('matchMedia("(hover: hover)").matches')};
   for(const [name,selector] of [['wrapper','.mat-mdc-text-field-wrapper'],['hint','.mat-mdc-form-field-subscript-wrapper']]){
-    const point=await evaluate(`(() => {const rect=document.querySelector('#peer-form-hover '+${JSON.stringify(selector)})?.getBoundingClientRect();return rect&&{x:rect.x+rect.width/2,y:rect.y+rect.height/2,width:rect.width,height:rect.height};})()`);
+    const point=await hoverTargetPoint('peer-form-hover',selector);
     if(point&&point.width>0&&point.height>0){
       await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x,y:point.y});
       await sleep(200);
@@ -496,7 +508,7 @@ try {
     const row={id,baseline:await hoverOpacity(id)};
     let wrapperPoint;
     for(const [name,selector] of [['wrapper','.mat-mdc-text-field-wrapper'],['hint','.mat-mdc-form-field-subscript-wrapper']]){
-      const point=await evaluate(`(() => {const rect=document.querySelector('#'+${JSON.stringify(id)}+' '+${JSON.stringify(selector)})?.getBoundingClientRect();return rect&&{x:rect.x+rect.width/2,y:rect.y+rect.height/2,width:rect.width,height:rect.height};})()`);
+      const point=await hoverTargetPoint(id,selector);
       if(point&&point.width>0&&point.height>0){
         await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x,y:point.y});
         await sleep(200);
@@ -510,6 +522,7 @@ try {
     row.focus=await hoverOpacity(id);
     await evaluate(`document.querySelector('#'+${JSON.stringify(id)}+' input').blur()`);
     if(wrapperPoint){
+      wrapperPoint=await hoverTargetPoint(id,'.mat-mdc-text-field-wrapper');
       await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:wrapperPoint.x,y:wrapperPoint.y});
       await evaluate(`document.getElementById(${JSON.stringify(id)}).style.setProperty('--mat-form-field-hover-state-layer-opacity','0.73')`);
       await sleep(200);
@@ -605,7 +618,7 @@ try {
 } catch (err) {
   error = String(err);
 }
-}, {debugPort: Number(process.env.CDP_PORT || '0'), chromiumArgs: [], requireAnnouncedEndpoint: true,
+}, {debugPort: Number(process.env.CDP_PORT || '0'), requireAnnouncedEndpoint: true,
   responseHeaders: {'content-security-policy': PEER_ICON_TT_CSP + "; img-src 'none'"}});
 
 const runtime = zoneless ? 'zoneless' : 'zoneful';

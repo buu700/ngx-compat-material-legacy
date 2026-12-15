@@ -155,10 +155,13 @@ export class MotionRoot {
     }
   }
 
-  private async waitFor(predicate: () => boolean, limit = 1200): Promise<void> {
+  private async waitFor(predicate: () => boolean, limit = 1200, diagnostic?: () => unknown): Promise<void> {
     const started = Date.now();
     while (!predicate()) {
-      if (Date.now() - started > limit) throw new Error('timed out waiting for motion');
+      if (Date.now() - started > limit) {
+        const description = diagnostic ? ` ${JSON.stringify(diagnostic())}` : '';
+        throw new Error(`timed out waiting for motion${description}`);
+      }
       await this.wait(20);
     }
   }
@@ -355,6 +358,17 @@ export class MotionRoot {
     labelHost.click();
   }
 
+  private tabState() {
+    const body = document.querySelector('.mat-tab-body-active .mat-tab-body-content');
+    return {
+      selectedIndex: this.tabs.selectedIndex,
+      selectedBody: body?.textContent?.trim(),
+      visibility: body && getComputedStyle(body).visibility,
+      animating: !!document.querySelector('.mat-tab-body-animating'),
+      labels: Array.from(document.querySelectorAll('.mat-tab-label-content'), node => node.textContent?.trim()),
+    };
+  }
+
   private async measureTabs(zero: boolean): Promise<unknown> {
     await this.ensureSurfaces();
     this.tabDuration = zero ? '0ms' : '500ms';
@@ -363,7 +377,7 @@ export class MotionRoot {
       const node = document.querySelector('.mat-tab-body-active .mat-tab-body-content');
       return !!node && (node.textContent || '').includes('One') &&
         getComputedStyle(node).visibility !== 'hidden' && !document.querySelector('.mat-tab-body-animating');
-    }, 1500);
+    }, 1500, () => ({stage: 'select source tab', ...this.tabState()}));
     // The historical centered output is asynchronous. Flush the initial selection before observing.
     await this.wait(20);
     const shells = document.querySelectorAll<HTMLElement>('mat-tab-body .mat-tab-body-content');
@@ -408,7 +422,7 @@ export class MotionRoot {
         return !!node && (node.textContent || '').includes('Two') &&
           getComputedStyle(node).visibility !== 'hidden' &&
           !document.querySelector('.mat-tab-body-animating') && notifications > 0;
-      }, limit);
+      }, limit, () => ({stage: 'complete existing incoming tab', notifications, ...this.tabState()}));
       const el = document.querySelector('.mat-tab-body-active .mat-tab-body-content') as HTMLElement | null;
       // Duplicate native completion events after settling must not produce a second group output.
       for (const node of [el, outgoing]) for (let i = 0; i < 2; i++) node?.dispatchEvent(new TransitionEvent('transitionend', {
@@ -471,12 +485,17 @@ export class MotionRoot {
     this.tabOriginRight.set(false);
     this.tabOriginDynamicHeight.set(true);
     this.tabDuration = zero ? '0ms' : '500ms';
+    // Let the previous origin label leave the rendered header before its position can
+    // affect the selection. A click on the old header uses its old numeric index.
+    await this.waitFor(() => !Array.from(document.querySelectorAll('.mat-tab-label-content'))
+      .some(node => /^Origin(Left|Right)$/.test(node.textContent?.trim() ?? '')), 1500,
+    () => ({stage: 'remove previous origin', direction, ...this.tabState()}));
     const initial = direction === 'left' ? 'Three' : 'One';
     this.clickTab(initial);
     await this.waitFor(() => {
       const node = document.querySelector('.mat-tab-body-active .mat-tab-body-content');
       return !!node && (node.textContent || '').trim() === initial && !document.querySelector('.mat-tab-body-animating');
-    }, 1500);
+    }, 1500, () => ({stage: 'select pre-insertion tab', direction, ...this.tabState()}));
     await this.wait(20);
     const wrapper = document.querySelector<HTMLElement>('.mat-tab-body-wrapper');
     if (!wrapper?.isConnected) throw new Error('Tab origin wrapper missing');
@@ -517,7 +536,8 @@ export class MotionRoot {
         const node = document.querySelector('.mat-tab-body-active .mat-tab-body-content');
         return !!node && (node.textContent || '').trim() === label && getComputedStyle(node).visibility !== 'hidden' &&
           !document.querySelector('.mat-tab-body-animating') && notifications > 0;
-      }, zero || this.mode() !== 'enabled' ? 500 : 1500);
+      }, zero || this.mode() !== 'enabled' ? 500 : 1500,
+      () => ({stage: 'complete inserted tab', direction, notifications, transitions, ...this.tabState()}));
       const el = document.querySelector<HTMLElement>('.mat-tab-body-active .mat-tab-body-content');
       target ??= el;
       for (let i = 0; i < 2; i++) el?.dispatchEvent(new TransitionEvent('transitionend', {bubbles: true, propertyName: 'transform'}));
