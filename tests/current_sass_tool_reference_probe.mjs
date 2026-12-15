@@ -68,7 +68,9 @@ check('all V2 current identities remain exact comparison data',()=>{
 const nextBranch=successor.branches[source.line];
 const continued = source.line === '21.x'
  ? JSON.parse(readFileSync(join(root,'compatibility/rc/21x-verification-tool-reference-continuation-v1.json'))).transitions : [];
-const currentFor = row => continued.find(change => change.before.path === row.path)?.after ?? row.after;
+const followup = source.line === '21.x'
+ ? JSON.parse(readFileSync(join(root,'compatibility/rc/21x-verification-tool-reference-continuation-v2.json'))).transitions : [];
+const currentFor = row => [...followup, ...continued].find(change => change.before.path === row.path)?.after ?? row.after;
 check('each V3 predecessor and literal successor is exact',()=>{
  for(const row of nextBranch.updates){
   assert.equal(hash(source.comparisonBytes(row.before)),row.before.sha256);
@@ -82,11 +84,13 @@ check('each V3 predecessor and literal successor is exact',()=>{
 });
 if (continued.length) check('continued verification tools and their controls retain exact physical afterimages and archived comparisons', () => {
  assert.equal(continued.length, 12);
- for (const {before,after} of continued) {
-  assert.deepEqual(source.qualify(before), after);
+ for (const row of [...continued, ...followup]) {
+  const {before,after} = row, current = currentFor({path: before.path, after});
+  assert.deepEqual(source.qualify(before), current);
   const archived = source.comparisonBytes(before);
   assert.equal(hash(archived), before.sha256);
-  assert.equal(hash(readFileSync(join(root,after.path))), after.sha256);
+  assert.equal(hash(source.comparisonBytes(after)), after.sha256);
+  assert.equal(hash(readFileSync(join(root,current.path))), current.sha256);
   assert.throws(() => currentSassToolReferenceSubject({root,read:path => path === before.path
    ? archived : readFileSync(join(root,path))}));
  }
