@@ -35,9 +35,13 @@ LATEST = (
 )
 TEST_REPAIRS_21 = {
     'projects/ngx-material-legacy/legacy-select/select.spec.ts': (
-        'fe45d079195f02d12071d73f2cf3d4804a47ef1a', '2cf94d1943f854b25dfeb3ee387bf523a17342a4'),
+        ('fe45d079195f02d12071d73f2cf3d4804a47ef1a', '2cf94d1943f854b25dfeb3ee387bf523a17342a4'),
+        ('e06a799019794bfef3d152292e74631044af4a21', '0c719ea833d793c27d1bf14b54eb357cd470c7d5'),
+        ('743d9d463b7578eb96bc386533c9ea5d9bc4e89f', '4241e91b93f25c7627c322917338bd24173856ad'),
+    ),
     'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts': (
-        '2cf94d1943f854b25dfeb3ee387bf523a17342a4', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'),
+        ('2cf94d1943f854b25dfeb3ee387bf523a17342a4', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'),
+    ),
 }
 _IMAGE = (Path(__file__).resolve().parents[1] / SELF).read_bytes()
 
@@ -81,15 +85,14 @@ def _extend_test_repairs(root, rows):
     extended = []
     for row in rows:
         path = row['path']
-        if path not in TEST_REPAIRS_21:
-            extended.append(row)
-            continue
-        parent, commit = TEST_REPAIRS_21[path]
-        before, after = _historical(root, parent, path), _historical(root, commit, path)
-        previous = row['after']
-        assert _ref(path, before) == {key: previous[key] for key in ('path', 'sha256', 'bytes')}
-        assert before != after, f'empty historical test repair {path}'
-        extended.append(dict(row, previous_after=previous, after=_ref(path, after)))
+        previous, current = [], row['after']
+        for parent, commit in TEST_REPAIRS_21.get(path, ()):
+            before, after = _historical(root, parent, path), _historical(root, commit, path)
+            assert _ref(path, before) == {key: current[key] for key in ('path', 'sha256', 'bytes')}
+            assert before != after, f'empty historical test repair {path}'
+            previous.append(current)
+            current = _ref(path, after)
+        extended.append(dict(row, previous_after=previous, after=current))
     return extended
 
 
@@ -197,7 +200,7 @@ class SelectDialogFiniteSourceV4:
             return None
         assert set(incoming) in ({'path', 'sha256'}, {'path', 'sha256', 'bytes'})
         intermediate = next((item['before'] for item in self._latest if item['path'] == path), None)
-        selected = next((ref for ref in (row['before'], intermediate, row.get('previous_after'), row['after'])
+        selected = next((ref for ref in (row['before'], intermediate, *row.get('previous_after', ()), row['after'])
                          if ref is not None and ref['sha256'] == incoming['sha256']), None)
         assert selected is not None, 'unknown product predecessor ' + path
         assert 'bytes' not in incoming or incoming['bytes'] == selected['bytes']

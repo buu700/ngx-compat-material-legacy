@@ -36,6 +36,15 @@ PINS = {
 CURRENT_21_INVENTORY = '6dd17edb3a305fcf9ed553ceccf2bea28f83986d'
 CURRENT_21_INVENTORY_SHA256 = '810b917ff7702ff8e759291b5265d3060edb39866bc691ed0700ee6158a02659'
 CURRENT_21_SOURCE = '426741843be7005f7ac0b080b293a9708738fdfd'
+CURRENT_21_FIXTURE_BASE = '45d4a9dfa47ca5677d1983f865e6462af5f0d4cd'
+CURRENT_21_FIXTURE_TRANSITIONS = {
+    'projects/ngx-material-legacy/legacy-core/option/option.spec.ts': (
+        '19f4e53c08c49632ac849497bf7a6cf0fe0a9202', '4c4ebb524a98a2c036e5fb6aedde94d54146c004',
+    ),
+    'projects/ngx-material-legacy/legacy-select/select.spec.ts': (
+        '0c719ea833d793c27d1bf14b54eb357cd470c7d5', '4241e91b93f25c7627c322917338bd24173856ad',
+    ),
+}
 CURRENT_21_SPEC_TRANSITIONS = {
     'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts': (
         '3819b7781c81be374921f3b79dbeee1517376c56',
@@ -113,13 +122,16 @@ def expected_current_21_inventory(root, read):
     members = []
     for row in expected['rows']:
         path = row['candidate']
-        current = (root / path).read_bytes()
-        need(current == read(path), 'candidate reader differs from current source: ' + path)
+        actual = (root / path).read_bytes()
+        need(actual == read(path), 'candidate reader differs from current source: ' + path)
+        followup = path in CURRENT_21_FIXTURE_TRANSITIONS
+        current = git(root, 'show', CURRENT_21_FIXTURE_BASE + ':' + path) if followup else actual
         commits = CURRENT_21_SPEC_TRANSITIONS.get(path)
         if not commits:
             need(sha(current) == row['candidate_sha256'], 'unreviewed candidate source change: ' + path)
             continue
-        actual_commits = git(root, 'log', '--reverse', '--format=%H', CURRENT_21_INVENTORY + '..HEAD',
+        end = CURRENT_21_FIXTURE_BASE if followup else 'HEAD'
+        actual_commits = git(root, 'log', '--reverse', '--format=%H', CURRENT_21_INVENTORY + '..' + end,
                              '--', path).decode().splitlines()
         need(actual_commits == list(commits), 'unexpected 21.x spec history: ' + path)
         previous = git(root, 'show', CURRENT_21_INVENTORY + ':' + path)
@@ -163,11 +175,52 @@ def expected_current_21_inventory(root, read):
         'actual_Angular_native_packed_or_floor_qualified': False,
         'g11_claim': 'not-passed',
     })
+    prior_inventory = git(root, 'show', CURRENT_21_FIXTURE_BASE + ':' + INVENTORY)
+    validate_inventory_bytes(prior_inventory, expected)
+    base_digest = sha(prior_inventory)
+    fixture_members = []
+    for row in expected['rows']:
+        path = row['candidate']
+        transitions = CURRENT_21_FIXTURE_TRANSITIONS.get(path)
+        if transitions is None:
+            continue
+        actual_history = git(root, 'log', '--reverse', '--format=%H', CURRENT_21_FIXTURE_BASE + '..HEAD',
+                             '--', path).decode().splitlines()
+        need(actual_history == list(transitions), 'unexpected 21.x fixture source history: ' + path)
+        actual = git(root, 'show', CURRENT_21_FIXTURE_BASE + ':' + path)
+        need(sha(actual) == row['candidate_sha256'], 'invalid prior 21.x fixture source: ' + path)
+        for transition in transitions:
+            prior = git(root, 'show', transition + '^:' + path)
+            updated = git(root, 'show', transition + ':' + path)
+            need(prior == actual and updated != prior, 'invalid 21.x fixture transition: ' + path)
+            actual = updated
+        need(actual == read(path) == (root / path).read_bytes(), 'changed current fixture source: ' + path)
+        need(row['execution']['bound_to_current_head'] is False, 'cannot inherit execution on changed source: ' + path)
+        row.setdefault('prior_candidate_snapshots', []).append({
+            **{key: copy.deepcopy(row[key]) for key in ('candidate_sha256', 'adaptation', 'execution')},
+            'current_source_binding': False,
+            'reason': 'Preserved source identity before the 21.x pseudo-checkbox and Select fixture changes.',
+        })
+        fixture_members.append({'section': 'rows', 'path': path, 'before_sha256': row['candidate_sha256'],
+                                'after_sha256': sha(actual), 'transition_commits': list(transitions)})
+        row['candidate_sha256'] = sha(actual)
+    need({row['path'] for row in fixture_members} == set(CURRENT_21_FIXTURE_TRANSITIONS), 'incomplete 21.x fixture follow-up')
+    expected['candidate_snapshot']['source_binding_refreshes'].append({
+        'role': '21.x pseudo-checkbox and Select fixture source successor',
+        'source_parent': CURRENT_21_FIXTURE_BASE,
+        'before_inventory_sha256': base_digest,
+        'members': fixture_members,
+        'current_source_bindings_changed': len(fixture_members),
+        'historical_reference_identities_changed': 0,
+        'execution_claims_changed': 0,
+        'actual_Angular_native_packed_or_floor_qualified': False,
+        'g11_claim': 'not-passed',
+    })
     return expected, {
-        'line': '21.x', 'source_parent': CURRENT_21_INVENTORY,
-        'before_inventory_sha256': CURRENT_21_INVENTORY_SHA256, 'members': members,
+        'line': '21.x', 'source_parent': CURRENT_21_FIXTURE_BASE,
+        'before_inventory_sha256': base_digest, 'members': fixture_members,
         'historical_paths': len(expected['rows']), 'shared_shims': len(expected['shared_suite_shims']),
-        'source_bindings_changed': len(members), 'derived_summary_scalars_changed': 0,
+        'source_bindings_changed': len(fixture_members), 'derived_summary_scalars_changed': 0,
         'execution_claims_changed': 0, 'actual_native_packed_browser_floor_or_full_audit_qualified': False,
         'g11_claim': 'not-passed',
     }

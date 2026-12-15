@@ -27,6 +27,16 @@ const testRepairs21 = [
     parent: '2cf94d1943f854b25dfeb3ee387bf523a17342a4',
     commit: 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e',
   },
+  {
+    path: 'projects/ngx-material-legacy/legacy-select/select.spec.ts',
+    parent: 'e06a799019794bfef3d152292e74631044af4a21',
+    commit: '0c719ea833d793c27d1bf14b54eb357cd470c7d5',
+  },
+  {
+    path: 'projects/ngx-material-legacy/legacy-select/select.spec.ts',
+    parent: '743d9d463b7578eb96bc386533c9ea5d9bc4e89f',
+    commit: '4241e91b93f25c7627c322917338bd24173856ad',
+  },
 ];
 function historical(root,commit,path){
  assert.match(commit,/^[0-9a-f]{40}$/);const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
@@ -35,17 +45,18 @@ function historical(root,commit,path){
 }
 function extendTestRepairs(root, rows) {
   return rows.map(row => {
-    const repair = testRepairs21.find(repair => repair.path === row.path);
-    if (!repair) return row;
-    const before = historical(root, repair.parent, repair.path);
-    assert.equal(hash(before), row.after.sha256, 'historical test repair does not extend the prior source');
-    assert.equal(before.length, row.after.bytes);
-    const after = historical(root, repair.commit, repair.path);
-    assert.ok(!same(before, after), 'empty historical test repair');
-    return {
-      ...row, previousAfter: row.after,
-      after: {path: row.path, sha256: hash(after), bytes: after.length},
-    };
+    const prior = [];
+    let current = row.after;
+    for (const repair of testRepairs21.filter(repair => repair.path === row.path)) {
+      const before = historical(root, repair.parent, repair.path);
+      assert.equal(hash(before), current.sha256, 'historical test repair does not extend the prior source');
+      assert.equal(before.length, current.bytes);
+      const after = historical(root, repair.commit, repair.path);
+      assert.ok(!same(before, after), 'empty historical test repair');
+      prior.push(current);
+      current = {path: row.path, sha256: hash(after), bytes: after.length};
+    }
+    return {...row, previousAfter: prior, after: current};
   });
 }
 export function selectDialogFiniteSuccessor({root,read,line}){
@@ -68,7 +79,7 @@ export function selectDialogFiniteSuccessor({root,read,line}){
  }
  let active=false;const idle=()=>assert.equal(active,false,'reentrant select successor consumption');
  const assertCurrent=()=>{idle();active=true;try{sweep();for(const ref of bound){const before=physical(ref.path);assert.equal(hash(before),ref.sha256);assert.equal(before.length,ref.bytes);assert.ok(same(before,read(ref.path)),'nonphysical select successor '+ref.path);assert.ok(same(before,physical(ref.path)),'select successor changed during callback '+ref.path);}sweep();}finally{active=false;}};
- const select=(ref,side)=>{const row=effective.find(x=>x.path===ref?.path);if(!row)return null;const intermediate=latest.find(x=>x.path===ref.path)?.before;const expected=[row.before,intermediate,row.previousAfter,row.after].find(candidate=>candidate?.sha256===ref.sha256);assert.ok(expected,'unknown select predecessor');if(ref.bytes!==undefined)assert.equal(ref.bytes,expected.bytes);return {...ref,sha256:row[side].sha256,...(ref.bytes===undefined?{}:{bytes:row[side].bytes})};};
+ const select=(ref,side)=>{const row=effective.find(x=>x.path===ref?.path);if(!row)return null;const intermediate=latest.find(x=>x.path===ref.path)?.before;const expected=[row.before,intermediate,...(row.previousAfter??[]),row.after].find(candidate=>candidate?.sha256===ref.sha256);assert.ok(expected,'unknown select predecessor');if(ref.bytes!==undefined)assert.equal(ref.bytes,expected.bytes);return {...ref,sha256:row[side].sha256,...(ref.bytes===undefined?{}:{bytes:row[side].bytes})};};
  const qualify=ref=>select(ref,'after'),historicalReference=ref=>select(ref,'before');
  assertCurrent();return {bound:structuredClone(bound),qualify,historicalReference,assertCurrent,assertPhysical:sweep};
 }

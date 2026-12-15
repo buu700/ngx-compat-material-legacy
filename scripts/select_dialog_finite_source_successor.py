@@ -31,14 +31,20 @@ D61_PATHS = (
     'projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts',
     'projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
 )
-FIXTURE_REPAIRS_21 = {
-    'projects/ngx-material-legacy/legacy-select/select.spec.ts': (
+FIXTURE_REPAIRS_21 = (
+    ('projects/ngx-material-legacy/legacy-select/select.spec.ts',
         'fe45d079195f02d12071d73f2cf3d4804a47ef1a', '2cf94d1943f854b25dfeb3ee387bf523a17342a4',
     ),
-    'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts': (
+    ('projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
         '2cf94d1943f854b25dfeb3ee387bf523a17342a4', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e',
     ),
-}
+    ('projects/ngx-material-legacy/legacy-select/select.spec.ts',
+        'e06a799019794bfef3d152292e74631044af4a21', '0c719ea833d793c27d1bf14b54eb357cd470c7d5',
+    ),
+    ('projects/ngx-material-legacy/legacy-select/select.spec.ts',
+        '743d9d463b7578eb96bc386533c9ea5d9bc4e89f', '4241e91b93f25c7627c322917338bd24173856ad',
+    ),
+)
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
 def need(ok, message):
@@ -94,7 +100,7 @@ def make_finite_product_successor(root):
         need(historical[-1] == b, 'nonconsecutive V4 source transition: ' + path)
         historical.append(a)
     if line == '21.x':
-        for path, (parent, commit) in FIXTURE_REPAIRS_21.items():
+        for path, parent, commit in FIXTURE_REPAIRS_21:
             history = histories[path]
             before = committed(parent, path)
             need(sha(before) == history[-1]['sha256'] and len(before) == history[-1]['bytes'],

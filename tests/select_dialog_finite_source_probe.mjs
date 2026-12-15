@@ -13,7 +13,7 @@ const s=build(read);
 assert.equal(rows.size,9);
 assert.equal(s.bound.length,14);
 const repairedTests = new Map([
-  ['projects/ngx-material-legacy/legacy-select/select.spec.ts','77981e163c313e7ba32db44478e1783043ef6c9974d70f5a3a7d38aacc026109'],
+  ['projects/ngx-material-legacy/legacy-select/select.spec.ts','f8a3abee85162d6b4cc44f844da62b63bfaff1ea2ef6904bc78eaf21fb733359'],
   ['projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts','d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985'],
 ]);
 for(const [path, history] of rows) {
@@ -27,6 +27,11 @@ for(const [path, history] of rows) {
     assert.throws(()=>s.qualify({...row,bytes:row.bytes+1}));
   }
   assert.throws(()=>s.qualify({path,sha256:'a'.repeat(64)}),/unknown select predecessor/);
+}
+if (line === '21.x') {
+  const path = 'projects/ngx-material-legacy/legacy-select/select.spec.ts';
+  const previous = {path, sha256: '77981e163c313e7ba32db44478e1783043ef6c9974d70f5a3a7d38aacc026109'};
+  assert.equal(s.qualify(previous).sha256, repairedTests.get(path));
 }
 assert.equal(s.qualify({path:'elsewhere',sha256:'a'.repeat(64)}),null);
 assert.throws(()=>make({root,line:line==='main'?'21.x':'main',read}),/wrong select line/);
