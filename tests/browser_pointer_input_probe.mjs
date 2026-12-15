@@ -23,6 +23,21 @@ assert.equal(sent[0][0], 'input.performActions');
 assert.equal(sent[0][1].context, 'owned-context');
 assert.deepEqual(sent[0][1].actions[0], {type: 'pointer', id: 'legacy-pointer', parameters: {pointerType: 'mouse'},
   actions: [{type: 'pointerMove', ...point, origin: 'viewport', duration: 0}, {type: 'pointerDown', button: 0}, {type: 'pointerUp', button: 0}]});
+sent.length = 0;
+await assert.rejects(() => cdpPointerClick(send, 'owned-session', point, async type => {
+  assert.equal(type, 'mousedown');
+  assert.deepEqual(sent.map(([, p]) => p.type), ['mouseMoved', 'mousePressed']);
+  throw Error('press not delivered');
+}), /press not delivered/);
+assert.equal(sent.at(-1)[1].type, 'mouseReleased');
+sent.length = 0;
+await bidiPointerClick(send, 'owned-context', point, async type => {
+  assert.equal(type, 'mousedown');
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0][1].actions[0].actions.map(action => action.type), ['pointerMove', 'pointerDown']);
+});
+assert.deepEqual(sent[1][1].actions[0].actions, [{type:'pointerUp', button:0}]);
+
 for (const wrong of [null, {}, {x: NaN, y: 0}, {x: -1, y: 0}, {x: '10', y: 0}, {x: 1, y: Infinity}]) {
   assert.throws(() => pointerPoint(wrong), /finite viewport/);
 }

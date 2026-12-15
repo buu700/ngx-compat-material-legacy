@@ -11,6 +11,7 @@ interface RippleChildAPI {
   prepareRippleDelegation(): Promise<void>;
   finishRippleDelegation(): Promise<unknown>;
   rippleDelegationTarget(): HTMLElement;
+  rippleDelegationReadyForRelease(): boolean;
   disposeRippleDelegation(): void;
 }
 interface RippleTraceRow {
@@ -114,6 +115,11 @@ export class RippleDelegationLab {
       this.result.set('ready for trusted ripple pointer');
     } catch (error) {this.dispose(); throw error;}
   }
+  readyForPointerRelease(): boolean {
+    const rows = this.rows.filter(row => row.phase === 'trusted');
+    return rows.length === 2 && rows.every(row => row.ref.state === LegacyRippleState.VISIBLE &&
+      row.ends.some(event => event.trusted && event.property === 'transform'));
+  }
   async finish() {
     if (!this.running || !this.view || !this.inner || !this.outer) throw new Error('ripple fixture was not prepared');
     try {
@@ -193,20 +199,29 @@ export class RippleDelegationFrameLab {
       this.frame = frame; this.mount.nativeElement.appendChild(frame);
       this.scrollIntoView();
       this.child = await new Promise<RippleChildAPI>((resolve, reject) => {
-        const deadline = performance.now() + 2000;
+        const deadline = performance.now() + 8000;
         const poll = () => {
-          const child = frame.contentWindow as (Window & {__lab?: RippleChildAPI}) | null;
-          if (child?.document.querySelector('#bootstrap-error')) {reject(new Error('ripple child bootstrap failed')); return;}
-          if (child?.document.documentElement.dataset.labReady === '1' && child.__lab) {resolve(child.__lab); return;}
+          try {
+            const child = frame.contentWindow as (Window & {__lab?: RippleChildAPI}) | null;
+            const doc = frame.contentDocument;
+            if (doc?.querySelector('#bootstrap-error')) {reject(new Error('ripple child bootstrap failed')); return;}
+            // Navigation can expose a document before its root node exists.
+            if (doc?.documentElement?.dataset.labReady === '1' && child?.__lab) {resolve(child.__lab); return;}
+          } catch (error) {
+            reject(error);
+            return;
+          }
           if (performance.now() >= deadline) {reject(new Error('ripple child bootstrap deadline exceeded')); return;}
           const timer = setTimeout(() => {this.timers.delete(timer); poll();}, 20); this.timers.add(timer);
         };
         poll();
       });
-      await this.child.prepareRippleDelegation(); this.result.set('ready');
+      await this.child.prepareRippleDelegation();
+      this.result.set('ready');
     } catch (error) {this.dispose(); throw error;}
   }
   scrollIntoView() {this.frame?.scrollIntoView({block: 'center'});}
+  readyForPointerRelease(): boolean {return this.child?.rippleDelegationReadyForRelease() ?? false;}
   pointerTarget(): HTMLElement {
     if (!this.frame?.isConnected || !this.child) throw new Error('ripple child unavailable');
     return this.child.rippleDelegationTarget();

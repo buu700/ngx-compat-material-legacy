@@ -387,6 +387,7 @@ ${chipFocusLifecycleFixtureMembers()}
         return lab.rippleDelegationLab.finish();
       },
       disposeRippleDelegation() {lab.rippleDelegationLab?.dispose();},
+      rippleDelegationReadyForRelease() {return lab.rippleDelegationLab?.readyForPointerRelease() ?? false;},
       rippleDelegationTarget() {
         if (!lab.rippleDelegationLab) throw new Error('ripple child unavailable');
         return lab.rippleDelegationLab.target();
@@ -399,6 +400,7 @@ ${chipFocusLifecycleFixtureMembers()}
       scrollRippleFrame() {lab.rippleFrameLab?.scrollIntoView();},
       rippleFrameTargetBox() {return lab.rippleFrameLab?.targetBox();},
       rippleFramePointerTarget() {return lab.rippleFrameLab?.pointerTarget();},
+      rippleFrameReadyForRelease() {return lab.rippleFrameLab?.readyForPointerRelease() ?? false;},
       finishRippleFrame() {
         if (!lab.rippleFrameLab) return Promise.reject(new Error('ripple parent unavailable'));
         return lab.rippleFrameLab.finish();
@@ -757,44 +759,80 @@ export async function withChromium(origin, fn, options = {}) {
     'about:blank',
   ], {stdio: ['ignore', 'ignore', 'pipe']});
   let log = '';
+  let launchError;
+  let browserWs;
   chrome.stderr.on('data', chunk => { log += chunk; });
+  chrome.once('error', error => { launchError = error; });
   try {
     let version = null;
-    for (let i = 0; i < 80; i += 1) {
-      try {
-        const endpoint=announcedChromeEndpoint(log,requestedPort);
-        if(!endpoint){await sleep(100);continue;}
-        const response = await fetch(`http://127.0.0.1:${endpoint.port}/json/version`);
-        if(response.ok){
-          const observed=await response.json();
-          if(!debuggerMatchesChild(observed,endpoint))throw Error('debugger does not belong to Chromium child');
-          version=observed;port=endpoint.port;break;
-        }
-      } catch { /* retry */ }
-      await sleep(250);
+    const startupTimeoutMs = 30_000;
+    const deadline = performance.now() + startupTimeoutMs;
+    while (performance.now() < deadline) {
+      if (launchError) throw launchError;
+      if (chrome.exitCode !== null || chrome.signalCode !== null) {
+        throw new Error(`Chromium exited before opening its debugging port (${chrome.exitCode ?? chrome.signalCode})\n${log.slice(-500)}`);
+      }
+      const endpoint = announcedChromeEndpoint(log, requestedPort);
+      if (endpoint) {
+        try {
+          const timeout = Math.max(1, Math.min(2000, Math.floor(deadline - performance.now())));
+          const response = await fetch(`http://127.0.0.1:${endpoint.port}/json/version`,
+            {signal: AbortSignal.timeout(timeout)});
+          if (response.ok) {
+            const observed = await response.json();
+            if (debuggerMatchesChild(observed, endpoint)) {
+              version = observed;
+              port = endpoint.port;
+              break;
+            }
+          }
+        } catch { /* The debugger can announce its port before it answers. */ }
+      }
+      await sleep(Math.min(100, Math.max(0, deadline - performance.now())));
     }
-    if (!version) throw new Error(`Chromium did not open a debugging port\n${log.slice(-500)}`);
-    const browserWs = new WebSocket(version.webSocketDebuggerUrl);
-    await new Promise((resolveOpen, rejectOpen) => {
-      browserWs.addEventListener('open', resolveOpen);
-      browserWs.addEventListener('error', () => rejectOpen(new Error('chromium socket error')));
-    });
+    if (!version) {
+      throw new Error(`Chromium did not open a debugging port within ${startupTimeoutMs} ms\n${log.slice(-500)}`);
+    }
+    browserWs = new WebSocket(version.webSocketDebuggerUrl);
+    await once(browserWs, 'open', {signal: AbortSignal.timeout(10000)});
     let nextId = 0;
     const pending = new Map();
+    browserWs.addEventListener('close', () => {
+      for (const waiter of pending.values()) {
+        clearTimeout(waiter.timer);
+        waiter.reject(new Error('Chromium CDP socket closed'));
+      }
+      pending.clear();
+    }, {once: true});
     browserWs.addEventListener('message', event => {
       const message = JSON.parse(event.data);
       const waiter = pending.get(message.id);
       if (!waiter) return;
       pending.delete(message.id);
+      clearTimeout(waiter.timer);
       if (message.error) waiter.reject(new Error(JSON.stringify(message.error)));
       else waiter.resolve(message.result);
     });
     const send = (method, params = {}, sessionId) => new Promise((resolveSend, rejectSend) => {
+      if (browserWs.readyState !== WebSocket.OPEN) {
+        rejectSend(new Error('Chromium CDP socket is not open'));
+        return;
+      }
       const id = ++nextId;
-      pending.set(id, {resolve: resolveSend, reject: rejectSend});
       const payload = {id, method, params};
       if (sessionId) payload.sessionId = sessionId;
-      browserWs.send(JSON.stringify(payload));
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        rejectSend(new Error(`Chromium CDP did not respond to ${method}`));
+      }, 20000);
+      pending.set(id, {resolve: resolveSend, reject: rejectSend, timer});
+      try {
+        browserWs.send(JSON.stringify(payload));
+      } catch (error) {
+        pending.delete(id);
+        clearTimeout(timer);
+        rejectSend(error);
+      }
     });
     const {targetId} = await send('Target.createTarget', {url: 'about:blank'});
     const attached = await send('Target.attachToTarget', {targetId, flatten: true});
@@ -819,7 +857,7 @@ export async function withChromium(origin, fn, options = {}) {
       await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]}, sessionId);
     }
     await goto(`${origin}${options.startPath || '/'}`);
-    await fn({evaluate, goto, pointerClick: point => cdpPointerClick(send, sessionId, point), browser: {
+    await fn({evaluate, goto, pointerClick: (point, waitForPointer) => cdpPointerClick(send, sessionId, point, waitForPointer), browser: {
       launched: true,
       engine: 'chromium',
       product: version.Browser || '',
@@ -827,8 +865,8 @@ export async function withChromium(origin, fn, options = {}) {
       port,
       binary: bin,
     }});
-    browserWs.close();
   } finally {
+    browserWs?.close();
     chrome.kill();
   }
 }
@@ -915,7 +953,7 @@ export async function withFirefox(origin, fn, options = {}) {
     };
     await goto(`${origin}${options.startPath || '/'}`);
     const capabilities = session.result?.capabilities || {};
-    await fn({evaluate, goto, pointerClick: point => bidiPointerClick(send, context, point), browser: {
+    await fn({evaluate, goto, pointerClick: (point, waitForPointer) => bidiPointerClick(send, context, point, waitForPointer), browser: {
       launched: true,
       engine: 'firefox',
       browserName: capabilities.browserName || '',
@@ -1074,8 +1112,7 @@ async function waitReady(driver, expectedZoneless) {
   throw new Error(`lab did not become ready: ${last}`);
 }
 
-async function runCells(driver, ids) {
-  const outcomes = [];
+async function runCells(driver, ids, outcomes) {
   for (const id of ids) {
     const parts = id.split('/');
     const family = parts[4];
@@ -1084,7 +1121,7 @@ async function runCells(driver, ids) {
     await driver.evaluate(`window.__begin(${JSON.stringify({family, state})})`);
     let status = null;
     // Sequential geometry/motion phases retain individual 1.5s deadlines.
-    const deadline = Date.now() + 12000;
+    const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
       status = asJson(await driver.evaluate('JSON.stringify(window.__poll())'));
       if (status && status.done) break;
@@ -1095,7 +1132,6 @@ async function runCells(driver, ids) {
     outcomes.push({id, ok, evidence: status && status.evidence ? status.evidence : 'no probe result'});
     console.log(`${ok ? 'executed' : 'failed'} ${id} ${status && status.evidence ? status.evidence : ''}`);
   }
-  return outcomes;
 }
 
 async function runCsp(driver, origin, ids) {
@@ -1146,6 +1182,8 @@ const DRIVERS = {
 export async function executeIds(tarball, ids) {
   const outcomes = [];
   const engines = {};
+  // Reuse the compiled consumer and give independent release cases a fresh renderer in bounded batches.
+  const cellsPerSession = 38;
   const groups = new Map();
   for (const id of ids) {
     const parts = id.split('/');
@@ -1164,22 +1202,28 @@ export async function executeIds(tarball, ids) {
     const expectedZoneless = runtime === 'zoneless';
     const built = await buildConsumer(tarball, expectedZoneless);
     if (runtime === 'zoneless' && built.bundleHasZone) throw new Error('zoneless bundle contains Zone');
-    const {server, origin} = await startServer(built.consumer);
-    try {
-      const drive = DRIVERS[engine];
-      if (!drive) throw new Error(`no driver for ${engine}`);
-      await drive(origin, async driver => {
-        const observation = await waitReady(driver, expectedZoneless);
-        const previous = engines[engine]?.zoneModeObservations || [];
-        engines[engine] = {...driver.browser, zoneModeObservations: [...previous, {line: '21.x', requestedRuntime: runtime, observed: observation}]};
-        outcomes.push(...await runCells(driver, bucket));
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      engines[engine] = {...(engines[engine] || {}), engine, launched: !!(engines[engine] && engines[engine].launched), error: message};
-      console.error(`${engine} ${runtime} failed: ${message}`);
-    } finally {
-      server.close();
+    const drive = DRIVERS[engine];
+    if (!drive) throw new Error(`no driver for ${engine}`);
+    for (let offset = 0; offset < bucket.length; offset += cellsPerSession) {
+      const cells = bucket.slice(offset, offset + cellsPerSession);
+      const {server, origin} = await startServer(built.consumer);
+      try {
+        await drive(origin, async driver => {
+          const observation = await waitReady(driver, expectedZoneless);
+          const previous = engines[engine]?.zoneModeObservations || [];
+          const zoneModeObservations = previous.some(row => row.requestedRuntime === runtime)
+            ? previous
+            : [...previous, {line: '21.x', requestedRuntime: runtime, observed: observation}];
+          engines[engine] = {...engines[engine], ...driver.browser, zoneModeObservations};
+          await runCells(driver, cells, outcomes);
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        engines[engine] = {...engines[engine], engine, launched: !!engines[engine]?.launched, error: message};
+        console.error(`${engine} ${runtime} session for ${cells[0]} failed: ${message}`);
+      } finally {
+        server.close();
+      }
     }
   }
   return {outcomes, engines};
@@ -1237,7 +1281,7 @@ export async function main(argv) {
         const observation = await waitReady(driver, expectedZoneless);
         const previous = browsers[engine]?.zoneModeObservations || [];
         browsers[engine] = {...driver.browser, zoneModeObservations: [...previous, {line, requestedRuntime: runtime, observed: observation}]};
-        outcomes.push(...await runCells(driver, ids.filter(id => !id.endsWith('/csp-nonce'))));
+        await runCells(driver, ids.filter(id => !id.endsWith('/csp-nonce')), outcomes);
         if (engine === 'chromium') {
           outcomes.push(...await runCsp(driver, origin, ids.filter(id => id.endsWith('/csp-nonce'))));
         }

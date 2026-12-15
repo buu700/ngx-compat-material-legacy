@@ -16,20 +16,37 @@ export function pointerPoint(point) {
 }
 
 /** Sends native input to the already attached, owned target. Never DOM .click(). */
-export async function cdpPointerClick(send, sessionId, point) {
+export async function cdpPointerClick(send, sessionId, point, waitForPointer) {
   const {x, y} = pointerPoint(point);
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y, buttons: 0}, sessionId);
   await send('Input.dispatchMouseEvent', {type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1}, sessionId);
-  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1}, sessionId);
+  try {
+    await waitForPointer?.('mousedown');
+  } finally {
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1}, sessionId);
+  }
 }
 
-export async function bidiPointerClick(send, context, point) {
+export async function bidiPointerClick(send, context, point, waitForPointer) {
   const {x, y} = pointerPoint(point);
-  await send('input.performActions', {context, actions: [{type: 'pointer', id: 'legacy-pointer',
-    parameters: {pointerType: 'mouse'}, actions: [
-      {type: 'pointerMove', x, y, origin: 'viewport', duration: 0},
-      {type: 'pointerDown', button: 0}, {type: 'pointerUp', button: 0},
-    ]}]});
+  const actions = [
+    {type: 'pointerMove', x, y, origin: 'viewport', duration: 0},
+    {type: 'pointerDown', button: 0},
+  ];
+  const release = {type: 'pointerUp', button: 0};
+  const perform = actions => send('input.performActions', {
+    context, actions: [{type: 'pointer', id: 'legacy-pointer', parameters: {pointerType: 'mouse'}, actions}],
+  });
+  if (!waitForPointer) {
+    await perform([...actions, release]);
+    return;
+  }
+  await perform(actions);
+  try {
+    await waitForPointer('mousedown');
+  } finally {
+    await perform([release]);
+  }
 }
 
 /** GTK test input warps the mouse. Always own a separate X server, even in CI. */
@@ -69,7 +86,7 @@ export async function servicePointerRequest(driver, action) {
   const point = pointerPoint(action);
   if (typeof driver.pointerClick !== 'function') throw new Error('Native pointer driver unavailable');
   const waitForPointer = async type => {
-    const deadline = Date.now() + 1000;
+    const deadline = Date.now() + 1500;
     do {
       const observed = await driver.evaluate(`window.__pointerObserved(${action.id}, ${JSON.stringify(type)})`);
       if (observed === true || observed === 'true') return;

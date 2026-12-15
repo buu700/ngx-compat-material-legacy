@@ -35,7 +35,8 @@
     return pendingPointer?.id === id && window.__status === pendingPointer.owner;
   }
 
-  window.__pointerObserved = (id, type) => ownsPointer(id) && pendingPointer.observed.has(type);
+  window.__pointerObserved = (id, type) => ownsPointer(id) && pendingPointer.observed.has(type) &&
+    (type !== 'mousedown' || pendingPointer.readyForRelease());
   window.__pointerDone = function (id) {
     if (!ownsPointer(id) || !pendingPointer.observed.has('mousedown') || !pendingPointer.observed.has('mouseup')) return false;
     const {complete, removeListeners} = pendingPointer;
@@ -44,7 +45,7 @@
     complete(); return true;
   };
 
-  function pointerClick(node, then, target = node) {
+  function pointerClick(node, then, target = node, readyForRelease = () => true) {
     node.scrollIntoView({block: 'center'});
     const box = node.getBoundingClientRect();
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -60,7 +61,7 @@
       target.removeEventListener('mousedown', capture);
       target.removeEventListener('mouseup', capture);
     };
-    pendingPointer = {id: ++pointerSerial, owner: window.__status, x, y, complete: then, observed, removeListeners};
+    pendingPointer = {id: ++pointerSerial, owner: window.__status, x, y, complete: then, observed, removeListeners, readyForRelease};
   }
 
   function finish(ok, evidence) {
@@ -266,6 +267,7 @@
       if (!query('#p-core.mat-pseudo-checkbox-checked') || typeof lab.prepareRippleFrame !== 'function' ||
           typeof lab.rippleFrameTargetBox !== 'function' || typeof lab.finishRippleFrame !== 'function' ||
           typeof lab.scrollRippleFrame !== 'function' || typeof lab.rippleFramePointerTarget !== 'function' ||
+          typeof lab.rippleFrameReadyForRelease !== 'function' ||
           typeof lab.disposeRippleFrame !== 'function') {
         finish(false, 'owned ripple native fixture missing'); return;
       }
@@ -273,7 +275,7 @@
       cleanup = () => {priorCleanup(); lab.disposeRippleFrame();};
       let prepared = false, failed;
       Promise.resolve().then(() => lab.prepareRippleFrame()).then(() => {prepared = true;}, error => {failed = String(error); prepared = true;});
-      waitFor(() => prepared, 3000, ready => {
+      waitFor(() => prepared, 8500, ready => {
         if (window.__status !== owner) return;
         if (!ready || failed) {finish(false, 'ripple child preparation ' + (failed || 'timed out')); return;}
         pointerClick({scrollIntoView: () => lab.scrollRippleFrame(), getBoundingClientRect: () => lab.rippleFrameTargetBox()}, () => {
@@ -286,7 +288,7 @@
             const ripple = result && result.observation;
             finish(legacyRippleDelegationLifetimeNativeOkay(ripple), 'mat-pseudo-checkbox-checked; owned ripple native ' + JSON.stringify(ripple));
           });
-        }, lab.rippleFramePointerTarget());
+        }, lab.rippleFramePointerTarget(), () => lab.rippleFrameReadyForRelease());
       });
       return;
     }
