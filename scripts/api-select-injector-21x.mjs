@@ -10,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {exactApiPackage} from './api-exact-package.mjs';
+import {exactApiArtifact, exactApiPackage} from './api-exact-package.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -23,7 +23,8 @@ function exactEvidence(context) {
   const evidence = JSON.parse(bytes);
   assert.equal(evidence.line, '21.x');
   assert.equal(evidence.target, SELECT_INJECTOR_21X);
-  return hash(readFileSync(context.tarball)) === evidence.artifact ? evidence : null;
+  const artifact = exactApiArtifact(context, evidence.artifact);
+  return artifact ? {...evidence, artifact} : null;
 }
 
 function expectedObservation(evidence) {

@@ -10,7 +10,7 @@ import {readFileSync, realpathSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
-import {exactApiPackage} from './api-exact-package.mjs';
+import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 
 const require = createRequire(import.meta.url);
@@ -30,7 +30,8 @@ export function prepareExactSignatureFixture(surface, declarations, context, {ev
     const ts = require('typescript');
     assert.equal(ts.version, evidence.compiler);
     assert.equal(process.versions.node, '24.21.0');
-    if (!exactApiPackage(context, evidence.artifact)) return null;
+    const artifact = exactApiArtifact(context, evidence.artifact);
+    if (!artifact || !exactApiPackage(context, artifact)) return null;
     for (const [path, expected] of Object.entries(evidence.tagged)) {
       assert.equal(hash(readFileSync(join(context.referenceRoot, path))), expected);
     }
@@ -59,15 +60,15 @@ export function prepareExactSignatureFixture(surface, declarations, context, {ev
     assert.equal(ts.getPreEmitDiagnostics(program).length, 0);
     const closure = menuDeclarationClosure({getSourceFiles: () => program.getSourceFiles().filter(file => file.fileName !== fixture)});
     assert.equal(closure.length, evidence.closure.sources);
-    assert.equal(menuHarnessClosureFingerprint(closure), evidence.closure.sha256);
-    const proof = Object.freeze({artifact_sha256: evidence.artifact, evidence_sha256: digest,
-      declaration_closure_sha256: evidence.closure.sha256, typescript: ts.version});
+    assert.equal(menuHarnessClosureFingerprint(predecessorApiDeclarationRows(closure, artifact)), evidence.closure.sha256);
+    const proof = Object.freeze({artifact_sha256: artifact, evidence_sha256: digest,
+      declaration_closure_sha256: menuHarnessClosureFingerprint(closure), typescript: ts.version});
     return (symbol, file, signature) => {
       const row = rows.get(symbol.symbol_id);
       if (!row || hash(JSON.stringify(symbol.shape)) !== row.shape || hash(JSON.stringify(signature)) !== row.signature) return null;
       const name = 'ngx-compat-material-legacy-' + symbol.family + '.d.ts', expected = evidence.files[name];
       if (!file || file !== declarations.get(name) || hash(file.text) !== expected ||
-          hash(readFileSync(file.fileName)) !== expected || hash(readFileSync(context.tarball)) !== evidence.artifact) return null;
+          hash(readFileSync(file.fileName)) !== expected || hash(readFileSync(context.tarball)) !== artifact) return null;
       const differences = signature.rows.filter(item => item.status === 'mismatch');
       if (!isDeepStrictEqual(differences, row.rows) || !isDeepStrictEqual(signature.blocking, row.blocking)) return null;
       return {differences, proof, settled: signature.rows.filter(item => item.status !== 'mismatch')};

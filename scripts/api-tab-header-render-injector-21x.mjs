@@ -12,7 +12,7 @@ import {join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
-import {exactApiPackage} from './api-exact-package.mjs';
+import {exactApiArtifact, exactApiPackage} from './api-exact-package.mjs';
 import {verifyTrailingInjectorScope} from './api-trailing-node-injector.mjs';
 
 const require = createRequire(import.meta.url);
@@ -32,10 +32,11 @@ export function tabHeaderRenderInjectorProfile(symbol, context) {
   assert.equal(hash(raw), 'e3a338d76eb04768f6384a921f09526410986db1e3d541466eb9dcfe0620c208', 'changed tab header render Injector evidence');
   const evidence = JSON.parse(raw);
   assert.equal(evidence.line, '21.x');
-  if (hash(readFileSync(context.tarball)) !== evidence.artifact) return null;
+  const artifact = exactApiArtifact(context, evidence.artifact);
+  if (!artifact) return null;
   const row = evidence.rows.find(item => item.id === symbol.symbol_id);
   assert.ok(row && hash(JSON.stringify(symbol.shape)) === row.shape, 'changed original tab header factory shape');
-  return {evidence, row};
+  return {evidence: {...evidence, artifact}, row};
 }
 
 function currentObservation({evidence, row}) {

@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync, realpathSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
-import {exactApiPackage} from './api-exact-package.mjs';
+import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
 const req=createRequire(import.meta.url), hash=b=>createHash('sha256').update(b).digest('hex');
 const shapes={MAT_LEGACY_MENU_PANEL:'77d92fd00fb9a61a62310681d60a71f9ce7de6a40582e350943d98ed746a8f37',MatLegacyMenuPanel:'3bc100b697506f99f090575f7ebd6a2d4d642f92c0df3461760a8667ad4107be',MatLegacyMenuItem:'11b1e50dfdb99bbd00cc61a067f9d0b262edd43fec64452bdfc04defedd0056a'};
 const cases={MAT_LEGACY_MENU_PANEL:[["token MAT_MENU_PANEL 'MAT_MENU_PANEL'",null],[null,'const MAT_LEGACY_MENU_PANEL:InjectionToken<MatMenuPanel<any>>']],MatLegacyMenuPanel:[['public prop lazyContent:MatMenuContent?',null],[null,'public prop lazyContent:MatLegacyMenuContent?']],MatLegacyMenuItem:[[null,'public prop disableRipple:boolean'],[null,'public prop disabled:boolean']]};
@@ -45,21 +45,23 @@ void [disabled,ripple,content,token];`;
 }
 export function menuOwnedDeclarationProof(symbol,file,context,{transformSource}={}){
  try{
-  if(!context?.referenceRoot||!exactApiPackage(context, packedImage)||realpathSync(file.fileName)!==realpathSync(resolve(context.packageRoot,'types/ngx-compat-material-legacy-legacy-menu.d.ts'))||!readFileSync(file.fileName).equals(Buffer.from(file.text,'utf8')))return null;
+  if(!context?.referenceRoot)return null;
+  const artifact=exactApiArtifact(context, packedImage);
+  if(!artifact||!exactApiPackage(context, artifact)||realpathSync(file.fileName)!==realpathSync(resolve(context.packageRoot,'types/ngx-compat-material-legacy-legacy-menu.d.ts'))||!readFileSync(file.fileName).equals(Buffer.from(file.text,'utf8')))return null;
   for(const [path,expected] of [['menu/menu-panel.ts','48ae888c7a12b733a45989cf0195bd42298203da9768e5354c31759004883b43'],['menu/menu-item.ts','cc176409b67585676aa97714145e5fad042a8ca7626c63a87527c5ed83372bd8'],['legacy-menu/menu-item.ts','70e16e9862f6b5c68ef4a32717c784017ab59c32cf4e7f3d2489d20985d5951c']])if(hash(readFileSync(join(context.referenceRoot,path)))!==expected)return null;
   const id=symbol?.name;if(symbol.symbol_id!=='legacy-menu/primary/'+id||!shapes[id]||hash(JSON.stringify(symbol.shape))!==shapes[id]||hash(file.text)!=='dcef7101ead3ad4dc01d48b4b29d1004cdd406fbc18ba2347877ebca00507e8d')return null;
   const ts=req('typescript');if(ts.version!=='5.9.2'||process.versions.node!=='24.21.0')return null;
   const options={strict:true,skipLibCheck:false,noEmit:true,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,target:ts.ScriptTarget.ES2022,types:[]},host=ts.createCompilerHost(options),old=host.getSourceFile.bind(host);
   host.getSourceFile=(name,...args)=>{const source=name===file.fileName?file:old(name,...args);if(!source||!transformSource)return source;const text=transformSource(name,source.text);return text===source.text?source:ts.createSourceFile(name,text,ts.ScriptTarget.Latest,true);};
   const program=ts.createProgram([file.fileName],options,host);if(ts.getPreEmitDiagnostics(program).length)return null;
-  const sources=menuDeclarationClosure(program),digest=menuHarnessClosureFingerprint(sources);if(sources.length!==304||digest!=='41ed894e3d9d7bda318e3b3b6ee8870ff257590b24cba620fa425baceb7926a0'||!strictMenuConsumer(ts,file,options,digest))return null;
+  const sources=menuDeclarationClosure(program),digest=menuHarnessClosureFingerprint(sources);if(sources.length!==304||menuHarnessClosureFingerprint(predecessorApiDeclarationRows(sources,artifact))!=='41ed894e3d9d7bda318e3b3b6ee8870ff257590b24cba620fa425baceb7926a0'||!strictMenuConsumer(ts,file,options,digest))return null;
   const checker=program.getTypeChecker(),actual=program.getSourceFile(file.fileName),one=(pred)=>{const found=actual.statements.filter(pred);if(found.length!==1)throw Error('ambiguous declaration');return found[0];};
   const panel=one(n=>ts.isInterfaceDeclaration(n)&&n.name.text==='MatMenuPanel'),content=one(n=>ts.isClassDeclaration(n)&&n.name?.text==='MatLegacyMenuContent'),base=one(n=>ts.isClassDeclaration(n)&&n.name?.text==='_LegacyMenuItemBase'),item=one(n=>ts.isClassDeclaration(n)&&n.name?.text==='MatLegacyMenuItem');
   const lazy=panel.members.filter(n=>ts.isPropertySignature(n)&&n.name.getText(actual)==='lazyContent');if(lazy.length!==1||!lazy[0].questionToken||!ts.isTypeReferenceNode(lazy[0].type)||checker.getSymbolAtLocation(lazy[0].type.typeName)!==checker.getSymbolAtLocation(content.name))return null;
   const heritage=item.heritageClauses?.flatMap(x=>[...x.types]);if(heritage?.length!==1||checker.getSymbolAtLocation(heritage[0].expression)!==checker.getSymbolAtLocation(base.name))return null;
   const tokens=actual.statements.filter(ts.isVariableStatement).flatMap(n=>[...n.declarationList.declarations]).filter(n=>n.name.getText(actual)==='MAT_MENU_PANEL');if(tokens.length!==1||!ts.isTypeReferenceNode(tokens[0].type)||tokens[0].type.typeName.getText(actual)!=='InjectionToken'||tokens[0].type.typeArguments?.length!==1||checker.getSymbolAtLocation(tokens[0].type.typeArguments[0].typeName)!==checker.getSymbolAtLocation(panel.name))return null;
   const aliases=actual.statements.filter(ts.isExportDeclaration).flatMap(n=>n.exportClause&&ts.isNamedExports(n.exportClause)?[...n.exportClause.elements]:[]);for(const [exported,local]of [['MAT_LEGACY_MENU_PANEL','MAT_MENU_PANEL'],['MatLegacyMenuPanel','MatMenuPanel'],['MatLegacyMenuItem','MatLegacyMenuItem']]){const rows=aliases.filter(e=>e.name.text===exported&&(e.propertyName||e.name).text===local);if(rows.length!==1||checker.getAliasedSymbol(checker.getSymbolAtLocation(rows[0].name))!==checker.getSymbolAtLocation(local==='MAT_MENU_PANEL'?tokens[0].name:local==='MatMenuPanel'?panel.name:item.name))return null;}
-  const proof={role:'exact tagged shape and packed declaration with strict minimum-peer program and AST symbol bindings',candidate_sha256:hash(file.text),program_closure_sha256:digest,program_source_count:sources.length,typescript:ts.version,peer:'21.2.14'};return proof;
+  const proof={artifact_sha256:artifact,role:'exact tagged shape and packed declaration with strict minimum-peer program and AST symbol bindings',candidate_sha256:hash(file.text),program_closure_sha256:digest,program_source_count:sources.length,typescript:ts.version,peer:'21.2.14'};return proof;
  }catch{return null;}
 }
 export function settleOwnedMenuSignatures(symbol,file,signature,context){

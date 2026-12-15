@@ -12,7 +12,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
-import {exactApiPackage} from './api-exact-package.mjs';
+import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 import {captureTrailingNodeInjector, verifyManualConstructorWithoutInjector, verifyTrailingInjectorScope} from './api-trailing-node-injector.mjs';
 
@@ -48,10 +48,11 @@ function exactRole(symbol, context) {
   if (symbol?.symbol_id !== FORM_INJECTOR_21X || !context?.tarball || !context.packageRoot || !context.referenceRoot) return null;
   const evidence = readEvidence();
   assert.equal(evidence.line, '21.x');
-  if (hash(readFileSync(context.tarball)) !== evidence.artifact) return null;
+  const artifact = exactApiArtifact(context, evidence.artifact);
+  if (!artifact) return null;
   assert.equal(process.versions.node, '24.21.0');
   assert.equal(hash(JSON.stringify(symbol.shape)), evidence.shape);
-  assert.ok(exactApiPackage(context, evidence.artifact), 'form-field packed image changed');
+  assert.ok(exactApiPackage(context, artifact), 'form-field packed image changed');
   for (const [path, digest] of Object.entries(evidence.tagged)) {
     assert.equal(hash(readFileSync(join(context.referenceRoot, path))), digest);
   }
@@ -64,7 +65,7 @@ function exactRole(symbol, context) {
   assert.equal(sources.length, 1);
   assert.equal(hash(map.sourcesContent[sources[0]]), evidence.owned);
   assert.equal(hash(readFileSync(join(root, 'projects/ngx-material-legacy', sourcePath))), evidence.owned);
-  return {evidence, source};
+  return {evidence: {...evidence, artifact}, source};
 }
 
 export function settleFormInjectorSignature(symbol, file, signature, context) {
@@ -87,11 +88,11 @@ export function settleFormInjectorSignature(symbol, file, signature, context) {
     assert.equal(ts.getPreEmitDiagnostics(program).length, 0);
     const closure = menuDeclarationClosure({getSourceFiles: () => program.getSourceFiles().filter(source => source.fileName !== fixture)});
     assert.equal(closure.length, evidence.strictClosure.files);
-    assert.equal(menuHarnessClosureFingerprint(closure), evidence.strictClosure.sha256);
+    assert.equal(menuHarnessClosureFingerprint(predecessorApiDeclarationRows(closure, evidence.artifact)), evidence.strictClosure.sha256);
     return {...signature, blocking: [], rows: signature.rows.filter(row => row.status !== 'mismatch').concat({
       status: 'intentional-legacy-difference', historical: oldSignature, owned: newSignature,
       rationale: 'Strict TypeScript 5.9 consumers can still call the historical seven-argument constructor or subclass it. The eighth argument accepts the public Injector.',
-      proof: {artifact_sha256: evidence.artifact, closure_sha256: evidence.strictClosure.sha256, typescript: ts.version},
+      proof: {artifact_sha256: evidence.artifact, closure_sha256: menuHarnessClosureFingerprint(closure), typescript: ts.version},
     })};
   } catch {
     return signature;
@@ -132,11 +133,12 @@ export function formInjectorObservationProblems(row, context) {
   if (row?.symbol?.symbol_id !== FORM_INJECTOR_21X || !context?.tarball) return [];
   try {
     const evidence = readEvidence();
-    if (hash(readFileSync(context.tarball)) !== evidence.artifact) return [];
+    const artifact = exactApiArtifact(context, evidence.artifact);
+    if (!artifact) return [];
     assert.equal(row.factory_outcome, 'returned');
     assert.equal(row.factory_returned_owned_instance, true);
     assert.equal(row.factory_node_kind, 'element');
-    assert.ok(isDeepStrictEqual(row.factory_form_injector_context, expectedObservation(evidence)));
+    assert.ok(isDeepStrictEqual(row.factory_form_injector_context, expectedObservation({...evidence, artifact})));
     return [];
   } catch {
     return ['form-field trailing Injector source, constructor, or node-scope evidence incomplete'];

@@ -9,7 +9,7 @@ import {readFileSync, realpathSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {exactApiPackage} from './api-exact-package.mjs';
+import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 
 const require = createRequire(import.meta.url);
@@ -54,10 +54,11 @@ export function ownedTokenDeclarationProof(symbol, file, context) {
     const raw = readFileSync(join(root, 'compatibility/rc/api/owned-token-declarations-21x.json'));
     if (hash(raw) !== evidenceHash) return null;
     const evidence = JSON.parse(raw), proof = evidence.results[contract.family], ts = require('typescript');
-    if (evidence.line !== '21.x' || ts.version !== evidence.typescript || process.version !== evidence.node ||
+    const artifact = exactApiArtifact(context, evidence.artifact);
+    if (!artifact || evidence.line !== '21.x' || ts.version !== evidence.typescript || process.version !== evidence.node ||
         symbol.kind !== 'primary' || symbol.family !== 'legacy-' + contract.family || symbol.name !== proof.exported ||
         hash(JSON.stringify(symbol.shape)) !== proof.shape || hash(file.text) !== proof.candidate ||
-        proof.constructedProvidersVerified !== true || !exactApiPackage(context, evidence.artifact)) return null;
+        proof.constructedProvidersVerified !== true || !exactApiPackage(context, artifact)) return null;
     for (const [path, digest] of Object.entries(proof.tagged)) {
       if (hash(readFileSync(join(context.referenceRoot, path))) !== digest) return null;
     }
@@ -90,15 +91,15 @@ export function ownedTokenDeclarationProof(symbol, file, context) {
     const program = ts.createProgram([file.fileName, fixture], options, host);
     if (ts.getPreEmitDiagnostics(program).length) return null;
     const sources = menuDeclarationClosure({getSourceFiles: () => program.getSourceFiles().filter(source => source.fileName !== fixture)});
-    if (sources.length !== proof.count || menuHarnessClosureFingerprint(sources) !== proof.closure) return null;
+    if (sources.length !== proof.count || menuHarnessClosureFingerprint(predecessorApiDeclarationRows(sources, artifact)) !== proof.closure) return null;
     const checker = program.getTypeChecker(), actual = program.getSourceFile(file.fileName);
     const exported = checker.getExportsOfModule(checker.getSymbolAtLocation(actual)).filter(item => item.name === proof.exported);
     if (exported.length !== 1 || !(exported[0].flags & ts.SymbolFlags.Alias)) return null;
     const target = checker.getAliasedSymbol(exported[0]), declarationNode = target.valueDeclaration;
     if (target.name !== contract.alias || !declarationNode || !ts.isVariableDeclaration(declarationNode) ||
         checker.typeToString(checker.getTypeAtLocation(declarationNode)) !== contract.type) return null;
-    return {artifact_sha256: evidence.artifact, source_evidence_sha256: evidenceHash, declaration_sha256: proof.candidate,
-      bundle_sha256: proof.bundle, typescript: ts.version, declaration_closure_sha256: proof.closure,
+    return {artifact_sha256: artifact, source_evidence_sha256: evidenceHash, declaration_sha256: proof.candidate,
+      bundle_sha256: proof.bundle, typescript: ts.version, declaration_closure_sha256: menuHarnessClosureFingerprint(sources),
       peer_versions: proof.versions, role: 'Exact 21.x packed declaration and independently executed provider identity'};
   } catch {
     return null;
