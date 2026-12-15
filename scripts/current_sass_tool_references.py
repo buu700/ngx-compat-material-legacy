@@ -204,7 +204,7 @@ def _current_21x_verification_tools(root, member):
             transitions.append(dict(before=row['before'], after=row['before'], commits=[]))
         assert row['after']['path'] == path and row['commits']
     final = json.loads(member(dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
-        sha256='48f6a6754d34be7d290e9e1665b5e89b0089c62407b508ffeaaadc20cfcf99ed', bytes=3989)))
+        sha256='e57bd6f8c8ccdbd038f7a72494a0a0534b0ef57c2c3d3137bf2924c87160d93a', bytes=4567)))
     assert final['schema_version'] == 3 and final['line'] == packet['line'] and final['role'] == packet['role']
     assert final['previous'] == next_ref and final['source_parent'] == tip
     assert final['artifact_or_audit_admission_granted'] is False
@@ -214,6 +214,7 @@ def _current_21x_verification_tools(root, member):
         'scripts/base-class-removal-canonical-stage.mjs',
         'scripts/browser-zone-source-successor.mjs',
         'scripts/browser-surface-source-successor.mjs',
+        'scripts/browser-reference-source.mjs',
     ]
     assert [row['before']['path'] for row in final['transitions']] == [
         'scripts/rc-verify.py', 'scripts/browser-required-cells.mjs', *source_owner_paths,
