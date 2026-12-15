@@ -20,10 +20,56 @@ import {browserFormZoneSourceSuccessor} from './browser-form-zone-source-success
 const SELF='scripts/browser-reference-source.mjs',INPUT='compatibility/rc/c04-browser-reference-source-inputs.json';
 const PINS={"main":"4b0167af85263a3fb652806e25186e8500e02424749adb860610519d28817e6c","21.x":"5a8bd910e0d9a64a73558b5da0f48abdf8546b455d8db0fcb921678a0ee0a5ae"};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
-function original(root,commit,path){
+const VERIFICATION_CONTINUATION = Object.freeze({
+ path: 'compatibility/rc/21x-browser-reference-source-continuation-v1.json',
+ sha256: 'd37bd1649977f1613c1476032988056acfc02693855a178be1120d45f22d6161',
+ bytes: 5043,
+});
+function sourceGit(root, ...args){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
- return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:8*1024*1024});
+ return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:8*1024*1024});
+}
+function original(root,commit,path){
+ return sourceGit(root, 'show', commit + ':' + path);
+}
+function verificationContinuation(root, reviewed, member) {
+ const packet = JSON.parse(member(VERIFICATION_CONTINUATION));
+ assert.equal(packet.schema_version, 1);
+ assert.equal(packet.line, '21.x');
+ assert.equal(packet.role, '21x-browser-verification-source-continuation');
+ assert.equal(packet.historical_programs_executed, false);
+ assert.equal(packet.artifact_or_audit_admission_granted, false);
+ assert.equal(packet.previous.path, INPUT);
+ assert.equal(packet.previous.sha256, PINS['21.x']);
+ member(packet.previous);
+ assert.equal(packet.source_parent, reviewed.source_parent);
+ const {source_parent: parent, source_commit: commit, transitions} = packet;
+ sourceGit(root, 'merge-base', '--is-ancestor', parent, commit);
+ sourceGit(root, 'merge-base', '--is-ancestor', commit, 'HEAD');
+ assert.equal(sourceGit(root, 'rev-parse', commit + '^{tree}').toString().trim(), packet.source_tree);
+ assert.deepEqual(transitions.map(row => row.before.path), [
+  '.github/workflows/ci.yml', 'scripts/browser-matrix-acceptance.mjs', 'scripts/browser-pointer-input.mjs',
+  'scripts/ripple-delegation-lifetime-fixture.mjs', 'scripts/run-browser-matrix-slice.mjs',
+  'scripts/snack-motion-fixture.mjs', 'tests/browser_peer_versions_probe.mjs',
+ ]);
+ const registered = new Map(reviewed.source_members.map(ref => [ref.path, ref]));
+ return new Map(transitions.map(({before, successors}) => {
+  const {path} = before;
+  assert.deepEqual(before, registered.get(path));
+  const history = sourceGit(root, 'log', '--reverse', '--format=%H', parent + '..' + commit, '--', path)
+   .toString().trim().split('\n');
+  assert.ok(successors.length);
+  assert.deepEqual(history, successors.map(row => row.commit));
+  for (const [revision, reference] of [[parent, before], ...successors.map(row => [row.commit, row])]) {
+   assert.equal(reference.path, path);
+   const raw = original(root, revision, path);
+   assert.equal(hash(raw), reference.sha256);
+   assert.equal(raw.length, reference.bytes);
+  }
+  const {sha256, bytes} = successors.at(-1);
+  return [path, {path, sha256, bytes}];
+ }));
 }
 export function inspectBrowserReferenceSource({root,read=path=>readCheckerOwnerMember(root,path)}={}){
  const packagePath='projects/ngx-material-legacy/package.json',physicalPackage=readCheckerOwnerMember(root,packagePath);
@@ -45,7 +91,8 @@ export function inspectBrowserReferenceSource({root,read=path=>readCheckerOwnerM
  assert.equal(packet.canonical_frame_admission_granted,false);assert.equal(packet.canonical_dispositions_changed,0);assert.equal(packet.product_changes,0);
  assert.equal(packet.old_programs_executed,false);assert.equal(packet.actual_native_packed_browser_floor_or_full_audit_qualified,false);assert.equal(packet.g11_claim,'not-passed');
  member({path:SELF,sha256:hash(image),bytes:image.length});
- for(const ref of packet.source_members)member(ref);
+ const continued = line === '21.x' ? verificationContinuation(root, packet, member) : new Map();
+ for(const ref of packet.source_members)member(continued.get(ref.path) ?? ref);
  const authority=JSON.parse(original(root,packet.worksheet_authority.commit,packet.worksheet_authority.path));
  assert.deepEqual(packet.worksheet,authority.next_browser_reference_source_review);
  const priorLedger=original(root,packet.source_parent,packet.protected_ledger.path);assert.equal(hash(priorLedger),packet.protected_ledger.sha256);assert.equal(priorLedger.length,packet.protected_ledger.bytes);
