@@ -1,5 +1,6 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 import {normalizePseudoCoreRows,pseudoCorePredecessor} from './api-pseudo-core-continuation.mjs';
+import {MOTION_API_ARCHIVE_SHA} from './api-pseudo-checkbox-motion-image.mjs';
 import {isFormFieldPeerStateArtifact} from './api-form-field-peer-state-image.mjs';
 import {
  AUTOCOMPLETE_CONTROL_BUNDLE_SHA,
@@ -67,7 +68,12 @@ function expectedBundle(profile, subject) {
   ? AUTOCOMPLETE_CONTROL_BUNDLE_SHA
   : selectModalBundleForArtifact(profile.family, subject.artifact_sha256, profile.bundle);
 }
+const pseudoMotionClosures = {
+ 'legacy-autocomplete': '25b4424582be7a0f46addf6f2537ca564e116dc0f5dd55ee11079f1f2f492faf',
+ 'legacy-select': 'd287f9695394007863baa346ecc39ea1b2be5e61742be06f7bec9d58e9c9e101',
+};
 function expectedClosure(family, subject) {
+ if (subject.artifact_sha256 === MOTION_API_ARCHIVE_SHA) return pseudoMotionClosures[family];
  if (isFormFieldPeerStateArtifact(subject.artifact_sha256)) {
   return formFieldPeerStateClosures[family];
  }

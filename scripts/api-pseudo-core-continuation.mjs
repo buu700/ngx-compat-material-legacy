@@ -9,7 +9,7 @@ import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {normalizeFormFieldPeerStateRows} from './api-form-field-peer-state-image.mjs';
-import {MOTION_API_ARCHIVE_SHA, MOTION_CORE_BUNDLE_SHA, MOTION_CORE_DECLARATION,
+import {MOTION_API_ARCHIVE_SHA, MOTION_CORE_BUNDLE_SHA, MOTION_CORE_DECLARATION, MOTION_HELPER_HASHES,
   pseudoCheckboxMotionDeclaration} from './api-pseudo-checkbox-motion-image.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),sha=x=>createHash('sha256').update(x).digest('hex');
 const path='types/ngx-compat-material-legacy-legacy-core.d.ts';
@@ -46,4 +46,13 @@ export function pseudoCoreBundleHash(context){
   if(subject?.profile==='combined-pseudo-disabled')return PSEUDO_CORE_BUNDLE_SHA;
  }catch{}
  return '4172a40fb470f20e62322fec159a4ab12559ac5d900a62ae02d02ee59f7327a9';
+}
+
+export function packedModeHelperHashes(bundleHash) {
+ const [state, disabled, resolver] = bundleHash === MOTION_CORE_BUNDLE_SHA ? MOTION_HELPER_HASHES : [
+  '85d05a3f59d6ab1323a63329dbb689d7985c49151339e9308113008d890cb0c7',
+  'ce37ae5419bed0f2c1df57e17459b39da55e2a3b759efb373b2e31ce73e46996',
+  '4b206f01ce7468d370352ec69f82d07f282775b3bc303318a0b3bfb5aaade126',
+ ];
+ return {state, disabled, resolver};
 }
