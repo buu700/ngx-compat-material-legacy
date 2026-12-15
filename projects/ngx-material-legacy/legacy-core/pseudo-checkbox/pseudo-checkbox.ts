@@ -14,7 +14,6 @@ import {
   Component,
   Input,
   ViewEncapsulation,
-  booleanAttribute,
   ANIMATION_MODULE_TYPE,
   Inject,
   Optional,
@@ -50,7 +49,7 @@ export class MatLegacyPseudoCheckbox {
   @Input() state: MatLegacyPseudoCheckboxState = 'unchecked';
 
   /** Whether the checkbox is disabled. */
-  @Input({transform: booleanAttribute}) disabled: boolean = false;
+  @Input() disabled: boolean = false;
 
   /**
    * Appearance of the pseudo checkbox. Default appearance of 'full' renders a checkmark/mixedmark
