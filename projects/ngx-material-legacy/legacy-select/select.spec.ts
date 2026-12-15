@@ -4065,12 +4065,9 @@ describe('MatSelect', () => {
         const selectMenuViewportPadding = 8;
         const selectItemHeight = 48;
         const selectedIndex = 4;
-        const fontSize = 16;
-        const lineHeightEm = 1.125;
         const expectedExtraScroll = 5;
 
-        // Trigger element height.
-        const triggerHeight = fontSize * lineHeightEm;
+        const triggerHeight = trigger.getBoundingClientRect().height;
 
         // Ideal space above selected item in order to center it.
         const idealSpaceAboveSelectedItem = (selectMenuHeight - selectItemHeight) / 2;
@@ -4117,9 +4114,12 @@ describe('MatSelect', () => {
         const selectMenuViewportPadding = 8;
         const selectItemHeight = 48;
         const selectedIndex = 4;
+        const fontSize = 16;
+        const lineHeightEm = 1.125;
         const expectedExtraScroll = 5;
 
-        const triggerHeight = trigger.getBoundingClientRect().height;
+        // Trigger element height.
+        const triggerHeight = fontSize * lineHeightEm;
 
         // Ideal space above selected item in order to center it.
         const idealSpaceAboveSelectedItem = (selectMenuHeight - selectItemHeight) / 2;
