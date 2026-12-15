@@ -123,6 +123,7 @@ function serialized(requests,expected){
 export function partitionOwnedSelectMotion(requests,core,owned,layout,material,Type,files,runFactory,injector,value,symbolId=SELECT_MOTION_SYMBOL,{familyExports,originalSymbol,constructorCapture}={}){
  const profile=ownedMotionProfile(symbolId);
  if(!profile)throw Error('unknown owned motion caller');
+ const mutableMode=symbolId===PSEUDO_MOTION_SYMBOL;
  const stateScope=sourceScope(files.core,owned.getLegacyAnimationsState);
  const disabledScope=sourceScope(files.core,owned.legacyAnimationsDisabled);
  let callerType=Type,constructorOwner,constructorAnimationMode;
@@ -161,16 +162,20 @@ export function partitionOwnedSelectMotion(requests,core,owned,layout,material,T
  ];
  if(expected.some(item=>!item.token)||owned.MATERIAL_ANIMATIONS!==material.MATERIAL_ANIMATIONS)
   throw Error('owned motion public token identities missing');
+ const componentRequests=mutableMode?expected.filter((_,index)=>index!==2):expected;
  const retained=[],classified=[];
  for(const request of requests){
   if(helperOrigin(request,stateScope,disabledScope,callerScope,manualWrapper))classified.push(request);else retained.push(request);
  }
- const control=runFactory(owned.getLegacyAnimationsState,core.Injector,core.runInInjectionContext,{injector,captureStack:true});
+ const control=runFactory(()=>owned.getLegacyAnimationsState(!mutableMode),core.Injector,core.runInInjectionContext,{injector,captureStack:true});
  if(control.outcome!=='returned'||!['enabled','di-disabled','reduced-motion'].includes(control.value)
   ||control.requests.some(request=>!helperOrigin(request,stateScope)))throw Error('owned motion independent control incomplete');
- assertRequests(control.requests,expected.slice(0,control.requests.length));
- assertRequests(classified,expected.slice(0,control.requests.length));
- const componentState=value[profile.property],componentEnabled=control.value==='enabled'&&!constructorAnimationMode?.mode_was_noop;
+ assertRequests(control.requests,componentRequests.slice(0,control.requests.length));
+ assertRequests(classified,componentRequests.slice(0,control.requests.length));
+ if(mutableMode&&value._animationMode!==injector.get(expected[2].token,null,{optional:true}))
+  throw Error('pseudo-checkbox constructor mode differs from the actual caller provider');
+ const modeWasNoop=mutableMode&&value._animationMode==='NoopAnimations';
+ const componentState=value[profile.property],componentEnabled=control.value==='enabled'&&!constructorAnimationMode?.mode_was_noop&&!modeWasNoop;
  const expectedState=profile.enabled?componentEnabled:!componentEnabled;
  if(!classified.length||componentState!==expectedState)throw Error('owned component motion state differs from control');
  const cases=[];
@@ -206,7 +211,8 @@ export function partitionOwnedSelectMotion(requests,core,owned,layout,material,T
   state:control.value,component_enabled:profile.enabled?componentState:!componentState,verified:true,
   ...(constructorOwner?{constructor_owner:constructorOwner}:{}),
   ...(constructorAnimationMode?{constructor_animation_mode:constructorAnimationMode}:{}),
-  requests:serialized(classified,expected),control_requests:serialized(control.requests,expected),cases}};
+  ...(mutableMode?{pseudo_checkbox_mode_noop:modeWasNoop}:{}),
+  requests:serialized(classified,componentRequests),control_requests:serialized(control.requests,componentRequests),cases}};
 }
 
 export function ownedSelectMotionProblems(observation,symbolId=SELECT_MOTION_SYMBOL){
@@ -219,6 +225,7 @@ export function ownedSelectMotionProblems(observation,symbolId=SELECT_MOTION_SYM
    problems.push('owned motion constructor caller belongs to a different public entry');
  }
  const mode=x?.constructor_animation_mode;
+ const mutableMode=symbolId===PSEUDO_MOTION_SYMBOL&&typeof x?.pseudo_checkbox_mode_noop==='boolean';
  if(profile?.wrapper&&(!x?.sources?.manual_wrapper?.file||x.sources.manual_wrapper.file!==x.sources?.caller?.file
   ||!/^([a-f0-9]{64})$/.test(x.sources.manual_wrapper.sha256||'')||!/^([a-f0-9]{64})$/.test(x.sources.manual_wrapper.function_text_sha256||'')))
   problems.push('owned motion manual wrapper source correlation incomplete');
@@ -229,7 +236,7 @@ export function ownedSelectMotionProblems(observation,symbolId=SELECT_MOTION_SYM
  if(!ownedMotionProfile(symbolId)||!x||x.symbol_id!==symbolId||x.verified!==true
   ||!Number.isInteger(x.total_requests)||!Number.isInteger(x.retained_requests)||!Number.isInteger(x.classified_requests)
   ||x.retained_requests<0||x.classified_requests<1||x.retained_requests+x.classified_requests!==x.total_requests
-  ||!['enabled','di-disabled','reduced-motion'].includes(x.state)||x.component_enabled!==(x.state==='enabled'&&!(profile?.constructorAnimationIndex!==undefined&&mode?.mode_was_noop))
+  ||!['enabled','di-disabled','reduced-motion'].includes(x.state)||x.component_enabled!==(x.state==='enabled'&&!(profile?.constructorAnimationIndex!==undefined&&mode?.mode_was_noop)&&!(mutableMode&&x.pseudo_checkbox_mode_noop))
   ||!x.caller?.file||!Number.isInteger(x.caller.line)||!Number.isInteger(x.caller.column))
   return ['owned select motion execution/control evidence incomplete'];
  if(['state','disabled','caller'].some(name=>!x.sources?.[name]?.file
@@ -239,10 +246,11 @@ export function ownedSelectMotionProblems(observation,symbolId=SELECT_MOTION_SYM
   ||!x.sources?.caller?.file?.endsWith('/fesm2022/ngx-compat-material-legacy-legacy-snack-bar.mjs')))
   problems.push('owned snack-bar motion caller belongs to a different public entry');
  const names=['LEGACY_ANIMATIONS_TEST_OVERRIDE','MATERIAL_ANIMATIONS','ANIMATION_MODULE_TYPE','MediaMatcher'];
- const check=(requests,count,unresolved=false)=>Array.isArray(requests)&&requests.length===count&&requests.every((r,index)=>
-  r.ident===names[index]&&r.identity_matched===true&&r.optional===(index<3)
+ const componentNames=mutableMode?names.filter((_,index)=>index!==2):names;
+ const check=(requests,count,unresolved=false,order=names)=>Array.isArray(requests)&&requests.length===count&&requests.every((r,index)=>
+  r.ident===order[index]&&r.identity_matched===true&&r.optional===(r.ident!=='MediaMatcher')
   &&r.self===false&&r.skipSelf===false&&r.host===false&&r.unresolved===(unresolved&&index===count-1));
- if(!check(x.requests,x.classified_requests)||!check(x.control_requests,x.classified_requests))
+ if(!check(x.requests,x.classified_requests,false,componentNames)||!check(x.control_requests,x.classified_requests,false,componentNames))
   problems.push('owned motion actual/control identity/options differ');
  if(!Array.isArray(x.cases)||x.cases.length!==matrix.length||matrix.some((cell,index)=>{
   const actual=x.cases[index];return actual?.id!==cell.id||actual.result!=='pass'||actual.state!==cell.state||actual.disabled!==(cell.state!=='enabled')

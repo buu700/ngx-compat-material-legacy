@@ -18,7 +18,7 @@ import {
   Inject,
   Optional,
 } from '@angular/core';
-import {legacyAnimationsDisabledWithoutMode} from '../internal/legacy-animations';
+import {legacyAnimationsDisabled} from '../internal/legacy-animations';
 
 /** Possible states for a pseudo checkbox. */
 export type MatLegacyPseudoCheckboxState = 'unchecked' | 'checked' | 'indeterminate';
@@ -57,7 +57,7 @@ export class MatLegacyPseudoCheckbox {
    */
   @Input() appearance: 'minimal' | 'full' = 'full';
 
-  private _diAnimationsDisabled = legacyAnimationsDisabledWithoutMode();
+  private _diAnimationsDisabled = legacyAnimationsDisabled(false);
 
   constructor(@Optional() @Inject(ANIMATION_MODULE_TYPE) public _animationMode?: string) {}
 
