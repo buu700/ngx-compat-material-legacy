@@ -4081,11 +4081,9 @@ describe('MatSelect', () => {
         // Ideal scroll position to center.
         const idealScrollTop = actualSpaceAboveSelectedItem - idealSpaceAboveSelectedItem;
 
-        // Top-most select-position that allows for perfect centering.
-        const topMostPositionForPerfectCentering =
-          idealSpaceAboveSelectedItem +
-          selectMenuViewportPadding +
-          (selectItemHeight - triggerHeight) / 2;
+        // The overlay offset rounds to a whole pixel before it fits to the viewport.
+        const centeredOffset = Math.round(-idealSpaceAboveSelectedItem - (selectItemHeight - triggerHeight) / 2);
+        const topMostPositionForPerfectCentering = selectMenuViewportPadding - centeredOffset;
 
         // Position of select relative to top edge of mat-form-field.
         const formFieldTopSpace =
@@ -4109,7 +4107,7 @@ describe('MatSelect', () => {
 
         expect(Math.ceil(scrollContainer.scrollTop))
           .withContext(`Expected panel to adjust scroll position to fit in viewport.`)
-          .toEqual(Math.ceil(idealScrollTop + 5));
+          .toEqual(idealScrollTop + expectedExtraScroll);
 
         checkTriggerAlignedWithOption(4);
       }));
@@ -4119,12 +4117,9 @@ describe('MatSelect', () => {
         const selectMenuViewportPadding = 8;
         const selectItemHeight = 48;
         const selectedIndex = 4;
-        const fontSize = 16;
-        const lineHeightEm = 1.125;
         const expectedExtraScroll = 5;
 
-        // Trigger element height.
-        const triggerHeight = fontSize * lineHeightEm;
+        const triggerHeight = trigger.getBoundingClientRect().height;
 
         // Ideal space above selected item in order to center it.
         const idealSpaceAboveSelectedItem = (selectMenuHeight - selectItemHeight) / 2;
@@ -4706,23 +4701,18 @@ describe('MatSelect', () => {
         // Push down the form field so there is space for the item to completely align.
         formField.style.top = '100px';
 
-        const menuItemHeight = 48;
-        const triggerFontSize = 16;
-        const triggerLineHeightEm = 1.125;
-        const triggerHeight = triggerFontSize * triggerLineHeightEm;
-
         trigger.click();
         groupFixture.detectChanges();
         flush();
 
-        const triggerTop = trigger.getBoundingClientRect().top;
+        const triggerRect = trigger.getBoundingClientRect();
+        const option = overlayContainerElement.querySelector('.cdk-overlay-pane mat-option')!;
+        const optionRect = option.getBoundingClientRect();
+        const centeredOffset = Math.round((triggerRect.height - optionRect.height) / 2);
 
-        const option = overlayContainerElement.querySelector('.cdk-overlay-pane mat-option');
-        const optionTop = option ? option.getBoundingClientRect().top : 0;
-
-        expect(Math.floor(optionTop + (menuItemHeight - triggerHeight) / 2))
+        expect(Math.floor(optionRect.top))
           .withContext('Expected trigger to align with the first option.')
-          .toBe(Math.floor(triggerTop));
+          .toBe(Math.floor(triggerRect.top + centeredOffset));
       }));
 
       it('should not adjust if option centering is disabled any option under a group is selected', fakeAsync(() => {
