@@ -62,7 +62,7 @@ export function applyBaseClassRemovalCanonicalStage({before, body} = {}) {
 import {baseClassRemovalOwnerSourceSubject} from './base-class-removal-owner-source.mjs';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-export const BASE_CLASS_REMOVAL_OWNER_SOURCE_SHA256 = '754ab92f87aa8e53eaa2eac4df43844ad8d897b2b2378d689d7f18059717c1ff';
+export const BASE_CLASS_REMOVAL_OWNER_SOURCE_SHA256 = '58c32e5e833e2cf859d1207727b2775c25c52a2ebe257fd2cb479f272dc021bb';
 const ownerIsBuffer = Buffer.isBuffer, ownerBufferEquals = Buffer.prototype.equals, ownerApply = Reflect.apply;
 const ownerEqual = (actual, supplied) => ownerIsBuffer(supplied) && ownerApply(ownerBufferEquals, actual, [supplied]);
 function ownerValue(object, key) {

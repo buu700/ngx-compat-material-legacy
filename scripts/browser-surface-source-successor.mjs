@@ -18,10 +18,10 @@ const image=readFileSync(fileURLToPath(import.meta.url));
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const equals=Buffer.prototype.equals;
 const equal=(a,b)=>Buffer.isBuffer(b)&&Reflect.apply(equals,a,[b]);
-function git(root,commit,path){
- assert.match(commit,/^[0-9a-f]{40}$/);const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
+function git(root,args){
+const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
  for(const key of Object.keys(env))if(key.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(key))delete env[key];
- return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:2*1024*1024});
+ return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:2*1024*1024});
 }
 function replay(before,edits){
  let cursor=0;const parts=[];
@@ -37,19 +37,30 @@ export function browserSurfaceSourceSuccessor({root,read,line}){
  const branch=packet.branches[line],rows=branch.transitions;
  assert.deepEqual(rows.map(row=>row.path),['scripts/browser-surface-families.mjs','scripts/legacy-core-high-contrast-contract.mjs']);
  const review=packet.independent_fixture_review;assert.equal(review.path,'compatibility/rc/c02-a11y-independent-review-v1.json');assert.equal(review.sha256,'040856754eda748cd02e9c31744116bc993b04b7f7ba9779f3936ee5b15c943f');
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PACKET_SHA,bytes:raw.length},{...review},...rows.map(row=>({...row.after}))];
+ const active=new Map(rows.map(row=>[row.path,row.after]));
+ const continuation='2f7c5aa36c603595833882ddff146272f57993a8';
+ if(line==='21.x'){
+  const path=rows[0].path;
+  const history=git(root,['log','--format=%H','--reverse',branch.intermediate_commit+'..HEAD','--',path])
+   .toString().trim().split('\n');
+  assert.deepEqual(history,[continuation]);
+  active.set(path,{path,sha256:'76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c',bytes:40717});
+ }
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PACKET_SHA,bytes:raw.length},{...review},...active.values()];
  assert.equal(new Set(bound.map(ref=>ref.path)).size,bound.length);
  const sweep=()=>{for(const ref of bound){const now=physical(ref.path);assert.equal(hash(now),ref.sha256,'changed physical browser surface successor '+ref.path);assert.equal(now.length,ref.bytes);}assert.ok(equal(physical(SELF),image),'changed loaded browser surface successor');};
  sweep();
  for(const row of rows){
   assert.equal(row.before.path,row.path);assert.equal(row.intermediate.path,row.path);assert.equal(row.after.path,row.path);
-  const before=git(root,branch.source_parent,row.path),middle=git(root,branch.intermediate_commit,row.path);
+  const before=git(root,['show',branch.source_parent+':'+row.path]),middle=git(root,['show',branch.intermediate_commit+':'+row.path]);
   assert.equal(hash(before),row.before.sha256);assert.equal(before.length,row.before.bytes);assert.equal(hash(middle),row.intermediate.sha256);assert.equal(middle.length,row.intermediate.bytes);
   assert.ok(equal(replay(before,row.before_to_intermediate),middle),'browser surface intermediate differs');
-  const after=replay(middle,row.intermediate_to_after);assert.equal(hash(after),row.after.sha256);assert.equal(after.length,row.after.bytes);assert.ok(equal(after,physical(row.path)),'browser surface current differs');
+  const after=replay(middle,row.intermediate_to_after);assert.equal(hash(after),row.after.sha256);assert.equal(after.length,row.after.bytes);
+  const live=active.get(row.path)===row.after ? after : git(root,['show',continuation+':'+row.path]);
+  assert.ok(equal(live,physical(row.path)),'browser surface current differs');
  }
  const assertCurrent=()=>{sweep();for(const ref of bound){const now=current(ref.path);assert.equal(hash(now),ref.sha256,'changed browser surface successor '+ref.path);assert.equal(now.length,ref.bytes);}sweep();};
  // Expected selector only: callers immediately perform fresh physical/input/physical checks.
- const qualify=ref=>{const row=rows.find(item=>item.path===ref?.path);if(!row)return null;const found=ref.sha256===row.before.sha256?row.before:ref.sha256===row.after.sha256?row.after:null;assert.ok(found,'unknown browser surface predecessor '+ref.path);if(ref.bytes!==undefined)assert.equal(ref.bytes,found.bytes);return {...ref,sha256:row.after.sha256,...(ref.bytes===undefined?{}:{bytes:row.after.bytes})};};
- assertCurrent();return {before:{...rows[0].before},after:{...rows[0].after},bound:structuredClone(bound),qualify,assertCurrent,assertPhysical:sweep};
+ const qualify=ref=>{const row=rows.find(item=>item.path===ref?.path);if(!row)return null;const found=ref.sha256===row.before.sha256?row.before:ref.sha256===row.after.sha256?row.after:null;assert.ok(found,'unknown browser surface predecessor '+ref.path);if(ref.bytes!==undefined)assert.equal(ref.bytes,found.bytes);const current=active.get(ref.path);return {...ref,sha256:current.sha256,...(ref.bytes===undefined?{}:{bytes:current.bytes})};};
+ assertCurrent();return {before:{...rows[0].before},after:{...active.get(rows[0].path)},bound:structuredClone(bound),qualify,assertCurrent,assertPhysical:sweep};
 }

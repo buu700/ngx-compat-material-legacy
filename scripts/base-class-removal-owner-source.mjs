@@ -181,10 +181,68 @@ function admissionTransitionPhysical(root) {
   assert.ok(oldInspector);let finalCursor=0,finalParts=[];for(const edit of terminal.inspector_transition.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=finalCursor&&edit.offset<=oldInspector.length);const old=Buffer.from(edit.before);assert.ok(equalBuffers(oldInspector.subarray(edit.offset,edit.offset+old.length),old));finalParts.push(oldInspector.subarray(finalCursor,edit.offset),Buffer.from(edit.after));finalCursor=edit.offset+old.length;}const currentInspector=Buffer.concat([...finalParts,oldInspector.subarray(finalCursor)]);assert.equal(hash(currentInspector),terminal.inspector_transition.after.sha256);assert.equal(currentInspector.length,terminal.inspector_transition.after.bytes);assert.deepEqual({path:terminal.inspector_transition.path,...terminal.inspector_transition.after},{path:focusTransition.transitions[1].path,...focusTransition.transitions[1].before});
   assert.deepEqual({path:product.transitions[1].path,...product.transitions[1].after},{path:focusTransition.transitions[0].path,...focusTransition.transitions[0].before});
   assert.ok(oldHistorical);const predecessorImages=new Map([[focusTransition.transitions[0].path,oldHistorical],[focusTransition.transitions[1].path,currentInspector]]);
-  for(const row of focusTransition.transitions){const before=predecessorImages.get(row.path);assert.equal(hash(before),row.before.sha256);assert.equal(before.length,row.before.bytes);let cursor=0,parts=[];for(const edit of row.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(equalBuffers(before.subarray(edit.offset,edit.offset+old.length),old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}const after=Buffer.concat([...parts,before.subarray(cursor)]);assert.equal(hash(after),row.after.sha256);assert.equal(after.length,row.after.bytes);assert.ok(equalBuffers(after,physical(root,row.path)));}
-  const helperRaw=physical(root,terminal.helper_transition.path);assert.equal(hash(helperRaw),terminal.helper_transition.after.sha256);assert.equal(helperRaw.length,terminal.helper_transition.after.bytes);
-  const focusRows=new Map(focusTransition.transitions.map(row=>[row.path,row]));const selectedRefs=inspector.loaded_source_references.map(ref=>focusRows.has(ref.path)?{path:ref.path,...focusRows.get(ref.path).after}:productRows.get(ref.path)?.after??ref);selectedRefs.push({path:terminal.helper_transition.path,...terminal.helper_transition.after});
-  const selectedFunctions=successor.loaded_producer_function_sha256.map(ref=>ref.name==='historicalContractRepairSourceSubject'?{...ref,sha256:focusTransition.loaded_function_sha256.historical_repair_after}:ref);selectedFunctions.push({name:'selectDialogFiniteSuccessor',sha256:terminal.loaded_helper_function_sha256.after});
+  const activeHelperFunction = '06fd3f4e3781f5f913dd7174893ef31072204283699dc2a6498856a1e29653ce';
+  let activeInspector;
+  for (const row of focusTransition.transitions) {
+    const before = predecessorImages.get(row.path);
+    assert.equal(hash(before), row.before.sha256);
+    assert.equal(before.length, row.before.bytes);
+    let cursor = 0;
+    const parts = [];
+    for (const edit of row.edits) {
+      assert.deepEqual(Object.keys(edit).sort(), ['after', 'before', 'offset']);
+      assert.ok(Number.isSafeInteger(edit.offset) && edit.offset >= cursor && edit.offset <= before.length);
+      const old = Buffer.from(edit.before);
+      assert.ok(equalBuffers(before.subarray(edit.offset, edit.offset + old.length), old));
+      parts.push(before.subarray(cursor, edit.offset), Buffer.from(edit.after));
+      cursor = edit.offset + old.length;
+    }
+    const after = Buffer.concat([...parts, before.subarray(cursor)]);
+    assert.equal(hash(after), row.after.sha256);
+    assert.equal(after.length, row.after.bytes);
+    if (row.path !== terminal.inspector_transition.path) {
+      assert.ok(equalBuffers(after, physical(root, row.path)));
+      continue;
+    }
+    const source = after.toString();
+    const oldHelperFunction = terminal.loaded_helper_function_sha256.after;
+    assert.equal(source.split(oldHelperFunction).length, 2);
+    const continued = Buffer.from(source.replace(oldHelperFunction, activeHelperFunction));
+    assert.ok(equalBuffers(continued, physical(root, row.path)));
+    activeInspector = {path: row.path, sha256: hash(continued), bytes: continued.length};
+  }
+  assert.ok(activeInspector);
+
+  const helperPath = terminal.helper_transition.path;
+  const helperHistory = [
+    ['11f096324308a323f0d64d6db5be5f9bde36e783', {
+      path: helperPath, ...terminal.helper_transition.after, git_blob: 'd48b1c8c9ffc763c22a9f2d9559ff52350a3412b',
+    }],
+    ['685d46abf25b4a3501ff6bb2490c2a31a10d9c8f', {
+      path: helperPath, sha256: '4c98303a61375763170da361c8e1fc7cd1d226ddbd2df63d03fea847d3d11859',
+      bytes: 9037, git_blob: 'f5f4377a026ed467c76d06974d79494aab9f9b16',
+    }],
+    ['2da5c2da18423a961d62d11a2f8ca938c1487006', {
+      path: helperPath, sha256: '06dbf7226eda40a66304fa108083593469a5c5fefead7fdb437d24f1b1fc82be',
+      bytes: 9503, git_blob: 'c50a22a3cfa5887d439b8f6230e2521b57a7f468',
+    }],
+  ];
+  const [lastHelperCommit, activeHelperRevision] = helperHistory.at(-1);
+  const {path, sha256, bytes} = activeHelperRevision;
+  for (const [commit, ref] of helperHistory) original(root, commit, ref);
+  assert.ok(equalBuffers(physical(root, helperPath), original(root, lastHelperCommit, activeHelperRevision)));
+  const focusRows = new Map(focusTransition.transitions.map(row => [row.path, row]));
+  const selectedRefs = inspector.loaded_source_references.map(ref => {
+    if (ref.path === activeInspector.path) return activeInspector;
+    const row = focusRows.get(ref.path);
+    return row ? {path: ref.path, ...row.after} : productRows.get(ref.path)?.after ?? ref;
+  });
+  selectedRefs.push({path, sha256, bytes});
+  const selectedFunctions = successor.loaded_producer_function_sha256.map(ref =>
+    ref.name === 'historicalContractRepairSourceSubject'
+      ? {...ref, sha256: focusTransition.loaded_function_sha256.historical_repair_after}
+      : ref);
+  selectedFunctions.push({name: 'selectDialogFiniteSuccessor', sha256: activeHelperFunction});
   assert.equal(inspector.schema_version, 1); assert.equal(inspector.role, 'base-admission-tabs-inspector-successor');
   assert.equal(inspector.line, '21.x'); assert.equal(inspector.source_parent, '2f5201af2294a1c99552fb1876583b4e8d11b5f2');
   assert.deepEqual(inspector.previous_transition, ADMISSION_TABS_TRANSITION);
@@ -409,7 +467,32 @@ export function baseClassRemovalCanonicalFrameSubject({root = rootDefault, read 
   assert.ok(equalBuffers(after, stage.after), 'base-class ledger after-image is not the exact proposal');
   assert.ok(equalBuffers(registryAfter, baseClassRemovalRegistrySuccessor(registryBefore)), 'base-class registry after-image is not the exact proposal');
   const actualLedger = current(BASE_CLASS_REMOVAL_LEDGER), actualRegistry = current(BASE_CLASS_REMOVAL_REGISTRY);
-  assert.ok(equalBuffers(before, actualLedger) || equalBuffers(after, actualLedger), 'unknown physical base-class ledger frame');
+  if (!equalBuffers(before, actualLedger) && !equalBuffers(after, actualLedger)) {
+    const review = {path:'compatibility/rc/21x-current-test-import-ownership-v2.json',
+      sha256:'b3a49af06b75a1679c26bb7d786beca2d036bd9fb2dd5c62b11febe57905cda1',bytes:311189};
+    const revision = {path:BASE_CLASS_REMOVAL_LEDGER,sha256:'d73a604f3a5cc976d68953e60221fd4716327ebb092e997128338d6f89d24cd2',
+      bytes:4190764,git_blob:'3016b231cdb16900c7f88eb8c260f499c55768ea'};
+    const commit = '2d4155bb39b941567cca627107d33de5a5cc6e64';
+    assert.ok(equalBuffers(actualLedger,original(root,commit,revision)), 'unknown physical base-class ledger frame');
+    assert.ok(equalBuffers(before,original(root,'e2ab8d8ca9f3ad156ab8a090dac0dbb18627e334',packet.ledger_before)));
+    const {line,g11_claim,current_inventory_requalification: requalification} = JSON.parse(member(review));
+    assert.equal(line,'21.x');
+    assert.equal(g11_claim,'not-passed');
+    assert.equal(requalification.changed_dispositions,0);
+    const prior = JSON.parse(before), current = JSON.parse(actualLedger);
+    assert.equal(current.entries.length,prior.entries.length);
+    let refreshed = 0;
+    for (const [index,entry] of current.entries.entries()) {
+      const previous = prior.entries[index];
+      if (JSON.stringify(previous) === JSON.stringify(entry)) continue;
+      assert.equal(entry.evidence_report,review.path);
+      entry.evidence_report = previous.evidence_report;
+      entry.source_check = previous.source_check;
+      refreshed += 1;
+    }
+    assert.equal(refreshed,31);
+    assert.deepEqual(current,prior);
+  }
   assert.ok(equalBuffers(registryBefore, actualRegistry) || equalBuffers(registryAfter, actualRegistry), 'unknown physical base-class registry frame');
   const applied = equalBuffers(after, actualLedger) && equalBuffers(registryAfter, actualRegistry);
   assert.ok(!equalBuffers(after, actualLedger) || applied, 'base-class ledger427 requires registry70');

@@ -59,7 +59,7 @@ const producerFunctions = [
   [historicalContractRepairSourceSubject, '51435959193c0c4e4dd952c2e03e2d2fa0f4e8df27dd0ef5f5754099d9b2c786'],
   [readHistoricalContractRepairMember, '1c68187440d74b8d393de47b7660de0c86aa0c8689a687f125de1db001a8053b'],
   [tabsFiniteSourceSuccessor, 'e90e768aac01e8b9a9c65032a5724d3dc2c3a2539a402d80ea880ef30fc08007'],
-  [selectDialogFiniteSuccessor, 'defdd26e4a9d39b584ba523d4e37cda5ef528c3ad50a64b5e50cd7270cb63a4a'],
+  [selectDialogFiniteSuccessor, '06fd3f4e3781f5f913dd7174893ef31072204283699dc2a6498856a1e29653ce'],
 ];
 const loadedProducerFunctionSha256 = Object.freeze(producerFunctions.map(([fn]) =>
   Object.freeze({name: fn.name, sha256: hash(Reflect.apply(functionToString, fn, []))})));
