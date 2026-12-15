@@ -29,7 +29,7 @@ export function exactApiArtifact({tarball}, digest) {
 export function predecessorApiDeclarationRows(rows, artifact) {
   if (artifact !== coreContinuation) return rows;
   return rows.map(row => {
-    if (row.package !== 'ngx-compat-material-legacy' || row.version !== '21.0.0-rc.0' ||
+    if (row.package !== '@ngx-compat/material-legacy' || row.version !== '21.0.0-rc.0' ||
         row.path !== 'types/ngx-compat-material-legacy-legacy-core.d.ts') return row;
     if (row.bytes !== 36299 || row.sha256 !== '0e14b80ae0975d850ed60660357945f0ab88a4573c0966fb5cf8ef17c95a1f97') {
       throw Error('Unexpected owned core declaration in the continued API closure');
