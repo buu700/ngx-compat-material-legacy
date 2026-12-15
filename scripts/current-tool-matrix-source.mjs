@@ -11,8 +11,8 @@ import {fileURLToPath} from 'node:url';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentHistoricalSpecInventory, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit,
- lazyMenuTimingCommit, selectModalInventoryCommit,
- currentLabelInputMatrix, currentLabelInputSource} from './current-historical-spec-inventory.mjs';
+ pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit,
+ currentLabelInputMatrix, currentLabelInputSource, currentOptionMotionTestSource} from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
 const SELF='scripts/current-tool-matrix-source.mjs',image=readFileSync(fileURLToPath(import.meta.url)),GIT_PATH=process.env.PATH;assert.equal(typeof GIT_PATH,'string');
@@ -187,7 +187,7 @@ export function currentToolMatrixSource(options={}){
   const {path, source_parent: parent, source_commit: commit} = row;
   assert.equal(hintGit(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const history = row === tooltipInventory
-   ? [lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
+   ? [pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
       historicalSpecInventoryCommit, commit]
    : [commit];
   assert.deepEqual(hintGit(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'), history);
@@ -234,6 +234,26 @@ export function currentToolMatrixSource(options={}){
  assert.ok(!sourceFrames.has(controlBefore.path));
  sourceFrames.set(controlBefore.path,{before:controlPrior,after:controlCurrent,first:controlBefore,last:controlAfter});
  const physicalLabels = path => readEvidenceMember(root, path);
+ const optionMotion = currentOptionMotionTestSource({physical: physicalLabels, git: hintGit});
+ const optionFrame = sourceFrames.get(optionMotion.ref.path);
+ assert.ok(sameBytes(optionFrame.after, optionMotion.beforeSpec));
+ Object.assign(optionFrame, {priorLast: optionFrame.last, last: optionMotion.ref, after: optionMotion.afterSpec});
+ const pseudoPath = 'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts';
+ const pseudoFrame = sourceFrames.get(pseudoPath);
+ const pseudoCommit = 'd3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f';
+ const pseudoBefore = hintGit(['show', pseudoCheckboxInventoryCommit+'^:'+pseudoPath]);
+ assert.ok(sameBytes(pseudoFrame.after, pseudoBefore));
+ assert.deepEqual(hintGit(['log','--format=%H','--reverse',pseudoCheckboxInventoryCommit+'^..HEAD','--',pseudoPath])
+  .toString().trim().split('\n'), [pseudoCheckboxInventoryCommit, pseudoCommit]);
+ const pseudoIntermediate = {path: pseudoPath, sha256:'3ef85692d52e9035732a859d0b48ed69634d28934264021bd08729ba28cc6c9d',bytes:2434};
+ const pseudoAfter = {path: pseudoPath, sha256:'412f19684bf3b3344b5d6a474217c74593c3c09b0e81a0acde76cc76a3fc6a4c',bytes:2417};
+ const priorPseudo = hintGit(['show',pseudoCheckboxInventoryCommit+':'+pseudoPath]);
+ const currentPseudo = hintGit(['show',pseudoCommit+':'+pseudoPath]);
+ match(priorPseudo, pseudoIntermediate);
+ assert.ok(sameBytes(priorPseudo, hintGit(['show',pseudoCommit+'^:'+pseudoPath])));
+ match(currentPseudo, pseudoAfter);
+ Object.assign(pseudoFrame, {priorLast: pseudoFrame.last, intermediateRefs: [pseudoIntermediate],
+  last: pseudoAfter, after: currentPseudo});
  const inputLabel = currentLabelInputSource({physical: physicalLabels, git: hintGit});
  const inputLabelRef = inputLabel.receipt;
  const inputFrame = sourceFrames.get(inputLabel.after.path);
