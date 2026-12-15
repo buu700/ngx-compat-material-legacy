@@ -204,7 +204,7 @@ def _current_21x_verification_tools(root, member):
             transitions.append(dict(before=row['before'], after=row['before'], commits=[]))
         assert row['after']['path'] == path and row['commits']
     final = json.loads(member(dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
-        sha256='e57bd6f8c8ccdbd038f7a72494a0a0534b0ef57c2c3d3137bf2924c87160d93a', bytes=4567)))
+        sha256='724fcab734b8ae3f290f0a13c874ae22cf3daa8619ba0d1c7eb5ccfb5af73282', bytes=4619)))
     assert final['schema_version'] == 3 and final['line'] == packet['line'] and final['role'] == packet['role']
     assert final['previous'] == next_ref and final['source_parent'] == tip
     assert final['artifact_or_audit_admission_granted'] is False

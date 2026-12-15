@@ -166,7 +166,7 @@ function current21xVerificationTools(root, member) {
   assert.ok(row.commits.length);
  }
  const final = JSON.parse(member({path:'compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
-  sha256:'e57bd6f8c8ccdbd038f7a72494a0a0534b0ef57c2c3d3137bf2924c87160d93a', bytes:4567}));
+  sha256:'724fcab734b8ae3f290f0a13c874ae22cf3daa8619ba0d1c7eb5ccfb5af73282', bytes:4619}));
  assert.equal(final.schema_version, 3);
  assert.equal(final.line, packet.line);
  assert.equal(final.role, packet.role);
