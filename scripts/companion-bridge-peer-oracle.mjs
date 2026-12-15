@@ -173,10 +173,10 @@ for (const scenario of SCENARIOS) {
   })) throw Error('tagged Stepper scenario tokens incomplete');
   historicalColors[scenario.id] = Object.fromEntries(HISTORICAL_STEPPER_COLORS.map(token => [token, root[token]]));
 }
-export const historicalProof = Object.freeze({fixture_sha256: HISTORICAL_FIXTURE_SHA,
+const historicalProof = Object.freeze({fixture_sha256: HISTORICAL_FIXTURE_SHA,
   source_manifest_sha256: HISTORICAL_MANIFEST_SHA, shape_sha256: HISTORICAL_SHAPE_SHA,
   archive_sha256: historicalFixture.archive_sha256});
-export function historicalStepperValue(line, scenario, token) {
+function historicalStepperValue(line, scenario, token) {
   if (!['main','21.x'].includes(line) || !HISTORICAL_STEPPER_TOKENS.has(token)) return null;
   return HISTORICAL_STEPPER_SHAPES.includes(token) ? '0' : historicalColors[scenario]?.[token] ?? null;
 }

@@ -20,7 +20,7 @@ import {existsSync, readFileSync, realpathSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {
-  historicalProof, historicalStepperValue, SCENARIOS as TOKEN_SCENARIOS,
+  parseCustomProperties, SCENARIOS as TOKEN_SCENARIOS,
 } from './companion-bridge-peer-oracle.mjs';
 const RICH_THEMES = TOKEN_SCENARIOS.filter(theme => theme.customTypography);
 export const RICH_THEME_IDS = RICH_THEMES.map(theme => theme.id);
@@ -474,6 +474,12 @@ export function oracleScss() {
 /** The 21.x contract preserves tagged M2 Stepper hover and focus state layers. */
 export function historicalStepperOracle(line) {
   if (line !== '21.x') return null;
+  const raw = readFileSync(new URL('../fixtures/sass/stepper-historical-bridge-oracle.json', import.meta.url));
+  const fixtureSha = createHash('sha256').update(raw).digest('hex');
+  if (fixtureSha !== 'a952c70fbb725c5ec0bd78d8b6bb7b54ac506c5dcf0600616c29e328f8bf67d9') {
+    throw new Error('tagged Stepper oracle bytes changed');
+  }
+  const fixture = JSON.parse(raw);
   const tokens = [
     '--mat-stepper-header-hover-state-layer-color',
     '--mat-stepper-header-focus-state-layer-color',
@@ -482,14 +488,21 @@ export function historicalStepperOracle(line) {
     name, RICH_THEME_IDS.includes(name) ? name : theme.type === 'dark' ? 'alternate' : 'contract',
   ]));
   const css = Object.entries(scenarios).map(([name, scenario]) => {
+    const declarations = parseCustomProperties(fixture.scenarios[scenario].css, '.historical')[':root'];
     const properties = tokens.map((token) => {
-      const value = historicalStepperValue(line, scenario, token);
+      const value = declarations?.[token];
       if (!value) throw new Error(`tagged Stepper oracle missing ${token} for ${scenario}`);
       return `  ${token}: ${value};`;
     });
     return `.ccs-oracle-${name} {\n${properties.join('\n')}\n}`;
   }).join('\n');
-  return {css, evidence: {...historicalProof, tokens, scenarios}};
+  return {css, evidence: {
+    fixture_sha256: fixtureSha,
+    source_manifest_sha256: fixture.source_manifest_sha256,
+    archive_sha256: fixture.archive_sha256,
+    tokens,
+    scenarios,
+  }};
 }
 
 /** Candidate stylesheet: named public themes and the separate bridge aggregate. */
