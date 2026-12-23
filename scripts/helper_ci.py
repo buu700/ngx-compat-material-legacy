@@ -33,6 +33,7 @@ LONG_OWNER_MODULES = (
     INVENTORY_OWNER_MODULE,
     'tests/test_browser_reference_owner.py',
     'tests/test_checker_reference_owner.py',
+    'tests/test_current_reader_source_successors.py',
 )
 MAIN_LONG_JOB_TIMEOUT_MINUTES = 360
 # Leave time for runner setup, test discovery and evidence upload.

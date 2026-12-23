@@ -67,6 +67,10 @@ class HelperCiTests(unittest.TestCase):
              'test_ids': [f'{role}.Example.test_source', f'{role}.Example.test_runtime']}
             for role in ('browser', 'checker')
         ]
+        additional.append({
+            'path': 'tests/test_current_reader_source_successors.py',
+            'test_ids': ['readers.Example.test_current', 'readers.Example.test_canonical'],
+        })
         rows = [unrelated, owner_tests, *additional]
         groups = ci.plan_unit_groups(rows, 'main')
         self.assertEqual(groups[0]['modules'], [unrelated['path']])
