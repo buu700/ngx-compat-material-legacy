@@ -6,16 +6,14 @@
  */
 /** Exact checker-reference proposal;canonical integration grants no native credit. */
 import assert from 'node:assert/strict';
-import {checkerOwnerSourceSubject} from './checker-owner-source.mjs';
+import {checkerOwnerSourceSubject,readCheckerOwnerMember as currentFile} from './checker-owner-source.mjs';
 import {packedUpstreamLedgerCurrentSourceLane} from './packed-upstream-ledger-epoch.mjs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {readFileSync,realpathSync} from 'node:fs';
-import {join,sep} from 'node:path';
+import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {replaceHistoricalConsumerEntries} from './historical-consumer-wrapper-metadata.mjs';
-import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 export const CHECKER_REFERENCE_PACKET='compatibility/rc/c04-checker-reference-proposal.json';
 export const CHECKER_REFERENCE_LEDGER='compatibility/f10/disposition-ledger/ledger.json';
 export const CHECKER_REFERENCE_PATH='scripts/check-upstream-audit-disposition.mjs';
@@ -47,13 +45,6 @@ const pins={
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
 const encoded=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 const kinds=['historical_behavior','progress_csp_behavior','media_matcher_behavior','form_field_hover_behavior','content_observer_behavior','ripple_replay_behavior'];
-function currentFile(root,path){
- if(['node_modules/typescript/lib/typescript.js','node_modules/typescript/package.json'].includes(path)){
-  const base=realpathSync(join(root,'node_modules/typescript')),file=realpathSync(join(base,path.slice('node_modules/typescript/'.length)));
-  assert.ok(file.startsWith(base+sep),'TypeScript member escaped installed package');return readFileSync(file);
- }
- return readEvidenceMember(root,path);
-}
 function original(root,parent,path){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];

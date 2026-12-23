@@ -15,6 +15,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {readBrowserOwnerMember} from '../scripts/browser-owner-source.mjs';
 import {readCheckerOwnerMember} from '../scripts/checker-owner-source.mjs';
+import {prepareCheckerReferenceSourceMetadata} from '../scripts/checker-reference-proposal.mjs';
 import {gunzipSync} from 'node:zlib';
 import {historicalContractRepairSourceSubject, readHistoricalContractRepairMember}
   from '../scripts/historical-contract-repair-source.mjs';
@@ -125,4 +126,13 @@ for (const path of [...paths, ...external]) {
 assert.equal(admitted.facts.qualified_repair_successors, 5);
 assert.equal(admitted.facts.historical_source_bindings_revalidated, 715);
 assert.equal(admitted.current_native_packed_floor_or_G11_credit, false);
+// The checker proposal independently rechecks all inherited owner bindings.
+const proposal = prepareCheckerReferenceSourceMetadata({root});
+proposal.assertCurrent();
+for (const file of declarations) {
+  const path = 'node_modules/@angular/core/types/' + file;
+  assert.deepEqual(proposal.bound.find(row => row.path === path), ref(path, readFileSync(path)));
+}
+assert.equal(proposal.metadata_reference_updates, 5);
+assert.equal(proposal.canonical_owner_integration_complete, false);
 console.log(JSON.stringify({result:'pass', successors:paths.length, external:external.length, bound:admitted.bound.length}));
