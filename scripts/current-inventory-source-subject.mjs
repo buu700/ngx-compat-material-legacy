@@ -1149,6 +1149,12 @@ export function prepareInventoryReaders(root){
  const frozenSupport = git(['show',authoredReviewCommits.at(-1)+':'+FROZEN_REVIEW_SUPPORT.path]);
  check(frozenSupport,FROZEN_REVIEW_SUPPORT);
  assert.ok(equal(physical(FROZEN_REVIEW_SUPPORT.path),frozenSupport));
+ const currentCallerProgram = {
+  parent:'6d8f68716053708ab03d2d7722872f6d6176b4b4',
+  commit:'fc2685befdf0d7d4af0027114e596a811eb7b5fd',
+  before:{path:AUTHORED_REVIEW_HELPER,sha256:'0129bc335628388cb1ef290e762676c50d3e9ad179586502625962f6e7928a03',bytes:37070},
+  after:{path:AUTHORED_REVIEW_HELPER,sha256:'262220aa2b8ee046c4ea7ec65cf8ae00f7ba98c0651dae6046f932d8a9ff39c6',bytes:40834},
+ };
  const tooltipProgramImages = new Map();
  for (const step of [...tooltip.bidi_programs, ...tooltip.bidi_fixtures]) {
   const {path, source_commit: commit, source_parent: parent, before, after} = step;
@@ -1165,7 +1171,7 @@ export function prepareInventoryReaders(root){
   const menuProgram=path===menuBidiPath?menuBidiProgram:undefined;
   const history = [commit,...(authoredReview?authoredReviewCommits:[]),liveProgram?.source_commit,
    dialogProgramCommit(path),inertProgramCommit(path),modalBidiProgramCommit(path),maintainedFixtureCommit,
-   menuProgram?.source_commit].filter(Boolean);
+   menuProgram?.source_commit,authoredReview?currentCallerProgram.commit:undefined].filter(Boolean);
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -1240,6 +1246,17 @@ export function prepareInventoryReaders(root){
    archived.push(current);
    current={ref:after,bytes:next};
   }
+  if(authoredReview){
+   const step=currentCallerProgram;
+   assert.deepEqual(step.before,current.ref);
+   assert.equal(git(['rev-list','--parents','-n','1',step.commit]).toString().trim(),
+    step.commit+' '+step.parent);
+   assert.ok(equal(git(['show',step.parent+':'+path]),current.bytes));
+   const next=git(['show',step.commit+':'+path]);
+   check(next,step.after);
+   archived.push(current);
+   current={ref:step.after,bytes:next};
+  }
   assert.ok(equal(physical(path), current.bytes));
   tooltipProgramImages.set(path, {...step, oldBytes, bytes, current, archived});
  }
@@ -1293,7 +1310,8 @@ export function prepareInventoryReaders(root){
       [successor && previousCommit, continued?.source_commit,
        ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : []),
        frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path),
-       modalBidiProgramCommit(path),path===menuBidiPath?menuBidiProgram.source_commit:undefined].filter(Boolean).join('\n'));
+       modalBidiProgramCommit(path),path===menuBidiPath?menuBidiProgram.source_commit:undefined,
+       path===AUTHORED_REVIEW_HELPER?currentCallerProgram.commit:undefined].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
       assert.ok(equal(continued.oldBytes, previousBytes));
@@ -2007,9 +2025,16 @@ export function prepareInventoryReaders(root){
   after:{path:repairPath,sha256:'83a2c46f3e32d78a3fd1cf204744da1086f3ab349ab7a499bb61f62f2fb6722a',bytes:44678},
   support:[],
  };
+ const callerEvidenceReader = {
+  parent:'fc2685befdf0d7d4af0027114e596a811eb7b5fd',
+  commit:'bcac9b43420225db2281fbe4e9ab1a5326fd14f2',
+  before:autocompleteLandscapeReader.after,
+  after:{path:repairPath,sha256:'1e49c2848b4077b63fb4c7113c049d6a648394e5b9dddaf5de061a9d6573624a',bytes:47947},
+  support:[],
+ };
  const repairEpochs = [repair, latestRepair, retainedRepair, callerRepair, binaryRepair, a11yRepair,
   formFieldRepair,labelRepair,a11yFormFieldRepair,inertDialogRepair,dialogPortalRepair,dialogSelectCallerRepair,
-  dialogSelectEvidenceRepair,lazyMenuCallerRepair,lazyMenuTransitionReader,autocompleteLandscapeReader];
+  dialogSelectEvidenceRepair,lazyMenuCallerRepair,lazyMenuTransitionReader,autocompleteLandscapeReader,callerEvidenceReader];
  const sassCheckerRef = {path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
   sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601};
  const sassCheckerRaw = physical(sassCheckerRef.path);
@@ -2275,7 +2300,7 @@ export function prepareInventoryReaders(root){
   currentRepair = after;
  }
  assert.ok(equal(physical(repairPath), currentRepair));
- previousRepair.update = {...previousRepair.update, after: autocompleteLandscapeReader.after};
+ previousRepair.update = {...previousRepair.update, after: callerEvidenceReader.after};
  previousRepair.after = currentRepair;
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
@@ -2284,7 +2309,7 @@ export function prepareInventoryReaders(root){
    ...checkerCommits]);
  assert.deepEqual(git(['log','--format=%H','--reverse',bidi.source_commit+'..HEAD','--',AUTHORED_REVIEW_HELPER]).toString().trim().split('\n'),
   ['0bb3b83cadead8e414ff1ca5538a237e8dce48e6', bidiWrapper.transitions[1].source_commit,
-   tooltip.bidi_programs[0].source_commit, ...authoredReviewCommits, frozenProgramCommit]);
+   tooltip.bidi_programs[0].source_commit, ...authoredReviewCommits, frozenProgramCommit, currentCallerProgram.commit]);
  assert.deepEqual(f9.source_updates[0],caller.transitions.find(u=>u.path==='scripts/check-upstream-audit-disposition.mjs'));
  for(const update of f9.source_updates.slice(1)){const prior=callerImages.get(update.path)??bidiImages.get(update.path);assert.ok(prior);assert.deepEqual(prior.update.after,update.before);assert.equal(update.after.path,update.path);assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);assert.ok(equal(before,prior.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(equal(before.subarray(edit.offset,edit.offset+old.length),old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(equal(Buffer.concat(parts),after));
   const successor = bidiWrapperMembers.get(update.path);
