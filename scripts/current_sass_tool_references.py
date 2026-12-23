@@ -286,6 +286,11 @@ def _current_21x_verification_tools(root, member):
             'scripts/browser-owner-source.mjs', 'scripts/checker-owner-source.mjs',
             'tests/retained_21x_sources_probe.mjs', 'tests/current_sass_tool_reference_probe.mjs',
             'tests/test_current_sass_tool_references.py']),
+        (7, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v7.json',
+            sha256='fded03761f2ecdc5e21390835e0b6a14322a956ddbe3479b99a816dfa5847123', bytes=2498), [
+            'scripts/checker-reference-proposal.mjs',
+            'tests/retained_21x_sources_probe.mjs', 'tests/current_sass_tool_reference_probe.mjs',
+            'tests/test_current_sass_tool_references.py']),
     ]:
         retained = json.loads(member(ref))
         assert retained['schema_version'] == version and retained['line'] == packet['line'] and retained['role'] == packet['role']

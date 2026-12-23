@@ -246,6 +246,11 @@ function current21xVerificationTools(root, member) {
     'scripts/browser-owner-source.mjs', 'scripts/checker-owner-source.mjs',
     'tests/retained_21x_sources_probe.mjs', 'tests/current_sass_tool_reference_probe.mjs',
     'tests/test_current_sass_tool_references.py']],
+  [7, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v7.json',
+   sha256:'fded03761f2ecdc5e21390835e0b6a14322a956ddbe3479b99a816dfa5847123', bytes:2498}, [
+    'scripts/checker-reference-proposal.mjs',
+    'tests/retained_21x_sources_probe.mjs', 'tests/current_sass_tool_reference_probe.mjs',
+    'tests/test_current_sass_tool_references.py']],
  ]) {
   const retained = JSON.parse(member(ref));
   assert.equal(retained.schema_version, version);
