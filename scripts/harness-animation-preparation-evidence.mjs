@@ -121,7 +121,27 @@ function inspectCurrentHarnessPreparation(readRepo){
   const gitBody=(commit,ref)=>{assert.equal(git(['rev-parse',commit+':'+ref.path]).toString().trim(),ref.blob_oid);const raw=git(['show',commit+':'+ref.path]);assert.equal(hash(raw),ref.sha256);assert.equal(raw.length,ref.bytes);return raw;};
   assert.equal(packet.old_provider.path,providerPath);assert.equal(packet.old_producer.path,selfPath);
   const oldProvider=gitBody(packet.before_commit,packet.old_provider),oldProducer=gitBody(packet.before_commit,packet.old_producer);
-  const fresh=paths.map(ref=>{const old=gitBody(packet.current_commit,ref),now=checked(ref.path,ref);assert.ok(now.equals(old));return now;});
+  // The historical provider still uses the same public mode token. Its
+  // implementation subsequently gained the ambient-motion policy.
+  const motionRepair = 'f1ae3e6a50ea1e1bd8d275640374928e11a79b8c';
+  const motionFollowUp = 'd3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f';
+  const fresh = paths.map(ref => {
+   const original = gitBody(packet.current_commit, ref);
+   if (ref !== packet.current_mode) {
+    const now = checked(ref.path, ref);
+    assert.ok(now.equals(original));
+    return now;
+   }
+   assert.deepEqual(git(['log','--format=%H','--reverse',packet.current_commit+'..HEAD','--',ref.path])
+    .toString().trim().split('\n'), [motionRepair, motionFollowUp]);
+   assert.ok(git(['show',motionRepair+'^:'+ref.path]).equals(original));
+   assert.ok(git(['show',motionRepair+':'+ref.path]).equals(git(['show',motionFollowUp+'^:'+ref.path])));
+   const now = checked(ref.path, {
+    sha256: '8e2d07b17e0e7d4bac7db24d5cb08b058570965163c37d54c08c4c0723fa0fb3', bytes: 3991,
+   });
+   assert.ok(git(['show',motionFollowUp+':'+ref.path]).equals(now));
+   return now;
+  });
   const file=parse(fresh[0].toString()),imports=file.statements.filter(ts.isImportDeclaration);
   assert.deepEqual(imports.map(n=>n.moduleSpecifier.text),['@angular/core','@ngx-compat/material-legacy/legacy-core']);
   assert.deepEqual(imports.map(n=>n.importClause.namedBindings.elements.map(e=>e.getText(file))),[['Provider'],['LEGACY_ANIMATION_MODE']]);
