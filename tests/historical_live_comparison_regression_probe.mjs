@@ -6,7 +6,7 @@ import {join,dirname,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {currentAuthoredTabSourceSuccessor as make} from '../scripts/current-authored-tab-source-successor.mjs';
-import {assertHistoricalLiveSupportComparison,qualifyHistoricalLiveAuthored} from '../scripts/historical-repair-live-source-successor.mjs';
+import {assertHistoricalLiveSupportComparison,historicalLiveA11yMotion,qualifyHistoricalLiveAuthored} from '../scripts/historical-repair-live-source-successor.mjs';
 const source=process.cwd(),base=make({root:source}),fixture=mkdtempSync(join(tmpdir(),'historical-live-comparison-'));
 const clean=x=>({path:x.path,sha256:x.sha256,bytes:x.bytes});
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -35,5 +35,31 @@ try {
  assert.throws(()=>qualifyHistoricalLiveAuthored({...afterA796,bytes:1},owner,oldest,()=>{}));
  const mutate=clean(afterA796);assert.throws(()=>qualifyHistoricalLiveAuthored(mutate,owner,oldest,()=>{mutate.bytes=1}),/reference changed/);
  let armed=false,watched;watched=make({root:fixture,read:p=>{if(armed){try{watched.assertCurrent()}catch{}}return physical(p)}});armed=true;assert.throws(()=>qualifyHistoricalLiveAuthored(clean(afterA796),watched,oldest,()=>{}),/reentrant/);armed=false;watched.assertCurrent();
+ const git=args=>execFileSync('git',['--no-replace-objects',...args],
+  {cwd:source,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});
+ const previous = new Map([
+  ['scripts/a11y-caller-contracts.mjs','3c2c33aec3a0bbdb80f876135f68e5db286786b4'],
+  ['scripts/a11y-caller-reviews.mjs','a8a636f152f36f9263a5dc05f1cdfaef5f1de2f6'],
+  ['scripts/a11y-caller-runtime-evidence.mjs','a8a636f152f36f9263a5dc05f1cdfaef5f1de2f6'],
+  ['scripts/a11y-caller-type-evidence.mjs','6a0a40af6fd1844ab3fa68e54602af6d2d9088f9'],
+ ].map(([path,commit])=>{
+  const bytes=git(['show',commit+':'+path]);
+  return [path,{path,commit,sha256:hash(bytes),bytes:bytes.length}];
+ }));
+ const sourceBytes=path=>readFileSync(join(source,path));
+ const motion=historicalLiveA11yMotion({git,physical:sourceBytes,previous});
+ assert.deepEqual([...motion.after.keys()],[...previous.keys()]);
+ const changedPath=previous.keys().next().value;
+ const beforeMotion=git(['show',previous.get(changedPath).commit+':'+changedPath]);
+ const packetPath=motion.support[0].path;
+ assert.throws(()=>historicalLiveA11yMotion({git,previous,
+  physical:path=>path===changedPath?beforeMotion:sourceBytes(path)}),{message:new RegExp(changedPath)});
+ assert.throws(()=>historicalLiveA11yMotion({git,previous,
+  physical:path=>path===packetPath?Buffer.concat([sourceBytes(path),Buffer.from('\n')]):sourceBytes(path)}),
+  {message:new RegExp(packetPath)});
+ const excessHistory=args=>args[0]==='log'&&args.at(-1)===changedPath
+  ? Buffer.concat([git(args),Buffer.from('0'.repeat(40)+'\n')]) : git(args);
+ assert.throws(()=>historicalLiveA11yMotion({git:excessHistory,previous,physical:sourceBytes}),
+  /expected one committed a11y motion transition/);
  console.log('PASS historical allowlist comparison and authored identity delegation controls');
 } finally {rmSync(fixture,{recursive:true,force:true});}

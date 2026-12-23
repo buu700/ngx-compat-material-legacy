@@ -44,6 +44,53 @@ export function qualifyHistoricalLiveAuthored(ref,authoredTab,oldest,sweep){
  else result=authoredTab.qualify(ref);
  assert.ok(result);sweep();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),original,'historical live authored reference changed');return result;
 }
+/** Bind the single producer change that recorded the pseudo-checkbox motion source successor. */
+export function historicalLiveA11yMotion({git, physical, previous}) {
+ const programs = [
+  ['scripts/a11y-caller-contracts.mjs', '070651afd4318c1c62ba8a0123df34f242e719b3747b8d431193f44b121b090a', 18994,
+   '4f5cb73a5b318d43f5bab0283f7f80b8e08759894778cde51b54ad7823c22582'],
+  ['scripts/a11y-caller-reviews.mjs', '70625bcd1495ba836c487d5fb97ea1d98f7d2342993cbc13b57c0e5e6d81f3ea', 5895,
+   'c2fabea6ffad3106a6a38787a08e50f5fc9a3b08ef7b931819f209f7b073e0a6'],
+  ['scripts/a11y-caller-runtime-evidence.mjs', '3ed8e567e81a2cf411f5c3017f386fa36162202480f1d3378b231667ccd7335e', 8947,
+   '768934ee659dce4474d020ef70dc12d7be69126c4e0f8429647f140c28e66f19'],
+  ['scripts/a11y-caller-type-evidence.mjs', '2e70d8bc89ed56dda8d11393542f2c494a4a4c9f386bfb05182cc4b514eb9e75', 7948,
+   '5f615272cac6ca0682a6c1dfc9b6e374224b99e76368c157ed46734997037031'],
+ ];
+ const support = [
+  {path:'compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
+   sha256:'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb',bytes:1686},
+  {path:'compatibility/rc/a11y-caller-current-source-review-main-v5.json',
+   sha256:'ce10bf276bc1732d5e473693ae16bad34f50b01091141c99327a50417ddd80f4',bytes:285546},
+  {path:'compatibility/rc/a11y-caller-public-types-current-main-v5.json',
+   sha256:'6d5bdcdc5c862010247370f6d7121653ad0886f65384c6b4e2512d66eb58eaab',bytes:143164},
+  {path:'compatibility/rc/a11y-caller-runtime-current-main-v5.json',
+   sha256:'0fc549e864430e487c96b6f1af281344bff4660808563a85bf08899c3123a4f8',bytes:127152},
+ ];
+ assert.deepEqual([...previous.keys()].sort(), programs.map(([path]) => path));
+ const commits = new Set();
+ const after = new Map(programs.map(([path, sha256, bytes, patch]) => {
+  const prior = previous.get(path), ref = {path, sha256, bytes};
+  const commit = git(['log','--format=%H',prior.commit+'..HEAD','--',path]).toString().trim();
+  assert.match(commit,/^[0-9a-f]{40}$/,'expected one committed a11y motion transition for ' + path);
+  const [saved, parent, ...others] = git(['rev-list','--parents','-n','1',commit]).toString().trim().split(' ');
+  assert.equal(saved, commit);
+  assert.match(parent,/^[0-9a-f]{40}$/);
+  assert.deepEqual(others, []);
+  exact(git(['show',parent+':'+path]), prior);
+  exact(git(['show',commit+':'+path]), ref);
+  assert.equal(hash(git(['diff','--binary','--full-index','--no-ext-diff','--no-textconv',parent,commit,'--',path])), patch);
+  exact(physical(path), ref);
+  commits.add(commit);
+  return [path, ref];
+ }));
+ assert.equal(commits.size, 1);
+ const [commit] = commits;
+ for (const ref of support) {
+  exact(git(['show',commit+':'+ref.path]), ref);
+  exact(physical(ref.path), ref);
+ }
+ return {commit, after, support};
+}
 export function historicalRepairLiveSourceSuccessor({root}){
  const physical=p=>readEvidenceMember(root,p),bound=new Map(),authoredTab=currentAuthoredTabSourceSuccessor({root}),sourceRouting=currentInventorySourceSubject({root});
  const landscape=retainedLandscapeProgramSource({root});
@@ -322,6 +369,11 @@ export function historicalRepairLiveSourceSuccessor({root}){
  assert.equal(dialogSelectPacket.role,'a11y-current-dialog-and-select-source-successor');
  const priorDialogSelect=formFieldA11y.support[0];
  assert.deepEqual(dialogSelectPacket.predecessor,{path:priorDialogSelect.path,sha256:priorDialogSelect.sha256});
+ const motion=historicalLiveA11yMotion({git,physical,previous:dialogSelectSteps});
+ for(const ref of motion.support)add(ref);
+ const motionPacket = JSON.parse(physical(motion.support[0].path));
+ assert.equal(motionPacket.role,'a11y-current-pseudo-checkbox-motion-source-successor');
+ assert.deepEqual(motionPacket.predecessor,{path:dialogSelectRef.path,sha256:dialogSelectRef.sha256});
  const blobId = raw => createHash('sha1').update('blob ' + raw.length + '\0').update(raw).digest('hex');
  const callerTransitions = callers.steps.map(({path, parent, commit, before, after, patch_sha256}) => {
   assert.equal(before.path, path);
@@ -358,7 +410,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
    const continued=dialogSelectSteps.get(path);
    assert.ok(continued);
    assert.equal(git(['log','--format=%H','--reverse',formFieldA11y.parent+'..HEAD','--',path])
-    .toString().trim(),[formFieldA11y.commit,continued.commit].join('\n'));
+    .toString().trim(),[formFieldA11y.commit,continued.commit,motion.commit].join('\n'));
    exact(git(['show', formFieldA11y.parent + ':' + path]), current.before);
    exact(git(['show', formFieldA11y.commit + ':' + path]), current.after);
    assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv',
@@ -368,8 +420,9 @@ export function historicalRepairLiveSourceSuccessor({root}){
    exact(git(['show',continued.commit+':'+path]),next);
    assert.equal(hash(git(['diff','--binary','--full-index','--no-ext-diff','--no-textconv',
     continued.parent,continued.commit,'--',path])),continued.patch_sha256);
-   add(next);
-   return {before,after:next,accepted:[before,after,latest.after,current.after,next]};
+   const motionNext=motion.after.get(path);
+   add(motionNext);
+   return {before,after:motionNext,accepted:[before,after,latest.after,current.after,next,motionNext]};
   }
   assert.ok(same(physical(path), live));
   add(after);
