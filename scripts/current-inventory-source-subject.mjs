@@ -3043,7 +3043,20 @@ export function prepareInventoryReaders(root){
   before:{path:selectionJudgmentProbe,sha256:'d24348001cd94093aa3e975109a7ff1928cc5ee776ddc4cdb3989464303af952',bytes:5800},
   after:{path:selectionJudgmentProbe,sha256:'79d71a9ae7f928f2640c1fe914a9e640e3d4a0341da16fd87fff765e132b43e6',bytes:6100},
  }]};
- const readerSteps=[...maintainedReaders.steps,...menuRetained.steps,retainedStageStep,...selectionOutputSteps,selectionJudgmentStep];
+ const fixtureSteps = [
+  ['tests/selection_native_current_source_probe.mjs','711212f903b2a8ed4b7970c2808f9a6b647988885c607da4e1a27ae304a91dc2',2201],
+  ['tests/autocomplete_current_spec_source_successor_probe.mjs','546ea1c1fea9caaea0ab8396adb92f5ea3e451539533b6f50b12a83779272d09',1969],
+ ].map(([path,sha256,bytes])=>({
+  path,before:late.support.find(ref=>ref.path===path),after:{path,sha256,bytes},
+ }));
+ const fixtureHistory = [
+  {parent:'c76d4cbe236420cad1bd3c7b55213e406d2d7051',commit:'00b58b86126306c2ef0f0c09bb2a5c507b950f03',updates:fixtureSteps},
+  {parent:'567024c99a5d0e98818ebff3f73415f01d21556d',commit:'0823c165b6b0e93824ab94c3e05309665b2481b1',updates:[{
+   path:retainedStagePrograms[0].path,before:retainedStagePrograms[0],
+   after:{path:retainedStagePrograms[0].path,sha256:'4432f74ca172278c3473d572c8b40e15d416f3bbb69270237a891153b39d85da',bytes:12861},
+  }]},
+ ];
+ const readerSteps=[...maintainedReaders.steps,...menuRetained.steps,retainedStageStep,...selectionOutputSteps,selectionJudgmentStep,...fixtureHistory];
  const maintainedReaderPaths=[
   'scripts/autocomplete-selection-native-subject.mjs',
   'scripts/selection-native-registry-source-successor.mjs',
@@ -3054,7 +3067,7 @@ export function prepareInventoryReaders(root){
   'scripts/autocomplete-landscape-source-judgment.mjs',
   selectionJudgmentProbe,
   'tests/test_retained_selection_metadata_context.py',
-  ...retainedStagePrograms.map(ref=>ref.path),
+  ...retainedStagePrograms.map(ref=>ref.path),...fixtureSteps.map(ref=>ref.path),
  ];
  for(const path of maintainedReaderPaths){
   const before=late.support.find(ref=>ref.path===path);
