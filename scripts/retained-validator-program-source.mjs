@@ -280,7 +280,16 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
   identities.set(row.path,{known,current:clean(current)});add(current);
  }
  for(const ref of packet.support)add(latestRefs.get(ref.path)??(ref.path===build.transition.path?build.transition.after:ref));
- add(CONTEXT_SUCCESSOR);add(CONTEXT_CONTINUATION);add(METADATA_CONTINUATION);add(BUILD_CONTINUATION);add(CONSOLIDATION_CONTINUATION);for(const row of consolidation.support)add(row.reference);
+ add(CONTEXT_SUCCESSOR);add(CONTEXT_CONTINUATION);add(METADATA_CONTINUATION);add(BUILD_CONTINUATION);add(CONSOLIDATION_CONTINUATION);
+ const harnessCommit = '132867b5b1330cfbc77bc5f24685aee2826311cb';
+ const harnessBefore = consolidation.support[2].reference;
+ const harnessAfter = {path:harnessBefore.path,
+  sha256:'df151a6a48da33b0da975896f78cbb948c70e07e08f6938a51d16b00f1558a6b', bytes:19008, blob_oid:'757383e6c9845d90517e5ed33c2a9f48eb84d23d'};
+ assert.equal(git(['log','--format=%H',buildCommit+'..HEAD','--',harnessBefore.path])
+  .toString().trim(),harnessCommit);
+ verifyGit(harnessCommit+'^',[harnessBefore]);
+ verifyGit(harnessCommit,[harnessAfter]);
+ for(const row of consolidation.support)add(row.reference===harnessBefore ? harnessAfter : row.reference);
  for(const row of metadata.transitions.slice(1))add(latestRefs.get(row.path));
  add(LATEST_CONTEXT);add(latest.product_context);add(latestRefs.get(testImportPath));add(TEST_LEDGER);add(SELECT_LAYOUT);
  add(CURRENT_BUILD_TEST_PROGRAMS);for(const ref of currentReview.support)add(ref);
