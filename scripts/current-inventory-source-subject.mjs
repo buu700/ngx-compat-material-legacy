@@ -460,6 +460,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   retainedHelperSteps.push({path,source_parent:parent,source_commit:commit,before:bootstrapBefore,after});
   bootstrapBefore=after;
  }
+ const releaseIdentityCommit = '1eecd9e28e0c521315aa5146a35f6cb076e006c8';
+ const releaseIdentityPath = hostedChromiumContext.path;
+ const releaseIdentityParent = 'b9e63606d7e4df87193e4ca71ea108e225413142';
+ assert.equal(git(['rev-list','--parents','-n','1',releaseIdentityCommit]).toString().trim(),
+  releaseIdentityCommit+' '+releaseIdentityParent);
+ assert.equal(git(['diff','--name-status','--no-renames',releaseIdentityParent,releaseIdentityCommit])
+  .toString().trim(),'M\t'+releaseIdentityPath);
+ retainedHelperSteps.push({path:releaseIdentityPath,source_parent:releaseIdentityParent,
+  source_commit:releaseIdentityCommit,before:bootstrapBefore,
+  after:{path:releaseIdentityPath,sha256:'69e91a94db1d26791a91f88339292a9208df35a432ed7c6a9ff1809ab25cc39b',bytes:77628}});
  const pnpmHelperCommit='c9db77fa11f5f13206d1287d7e3c84a77be70330';
  assert.deepEqual(git(['log','--format=%H','--reverse','87ac0205e07bfb55a4faafab1ad198aec3aace52..HEAD',
   '--',pnpmBootstrapHelper.path]).toString().trim().split('\n'),
@@ -777,6 +787,15 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-current-consolidation-context.mjs',
    'c9db77fa11f5f13206d1287d7e3c84a77be70330','d3e92fc3b9d592432ea7359680b26178bd6a01bd',
    '320dbf64c5b553a473542474c50ab2aee9a36f8b4a3a9b27f938fe8c462f84db',26532],
+  ['scripts/retained-validator-program-source.mjs',
+   'f0f17c12e3cc887e8f5a8bddc819e77e8eb46622','da0a5b2381c2d8043cc698bba9f93a18afd01699',
+   '6f660a7a4a040ffc8dd0b801bd51fb4e20062e5988289c24d51068d3281f1b20',33135],
+  ['scripts/retained-validator-program-source.mjs',
+   'da0a5b2381c2d8043cc698bba9f93a18afd01699','72f1fc83f1c31f66dba1ed40dd2769fed2c7052e',
+   '1c49a817bf83ff7d2ac47ed804e8138f47fea778732d0b4d6bfe9edc24c388ca',33714],
+  ['scripts/retained-current-consolidation-context.mjs',
+   '1eecd9e28e0c521315aa5146a35f6cb076e006c8','5bd32448d97e4c33e759e3598440f15dfba9791d',
+   'db92f74c958ca252b9196ceee81fa3e40b04e5c15c560413735fe93e5f3f3965',26723],
  ]){
   const changed=git(['diff','--name-status','--no-renames',parent,commit]).toString().trim().split('\n');
   assert.deepEqual(changed,commit==='329aef4630019414546a4a3733860691dd9dcdbf'?
@@ -2442,6 +2461,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.deepEqual(cleanRetainedRef(retainedSteps.at(-1).after),steps[0].before);
   retainedSteps.push(...steps);
  }
+ const productTestParent = '132867b5b1330cfbc77bc5f24685aee2826311cb';
+ const productTestCommit = 'f0f17c12e3cc887e8f5a8bddc819e77e8eb46622';
+ for (const [path,sha256,bytes] of [
+  ['tests/retained_current_context_identity_probe.mjs','6e665a9ca2eb95822c0de108529462b9a1254fe4afb88db5fef273a39fd04af9',14224],
+  ['tests/test_current_reader_source_successors.py','05fcf19ad50d328abb70e3f448bd5cde83d39ec7df5c1fce94d977de9c92dfb8',4526],
+ ]) {
+  const steps = retainedBuildSteps.get(path);
+  steps.push({path,source_parent:productTestParent,source_commit:productTestCommit,
+   before:cleanRetainedRef(steps.at(-1).after),after:{path,sha256,bytes}});
+ }
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
@@ -2568,7 +2597,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    expected={path,sha256:step.after.sha256,bytes:step.after.bytes};
    previousBytes=after;
   }
-  assert.ok(equal(physical(path),previousBytes));
+  assert.ok(equal(physical(path),previousBytes),path);
   if(prior){
    retainedBuildHistory.set(path,images);
    prior.update={...prior.update,after:expected};
