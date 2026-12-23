@@ -12,7 +12,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync,lstatSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {currentInventorySourceSubject} from './current-inventory-source-subject.mjs';
+import {currentInventorySourceSubject, prepareInventoryReaders} from './current-inventory-source-subject.mjs';
 const ROLE='scripts/canonical-tool-source-role.mjs',OWNER='scripts/packed-upstream-ledger-epoch.mjs';
 const INVENTORY='compatibility/rc/c04-inventory-owner-inputs.json';
 const INVENTORY_MAIN='97db675e4fda1c6dd4a7f056159bd47e2aa963dddb9dff3da1af537ae062d15a';
@@ -24,7 +24,17 @@ function physical(root,path){
  assert.ok(lstatSync(cursor).isFile());return readFileSync(cursor);
 }
 /** Qualify only the recorded main inventory tool transition, never its ledger. */
-export function qualifyMainInventoryToolReference({root,read,prior}={}){
+export function qualifyMainInventoryToolReference(options={}){
+ return qualifyInventory(options,currentInventorySourceSubject);
+}
+
+export function prepareMainInventoryChecks(root){
+ const directory = resolve(root);
+ const bind = prepareInventoryReaders(directory);
+ return (read,prior) => qualifyInventory({root:directory,read,prior}, () => bind(read));
+}
+
+function qualifyInventory({root,read,prior},openSubject){
  root=resolve(root);if(prior?.path!==OWNER)return null;
  const supplied=read(OWNER);assert.ok(Buffer.isBuffer(supplied));
  // The existing exact literal comparisons include authenticated historical
@@ -49,7 +59,7 @@ export function qualifyMainInventoryToolReference({root,read,prior}={}){
  assert.equal(hash(expected),packet.after_owner.sha256);assert.equal(Buffer.byteLength(expected),packet.after_owner.bytes);
  // Preserve the original inventory recipe as comparison data. The finite
  // routing subject separately authenticates the actual current owner image.
- const routing=currentInventorySourceSubject({root,read}),historical={path:OWNER,...packet.after_owner};
+ const routing=openSubject({root,read}),historical={path:OWNER,...packet.after_owner};
  assert.equal(routing.comparisonBytes(historical).toString(),expected,'changed historical main inventory tool recipe');
  const current=routing.qualify(historical);assert.ok(current);
  const actual=member(OWNER);assert.equal(hash(actual),current.sha256,'unqualified main inventory tool successor');assert.equal(actual.length,current.bytes);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {currentInventorySourceSubject as make} from '../scripts/current-inventory-source-subject.mjs';
+import {currentInventorySourceSubject as make,prepareInventoryReaders} from '../scripts/current-inventory-source-subject.mjs';
 import {currentSassToolReferenceSubject} from '../scripts/current-sass-tool-references.mjs';
 const root=process.cwd(),physical=path=>readFileSync(root+'/'+path),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const scope=make({root}),targets=scope.bound.map(ref=>ref.path),before={...scope.transitions[0].before},after={...scope.transitions[0].after};
@@ -12,7 +12,8 @@ const intermediate=JSON.parse(physical('compatibility/rc/main-current-inventory-
 assert.notEqual(intermediate.sha256,after.sha256);assert.deepEqual(scope.qualify(intermediate),after);assert.equal(hash(scope.comparisonBytes(intermediate)),intermediate.sha256);
 const retained=JSON.parse(physical('compatibility/rc/main-current-inventory-source-routing-v3.json')).updates[0].after;
 assert.notEqual(retained.sha256,after.sha256);assert.deepEqual(scope.qualify(retained),after);assert.equal(hash(scope.comparisonBytes(retained)),retained.sha256);
-for(const target of targets){let bad=false;const read=path=>{const raw=physical(path);return bad&&path===target?Buffer.concat([raw,Buffer.from(' ')]):raw;};const live=make({root,read});bad=true;assert.throws(()=>live.assertCurrent(),undefined,'late '+target);assert.throws(()=>make({root,read}),undefined,'cold '+target);bad=false;live.assertCurrent();}
+const bind = prepareInventoryReaders(root);
+for(const target of targets){let bad=false;const read=path=>{const raw=physical(path);return bad&&path===target?Buffer.concat([raw,Buffer.from(' ')]):raw;};const live=bind(read);bad=true;assert.throws(()=>live.assertCurrent(),undefined,'late '+target);assert.throws(()=>bind(read),undefined,'cold '+target);bad=false;live.assertCurrent();}
 assert.throws(()=>scope.qualify({...before,sha256:'0'.repeat(64)}));assert.throws(()=>scope.qualify({...before,bytes:before.bytes+1}));
 let getters=0;assert.throws(()=>scope.qualify({get path(){getters++;return before.path;},sha256:before.sha256}));assert.equal(getters,0);
 assert.throws(()=>make({root,read:path=>path===before.path?scope.comparisonBytes(before):physical(path)}));

@@ -127,15 +127,23 @@ function readHistoricalBlobs(git, requests) {
 
 const activeRoots=new Map();
 export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(root,p)}){
+ return prepareInventoryReaders(root)(read);
+}
+
+// Replay the fixed Git history once per batch. Each reader gets its own
+// state and a full physical comparison, including the construction pass.
+export function prepareInventoryReaders(root){
+
  const rootKey=realpathSync(root),existing=activeRoots.get(rootKey);if(existing){existing.violation=true;throw Error('reentrant current inventory source');}const construction={violation:false};activeRoots.set(rootKey,construction);
  try{
  const physical=p=>readEvidenceMember(root,p),check=(raw,ref)=>{assert.equal(hash(raw),ref.sha256,ref.path);assert.equal(raw.length,ref.bytes,ref.path);};
- assert.equal(typeof read,'function');assert.ok(physical(SELF).equals(image));assert.ok(JSON.parse(physical('projects/ngx-material-legacy/package.json')).version.startsWith('22.'));
+ assert.ok(physical(SELF).equals(image));assert.ok(JSON.parse(physical('projects/ngx-material-legacy/package.json')).version.startsWith('22.'));
  check(physical(sourceVerificationGitImage.path), sourceVerificationGitImage);
  const raw=physical(PACKET.path);check(raw,PACKET);const packet=JSON.parse(raw);
  assert.equal(packet.schema_version,1);assert.equal(packet.role,'main-current-inventory-source-routing');assert.equal(packet.base_head,'54aa9b85bdd38c1ebb93ce2eeaeee34f39161cc0');assert.equal(packet.source_scope_only,true);assert.equal(packet.historical_programs_executed,false);assert.equal(packet.historical_packets_rewritten,false);assert.equal(packet.artifact_or_audit_admission_granted,false);assert.equal(packet.g11_claim,'not-passed');assert.deepEqual(packet.updates.map(row=>row.path),paths);
  const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
  const git=(args,input)=>execSourceGit(['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,input,maxBuffer:(input===undefined?8:32)*1024*1024});git(['merge-base','--is-ancestor',packet.base_head,'HEAD']);
+ const historyHead = git(['rev-parse','HEAD']).toString().trim();
  const retainedHelperRef={path:'compatibility/rc/main-current-retained-helper-source-v1.json',
   sha256:'6dd2ab95a5267e08143c3a3cc1564cf46c5abf8275e2236519e89e88145db3f5',bytes:8732};
  const helperCiRef={path:'compatibility/rc/main-current-helper-ci-source-v1.json',
@@ -3174,6 +3182,11 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
  const bound=[...unique.values()];
+ assert.equal(construction.violation,false);
+ return function bindReader(read) {
+ assert.equal(typeof read,'function');
+ assert.equal(realpathSync(root),rootKey);
+ assert.equal(git(['rev-parse','HEAD']).toString().trim(),historyHead);
  const perform=state=>{assert.ok(equal(physical(SELF),image));for(const path of retiredPaths)absent(path);for(const ref of bound)check(physical(ref.path),ref);for(const ref of bound){const before=physical(ref.path),provided=read(ref.path);check(before,ref);assert.ok(equal(before,provided),'nonphysical current inventory source '+ref.path);assert.ok(equal(before,physical(ref.path)));}assert.equal(state.violation,false,'caught current inventory source reentry');for(const path of retiredPaths)absent(path);for(const ref of bound)check(physical(ref.path),ref);};
  const assertCurrent=()=>{const existing=activeRoots.get(rootKey);if(existing){existing.violation=true;throw Error('reentrant current inventory source');}const state={violation:false};activeRoots.set(rootKey,state);try{perform(state);}finally{if(activeRoots.get(rootKey)===state)activeRoots.delete(rootKey);}};
 
@@ -3183,6 +3196,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  };
  const qualify=ref=>{const selected=select(ref);if(!selected)return null;return {path:selected.row.after.path,sha256:selected.row.after.sha256,...(selected.hasBytes?{bytes:selected.row.after.bytes}:{})};};
  const comparisonBytes=ref=>{const selected=select(ref);assert.ok(selected,'unknown inventory routing comparison path');return Buffer.from(selected.prior.bytes);};
- perform(construction);return {bound:structuredClone(bound),transitions:[...rows.values()].map(({before,after})=>({path:before.path,before:{...before},after:{...after}})),qualify,comparisonBytes,assertCurrent,historical_programs_executed:false,current_read_route_returned:false,g11_claim:'not-passed'};
+ assertCurrent();return {bound:structuredClone(bound),transitions:[...rows.values()].map(({before,after})=>({path:before.path,before:{...before},after:{...after}})),qualify,comparisonBytes,assertCurrent,historical_programs_executed:false,current_read_route_returned:false,g11_claim:'not-passed'};
+ };
  }finally{if(activeRoots.get(rootKey)===construction)activeRoots.delete(rootKey);}
 }
