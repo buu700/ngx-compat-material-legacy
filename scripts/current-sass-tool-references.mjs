@@ -2768,6 +2768,49 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   ];
   for(const ref of privateNpmRefreshHelpers) member(ref);
   const refreshHelperPaths=privateNpmRefreshHelpers.map(ref=>ref.path);
+  {
+   // The replay verifier and its own registry cannot pin their final reader
+   // commit in advance. Rebuild the two permitted images from its actual tree.
+   const replayBase='4b839bf8e59c334894afb70bfa1b7b2ffa994170';
+   const registry='compatibility/rc/historical-source-replay-inputs.json';
+   const verifier='scripts/historical-source-replay.mjs';
+   const replayPaths=[registry,verifier];
+   const readerPaths=['scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py'];
+   const replayHistory=git('log','--format=%H','--reverse',replayBase+'..HEAD','--',...replayPaths).split('\n');
+   assert.equal(replayHistory.length,1);
+   const [seal]=replayHistory;
+   assert.match(seal,/^[0-9a-f]{40}$/);
+   const reader=git('rev-parse',seal+'^');
+   for(const [parent,commit,paths] of [[replayBase,reader,readerPaths],[reader,seal,replayPaths]]){
+    assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+    assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),paths);
+   }
+   const replayBlob=(commit,path)=>gitImages(root,[{commit,path}]).get(commit+':'+path);
+   const listing=runGit(['--no-replace-objects','ls-tree','-rz',reader],{cwd:root,env,maxBuffer:16*1024*1024});
+   const digest=raw=>createHash('sha256').update(raw).digest('hex');
+   const originalRegistry=replayBlob(replayBase,registry);
+   const data=JSON.parse(originalRegistry);
+   assert.equal(data.current_frame.commit,git('rev-parse',replayBase+'^'));
+   data.current_frame={commit:reader,tree:git('rev-parse',reader+'^{tree}'),
+    tree_listing_sha256:digest(listing),members:listing.reduce((n,b)=>n+(b===0),0)};
+   const updatedRegistry=Buffer.from(JSON.stringify(data,null,2)+'\n');
+   const program=replayBlob(replayBase,verifier).toString();
+   assert.equal(program.split(digest(originalRegistry)).length,2);
+   const updatedProgram=Buffer.from(program.replace(digest(originalRegistry),digest(updatedRegistry)));
+   const replayUpdates=new Map([[registry,updatedRegistry],[verifier,updatedProgram]]);
+   for(const [path,updated] of replayUpdates){
+    const frame=frames.get(path);
+    assert.ok(frame);
+    assert.ok(equalBytes(frame.current,replayBlob(git('rev-parse',replayBase+'^'),path)));
+    assert.ok(equalBytes(updated,replayBlob(seal,path)));
+    for(const [commit,parent,current] of [[replayBase,git('rev-parse',replayBase+'^'),replayBlob(replayBase,path)],[seal,reader,updated]]){
+     frame.comparisons.set(frame.after.sha256,{ref:frame.after,bytes:frame.current,commit:parent});
+     frame.after={path,sha256:digest(current),bytes:current.length};
+     frame.current=current;
+     frame.commits.push(commit);
+    }
+   }
+  }
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
    if([checkerPath,'chainman.toml','pnpm-lock.yaml','pnpm-workspace.yaml',...refreshHelperPaths].includes(path) &&
@@ -4125,7 +4168,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const currentChecker=checkerContinuation.after;
   const helperContinuation=frozenCurrentPeer.programs.find(row=>row.path===priorHelper.path);
   assert.deepEqual(helperContinuation.before,priorHelper);
-  const currentHelper=helperContinuation.after;
+  const callerHelper=verifierSassReaders.get(priorHelper.path);
+  assert.deepEqual(callerHelper.before,helperContinuation.after);
+  assert.deepEqual(callerHelper.commits,['fc2685befdf0d7d4af0027114e596a811eb7b5fd']);
+  const currentHelper=callerHelper.after;
   const tabsHelper = currentInventory.tabs_review_helper;
   const frozenHelper = currentInventory.frozen_review_helper;
   const tooltipProgram = JSON.parse(member(tooltipAndSpinner)).bidi_programs.find(row => row.path === currentHelper.path);
@@ -4144,7 +4190,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(bidiHelper.path, currentHelper.path);
   assert.deepEqual(bidiInventory.qualify(bidiChecker.before), currentChecker);
   assert.deepEqual(bidiInventory.qualify(bidiHelper.before), currentHelper);
-  const helperIdentities = [bidiHelper.before, bidiHelper.after, tabsHelper.before, frozenHelper.before,priorHelper].map(ref => ({ref,
+  const helperIdentities = [bidiHelper.before, bidiHelper.after, tabsHelper.before, frozenHelper.before,priorHelper,helperContinuation.after].map(ref => ({ref,
     bytes: bidiInventory.comparisonBytes(ref)}));
   helperIdentities.push({ref: currentHelper, bytes: member(currentHelper)});
   domainOverlays.set(bidiHelper.path, {update: {...bidiHelper, after: currentHelper}, identities: helperIdentities});

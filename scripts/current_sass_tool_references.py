@@ -2905,6 +2905,40 @@ class CurrentSassToolReferences:
                     self._member(ref)
             source_paths = ('scripts/check-dependency-eligibility.py', 'chainman.toml',
                             'pnpm-lock.yaml', 'pnpm-workspace.yaml', *private_npm_refresh_helpers)
+            # The final replay refresh can only replace the source frame and its
+            # one registry digest. Reconstruct both images independently.
+            replay_base = '4b839bf8e59c334894afb70bfa1b7b2ffa994170'
+            registry = 'compatibility/rc/historical-source-replay-inputs.json'
+            verifier = 'scripts/historical-source-replay.mjs'
+            replay_paths = [registry, verifier]
+            reader_paths = ['scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py']
+            seal, = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
+            reader = browser_git('rev-parse', seal+'^')
+            for parent, commit, paths in [(replay_base, reader, reader_paths), (reader, seal, replay_paths)]:
+                assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
+                assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == paths
+            listing = subprocess.check_output(['git','--no-replace-objects','ls-tree','-rz',reader],cwd=self.root,env=env)
+            original_registry = checker_blob(replay_base, registry)
+            replay_data = json.loads(original_registry)
+            replay_parent = browser_git('rev-parse',replay_base+'^')
+            assert replay_data['current_frame']['commit'] == replay_parent
+            replay_data['current_frame'] = dict(commit=reader, tree=browser_git('rev-parse',reader+'^{tree}'),
+                tree_listing_sha256=hashlib.sha256(listing).hexdigest(), members=listing.count(b'\0'))
+            updated_registry = (json.dumps(replay_data,ensure_ascii=False,indent=2)+'\n').encode()
+            original_program = checker_blob(replay_base,verifier)
+            original_pin = hashlib.sha256(original_registry).hexdigest().encode()
+            assert original_program.count(original_pin) == 1
+            updated_program = original_program.replace(original_pin,hashlib.sha256(updated_registry).hexdigest().encode())
+            for path, updated in [(registry, updated_registry), (verifier, updated_program)]:
+                before, after, old, current, base, commits, comparisons = frames[path]
+                assert current == checker_blob(replay_parent,path)
+                assert updated == checker_blob(seal,path)
+                for commit, parent, image in [(replay_base,replay_parent,checker_blob(replay_base,path)),(seal,reader,updated)]:
+                    comparisons[after['sha256']] = (after,current,parent)
+                    after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
+                    current = image
+                    commits.append(commit)
+                frames[path] = (before,after,old,current,base,commits,comparisons)
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()
