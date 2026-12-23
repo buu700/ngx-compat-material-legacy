@@ -26,6 +26,7 @@ assert.equal(review.additional_prepared, 9);
 assert.equal(review.reviews.filter(row => row.conclusion === 'stable-public-peer').length, 16);
 assert.equal(review.reviews.filter(row => row.unused_import).length, 0);
 const controls = [...new Set([A11Y_CALLER_REVIEW, A11Y_CALLER_CURRENT_REVIEW, ...review.reviews[0].independent_evidence.map(m => m.path),
+  ...(review.line === 'main' ? ['compatibility/rc/a11y-caller-current-source-review-main-v4.json'] : []),
   'tests/a11y_caller_runtime_probe.mjs', 'tests/a11y_caller_runtime_subject.mjs',
   'tests/a11y_caller_node_protocol.mjs', 'compatibility/rc/api/export-name-allowlist.json',
   ...q.source.prior.sources.map(m => m.path)])];

@@ -16,8 +16,10 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
 const predecessorMain = {path: 'compatibility/rc/a11y-caller-runtime-current-main-v2.json',
   sha256: '921027c7f4d9db7820a29a02b3412b32f63b29d37d8cb13925014c722a303f5b'};
+const priorMotionMain = {path: 'compatibility/rc/a11y-caller-runtime-current-main-v4.json',
+  sha256: '9bcc6fd9f880316db7a0e5fa4e58e9f8d90b934dcc4cedee2d62453e3ba8fdb9'};
 const pins = {
-  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v4.json', sha256: '9bcc6fd9f880316db7a0e5fa4e58e9f8d90b934dcc4cedee2d62453e3ba8fdb9'},
+  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v5.json', sha256: '0fc549e864430e487c96b6f1af281344bff4660808563a85bf08899c3123a4f8'},
   '21.x': {path: 'compatibility/rc/a11y-caller-runtime-21.json', sha256: '824adccb87c998cd1399e38b2809688ed37bb77dba81f706e23253bafd6ebfb3'},
 };
 const publicCases = [
@@ -68,6 +70,11 @@ export function qualifiedA11yCallerRuntime({root = process.cwd(), read = raw(roo
     }));
     assert.deepEqual(observations(proof.runtime_subjects), observations(prior.runtime_subjects));
     assert.deepEqual(proof.owned_source_faults, prior.owned_source_faults);
+    const priorMotionBytes = read(priorMotionMain.path);
+    assert.equal(hash(priorMotionBytes), priorMotionMain.sha256, 'changed a11y runtime receipt before the motion changes');
+    const priorMotion = JSON.parse(priorMotionBytes);
+    assert.deepEqual(observations(proof.runtime_subjects), observations(priorMotion.runtime_subjects));
+    assert.deepEqual(proof.owned_source_faults, priorMotion.owned_source_faults);
   }
   assert.equal(proof.SDK_source_rewrites, false);
   assert.equal(proof.source_closures, 0);

@@ -15,7 +15,8 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),raw=root=>p=>readFile
 const historicalPins={main:{path:'compatibility/rc/a11y-caller-public-types-main.json',sha256:'6f3d6b3d5e06430fd8dbab9c1bb91647e59ccfe554f2104e35347cc654336bfd'},'21.x':{path:'compatibility/rc/a11y-caller-public-types-21.json',sha256:'fafaac28c7346e019a65756a12c8dfa5cdfe13dd4f74289badcdb66006f8c13c'}};
 const predecessorMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v1.json',sha256:'ea3d38dffb792d9ad7e50ce2d9396b458e144adb1be9aecddfdbbac805f5c5cd'};
 const priorCurrentMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v3.json',sha256:'a92af3866aa8a9977fac66ee722bc02d72dbb36137dce00671ac14191a38a47d'};
-const currentMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v4.json',sha256:'d852950de956d1ee6971a14a24f972c78efb253226490ed257280bf3669f443b'};
+const priorMotionMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v4.json',sha256:'d852950de956d1ee6971a14a24f972c78efb253226490ed257280bf3669f443b'};
+const currentMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v5.json',sha256:'6d5bdcdc5c862010247370f6d7121653ad0886f65384c6b4e2512d66eb58eaab'};
 export function qualifiedA11yCallerTypes({root=process.cwd(),read=raw(root)}={}){
  const source=a11yCallerSource({root,read}),line=source.prior.line,historicalRef=historicalPins[line],historicalBytes=read(historicalRef.path);assert.equal(hash(historicalBytes),historicalRef.sha256,'changed historical a11y type receipt');const historical=JSON.parse(historicalBytes);assert.equal(historical.source_parent,source.prior.source_parent);assert.equal(historical.source_files,118);assert.equal(historical.source_closures,0);
  const ref=line==='main'?currentMain:historicalRef,bytes=read(ref.path);assert.equal(hash(bytes),ref.sha256,'changed a11y type proof');const proof=JSON.parse(bytes);assert.equal(proof.line,line);assert.equal(proof.source_parent,source.current_parent);
@@ -36,6 +37,10 @@ export function qualifiedA11yCallerTypes({root=process.cwd(),read=raw(root)}={})
   } : subject;
   assert.deepEqual(proof.subjects.map(outsideChangedDialog), anchored.subjects.map(outsideChangedDialog),
    'changed a11y public type observations outside the owned Dialog focus sources');
+  const priorMotionBytes = read(priorMotionMain.path);
+  assert.equal(hash(priorMotionBytes), priorMotionMain.sha256, 'changed a11y type receipt before the motion changes');
+  assert.deepEqual(proof.subjects, JSON.parse(priorMotionBytes).subjects,
+   'changed a11y public type observations after the motion changes');
   assert.deepEqual(proof.metadata, predecessor.metadata);
   assert.equal(proof.historical_source_parent, source.prior.source_parent);
   assert.equal(proof.source_files, source.sources.size);

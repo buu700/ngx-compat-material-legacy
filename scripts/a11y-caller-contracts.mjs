@@ -22,8 +22,10 @@ export const A11Y_PREVIOUS_SOURCE_SUCCESSOR='compatibility/rc/a11y-caller-curren
 const A11Y_PREVIOUS_SOURCE_SUCCESSOR_SHA='840e478eaf0fc06ed8e3dd9aeedd59fee24054bca21238d7ad2237f6e7e459cd';
 export const A11Y_FORM_FIELD_SOURCE_SUCCESSOR='compatibility/rc/a11y-caller-current-source-continuation-main-v3.json';
 export const A11Y_CURRENT_SOURCE_SUCCESSOR='compatibility/rc/a11y-caller-current-source-continuation-main-v4.json';
+export const A11Y_MOTION_SOURCE_SUCCESSOR='compatibility/rc/a11y-caller-current-source-continuation-main-v5.json';
 const A11Y_FORM_FIELD_SOURCE_SUCCESSOR_SHA='c4bd0f07f0b5c2a7bf31a3f2e92f0bd3249d7ea45c33dcee2085f3dfbf6f581b';
 const A11Y_CURRENT_SOURCE_SUCCESSOR_SHA='2a06a887131785f08e505eceda5c17a3cc68aa6a36d2aadc296ad12b6b7f83ef';
+const A11Y_MOTION_SOURCE_SUCCESSOR_SHA='c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb';
 const SHARED_CURRENT_SOURCE_OWNER='compatibility/rc/snack-dom-source-context-inputs.json';
 function original(root,parent,member){const key=JSON.stringify([root,parent,member.path,member.sha256]);if(authenticated.has(key))return;const bytes=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+member.path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});assert.equal(hash(bytes),member.sha256,'unauthenticated a11y capture '+member.path);assert.equal(bytes.length,member.bytes);authenticated.add(key);}
 
@@ -102,7 +104,33 @@ function qualifyCurrentGraph(root, read, continuation, sources, context) {
   original(root, latest.source_commit, after);
   sources.set(after.path, after);
  }
- return {source_commit: latest.source_commit, path: A11Y_CURRENT_SOURCE_SUCCESSOR, sha256: A11Y_CURRENT_SOURCE_SUCCESSOR_SHA};
+ const motionBytes = read(A11Y_MOTION_SOURCE_SUCCESSOR);
+ assert.equal(hash(motionBytes), A11Y_MOTION_SOURCE_SUCCESSOR_SHA, 'changed a11y pseudo-checkbox motion successor');
+ assert.ok(motionBytes.equals(raw(root)(A11Y_MOTION_SOURCE_SUCCESSOR)));
+ const motion = JSON.parse(motionBytes);
+ assert.equal(motion.schema_version, 1);
+ assert.equal(motion.line, 'main');
+ assert.equal(motion.role, 'a11y-current-pseudo-checkbox-motion-source-successor');
+ assert.deepEqual(motion.predecessor, {path: A11Y_CURRENT_SOURCE_SUCCESSOR, sha256: A11Y_CURRENT_SOURCE_SUCCESSOR_SHA});
+ assert.equal(motion.source_files, sources.size);
+ assert.equal(motion.context_files, context.size);
+ assert.deepEqual(motion.transitions.map(row => row.before.path), [
+  'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+  'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
+ ]);
+ git('merge-base', '--is-ancestor', latest.source_commit, motion.source_commit);
+ git('merge-base', '--is-ancestor', motion.source_commit, 'HEAD');
+ assert.equal(git('rev-parse', motion.source_commit + '^{tree}'), motion.source_tree);
+ for (const {before, after, commits} of motion.transitions) {
+  assert.deepEqual(sources.get(before.path), before);
+  assert.equal(after.path, before.path);
+  assert.notEqual(after.sha256, before.sha256);
+  assert.deepEqual(git('log', '--format=%H', '--reverse', latest.source_commit + '..HEAD', '--', before.path).split('\n'), commits);
+  original(root, latest.source_commit, before);
+  original(root, motion.source_commit, after);
+  sources.set(after.path, after);
+ }
+ return {source_commit: motion.source_commit, path: A11Y_MOTION_SOURCE_SUCCESSOR, sha256: A11Y_MOTION_SOURCE_SUCCESSOR_SHA};
 }
 
 export function a11yCallerPrior({root=process.cwd(),read=raw(root)}={}){

@@ -20,7 +20,9 @@ const decisionsPin = '3a12e863aa818b7ab2036b71d1d9eda9cf7f9a279656156da6bee99286
 export const A11Y_CALLER_REVIEW = 'compatibility/f10/authored-use-reviews/a11y-callers.json';
 const predecessorMain = {path: 'compatibility/rc/a11y-caller-current-source-review-main-v2.json',
   sha256: '67d0b11256bc0dcaa982fc7d70ed10ffd1659e279bf3817cdc7ecbc874496a89'};
-export const A11Y_CALLER_CURRENT_REVIEW = 'compatibility/rc/a11y-caller-current-source-review-main-v4.json';
+const beforeMotionMain = {path: 'compatibility/rc/a11y-caller-current-source-review-main-v4.json',
+  sha256: 'a617817831251d985c13ef81ac95a86fb388e979094b365f90e6f39c51eb476e'};
+export const A11Y_CALLER_CURRENT_REVIEW = 'compatibility/rc/a11y-caller-current-source-review-main-v5.json';
 export {a11yCallerPrior};
 
 export function prepareA11yCallerReview({root = process.cwd(), read = raw(root)} = {}) {
@@ -69,6 +71,12 @@ export function inspectA11yCallerReview({root = process.cwd(), read = raw(root)}
   const path = body.line === 'main' ? A11Y_CALLER_CURRENT_REVIEW : A11Y_CALLER_REVIEW;
   assert.equal(hash(read(path)), hash(JSON.stringify(body, null, 2) + '\n'),
     'changed prepared individual accessibility review');
+  if (body.line === 'main') {
+    const beforeMotionBytes = read(beforeMotionMain.path);
+    assert.equal(hash(beforeMotionBytes), beforeMotionMain.sha256, 'changed a11y review before the motion changes');
+    const observations = review => review.reviews.map(({independent_evidence, ...observed}) => observed);
+    assert.deepEqual(observations(body), observations(JSON.parse(beforeMotionBytes)));
+  }
   body.review_ref = {path, sha256: hash(read(path))};
   return body;
 }
