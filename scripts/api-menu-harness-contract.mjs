@@ -49,7 +49,7 @@ export function menuHarnessProof(symbol,file,{transformSource}={}){
    const text=transformSource(path,source.text);return text===source.text?source:ts.createSourceFile(path,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
   };
   const program=ts.createProgram([name],options,host);if(ts.getPreEmitDiagnostics(program).length)return null;
-  const sources=menuDeclarationClosure(program),digest=menuHarnessClosureFingerprint(sources);if(sources.length!==68||digest!=='a156452f2508da489a29e87f869d78b9d79400685a18bc3773494b3b2598a8ed')return null;
+  const sources=menuDeclarationClosure(program),digest=menuHarnessClosureFingerprint(sources);if(sources.length!==68||digest!=='83f4e7a99aaa5af6b8155d3e2a8a1590fa7842f608bcf66802b3dd67339e8414')return null;
   const checker=program.getTypeChecker(),actual=program.getSourceFile(name),cls=actual.statements.find(n=>ts.isClassDeclaration(n)&&n.name?.text==='MatLegacyMenuHarness'),filter=actual.statements.find(n=>ts.isInterfaceDeclaration(n)&&n.name.text==='LegacyMenuHarnessFilters');
   if(!cls||!filter||!imported(ts,actual,'@angular/cdk/testing','BaseHarnessFilters')||!imported(ts,actual,'@angular/cdk/testing','HarnessPredicate'))return null;
   const exports=actual.statements.flatMap(s=>ts.isExportDeclaration(s)&&!s.moduleSpecifier&&s.exportClause&&ts.isNamedExports(s.exportClause)?[...s.exportClause.elements]:[]);

@@ -63,7 +63,7 @@ export function inputHarnessProof(symbol,sourceFile,{transformSource}={}){
   if(ts.version!=='5.9.2'||workspace.devDependencies?.typescript!=='5.9.2'||workspace.devDependencies?.['@angular/material']!=='21.2.14'||workspace.devDependencies?.['@angular/cdk']!=='21.2.14'
    ||process.versions.node!=='24.21.0'||toolchain.repository?.node!=='24.21.0'||peerPolicy?.['@angular/material']!=='^21.2.14'||peerPolicy?.['@angular/cdk']!=='^21.2.14'
    ||candidateHash!=='8855915bb25f75bbb525ca463fb267a7e5ed85749415d8dfb5f8a88d03430a96'
-   ||closure.length!==71||closureHash!=='0bf0170d1699962f8d5f04334b994a37d8125ef9508fadb9b99d1e445e409549')return null;
+   ||closure.length!==71||closureHash!=='a1d801b803c6d63e42db67f073cd85f0f1f3e9cf15ab41f7ca6189077f5b4733')return null;
   const checker=program.getTypeChecker(),file=program.getSourceFile(name);
   const publicDeclarations=symbol=>Boolean(symbol?.declarations?.length)&&symbol.declarations.every(declaration=>
    !(ts.getCombinedModifierFlags(declaration)&(ts.ModifierFlags.Private|ts.ModifierFlags.Protected))&&

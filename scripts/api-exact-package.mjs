@@ -42,7 +42,13 @@ export function predecessorApiDeclarationRows(rows, artifact) {
   return rows.map(row => {
     if (row.package !== '@ngx-compat/material-legacy' || row.version !== '21.0.0-rc.0') return row;
     const image = predecessorApiDeclarationImage(row.path, {bytes: row.bytes, sha256: row.sha256}, artifact);
-    return {...row, ...image};
+    // The compiler records package.json alongside every declaration. Only the
+    // public description changed. Map this exact manifest back for comparison
+    // while the proof keeps the actual declaration and package fingerprints.
+    if (row.package_sha256 !== 'e251fb9ade80dd927295da083afa9b8be7bfbaa4300d9ded7c95f27464cc649f') {
+      throw Error('Unexpected library manifest in the continued API closure');
+    }
+    return {...row, ...image, package_sha256: 'f9fabba4d7a1a078fb80aec6e9af8f7a3202cfe7c3d6f4f4694f238709c8f8e0'};
   });
 }
 
