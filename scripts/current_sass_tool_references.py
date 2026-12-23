@@ -203,8 +203,9 @@ def _current_21x_verification_tools(root, member):
             previous[path] = row['before']
             transitions.append(dict(before=row['before'], after=row['before'], commits=[]))
         assert row['after']['path'] == path and row['commits']
-    final = json.loads(member(dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
-        sha256='c1dcb425b53e2af58cb79c0537997452a9e449bba69115ec44e285f31afd5bb9', bytes=5601)))
+    final_ref = dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
+        sha256='c1dcb425b53e2af58cb79c0537997452a9e449bba69115ec44e285f31afd5bb9', bytes=5601)
+    final = json.loads(member(final_ref))
     assert final['schema_version'] == 3 and final['line'] == packet['line'] and final['role'] == packet['role']
     assert final['previous'] == next_ref and final['source_parent'] == tip
     assert final['artifact_or_audit_admission_granted'] is False
@@ -265,10 +266,41 @@ def _current_21x_verification_tools(root, member):
         assert git('log', '--format=%H', '--reverse', tip + '..' + final_commit, '--', path).splitlines() == final_commits
         latest = continuation.get('after', update.get('after', after))
         current = images[(final_commit, path)]
-        assert member(latest) == current
+        _matches(current, latest)
         intermediate.extend(images[(revision, path)] for revision in final_commits)
         assert (intermediate[-1] if intermediate else archived) == current
         result[path] = (before, latest, archived, current, intermediate)
+    retained = json.loads(member(dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v4.json',
+        sha256='c7be2cd04880eefffadc56f0422237a792350e08cba9cc6f251e1c263831e2c4', bytes=4990)))
+    assert retained['schema_version'] == 4 and retained['line'] == packet['line'] and retained['role'] == packet['role']
+    assert retained['artifact_or_audit_admission_granted'] is False
+    assert retained['previous'] == final_ref and retained['source_parent'] == final_commit
+    assert [row['before']['path'] for row in retained['transitions']] == [
+        *source_owner_paths[:3], 'scripts/historical-contract-repair-source.mjs',
+        'scripts/table-local-compilation-owner-source.mjs', 'scripts/legacy-removal-owner-source.mjs', 'scripts/upstream-legacy-removal-admission.cjs',
+        'tests/current_sass_tool_reference_probe.mjs', 'tests/test_current_sass_tool_references.py']
+    revision = retained['source_commit']
+    git('merge-base', '--is-ancestor', final_commit, revision)
+    git('merge-base', '--is-ancestor', revision, 'HEAD')
+    assert git('rev-parse', revision + '^{tree}') == retained['source_tree']
+    retained_images = _git_images(root, [dict(commit=c, path=row['before']['path'])
+        for row in retained['transitions'] for c in (final_commit, *row['commits'], revision)])
+    for row in retained['transitions']:
+        before, after, commits = row['before'], row['after'], row['commits']
+        path = before['path']
+        old = retained_images[(final_commit, path)]
+        _matches(old, before)
+        assert after['path'] == path and commits
+        assert git('log', '--format=%H', '--reverse', final_commit + '..' + revision, '--', path).splitlines() == commits
+        initial, prior, archived, _, intermediate = result.get(path, (before, before, old, old, []))
+        assert prior == before
+        live = retained_images[(revision, path)]
+        _matches(live, after)
+        intermediate.extend(retained_images[(c, path)] for c in commits)
+        assert intermediate[-1] == live
+        result[path] = (initial, after, archived, live, intermediate)
+    for _, after, _, live, _ in result.values():
+        assert member(after) == live
     return result
 
 

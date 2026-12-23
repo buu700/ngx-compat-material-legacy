@@ -165,8 +165,9 @@ function current21xVerificationTools(root, member) {
   assert.equal(row.after.path, path);
   assert.ok(row.commits.length);
  }
- const final = JSON.parse(member({path:'compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
-  sha256:'c1dcb425b53e2af58cb79c0537997452a9e449bba69115ec44e285f31afd5bb9', bytes:5601}));
+ const finalRef = {path:'compatibility/rc/21x-verification-tool-reference-continuation-v3.json',
+  sha256:'c1dcb425b53e2af58cb79c0537997452a9e449bba69115ec44e285f31afd5bb9', bytes:5601};
+ const final = JSON.parse(member(finalRef));
  assert.equal(final.schema_version, 3);
  assert.equal(final.line, packet.line);
  assert.equal(final.role, packet.role);
@@ -205,7 +206,7 @@ function current21xVerificationTools(root, member) {
   ...transitions.flatMap(({before: {path}}) => [tip, ...(updates.get(path)?.commits ?? []),finalCommit,...(continuations.get(path)?.commits ?? [])].map(id => ({commit:id,path})))];
  const images = gitImages(root, requests);
  for (const ref of inputs) assert.ok(equalBytes(member(ref), images.get(commit + ':' + ref.path)));
- return new Map(transitions.map(({before, after, commits}) => {
+ const result = new Map(transitions.map(({before, after, commits}) => {
   assert.equal(before.path, after.path);
   const {path} = before, archived = images.get(parent + ':' + path), live = images.get(commit + ':' + path);
   matches(archived, before);
@@ -225,11 +226,45 @@ function current21xVerificationTools(root, member) {
   assert.deepEqual(git('log','--format=%H','--reverse',tip+'..'+finalCommit,'--',path).split('\n').filter(Boolean),finalCommits);
   const latest = continuation?.after ?? update?.after ?? after;
   const current = images.get(finalCommit + ':' + path);
-  assert.ok(equalBytes(member(latest), current));
+  matches(current, latest);
   intermediate.push(...finalCommits.map(id=>images.get(id+':'+path)));
   assert.ok(equalBytes(intermediate.at(-1) ?? archived, current));
   return [path, {before, after:latest, archived, live:current, intermediate}];
  }));
+ const retained = JSON.parse(member({path:'compatibility/rc/21x-verification-tool-reference-continuation-v4.json',
+  sha256:'c7be2cd04880eefffadc56f0422237a792350e08cba9cc6f251e1c263831e2c4', bytes:4990}));
+ assert.equal(retained.schema_version, 4);
+ assert.equal(retained.line, packet.line);
+ assert.equal(retained.role, packet.role);
+ assert.equal(retained.artifact_or_audit_admission_granted, false);
+ assert.deepEqual(retained.previous, finalRef);
+ assert.equal(retained.source_parent, finalCommit);
+ assert.deepEqual(retained.transitions.map(row => row.before.path),
+  [...sourceOwnerPaths.slice(0, 3), 'scripts/historical-contract-repair-source.mjs',
+        'scripts/table-local-compilation-owner-source.mjs', 'scripts/legacy-removal-owner-source.mjs', 'scripts/upstream-legacy-removal-admission.cjs',
+        'tests/current_sass_tool_reference_probe.mjs', 'tests/test_current_sass_tool_references.py']);
+ const revision = retained.source_commit;
+ git('merge-base', '--is-ancestor', finalCommit, revision);
+ git('merge-base', '--is-ancestor', revision, 'HEAD');
+ assert.equal(git('rev-parse', revision + '^{tree}'), retained.source_tree);
+ const retainedImages = gitImages(root, retained.transitions.flatMap(({before: {path}, commits}) =>
+  [finalCommit, ...commits, revision].map(commit => ({commit, path}))));
+ for (const {before, after, commits} of retained.transitions) {
+  const {path} = before, archived = retainedImages.get(finalCommit + ':' + path);
+  matches(archived, before);
+  assert.equal(after.path, path);
+  assert.ok(commits.length);
+  assert.deepEqual(git('log', '--format=%H', '--reverse', finalCommit + '..' + revision, '--', path).split('\n'), commits);
+  const change = result.get(path) ?? {before, archived, after:before, intermediate:[]};
+  assert.deepEqual(change.after, before);
+  const live = retainedImages.get(revision + ':' + path);
+  matches(live, after);
+  change.intermediate.push(...commits.map(id => retainedImages.get(id + ':' + path)));
+  assert.ok(equalBytes(change.intermediate.at(-1), live));
+  result.set(path, {...change, after, live});
+ }
+ for (const {after, live} of result.values()) assert.ok(equalBytes(member(after), live));
+ return result;
 }
 
 export function currentSassToolReferenceSubject({root=process.cwd(),read:providedRead}={}){
