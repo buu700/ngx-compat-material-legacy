@@ -7,7 +7,7 @@ const root=process.cwd(),hash=b=>createHash('sha256').update(b).digest('hex');
 const {autocompleteSelectionSpecSubject:make,AUTOCOMPLETE_SELECTION_SPEC:spec}=await import(pathToFileURL(root+'/scripts/autocomplete-selection-spec-subject.mjs'));
 const original=make({root,line:'main'}),targets=[...new Set(original.bound.map(r=>r.path))];
 assert.equal(original.after.sha256,'2610d311569c9a6fdb063dc0652b423414622cf1370b2434f13ba86070293236');
-assert.equal(original.current_after.sha256,'b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6');
+assert.equal(original.current_after.sha256,'f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732');
 assert.equal(hash(original.current_source),original.current_after.sha256);
 assert.ok(original.current_source.equals(readFileSync(root+'/'+spec)));
 for(const target of targets){

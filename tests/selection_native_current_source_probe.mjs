@@ -5,7 +5,7 @@ import {autocompleteSelectionNativeSubject as make,SELECTION_NATIVE_REGISTRY} fr
 import {selectionNativeRegistrySourceSuccessor} from '../scripts/selection-native-registry-source-successor.mjs';
 const root=process.cwd(),physical=path=>readFileSync(root+'/'+path),live=make({root,read:physical,line:'main'});
 assert.equal(live.after.sha256,'2e3d0d372775457655239efabd3769ca3b8bd1e0de42333bd48f9926bf1c3044');
-assert.equal(live.current_after.sha256,'b4267df0a78789777bcea4943f6d1371239e94c51d32055ecdcfe818e4743eaa');
+assert.equal(live.current_after.sha256,'26a05199052efd86b17f6ceaddd83f70625d68a712066df2226b1a554fbd93af');
 const prior={path:SELECTION_NATIVE_REGISTRY,...live.after};
 assert.deepEqual(live.qualify(prior),live.current_after);
 const targets=live.bound.map(ref=>ref.path);
