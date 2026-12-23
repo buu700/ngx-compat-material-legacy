@@ -63,6 +63,25 @@ MISMATCH = {
 
 
 class ReleaseMetadataTests(unittest.TestCase):
+    def test_peer_ranges_and_optional_peers_must_match(self):
+        result = node_eval(
+            """
+import {compareReleaseMetadata} from './scripts/check-release-metadata.mjs';
+import {readFileSync} from 'node:fs';
+const input = JSON.parse(process.argv[1]);
+input.libraryManifest = JSON.parse(readFileSync('projects/ngx-material-legacy/package.json'));
+input.libraryDeclared = JSON.parse(readFileSync('compatibility/library-package-metadata.json'));
+const errors = () => compareReleaseMetadata(input).errors.filter(e => e.startsWith('library peer'));
+const before = errors();
+input.libraryDeclared.peerDependencies.rxjs = '^6.5.3 || ^7.4.0';
+input.libraryDeclared.peerDependenciesMeta['@angular/animations'] = {optional: true};
+console.log(JSON.stringify({before, after: errors()}));
+""",
+            MISMATCH,
+        )
+        self.assertEqual(result['before'], [])
+        self.assertEqual(len(result['after']), 2)
+
     def test_mismatch_and_missing_license_text_fail(self):
         report = node_eval(
             """

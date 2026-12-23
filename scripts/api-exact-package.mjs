@@ -16,7 +16,9 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // Comparing the two exact tarballs found the same 556 files and four changes,
 // all in the owned core bundle, declaration, or their source maps.
 const corePredecessor = 'ee5320afb5ce045fa5d8891569d705695c2a12f832a7695cd12ab70b24e93405';
-const coreContinuation = '678634ee78439e1c1e32dc8ab8e112ecc3c8f87ca4bdeaaf8fcbe9fdc7a00795';
+// The RC packaging refresh changed only README.md and the package description
+// relative to 678634ee7. All declarations and executable files are identical.
+const coreContinuation = 'f0946e893270a7f6606e66613f11e58f304d1b7a6df9fe647622744103b553b5';
 
 export function exactApiArtifact({tarball}, digest) {
   if (!tarball) return null;

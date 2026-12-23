@@ -33,7 +33,9 @@ Fixture coverage: `node scripts/schematics/test-migrate-legacy-fixtures.mjs` (25
 
 ## Angular schematic (modern workspaces)
 
-After installing `@ngx-compat/material-legacy` into an Angular ≥22 workspace:
+Install `@ngx-compat/material-legacy@21.0.0-rc.0` in a workspace with Angular
+21.2.23 or later and Angular Material and CDK 21.2.14 or later, all on major
+version 21. Preview the changes before applying them.
 
 ```bash
 ng generate @ngx-compat/material-legacy:migrate-legacy --dry-run

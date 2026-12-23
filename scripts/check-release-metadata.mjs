@@ -19,6 +19,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultReport = join(root, 'compatibility/rc/reports/release-metadata.json');
@@ -111,6 +112,12 @@ function stringField(group, caseId, field, left, right, ok) {
 export function compareReleaseMetadata(input) {
   const comparisons = [];
   const errors = [];
+  for (const field of ['peerDependencies', 'peerDependenciesMeta']) {
+    const actual = input.libraryManifest?.[field];
+    if (!actual || !isDeepStrictEqual(actual, input.libraryDeclared?.[field])) {
+      errors.push(`library ${field} does not match compatibility/library-package-metadata.json`);
+    }
+  }
   const note = (comparison, message) => {
     comparisons.push(comparison);
     if (comparison.result !== 'pass') errors.push(message);
