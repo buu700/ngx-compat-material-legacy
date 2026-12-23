@@ -231,37 +231,47 @@ function current21xVerificationTools(root, member) {
   assert.ok(equalBytes(intermediate.at(-1) ?? archived, current));
   return [path, {before, after:latest, archived, live:current, intermediate}];
  }));
- const retained = JSON.parse(member({path:'compatibility/rc/21x-verification-tool-reference-continuation-v4.json',
-  sha256:'c7be2cd04880eefffadc56f0422237a792350e08cba9cc6f251e1c263831e2c4', bytes:4990}));
- assert.equal(retained.schema_version, 4);
- assert.equal(retained.line, packet.line);
- assert.equal(retained.role, packet.role);
- assert.equal(retained.artifact_or_audit_admission_granted, false);
- assert.deepEqual(retained.previous, finalRef);
- assert.equal(retained.source_parent, finalCommit);
- assert.deepEqual(retained.transitions.map(row => row.before.path),
-  [...sourceOwnerPaths.slice(0, 3), 'scripts/historical-contract-repair-source.mjs',
+ let previous=finalRef, previousCommit=finalCommit;
+ for (const [version,ref,paths] of [
+  [4, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v4.json',
+   sha256:'c7be2cd04880eefffadc56f0422237a792350e08cba9cc6f251e1c263831e2c4', bytes:4990}, [...sourceOwnerPaths.slice(0, 3), 'scripts/historical-contract-repair-source.mjs',
         'scripts/table-local-compilation-owner-source.mjs', 'scripts/legacy-removal-owner-source.mjs', 'scripts/upstream-legacy-removal-admission.cjs',
-        'tests/current_sass_tool_reference_probe.mjs', 'tests/test_current_sass_tool_references.py']);
- const revision = retained.source_commit;
- git('merge-base', '--is-ancestor', finalCommit, revision);
- git('merge-base', '--is-ancestor', revision, 'HEAD');
- assert.equal(git('rev-parse', revision + '^{tree}'), retained.source_tree);
- const retainedImages = gitImages(root, retained.transitions.flatMap(({before: {path}, commits}) =>
-  [finalCommit, ...commits, revision].map(commit => ({commit, path}))));
- for (const {before, after, commits} of retained.transitions) {
-  const {path} = before, archived = retainedImages.get(finalCommit + ':' + path);
-  matches(archived, before);
-  assert.equal(after.path, path);
-  assert.ok(commits.length);
-  assert.deepEqual(git('log', '--format=%H', '--reverse', finalCommit + '..' + revision, '--', path).split('\n'), commits);
-  const change = result.get(path) ?? {before, archived, after:before, intermediate:[]};
-  assert.deepEqual(change.after, before);
-  const live = retainedImages.get(revision + ':' + path);
-  matches(live, after);
-  change.intermediate.push(...commits.map(id => retainedImages.get(id + ':' + path)));
-  assert.ok(equalBytes(change.intermediate.at(-1), live));
-  result.set(path, {...change, after, live});
+        'tests/current_sass_tool_reference_probe.mjs', 'tests/test_current_sass_tool_references.py']],
+  [5, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v5.json',
+   sha256:'1b39c8f88ce7e50a51774be0c9ec991465da00ebc66c96282d3c7dc034e7f7cc', bytes:2550}, [
+    'scripts/inventory-reference-owner.mjs', 'scripts/inventory-reference-proposal.mjs',
+    'scripts/inventory-finite-tool-successor.mjs', 'tests/inventory_finite_source_probe.mjs']],
+ ]) {
+  const retained = JSON.parse(member(ref));
+  assert.equal(retained.schema_version, version);
+  assert.equal(retained.line, packet.line);
+  assert.equal(retained.role, packet.role);
+  assert.equal(retained.artifact_or_audit_admission_granted, false);
+  assert.deepEqual(retained.previous, previous);
+  assert.equal(retained.source_parent, previousCommit);
+  assert.deepEqual(retained.transitions.map(row => row.before.path),paths);
+  const revision = retained.source_commit;
+  git('merge-base', '--is-ancestor', previousCommit, revision);
+  git('merge-base', '--is-ancestor', revision, 'HEAD');
+  assert.equal(git('rev-parse', revision + '^{tree}'), retained.source_tree);
+  const retainedImages = gitImages(root, retained.transitions.flatMap(({before: {path}, commits}) =>
+   [previousCommit, ...commits, revision].map(commit => ({commit, path}))));
+  for (const {before, after, commits} of retained.transitions) {
+   const {path} = before, archived = retainedImages.get(previousCommit + ':' + path);
+   matches(archived, before);
+   assert.equal(after.path, path);
+   assert.ok(commits.length);
+   assert.deepEqual(git('log', '--format=%H', '--reverse', previousCommit + '..' + revision, '--', path).split('\n'), commits);
+   const change = result.get(path) ?? {before, archived, after:before, intermediate:[]};
+   assert.deepEqual(change.after, before);
+   const live = retainedImages.get(revision + ':' + path);
+   matches(live, after);
+   change.intermediate.push(...commits.map(id => retainedImages.get(id + ':' + path)));
+   assert.ok(equalBytes(change.intermediate.at(-1), live));
+   result.set(path, {...change, after, live});
+  }
+  previous=ref;
+  previousCommit=revision;
  }
  for (const {after, live} of result.values()) assert.ok(equalBytes(member(after), live));
  return result;
