@@ -57,7 +57,33 @@ function mainMotionSource({root,physical,packetRef,prior}){
   text=text.replace(from,to);
  }
  assert.ok(Buffer.from(text).equals(after));
- return frame;
+ // The archived tab-group change predates two later edits to its provider.
+ // Bind those separately and preserve the historical packet and its inputs.
+ const continuation = {path:'compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
+  sha256:'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb',bytes:1686};
+ const bytes=physical(continuation.path);
+ exact(bytes,continuation);
+ const proof=JSON.parse(bytes);
+ const {before:provider,after:current,commits}=proof.transitions[0];
+ assert.deepEqual(provider,frame.provider);
+ assert.equal(current.path,provider.path);
+ assert.equal(commits.at(-1),proof.source_commit);
+ const history=gitCommand(root,['log','--format=%H','--reverse',commit+'..HEAD','--',provider.path]);
+ assert.deepEqual(history.toString().trim().split('\n'),commits);
+ const latest=git(root,proof.source_commit,provider.path);
+ exact(latest,current);
+ let expected=git(root,commit,provider.path).toString('utf8');
+ for(const [from,to] of [
+  ['function getLegacyAnimationsState()', 'function getLegacyAnimationsState(includeModeToken = true)'],
+  ['if (inject(LEGACY_ANIMATION_MODE,', 'if (includeModeToken && inject(LEGACY_ANIMATION_MODE,'],
+  ['function legacyAnimationsDisabled()', 'function legacyAnimationsDisabled(includeModeToken = true)'],
+  ['return getLegacyAnimationsState() !==', 'return getLegacyAnimationsState(includeModeToken) !=='],
+ ]){
+  assert.equal(expected.split(from).length,2);
+  expected=expected.replace(from,to);
+ }
+ assert.ok(same(Buffer.from(expected),latest),'unexpected tab motion provider edits');
+ return {after:frame.after,continuation,provider:current};
 }
 export function tabsFiniteSourceSuccessor({root,read,line}){
  assert.ok(/^[0-9a-f]{64}$/.test(PACKET_SHA256),'final reviewed tabs evidence packet not installed');
@@ -77,7 +103,7 @@ export function tabsFiniteSourceSuccessor({root,read,line}){
  const motion=line==='main'?mainMotionSource({root,physical,packetRef,prior:rows[1].after}):null;
  const latest=row=>row.path===motion?.after.path?motion.after:row.after;
  const bound=[{path:SELF,sha256:hash(image),bytes:image.length},packetRef,...rows.map(row=>({...latest(row)})),
-  ...branch.evidence.map(ref=>({...ref})),...(motion?[{...MAIN_MOTION_PACKET},{...motion.provider}]:[])];
+  ...branch.evidence.map(ref=>({...ref})),...(motion?[{...MAIN_MOTION_PACKET},{...motion.continuation},{...motion.provider}]:[])];
  assert.equal(new Set(bound.map(ref=>ref.path)).size,bound.length,'duplicate tabs source binding');
  const sweep=()=>{for(const ref of bound){const actual=physical(ref.path);assert.equal(hash(actual),ref.sha256,'changed physical tabs successor '+ref.path);assert.equal(actual.length,ref.bytes);}assert.ok(same(physical(SELF),image),'changed loaded tabs successor '+SELF);};
  sweep();

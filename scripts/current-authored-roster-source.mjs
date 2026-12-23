@@ -28,7 +28,7 @@ const SELF='scripts/current-authored-roster-source.mjs',INPUTS='compatibility/rc
 const PINS={'21.x':'be3d14e06d021555774731308a8a7d416c832ff7f581da938753ea33599fe75f',main:'e2d4a41f20faffc9fb496553f0d263ed3750bc16295ef7361ecf4ebf0077f917'};
 const PATHS=['compatibility/f10/authored-dependency-dispositions.json','compatibility/f10/authored-dependency-current-dispositions.json'];
 const MAIN_ARCHIVE_AFTER='01a08db79a5c1e0389dba1c9239226d63a7db097';
-const MAIN_ROSTERS=[
+const MAIN_BEFORE_GUIDANCE=[
  {path:PATHS[0],sha256:'289e26f4d79ddc0f8d9e0d13c2089b0bf9a08964d74fbee28c4af2ec158bd6fc',bytes:3373504},
  {path:PATHS[1],sha256:'71136d5c6b7383f2064a66b6be037a98246c8d607366212d5f7fe421834efc6d',bytes:783587},
 ];
@@ -192,7 +192,29 @@ export function currentAuthoredRosterSourceSubject({root=process.cwd(),read}={})
   assert.equal(archived[1].symbol_uses.length,data.expected_counts.after_additional_obligations);
   assert.deepEqual(archived[1].retained_removed_additional_uses,beforeDocs[1].retained_removed_additional_uses);
   for(const ref of data.current_evidence)member(ref.path,ref);
+  const guidancePath='compatibility/rc/main-current-split-audit-guidance-roster-v1.json';
+  const guidance=JSON.parse(member(guidancePath,{sha256:'92f525c4a86a313a2aa077be148a9c26983e470ff2c855f265c3632a2516c84b',bytes:14253}));
+  assert.equal(guidance.source_scope_only,true);
+  assert.equal(guidance.artifact_or_audit_admission_granted,false);
+  const step=guidance.transition;
+  assert.deepEqual(step.before,MAIN_BEFORE_GUIDANCE[0]);
+  assert.equal(step.after.path,PATHS[0]);
+  const prior=original(root,step.source_parent,PATHS[0]);
+  assert.equal(hash(prior),step.before.sha256);
+  assert.equal(prior.length,step.before.bytes);
+  const expected=JSON.parse(prior);
+  assert.equal(step.rows.length,11);
+  for(const change of step.rows){
+   const row=expected.symbol_uses[change.index];
+   assert.equal(key(row),JSON.stringify(change.key));
+   assert.deepEqual(row.source_review,change.before_review);
+   row.source_review=change.after_review;
+   row.source_review_history.push(change.appended_history);
+  }
+  for(const ref of step.support)member(ref.path,ref);
+  const MAIN_ROSTERS=[step.after,MAIN_BEFORE_GUIDANCE[1]];
   const [frozen,additional]=MAIN_ROSTERS.map(ref=>JSON.parse(member(ref.path,ref)));
+  assert.deepEqual(frozen,expected);
   const seed=JSON.parse(member(SEED.path,SEED));
   assert.deepEqual(frozen.symbol_uses.map(key),seed.symbol_uses.map(key));
   const verifyFrozen=()=>{
