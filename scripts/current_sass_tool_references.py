@@ -2912,7 +2912,7 @@ class CurrentSassToolReferences:
             verifier = 'scripts/historical-source-replay.mjs'
             replay_paths = [registry, verifier]
             reader_paths = ['scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py']
-            seal, = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
+            seal, next_seal = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
             reader = browser_git('rev-parse', seal+'^')
             for parent, commit, paths in [(replay_base, reader, reader_paths), (reader, seal, replay_paths)]:
                 assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
@@ -2939,6 +2939,30 @@ class CurrentSassToolReferences:
                     current = image
                     commits.append(commit)
                 frames[path] = (before,after,old,current,base,commits,comparisons)
+            assert seal == '7632899715a8cf2a49b1c7a3c82485961fcd9513'
+            owners = '82d732f268b9b287f9e7c5246fe0f448b9bf0e6c'
+            owner_paths = ['scripts/current-authored-roster-source.mjs', 'scripts/tabs-finite-source-successor.mjs']
+            next_reader = browser_git('rev-parse',next_seal+'^')
+            for parent, commit, paths in [(seal,owners,owner_paths),(owners,next_reader,reader_paths),(next_reader,next_seal,replay_paths)]:
+                assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
+                assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == paths
+            listing = subprocess.check_output(['git','--no-replace-objects','ls-tree','-rz',next_reader],cwd=self.root,env=env)
+            replay_data['current_frame'] = dict(commit=next_reader, tree=browser_git('rev-parse',next_reader+'^{tree}'),
+                tree_listing_sha256=hashlib.sha256(listing).hexdigest(), members=listing.count(b'\0'))
+            next_registry = (json.dumps(replay_data,ensure_ascii=False,indent=2)+'\n').encode()
+            next_program = updated_program.replace(hashlib.sha256(updated_registry).hexdigest().encode(),
+                hashlib.sha256(next_registry).hexdigest().encode())
+            for path,parent,commit,image in [
+                *((path,seal,owners,checker_blob(owners,path)) for path in owner_paths),
+                (registry,next_reader,next_seal,next_registry),(verifier,next_reader,next_seal,next_program)]:
+                prior = checker_blob(parent,path)
+                assert checker_blob(commit,path) == image
+                ref = dict(path=path,sha256=hashlib.sha256(prior).hexdigest(),bytes=len(prior))
+                before,after,old,current,base,commits,comparisons = frames.get(path,(ref,ref,prior,prior,parent,[],{}))
+                assert after == ref and current == prior
+                comparisons[ref['sha256']] = (ref,prior,parent)
+                after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
+                frames[path] = (before,after,old,image,base,[*commits,commit],comparisons)
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()
@@ -4863,7 +4887,7 @@ class CurrentSassToolReferences:
             tab_motion = owner_source['retained_tabs_motion_source']
             assert tab_motion['path'] == 'compatibility/rc/main-tabs-finite-motion-source-v1.json'
             tab_motion_tool, _ = tool_history['scripts/tabs-finite-source-successor.mjs']
-            assert tab_motion['commit'] == tab_motion_tool['commits'][-1]
+            assert tab_motion_tool['commits'][-2:] == [tab_motion['commit'],'82d732f268b9b287f9e7c5246fe0f448b9bf0e6c']
             tab_motion_bytes = _git_images(self.root, [tab_motion])[tab_motion['commit'], tab_motion['path']]
             assert self._member(reference_at(tab_motion)) == tab_motion_bytes
             for transition in owner_source['inventory_support_history']:

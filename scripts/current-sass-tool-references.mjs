@@ -2777,8 +2777,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const replayPaths=[registry,verifier];
    const readerPaths=['scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py'];
    const replayHistory=git('log','--format=%H','--reverse',replayBase+'..HEAD','--',...replayPaths).split('\n');
-   assert.equal(replayHistory.length,1);
-   const [seal]=replayHistory;
+   assert.equal(replayHistory.length,2);
+   const [seal,nextSeal]=replayHistory;
+   assert.equal(seal,'7632899715a8cf2a49b1c7a3c82485961fcd9513');
    assert.match(seal,/^[0-9a-f]{40}$/);
    const reader=git('rev-parse',seal+'^');
    for(const [parent,commit,paths] of [[replayBase,reader,readerPaths],[reader,seal,replayPaths]]){
@@ -2809,6 +2810,37 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      frame.current=current;
      frame.commits.push(commit);
     }
+   }
+
+   // Preserve the earlier replay. The new reader pair has exactly one
+   // intervening commit for the two source owners.
+   const owners='82d732f268b9b287f9e7c5246fe0f448b9bf0e6c';
+   const ownerPaths=['scripts/current-authored-roster-source.mjs','scripts/tabs-finite-source-successor.mjs'];
+   const nextReader=git('rev-parse',nextSeal+'^');
+   for(const [parent,commit,paths] of [[seal,owners,ownerPaths],[owners,nextReader,readerPaths],[nextReader,nextSeal,replayPaths]]){
+    assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+    assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),paths);
+   }
+   const nextListing=runGit(['--no-replace-objects','ls-tree','-rz',nextReader],{cwd:root,env,maxBuffer:16*1024*1024});
+   data.current_frame={commit:nextReader,tree:git('rev-parse',nextReader+'^{tree}'),
+    tree_listing_sha256:digest(nextListing),members:nextListing.reduce((n,b)=>n+(b===0),0)};
+   const nextRegistry=Buffer.from(JSON.stringify(data,null,2)+'\n');
+   const nextProgram=Buffer.from(updatedProgram.toString().replace(digest(updatedRegistry),digest(nextRegistry)));
+   for(const [path,parent,commit,current] of [
+    ...ownerPaths.map(path=>[path,seal,owners,replayBlob(owners,path)]),
+    [registry,nextReader,nextSeal,nextRegistry],[verifier,nextReader,nextSeal,nextProgram],
+   ]){
+    const old=replayBlob(parent,path);
+    assert.ok(equalBytes(current,replayBlob(commit,path)));
+    const before={path,sha256:digest(old),bytes:old.length};
+    const frame=frames.get(path)??{before,base:parent,old,current:old,after:before,commits:[],comparisons:new Map()};
+    assert.deepEqual(frame.after,before);
+    assert.ok(equalBytes(old,frame.current));
+    frame.comparisons.set(before.sha256,{ref:before,bytes:old,commit:parent});
+    frame.after={path,sha256:digest(current),bytes:current.length};
+    frame.current=current;
+    frame.commits.push(commit);
+    frames.set(path,frame);
    }
   }
   for(const [path,frame] of frames){
