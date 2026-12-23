@@ -276,12 +276,40 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.deepEqual(retiredRoster.retained_removed_additional_uses, [...retained, ...addedRetirements]);
  assert.deepEqual({...retiredRoster, symbol_uses: currentRoster.symbol_uses, retained_removed_additional_uses: retained},
   currentRoster);
- const animationSupport = [animation.review, animation.qualifier, ...animation.source_members];
- for (const ref of animationSupport) {
+ // Both historical packets describe the pre-repair motion implementation.
+ // Retain their committed bytes and bind the two current files separately.
+ const motionRepair = 'f1ae3e6a50ea1e1bd8d275640374928e11a79b8c';
+ const motionFollowUp = 'd3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f';
+ const motionSources = [
+  {path: 'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
+   sha256: '412f19684bf3b3344b5d6a474217c74593c3c09b0e81a0acde76cc76a3fc6a4c', bytes: 2417},
+  {path: 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+   sha256: '8e2d07b17e0e7d4bac7db24d5cb08b058570965163c37d54c08c4c0723fa0fb3', bytes: 3991},
+ ];
+ git(['merge-base', '--is-ancestor', context.transition.commit, motionRepair]);
+ git(['merge-base', '--is-ancestor', motionFollowUp, 'HEAD']);
+ for (const ref of motionSources) {
+  assert.deepEqual(git(['log', '--format=%H', '--reverse', animation.transition.commit + '..HEAD', '--', ref.path])
+   .toString().trim().split('\n'), [motionRepair, motionFollowUp]);
+  assert.ok(equal(git(['show', motionRepair + ':' + ref.path]), git(['show', motionFollowUp + '^:' + ref.path])));
+  const current = git(['show', motionFollowUp + ':' + ref.path]);
+  check(current, ref);
+  assert.ok(equal(physical(ref.path), current));
+ }
+ const retainedMotionSupport = (ref, committed) => {
+  const motion = motionSources.find(source => source.path === ref.path);
+  if (motion) {
+   assert.ok(equal(git(['show', motionRepair + '^:' + ref.path]), committed));
+   return motion;
+  }
+  assert.ok(equal(physical(ref.path), committed));
+  return ref;
+ };
+ const animationSupport = [animation.review, animation.qualifier, ...animation.source_members].map(ref => {
   const committed = git(['show', animation.transition.commit + ':' + ref.path]);
   check(committed, ref);
-  assert.ok(equal(physical(ref.path), committed));
- }
+  return retainedMotionSupport(ref, committed);
+ });
  check(git(['show', animation.baseline.parent + ':' + animation.baseline.path]), animation.baseline.before);
  check(git(['show', animation.baseline.commit + ':' + animation.baseline.path]), animation.baseline.after);
  const contextBytes = git(['show', context.transition.commit + ':' + path]);
@@ -304,8 +332,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
    check(physical(ref.path), current);
    return current;
   }
-  assert.ok(equal(physical(ref.path), committed));
-  return ref;
+  return retainedMotionSupport(ref, committed);
  };
  const contextSupport = [...context.docs, ...context.sources].map(ref => retainedFormSupport(ref, context.transition.commit));
  for (const [key, row] of contextChanges) {
