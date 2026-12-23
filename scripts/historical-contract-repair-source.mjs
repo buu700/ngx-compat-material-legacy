@@ -32,7 +32,16 @@ const key=row=>JSON.stringify([row.file,row.module,row.symbol]);
 /** Only pinned package roots can be linked. Source and descendants remain regular files. */
 export function readHistoricalContractRepairMember(root,path){
  const cyph=['../../../../cyph/shared/js/cyph/services/material-dialog.service.ts','../../../../cyph/shared/js/cyph/modules/cyph-web.module.ts'];
- if(cyph.includes(path)){const suffix=path.slice('../../../../cyph/'.length);assert.equal(resolve(root,path),resolve('/home/parallels/cyph',suffix));return readEvidenceMember('/home/parallels/cyph',suffix);}
+ if(cyph.includes(path)){
+  const suffix=path.slice('../../../../cyph/'.length);
+  // External inputs must still resolve to the same physical checkout that
+  // the independent four-level reader sees. Never substitute local metadata.
+  const caller=process.env.CYPH_RETAINED_CALLER_ROOT??'/home/parallels/cyph';
+  assert.equal(resolve(caller),caller,'expected an absolute retained Cyph caller root');
+  assert.equal(resolve(root,path),resolve(caller,suffix),'retained Cyph caller root must match ../../../../cyph');
+  assert.equal(realpathSync(caller),caller);
+  return readEvidenceMember(caller,suffix);
+ }
  const match=path.match(/^node_modules\/(@angular\/(?:material|cdk|core|compiler)|typescript|rxjs)\/(.+)$/);
  if(!match)return readEvidenceMember(root,path);
  let cursor=realpathSync(join(root,'node_modules',match[1]));
@@ -71,6 +80,60 @@ function currentProducerReference(root,line,ref){
  const after=Buffer.concat([old.subarray(0,edit.offset),Buffer.from(edit.after),old.subarray(edit.offset+literal.length)]);
  assert.equal(hash(after),row.after.sha256);assert.equal(after.length,row.after.bytes);
  return row.after;
+}
+
+// These specific 21.x source revisions postdate the original repair. Keep
+// the reviewed before/after metadata intact, including the intermediate
+// 113-entry API roster. Neither historical body is a current read result.
+const retainedRevisions = new Map([
+ ['compatibility/rc/api/signature-differences.json', '8c8a12753901acb43b59da74564930db3cf81625'],
+ ['scripts/api-surface.mjs', '68c95edba411f5ea6ce1504a90441df8aed87b67'],
+ ['testing/legacy-runner/historical-inventory.json', '2da5c2da18423a961d62d11a2f8ca938c1487006'],
+ ['projects/ngx-material-legacy/README.md', 'f505341e8ec54316a02d4bf519a8fc12bcf8eeb2'],
+ ['projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts', '3819b7781c81be374921f3b79dbeee1517376c56'],
+ ['projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts', '3819b7781c81be374921f3b79dbeee1517376c56'],
+ ['projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'],
+ ['projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts', '4d0330824d8473530f09f279e3a5ad1dfe1a43cf'],
+ ['projects/ngx-material-legacy/legacy-core/option/option.spec.ts', '4c4ebb524a98a2c036e5fb6aedde94d54146c004'],
+ ['projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts', '4d0330824d8473530f09f279e3a5ad1dfe1a43cf'],
+ ['projects/ngx-material-legacy/legacy-input/input.spec.ts', '2cf94d1943f854b25dfeb3ee387bf523a17342a4'],
+ ['projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts', 'd4259d5ba00639637592ebb190769922862ae6ea'],
+ ['projects/ngx-material-legacy/legacy-table/table.spec.ts', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'],
+ ['projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'],
+ ['projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js', '712009b441b9d4782440f61bf6de42eab0932b8d'],
+]);
+function retainedSourceSuccessors(root, line, read) {
+ const revisions = new Map();
+ if (line === '21.x') {
+  for (const [path, commit] of retainedRevisions) {
+   const before = reference(path, original(root, 'c44772b4e5419262170ab35dec2951949291ee96', path));
+   const bytes = original(root, commit, path);
+   const after = reference(path, bytes);
+   assert.notEqual(before.sha256, after.sha256);
+   if (path === SOURCE_PATHS[4]) {
+    const current = JSON.parse(bytes);
+    const added = current.differences.shift();
+    assert.equal(added.symbol_id, 'legacy-table/primary/MatLegacyColumnDef');
+    assert.equal(added.historical_signature, 'protected method _updateColumnCssClassName():*');
+    assert.equal(added.owned_signature, null);
+    assert.equal(current.differences.length, 113);
+    assert.equal(hash(JSON.stringify(current, null, 2) + '\n'), before.sha256);
+   }
+   assert.ok(equal(read(path),bytes), 'changed retained source '+path);
+   revisions.set(path, {before, after});
+  }
+ }
+ return (ref, side='after') => {
+  const revision = revisions.get(ref.path);
+  if (!revision) return null;
+  const known = [revision.before, revision.after].find(row => row.sha256 === ref.sha256);
+  assert.ok(known, 'unknown retained source reference '+ref.path);
+  if (ref.bytes !== undefined) assert.equal(ref.bytes, known.bytes);
+  const current = read(ref.path);
+  assert.deepEqual(reference(ref.path, current), revision.after, 'changed retained source '+ref.path);
+  const target = revision[side];
+  return {...ref, sha256:target.sha256, ...(ref.bytes===undefined?{}:{bytes:target.bytes})};
+ };
 }
 
 function reviewHistoricalRepairEvidence(candidate, line, readMember, sha256, select) {
@@ -137,7 +200,8 @@ export function historicalContractRepairSourceSubject({root=process.cwd(),read:p
  const raw=read(INPUTS);assert.equal(hash(raw),PINS[line],'changed finite historical-repair input registry');const data=JSON.parse(raw);assert.equal(data.line,line);assert.equal(data.schema_version,1);
  assert.equal(data.source_scope_only,true);assert.equal(data.canonical_decisions_changed,0);assert.equal(data.actual_native_packed_browser_floor_or_full_audit_qualified,false);assert.equal(data.g11_claim,'not-passed');
  assert.equal(process.versions.node,JSON.parse(read('toolchain-lock.json')).repository.node);assert.ok(read(SELF).equals(image),'loaded historical-repair source owner differs from current file');
- const member=ref=>{const prior=currentProducerReference(root,line,ref),tab=tabs.qualify(prior)??prior,selected=select.qualify(tab)??tab,expected=focus.qualify(selected)??selected;const bytes=read(ref.path);assert.equal(hash(bytes),expected.sha256,'changed historical-repair evidence '+ref.path);if(expected.bytes!==undefined)assert.equal(bytes.length,expected.bytes);return bytes;};
+ const retained=retainedSourceSuccessors(root,line,read);
+ const member=ref=>{const prior=retained(ref)??currentProducerReference(root,line,ref),tab=tabs.qualify(prior)??prior,selected=select.qualify(tab)??tab,expected=focus.qualify(selected)??selected;const bytes=read(ref.path);assert.equal(hash(bytes),expected.sha256,'changed historical-repair evidence '+ref.path);if(expected.bytes!==undefined)assert.equal(bytes.length,expected.bytes);return bytes;};
  const implementation=JSON.parse(member(data.implementation)),useQualified=JSON.parse(member(data.current_use_qualification)),useProof=JSON.parse(member(data.current_use_source_proof)),review=JSON.parse(member(data.current_use_review));
  for(const record of [implementation,useQualified,useProof,review])assert.equal(record.line,line,'cross-line historical-repair evidence');
  assert.equal(implementation.g11_claim,'not-passed');assert.equal(implementation.canonical_admission_ready,false);assert.equal(implementation.actual_native_packed_browser_floor_or_full_audit_qualified,false);
@@ -157,7 +221,7 @@ export function historicalContractRepairSourceSubject({root=process.cwd(),read:p
    assert.ok(row.literal_edits.length>0);for(const edit of row.literal_edits){assert.equal(expected.split(edit.before).length,2,'ambiguous historical product repair '+row.path);expected=expected.replace(edit.before,edit.after);}
    const applied=implementation.applied.filter(item=>item.path===row.path);assert.equal(applied.length,1);assert.equal(applied[0].before_sha256,row.before.sha256);assert.equal(applied[0].after_sha256,row.after.sha256);
   }
-  assert.equal(hash(expected),row.after.sha256);assert.equal(Buffer.byteLength(expected),row.after.bytes);const current=member({path:row.path,...row.after}),successor=select.qualify({path:row.path,...row.after});if(successor){assert.equal(hash(current),successor.sha256);assert.equal(current.length,successor.bytes);}else assert.equal(current.toString(),expected,'current historical repair exceeds its exact reviewed delta');
+  assert.equal(hash(expected),row.after.sha256);assert.equal(Buffer.byteLength(expected),row.after.bytes);const current=member({path:row.path,...row.after}),successor=retained({path:row.path,...row.after})??select.qualify({path:row.path,...row.after});if(successor){assert.equal(hash(current),successor.sha256);assert.equal(current.length,successor.bytes);}else assert.equal(current.toString(),expected,'current historical repair exceeds its exact reviewed delta');
   images.set(row.path,{...structuredClone(row)});
  }
  // These two inputs described the original choice of prior caller reviews.
@@ -192,8 +256,8 @@ export function historicalContractRepairSourceSubject({root=process.cwd(),read:p
  let active=false;
  const idle=()=>assert.equal(active,false,'reentrant historical repair source operation');
  const selectedReferenceCore=(ref,side)=>{
-  const row=images.get(ref.path);if(!row){const selected=side==='after'?currentSuccessor(ref):historicalSuccessor(ref);if(selected){select.assertCurrent();focus.assertCurrent();}return selected;}
-  const successor=focus.qualify({path:ref.path,...row.after})??select.qualify({path:ref.path,...row.after});const current=successor??row.after;
+  const row=images.get(ref.path);if(!row){const continuation=retained(ref,side);if(continuation)return continuation;const selected=side==='after'?currentSuccessor(ref):historicalSuccessor(ref);if(selected){select.assertCurrent();focus.assertCurrent();}return selected;}
+  const successor=retained({path:ref.path,...row.after})??focus.qualify({path:ref.path,...row.after})??select.qualify({path:ref.path,...row.after});const current=successor??row.after;
   const previous=ref.sha256===row.before.sha256?row.before:ref.sha256===row.after.sha256?row.after:ref.sha256===current.sha256?current:null;assert.ok(previous,'unreviewed historical-repair source reference '+ref.path);
   if(ref.bytes!==undefined)assert.equal(ref.bytes,previous.bytes);
   const actual=physical(ref.path);assert.equal(hash(actual),current.sha256,'late actual historical-repair source '+ref.path);assert.equal(actual.length,current.bytes);
@@ -202,16 +266,21 @@ export function historicalContractRepairSourceSubject({root=process.cwd(),read:p
   const target=side==='after'?current:row.before;return {...ref,sha256:target.sha256,...(ref.bytes===undefined?{}:{bytes:target.bytes})};
  };
  const selectedReference=(ref,side)=>{
-  if(!images.has(ref.path)&&!select.qualify(ref)&&!focus.qualify(ref))return null;
+  if(!images.has(ref.path)&&!(line==='21.x'&&retainedRevisions.has(ref.path))&&!select.qualify(ref)&&!focus.qualify(ref))return null;
   idle();active=true;try{return selectedReferenceCore(ref,side);}finally{active=false;}
  };
  const qualify=ref=>selectedReference(ref,'after'),historicalReference=ref=>selectedReference(ref,'before');
  const compareSourceReport=(current,historical)=>{idle();active=true;try{
   assert.ok(Array.isArray(historical.current_members)&&historical.current_members.length>1000,'expected complete immutable source boundary');
   const derived=structuredClone(historical);let changed=0;
-  derived.current_members=derived.current_members.map(ref=>{const selected=selectedReferenceCore(ref,'after');if(!selected)return ref;if(selected.sha256!==ref.sha256)changed++;return selected;});
+  const continued = [];
+  derived.current_members=derived.current_members.map(ref=>{const selected=selectedReferenceCore(ref,'after');if(!selected)return ref;if(selected.sha256!==ref.sha256){
+   if (line==='21.x' && retainedRevisions.has(ref.path)) continued.push(ref.path);
+   else changed++;
+  }return selected;});
+  if(line==='21.x')assert.deepEqual(continued.sort(), [...retainedRevisions.keys()].filter(path=>path.startsWith('projects/')||path.startsWith('testing/')).sort());
   assert.equal(changed,14,'source boundary must contain the exact reviewed original repairs and finite product successors, including the dialog focus pair');assert.deepEqual(current,derived,'fresh source facts differ beyond the finite qualified reference successors');
-  return {current_metadata:derived,historical_comparison:structuredClone(historical),changed_source_references:changed,metadata_comparison_only:true,old_product_bytes_exposed:false};
+  return {current_metadata:derived,historical_comparison:structuredClone(historical),changed_source_references:changed+continued.length,metadata_comparison_only:true,old_product_bytes_exposed:false};
  }finally{active=false;}};
  const sweep=()=>{for(const ref of bound.values()){const actual=physical(ref.path);assert.equal(hash(actual),ref.sha256,'late historical-repair subject input '+ref.path);assert.equal(actual.length,ref.bytes);}tabs.assertPhysical();select.assertPhysical();focus.assertPhysical();};
  const guardNode=Object.freeze({dependencies:Object.freeze([]),

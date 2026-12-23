@@ -34,7 +34,7 @@ function currentSourceReference(ref) {
   const row = producerTransitions.find(row => row.before.path === ref.path);
   if (!row) return ref;
   assert.deepEqual(ref, row.before, 'unknown base-class producer predecessor');
-  if (ref.path === 'scripts/historical-contract-repair-source.mjs') return {path: ref.path, sha256: 'bd7cfbf2235438c604fdc6bc7c4b37e7c365c755d1f8287ce51393389ce6f78d', bytes: 22621};
+  if (ref.path === 'scripts/historical-contract-repair-source.mjs') return {path: ref.path, sha256: '4fe14a21bd986df4444531cd215ee678f555fcbeac07f6623c2b09b7f0c885e5', bytes: 27105};
   return row.after;
 }
 // Capture each producer before loading it. Current-file checks alone would not
@@ -56,8 +56,8 @@ const loadedSourceReferences = Object.freeze([
 const producerFunctions = [
   [verifyBaseClassRemovalOriginal, 'd67b84def0d5420b818feb336806d70009c0aaee53dab62c6cd7546da1a7fd33'],
   [validateBaseClassRemovalReview, '7ba2e397b673ed63a07f00a58a5cfdfcfd89238f8d4d574d6cdb992ae6527734'],
-  [historicalContractRepairSourceSubject, '51435959193c0c4e4dd952c2e03e2d2fa0f4e8df27dd0ef5f5754099d9b2c786'],
-  [readHistoricalContractRepairMember, '1c68187440d74b8d393de47b7660de0c86aa0c8689a687f125de1db001a8053b'],
+  [historicalContractRepairSourceSubject, '3763f9d3deb2c062fe2aebcd584a28d4444e7a31c1d126ad282310b2f5c4d1bb'],
+  [readHistoricalContractRepairMember, '7230efd6f26c3bb1f0cc46a3d7f81579eecd03afd7b9df494089cd1105fdd7a7'],
   [tabsFiniteSourceSuccessor, 'e90e768aac01e8b9a9c65032a5724d3dc2c3a2539a402d80ea880ef30fc08007'],
   [selectDialogFiniteSuccessor, '06fd3f4e3781f5f913dd7174893ef31072204283699dc2a6498856a1e29653ce'],
 ];
@@ -161,7 +161,14 @@ function inspectSource(request = {}) {
     const prior = successor || currentSourceReference(ref);
     member(tabs.qualify(prior) || prior);
   }
-  assert.equal(changed, 10); assert.deepEqual(changedPaths.sort(), ['compatibility/rc/api/signature-differences.json','projects/ngx-material-legacy/legacy-dialog/dialog-container.ts','projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts','projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts','projects/ngx-material-legacy/legacy-form-field/testing/error-harness.ts','projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts','projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts','projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts','projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts','projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts']); assert.equal(historical, 3);
+  const laterPaths = [
+    'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts',
+    'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+    'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
+    'projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts',
+  ];
+  assert.equal(changed, 10 + laterPaths.length);
+  assert.deepEqual(changedPaths.sort(), [...laterPaths,'compatibility/rc/api/signature-differences.json','projects/ngx-material-legacy/legacy-dialog/dialog-container.ts','projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts','projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts','projects/ngx-material-legacy/legacy-form-field/testing/error-harness.ts','projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts','projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts','projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts','projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts','projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts'].sort()); assert.equal(historical, 3);
   const original = JSON.parse(gunzipSync(read(SOURCE + 'originals.json.gz')));
   const census = JSON.parse(gunzipSync(read('compatibility/rc/upstream-complete-patch-census.json.gz')));
   const originalFacts = verifyBaseClassRemovalOriginal(original, census);
@@ -184,7 +191,9 @@ function inspectSource(request = {}) {
   let apiHistoricalCanonicalReferences = 0;
   for (const ref of api.source_bindings) {
     if (canonicalHistory.has(ref.path)) { historicalCanonicalMember(ref); apiHistoricalCanonicalReferences++; }
-    else member(currentSourceReference(ref));
+    else if (ref.path === 'compatibility/rc/api/signature-differences.json' || ref.path === 'scripts/api-surface.mjs') {
+      member(repairs.qualify(ref));
+    } else member(currentSourceReference(ref));
   }
   assert.equal(apiHistoricalCanonicalReferences, 1);
   assert.equal(api.line, '21.x'); assert.equal(api.status, 'pass'); assert.deepEqual(api.comparison.blocking, []);
