@@ -194,8 +194,11 @@ function collectLegacyImports(source, flags) {
     found.push({spec, specStart, specEnd: specStart + spec.length, clause: clause || ''});
   };
 
-  const fromRe =
-    /(?:^|[^.\w$])(?:import|export)\s+(?:type\s+)?([\s\S]*?)\s+from\s+(['"])(@angular\/material\/legacy-[^'"]+)\2/g;
+  // Locate each module literal independently. A comment containing "import"
+  // must never consume a later declaration before its code flags are checked.
+  const fromRe = /\bfrom\s+(['"])(@angular\/material\/legacy-[^'"]+)\1/g;
+  const clauseRe =
+    /(?:^|[^.\w$])(?:import|export)\s+(?:type\s+)?((?:(?!\b(?:import|export)\b)[^;])*?)\s+$/;
   const sideRe =
     /(?:^|[^.\w$])import\s+(['"])(@angular\/material\/legacy-[^'"]+)\1/g;
   const dynamicRe =
@@ -207,7 +210,12 @@ function collectLegacyImports(source, flags) {
     /(?:function\s+[A-Za-z_$][\w$]*\s*\([^)]*\brequire\b|\(\s*require\s*[:,)]|\b(?:const|let|var|function|class)\s+require\b|\brequire\s*=>)/.test(
       source,
     );
-  for (const match of source.matchAll(fromRe)) record(match, match[3], match[1]);
+  const code = maskNonCode(source);
+  for (const match of source.matchAll(fromRe)) {
+    if (flags[match.index]) continue;
+    const declaration = clauseRe.exec(code.slice(0, match.index));
+    if (declaration) record(match, match[2], declaration[1]);
+  }
   for (const match of source.matchAll(sideRe)) record(match, match[2], '');
   for (const match of source.matchAll(dynamicRe)) record(match, match[2], '');
   if (!requireIsShadowed) {
