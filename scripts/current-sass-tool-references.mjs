@@ -858,6 +858,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'2bc3496a47ff3f5d60c37b245238e219fcf66f0768a30e206c206b1bf1c1f2bf',bytes:19394};
   const auditRoutingTestRef={path:'compatibility/rc/main-current-audit-routing-test-source-v1.json',
    sha256:'001f4da49bf809a04e544ef5367b674d0a6bc7f8cd0975b167506736b6d832d4',bytes:1083};
+  const releaseFixtureRef={path:'compatibility/rc/main-current-release-fixture-source-v1.json',
+   sha256:'d5f0b26b12bb930458b6abc334110a628f6c4617a61c8da7e0a07fa986e2d77e',bytes:19812};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2229,6 +2231,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [auditReportRetentionRef,'main audit report retention source history',null],
    [pseudoCheckboxMotionReaderRef,'main pseudo-checkbox motion source history',null],
    [auditRoutingTestRef,'main audit routing test source history',[['tests/test_source_contract_regression_gate.py']]],
+   [releaseFixtureRef,'main release fixture and migration source history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2300,6 +2303,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [hostedBrowserUpstreamReviewRef,['bc93d291907fa154b454d39a869c6b3a78e93386','85808912b3a8f817dbebaeb6a7bac2f6d25ab83a',463]],
    [auditReportRetentionRef,['59821247d685af39e3f8633e072aa7e5891d26a9','82f09fa7eac9fbb8daa17e46417be18fa74f68fe',463]],
    [pseudoCheckboxMotionReaderRef,['394f8408f8304751f5f797e7e799550955597c60','426a432f2020e504af4da6d8eaf60119b8ce3ee2',463]],
+   [releaseFixtureRef,['f35c17a7922990cd0190a406b620cb61e791e210','4566e96cbc32fb22b56a02a6328663f2341ff79f',463]],
   ]);
   const additions=new Set([
 

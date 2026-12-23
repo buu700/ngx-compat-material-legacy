@@ -926,6 +926,8 @@ class CurrentSassToolReferences:
                 sha256='2bc3496a47ff3f5d60c37b245238e219fcf66f0768a30e206c206b1bf1c1f2bf', bytes=19394)
             audit_routing_test_ref = dict(path='compatibility/rc/main-current-audit-routing-test-source-v1.json',
                 sha256='001f4da49bf809a04e544ef5367b674d0a6bc7f8cd0975b167506736b6d832d4', bytes=1083)
+            release_fixture_ref = dict(path='compatibility/rc/main-current-release-fixture-source-v1.json',
+                sha256='d5f0b26b12bb930458b6abc334110a628f6c4617a61c8da7e0a07fa986e2d77e', bytes=19812)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2309,6 +2311,7 @@ class CurrentSassToolReferences:
                 (audit_report_retention_ref,'main audit report retention source history',None),
                 (pseudo_checkbox_motion_reader_ref,'main pseudo-checkbox motion source history',None),
                 (audit_routing_test_ref,'main audit routing test source history',[['tests/test_source_contract_regression_gate.py']]),
+                (release_fixture_ref,'main release fixture and migration source history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2449,6 +2452,8 @@ class CurrentSassToolReferences:
                     '82f09fa7eac9fbb8daa17e46417be18fa74f68fe', 463),
                 pseudo_checkbox_motion_reader_ref['path']: ('394f8408f8304751f5f797e7e799550955597c60',
                     '426a432f2020e504af4da6d8eaf60119b8ce3ee2', 463),
+                release_fixture_ref['path']: ('f35c17a7922990cd0190a406b620cb61e791e210',
+                    '4566e96cbc32fb22b56a02a6328663f2341ff79f', 463),
             }
             additions = {
 
