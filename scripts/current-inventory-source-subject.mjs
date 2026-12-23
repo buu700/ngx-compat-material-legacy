@@ -804,6 +804,9 @@ export function prepareInventoryReaders(root){
   ['scripts/retained-validator-program-source.mjs',
    '86220b4040a6df1af16dbbea2fe0bcdcb09ca652','767338069ad333274b4337ae88d739febeb45a6c',
    '89d4ce707c093ff25ec068e22d9148dbabdb2071a37fecd4a30d05023697a581',33926],
+  ['scripts/retained-validator-program-source.mjs',
+   '7320fb0795214c7a4078d0796cdff4b9b278b0e1','f5322c8aff8a21504a250dc6b5ae2851f2d3ef91',
+   'ca939937ea8eb00a466ff32e1a4bc6ddf805b7fa6dd8002981261a0b8b5de949',34138],
   ['scripts/retained-current-consolidation-context.mjs',
    '1eecd9e28e0c521315aa5146a35f6cb076e006c8','5bd32448d97e4c33e759e3598440f15dfba9791d',
    'db92f74c958ca252b9196ceee81fa3e40b04e5c15c560413735fe93e5f3f3965',26723],
@@ -2487,6 +2490,9 @@ export function prepareInventoryReaders(root){
  replaySteps.push({path:replayPath,source_parent:'dc6d502a430388db4a300f0a11d5dc94c1885549',
   source_commit:'86220b4040a6df1af16dbbea2fe0bcdcb09ca652',before:cleanRetainedRef(replaySteps.at(-1).after),
   after:{path:replayPath,sha256:'dbddd96e48cf29781c725b2edfb94a2737e3f159acbb1267718115425c8514ef',bytes:4648}});
+ replaySteps.push({path:replayPath,source_parent:'f193dd2f9adb020689015799b6d053c3b48d6a5c',
+  source_commit:'7320fb0795214c7a4078d0796cdff4b9b278b0e1',before:cleanRetainedRef(replaySteps.at(-1).after),
+  after:{path:replayPath,sha256:'ff08ce17d70ec49e0a42d99151229e0972f5737a256d0fdae946ffa32e645f43',bytes:4755}});
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
