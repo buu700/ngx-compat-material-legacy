@@ -45,6 +45,23 @@ export function qualifyHistoricalLiveAuthored(ref,authoredTab,oldest,sweep){
  assert.ok(result);sweep();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),original,'historical live authored reference changed');return result;
 }
 /** Bind the single producer change that recorded the pseudo-checkbox motion source successor. */
+const motionPacket=Object.freeze({path:'compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
+   sha256:'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb',bytes:1686});
+export function currentMotionProvider({git,physical,commit,archived}) {
+ const raw=physical(motionPacket.path);
+ exact(raw,motionPacket);
+ const {transitions,source_commit}=JSON.parse(raw);
+ const {before,after,commits}=transitions[0];
+ assert.deepEqual(before,archived);
+ assert.equal(after.path,before.path);
+ assert.equal(commits.at(-1),source_commit);
+ exact(git(['show',commit+':'+before.path]),before);
+ assert.deepEqual(git(['log','--format=%H','--reverse',commit+'..HEAD','--',before.path])
+  .toString().trim().split('\n'),commits);
+ exact(git(['show',source_commit+':'+after.path]),after);
+ exact(physical(after.path),after);
+ return after;
+}
 export function historicalLiveA11yMotion({git, physical, previous}) {
  const programs = [
   ['scripts/a11y-caller-contracts.mjs', '070651afd4318c1c62ba8a0123df34f242e719b3747b8d431193f44b121b090a', 18994,
@@ -57,8 +74,7 @@ export function historicalLiveA11yMotion({git, physical, previous}) {
    '5f615272cac6ca0682a6c1dfc9b6e374224b99e76368c157ed46734997037031'],
  ];
  const support = [
-  {path:'compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
-   sha256:'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb',bytes:1686},
+  motionPacket,
   {path:'compatibility/rc/a11y-caller-current-source-review-main-v5.json',
    sha256:'ce10bf276bc1732d5e473693ae16bad34f50b01091141c99327a50417ddd80f4',bytes:285546},
   {path:'compatibility/rc/a11y-caller-public-types-current-main-v5.json',
@@ -237,8 +253,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
  });
  const motionProvider = retainedProduct.ink_bar_motion_provider;
  assert.equal(motionProvider.path, 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts');
- exact(git(['show', retainedProduct.product_transitions[1].commit + ':' + motionProvider.path]), motionProvider);
- add(motionProvider);
+ add(currentMotionProvider({git,physical,commit:retainedProduct.product_transitions[1].commit,archived:motionProvider}));
  const earlySignature = retainedProduct.earlier_signature;
  assert.equal(earlySignature.commit, '68606c1ee64a6f529ef71b4576cc13c7863dbc85');
  assert.deepEqual(earlySignature.after, signature.steps[0].before);
