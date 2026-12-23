@@ -36,4 +36,3 @@ for (const [index, engine] of engines.entries()) {
     assert.equal(result.content, source.replace('@angular/material/legacy-button', '@ngx-compat/material-legacy/legacy-button'));
   });
 }
-
