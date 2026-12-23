@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {tableLocalCompilationOwnerSourceSubject} from './table-local-compilation-owner-source.mjs';
+import {tableLocalCompilationOwnerSourceSubject, readTableOwnerMember} from './table-local-compilation-owner-source.mjs';
 import {packedUpstreamLedgerCurrentSourceLane} from './packed-upstream-ledger-epoch.mjs';
 import {composeCanonicalSourceGuards} from './canonical-source-guard-plan.mjs';
 const SELF='scripts/legacy-removal-owner-source.mjs',INPUTS='compatibility/rc/21x-legacy-removal-admission-owner-inputs.json';
@@ -27,11 +27,11 @@ function original(root,commit,path){
  for(const name of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[name];
  return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:16*1024*1024});
 }
-export function legacyRemovalOwnerSourceSubject({root,read=path=>readEvidenceMember(root,path)}={}){
+export function legacyRemovalOwnerSourceSubject({root,read=path=>readTableOwnerMember(root,path)}={}){
  assert.ok(JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('21.'));
  const actual=packedUpstreamLedgerCurrentSourceLane({root,read});
  const successor=tableLocalCompilationOwnerSourceSubject({root,read});
- const bound=new Map(successor.bound.map(ref=>[ref.path,{...ref}])),member=(ref,resolution)=>{const before=resolution?readEvidenceMember(root,ref.path):undefined,raw=read(ref.path);if(resolution){assert.deepEqual(ref,resolution.reference,'changed planned legacy member');assert.ok(equal(before,raw),'nonphysical planned legacy member '+ref.path);assert.ok(equal(before,readEvidenceMember(root,ref.path)),'planned legacy member changed during callback '+ref.path);}const owned=resolution?true:successor.ownsReference(ref),qualified=resolution?resolution.qualified:owned?successor.qualifyReference(ref):ref,comparison=resolution?resolution.comparison:owned?successor.comparisonBytes(ref):raw;assert.ok(Buffer.isBuffer(raw));assert.equal(hash(comparison),ref.sha256,'changed legacy owner code '+ref.path);if(ref.bytes!==undefined)assert.equal(comparison.length,ref.bytes);assert.equal(hash(raw),qualified.sha256,'changed actual legacy owner successor '+ref.path);assert.ok(raw.equals(readEvidenceMember(root,ref.path)),'nonphysical legacy owner code '+ref.path);bound.set(ref.path,{path:ref.path,sha256:hash(raw),bytes:raw.length});return comparison;};
+ const bound=new Map(successor.bound.map(ref=>[ref.path,{...ref}])),member=(ref,resolution)=>{const before=resolution?readTableOwnerMember(root,ref.path):undefined,raw=read(ref.path);if(resolution){assert.deepEqual(ref,resolution.reference,'changed planned legacy member');assert.ok(equal(before,raw),'nonphysical planned legacy member '+ref.path);assert.ok(equal(before,readTableOwnerMember(root,ref.path)),'planned legacy member changed during callback '+ref.path);}const owned=resolution?true:successor.ownsReference(ref),qualified=resolution?resolution.qualified:owned?successor.qualifyReference(ref):ref,comparison=resolution?resolution.comparison:owned?successor.comparisonBytes(ref):raw;assert.ok(Buffer.isBuffer(raw));assert.equal(hash(comparison),ref.sha256,'changed legacy owner code '+ref.path);if(ref.bytes!==undefined)assert.equal(comparison.length,ref.bytes);assert.equal(hash(raw),qualified.sha256,'changed actual legacy owner successor '+ref.path);assert.ok(raw.equals(readTableOwnerMember(root,ref.path)),'nonphysical legacy owner code '+ref.path);bound.set(ref.path,{path:ref.path,sha256:hash(raw),bytes:raw.length});return comparison;};
  const inherited=Object.freeze([...bound.values()].map(ref=>Object.freeze({path:ref.path,sha256:ref.sha256,bytes:ref.bytes}))),inheritedByPath=new Map(inherited.map(ref=>[ref.path,ref]));
  const packet=JSON.parse(member({path:INPUTS,sha256:PIN}));assert.equal(packet.schema_version,1);assert.equal(packet.line,'21.x');assert.equal(packet.canonical_dispositions_applied,0);assert.equal(packet.old_program_executed,false);assert.equal(packet.actual_native_packed_browser_floor_or_full_audit_qualified,false);assert.equal(packet.g11_claim,'not-passed');
  member({path:SELF,sha256:hash(image),bytes:image.length});const transitions=new Map();
@@ -62,7 +62,7 @@ export function legacyRemovalOwnerSourceSubject({root,read=path=>readEvidenceMem
   for(const ref of bound.values()){
    const saved=inheritedByPath.get(ref.path);
    if(retained&&saved&&saved.path===ref.path&&saved.sha256===ref.sha256&&saved.bytes===ref.bytes)continue;
-   const raw=readEvidenceMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'physical legacy source '+ref.path);assert.equal(raw.length,ref.bytes);
+   const raw=readTableOwnerMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'physical legacy source '+ref.path);assert.equal(raw.length,ref.bytes);
   }
  };
  const uncovered=staticRefs.filter(ref=>!bound.has(ref.path));
@@ -70,7 +70,7 @@ export function legacyRemovalOwnerSourceSubject({root,read=path=>readEvidenceMem
   plainTuple&&Object.isFrozen(tuple)&&Reflect.ownKeys(tuple).length===2&&tupleGuard&&Object.hasOwn(tupleGuard,'value')&&tupleGuard.value===guard.value&&tupleNode&&Object.hasOwn(tupleNode,'value')&&tupleNode.value&&typeof tupleNode.value==='object'&&!types.isProxy(tupleNode.value)&&
   uncovered.every(ref=>Number.isSafeInteger(ref.bytes)&&ref.bytes>=0&&!apply(ownership.value,undefined,[ref]));
  if(usable){
-  for(const ref of uncovered){const raw=readEvidenceMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'physical uncovered legacy source '+ref.path);assert.equal(raw.length,ref.bytes);bound.set(ref.path,{path:ref.path,sha256:ref.sha256,bytes:ref.bytes});}
+  for(const ref of uncovered){const raw=readTableOwnerMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'physical uncovered legacy source '+ref.path);assert.equal(raw.length,ref.bytes);bound.set(ref.path,{path:ref.path,sha256:ref.sha256,bytes:ref.bytes});}
   const snapshot=structuredClone(staticRefs);
   const check=()=>{assert.deepEqual(staticRefs,snapshot,'changed legacy packet references');for(const [key,saved]of [['assertCurrent',guard],['guardPlan',plan],['legacyStaticReferences',batch],['ownsReference',ownership]]){const now=Object.getOwnPropertyDescriptor(successor,key);assert.ok(now);for(const field of ['value','enumerable','writable','configurable'])assert.equal(now[field],saved[field],'changed legacy binding '+key);}assert.equal(ownValue(tuple,'assertCurrent'),guard.value);assert.equal(ownValue(tuple,'node'),tupleNode.value);};
   const bindingNode=Object.freeze({dependencies:Object.freeze([tupleNode.value]),preflight:()=>{check();physical(tupleNode.value);},consume:()=>{check();const resolutions=apply(batch.value,undefined,[staticRefs]);collect(resolutions);check();},final:()=>{physical(tupleNode.value);check();}});
@@ -86,7 +86,7 @@ export function legacyRemovalOwnerSourceSubject({root,read=path=>readEvidenceMem
  // Never returned from a public read/raw route and never imported/evaluated.
  const comparisonBytes=ref=>{if(successor.ownsReference(ref))return successor.comparisonBytes(ref);const row=transitions.get(ref.path);if(!row){if(ref.path==='scripts/upstream-source-contract-registry.mjs'){qualifyRegistry(ref);const subject=registrySubject();return Buffer.from(ref.sha256===hash(subject.before)?subject.before:subject.after);}return Buffer.from(member(ref));}qualifyReference(ref);return Buffer.from(ref.sha256===row.before.sha256?row.beforeBytes:row.afterBytes);};
  const registryComparisonBytes=()=>Buffer.from(registrySubject().before);
- const originalAssertCurrent=()=>{successor.assertCurrent();for(const ref of bound.values()){const raw=actual.read(ref.path);assert.equal(hash(raw),ref.sha256,'late legacy owner code '+ref.path);assert.equal(raw.length,ref.bytes);assert.ok(raw.equals(readEvidenceMember(root,ref.path)));}for(const ref of bound.values()){const raw=readEvidenceMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'final physical legacy owner code '+ref.path);assert.equal(raw.length,ref.bytes);}};
+ const originalAssertCurrent=()=>{successor.assertCurrent();for(const ref of bound.values()){const raw=actual.read(ref.path);assert.equal(hash(raw),ref.sha256,'late legacy owner code '+ref.path);assert.equal(raw.length,ref.bytes);assert.ok(raw.equals(readTableOwnerMember(root,ref.path)));}for(const ref of bound.values()){const raw=readTableOwnerMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'final physical legacy owner code '+ref.path);assert.equal(raw.length,ref.bytes);}};
  let assertCurrent=originalAssertCurrent,guardNode,guardPlan;
  if(Object.hasOwn(successor,'guardPlan')){
   const priorGuard=ownValue(successor,'assertCurrent'),priorPlan=ownValue(successor,'guardPlan'),sourceRead=ownValue(actual,'read');
@@ -100,9 +100,9 @@ export function legacyRemovalOwnerSourceSubject({root,read=path=>readEvidenceMem
    consume:()=>{
     idle();consuming=true;
     try{for(const ref of bound.values()){
-     const before=readEvidenceMember(root,ref.path);assert.equal(hash(before),ref.sha256,'late legacy source input '+ref.path);assert.equal(before.length,ref.bytes);
+     const before=readTableOwnerMember(root,ref.path);assert.equal(hash(before),ref.sha256,'late legacy source input '+ref.path);assert.equal(before.length,ref.bytes);
      const raw=sourceRead(ref.path);assert.ok(equal(before,raw),'nonphysical legacy source input '+ref.path);
-     assert.ok(equal(before,readEvidenceMember(root,ref.path)),'legacy source input changed during callback '+ref.path);
+     assert.ok(equal(before,readTableOwnerMember(root,ref.path)),'legacy source input changed during callback '+ref.path);
     }}finally{consuming=false;}
    },
    final:()=>{physical(priorNode);metadata();},

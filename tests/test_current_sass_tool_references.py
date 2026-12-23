@@ -18,7 +18,7 @@ import current_sass_tool_references as tool_module
 from current_sass_tool_references import CurrentSassToolReferences, CHECKPOINTS, INPUTS, PREVIOUS_INPUTS, V2_INPUTS, V3_CHECKPOINTS
 NODE = 'node'
 CONTINUATION = 'compatibility/rc/21x-verification-tool-reference-continuation-v1.json'
-CONTINUATION_V2 = 'compatibility/rc/21x-verification-tool-reference-continuation-v2.json'
+CONTINUATIONS = [CONTINUATION.replace('v1.json', f'v{i}.json') for i in range(1, 5)]
 
 
 def current_tool_fixture(destination):
@@ -39,11 +39,11 @@ def current_tool_fixture(destination):
     paths.update(row['path'] for row in next_branch['updates'])
     paths.update(row['path'] for row in next_branch['additional_inputs'])
     if line == '21.x':
-        continuation = json.loads((ROOT / CONTINUATION).read_bytes())
-        paths.update((CONTINUATION, CONTINUATION_V2))
-        paths.update(row['after']['path'] for row in continuation['transitions'])
-        paths.update(ref['path'] for ref in continuation['additional_inputs'])
-        paths.update(row['after']['path'] for row in json.loads((ROOT / CONTINUATION_V2).read_bytes())['transitions'])
+        for packet in CONTINUATIONS:
+            continuation = json.loads((ROOT / packet).read_bytes())
+            paths.add(packet)
+            paths.update(row['after']['path'] for row in continuation['transitions'])
+            paths.update(ref['path'] for ref in continuation.get('additional_inputs', []))
     for path in sorted(paths):
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -70,7 +70,7 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
             old = json.loads((ROOT / PREVIOUS_INPUTS['path']).read_bytes())['branches'][line]
             historical = json.loads((ROOT / branch['historical_registry']['path']).read_bytes())
             expected_paths = {r['path'] for r in historical['tool_transitions']} | {r['path'] for r in branch['updates']} | {r['path'] for r in next_branch['updates']}
-            continued = {row['before']['path']: row for path in (CONTINUATION, CONTINUATION_V2)
+            continued = {row['before']['path']: row for path in CONTINUATIONS
                          for row in json.loads((ROOT / path).read_bytes())['transitions']} if line == '21.x' else {}
             expected_paths.update(continued)
             self.assertEqual(result['transitions'], len(expected_paths))

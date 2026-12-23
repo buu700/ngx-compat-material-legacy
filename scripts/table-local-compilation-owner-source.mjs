@@ -14,6 +14,7 @@ import {gunzipSync} from 'node:zlib';
 import {types} from 'node:util';
 import {composeCanonicalSourceGuards} from './canonical-source-guard-plan.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {readHistoricalContractRepairMember} from './historical-contract-repair-source.mjs';
 import {historicalContractRepairReaderSubject} from './historical-contract-repair-readers.mjs';
 import {baseClassRemovalCanonicalFrameSubject} from './base-class-removal-owner-source.mjs';
 import {packedUpstreamLedgerCurrentSourceLane} from './packed-upstream-ledger-epoch.mjs';
@@ -53,22 +54,32 @@ function original(root,commit,path){
   originals.set(key,execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:16*1024*1024}));
  }return Buffer.from(originals.get(key));
 }
-export function tableLocalCompilationOwnerSourceSubject({root,read=path=>readEvidenceMember(root,path)}={}){
+// These declarations belong to the inherited focus frame. The package root
+// may be pnpm's link, but the same physical descendant checks still apply.
+const focusDeclarations = new Set([
+ 'node_modules/@angular/core/types/core.d.ts',
+ 'node_modules/@angular/core/types/_discovery-chunk.d.ts',
+ 'node_modules/@angular/core/types/_chrome_dev_tools_performance-chunk.d.ts',
+]);
+export function readTableOwnerMember(root,path) {
+ return focusDeclarations.has(path) ? readHistoricalContractRepairMember(root,path) : readEvidenceMember(root,path);
+}
+export function tableLocalCompilationOwnerSourceSubject({root,read=path=>readTableOwnerMember(root,path)}={}){
  assert.ok(JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('21.'));
  const actual=packedUpstreamLedgerCurrentSourceLane({root,read});
  const frames=baseClassRemovalCanonicalFrameSubject({root,read:actual.read});
  const repairs=historicalContractRepairReaderSubject({root,read});
  const bound=new Map([...repairs.bound,...frames.bound].map(ref=>[ref.path,{...ref}])),member=(ref,resolution)=>{
   if(resolution)assert.deepEqual(ref,resolution.reference,'changed planned table member');
-  const before=resolution?readEvidenceMember(root,ref.path):undefined,raw=read(ref.path);
+  const before=resolution?readTableOwnerMember(root,ref.path):undefined,raw=read(ref.path);
   if(resolution){
    assert.deepEqual(ref,resolution.reference,'changed planned table member during callback');
    assert.ok(equal(before,raw),'nonphysical planned table member '+ref.path);
-   assert.ok(equal(before,readEvidenceMember(root,ref.path)),'planned table member changed during callback '+ref.path);
+   assert.ok(equal(before,readTableOwnerMember(root,ref.path)),'planned table member changed during callback '+ref.path);
   }
   const qualified=resolution?(resolution.qualified??ref):(repairs.qualify(ref)??ref);
   const comparison=resolution?(resolution.comparison===undefined?raw:resolution.comparison):(repairs.ownsReference(ref)?repairs.comparisonBytes(ref):raw);
-  assert.ok(Buffer.isBuffer(raw));assert.equal(hash(comparison),ref.sha256,'changed table owner input '+ref.path);if(ref.bytes!==undefined)assert.equal(comparison.length,ref.bytes);assert.equal(hash(raw),qualified.sha256,'changed actual table owner successor '+ref.path);assert.ok(raw.equals(readEvidenceMember(root,ref.path)),'nonphysical table owner source '+ref.path);bound.set(ref.path,{path:ref.path,sha256:hash(raw),bytes:raw.length});return comparison;
+  assert.ok(Buffer.isBuffer(raw));assert.equal(hash(comparison),ref.sha256,'changed table owner input '+ref.path);if(ref.bytes!==undefined)assert.equal(comparison.length,ref.bytes);assert.equal(hash(raw),qualified.sha256,'changed actual table owner successor '+ref.path);assert.ok(raw.equals(readTableOwnerMember(root,ref.path)),'nonphysical table owner source '+ref.path);bound.set(ref.path,{path:ref.path,sha256:hash(raw),bytes:raw.length});return comparison;
  };
  const packet=JSON.parse(member({path:INPUTS,sha256:PIN}));assert.equal(packet.schema_version,1);assert.equal(packet.line,'21.x');assert.equal(packet.old_program_executed,false);assert.equal(packet.canonical_dispositions_applied,0);assert.equal(packet.actual_native_packed_browser_floor_or_full_audit_qualified,false);assert.equal(packet.g11_claim,'not-passed');
  member({path:SELF,sha256:hash(image),bytes:image.length});const transitions=new Map();
@@ -165,7 +176,7 @@ export function tableLocalCompilationOwnerSourceSubject({root,read=path=>readEvi
  // A finite private data comparison only. Unknown bytes pass through unchanged
  // to the original strict predecessor gate; no public read/raw uses this view.
  const predecessorData=(path,raw)=>{assert.ok(Buffer.isBuffer(raw));const normalized=frames.predecessorData(path,raw),pair=pairs.get(path);return Buffer.from(pair&&normalized.equals(pair.after)?pair.before:normalized);};
- const originalAssertCurrent=()=>{actual.assertCurrent();frames.assertCurrent();repairs.assertCurrent();for(const ref of bound.values()){const raw=actual.read(ref.path);assert.equal(hash(raw),ref.sha256,'late table owner input '+ref.path);assert.equal(raw.length,ref.bytes);assert.ok(raw.equals(readEvidenceMember(root,ref.path)));}for(const ref of bound.values()){const raw=readEvidenceMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'final physical table owner input '+ref.path);assert.equal(raw.length,ref.bytes);}};
+ const originalAssertCurrent=()=>{actual.assertCurrent();frames.assertCurrent();repairs.assertCurrent();for(const ref of bound.values()){const raw=actual.read(ref.path);assert.equal(hash(raw),ref.sha256,'late table owner input '+ref.path);assert.equal(raw.length,ref.bytes);assert.ok(raw.equals(readTableOwnerMember(root,ref.path)));}for(const ref of bound.values()){const raw=readTableOwnerMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'final physical table owner input '+ref.path);assert.equal(raw.length,ref.bytes);}};
  const lane=planOf(actual),repairPlan=planOf(repairs);
  let assertCurrent=originalAssertCurrent,guardNode,guardPlan;
  // An empty lane has no registered scope. Any nonempty opaque lane retains
@@ -173,7 +184,7 @@ export function tableLocalCompilationOwnerSourceSubject({root,read=path=>readEvi
  if((actual.registered_frames===0||lane.node)&&repairPlan.node){
   const frameNode=data(frames,'guardNode'),frameGuard=data(frames,'assertCurrent'),sourceRead=data(actual,'read');
   const physical=()=>{for(const ref of bound.values()){
-   const raw=readEvidenceMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'physical table owner input '+ref.path);assert.equal(raw.length,ref.bytes);
+   const raw=readTableOwnerMember(root,ref.path);assert.equal(hash(raw),ref.sha256,'physical table owner input '+ref.path);assert.equal(raw.length,ref.bytes);
   }};
   const metadata=()=>{lane.check();repairPlan.check();same(frames,'guardNode',frameNode);same(frames,'assertCurrent',frameGuard);same(actual,'read',sourceRead);};
   let consuming=false;
@@ -184,9 +195,9 @@ export function tableLocalCompilationOwnerSourceSubject({root,read=path=>readEvi
    consume:()=>{
     idle();consuming=true;
     try{for(const ref of bound.values()){
-     const before=readEvidenceMember(root,ref.path);assert.equal(hash(before),ref.sha256,'late table owner input '+ref.path);assert.equal(before.length,ref.bytes);
+     const before=readTableOwnerMember(root,ref.path);assert.equal(hash(before),ref.sha256,'late table owner input '+ref.path);assert.equal(before.length,ref.bytes);
      const raw=sourceRead.value(ref.path);assert.ok(equal(before,raw),'nonphysical table owner source input '+ref.path);
-     assert.ok(equal(before,readEvidenceMember(root,ref.path)),'table owner input changed during callback '+ref.path);
+     assert.ok(equal(before,readTableOwnerMember(root,ref.path)),'table owner input changed during callback '+ref.path);
     }}finally{consuming=false;}
    },
    final:()=>{physical();metadata();},
