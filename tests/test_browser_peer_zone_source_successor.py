@@ -25,8 +25,9 @@ class BrowserPeerZoneSourceSuccessorTest(unittest.TestCase):
             self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
             report = json.loads(child.stdout)
             self.assertTrue(report['positive'])
-            self.assertEqual(report['bound'], 8)
-            for key in ('cold', 'late', 'callbackCold', 'callbackLate'): self.assertEqual(report[key], 8)
+            expected = 15 if report['line'] == 'main' else 8
+            self.assertEqual(report['bound'], expected)
+            for key in ('cold', 'late', 'callbackCold', 'callbackLate'): self.assertEqual(report[key], expected)
             self.assertTrue(report['callback_mutation_rejected'])
             self.assertFalse(report['native_executed'])
 if __name__ == '__main__':

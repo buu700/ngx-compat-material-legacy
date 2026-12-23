@@ -36,8 +36,9 @@ class BrowserFormZoneSourceSuccessorTest(unittest.TestCase):
             self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
             report = json.loads(child.stdout)
             self.assertTrue(report['positive'])
-            self.assertEqual(report['all_bound_physical_cold_rejected'], 5)
-            self.assertEqual(report['all_bound_physical_late_rejected'], 5)
+            expected = 12 if report['line'] == 'main' else 5
+            self.assertEqual(report['all_bound_physical_cold_rejected'], expected)
+            self.assertEqual(report['all_bound_physical_late_rejected'], expected)
             self.assertTrue(report['mutation_during_callback_rejected'])
             self.assertFalse(report['actual_native_or_full_audit_qualified'])
 

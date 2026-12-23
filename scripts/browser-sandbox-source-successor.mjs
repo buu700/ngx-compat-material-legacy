@@ -20,21 +20,50 @@ const refs=Object.freeze([
  ['scripts/browser-form-families.mjs','fee6a1636db401f07f5402db9f60b9caf27cbb78b7649e3104fb484169d55a17',21585,'afee71948187d5aebcd2a42fa3f1bb16e0e2241edbce8aaa3421c3110c874a04',21567],
  ['scripts/browser-control-families.mjs','5fe2efe7ba7da0bdb8e884b09209b4dffcfc192c1247606fb346386946334049',23752,'42048392a84833409d4dc100354c931f0d493181accc0d882d78375548d54a6a',23734],
 ]);
+// Only the two smoke fixtures and the computed style reader advanced.
+// The sandbox transition remains the comparison image for older callers.
+const smokeParent='83bfed870023eb1e3b6ad3689e0d1a923423c590';
+const smokeCommit='6ed79aa6af121498765d343ef50f26bc86b0bc0d';
+const smokeFixtures=[
+ {path:'scripts/browser-dialog-escape.mjs',sha256:'6d35560778a673f40d1e7bcc238daebfdf2cde1e83d697406b4e9ed6e88c4f8f',bytes:26697},
+ {path:'scripts/browser-overlay-families.mjs',sha256:'6611bba5f0e028447d9df9e89c0b0d50f5b59c37fb77e97d554bde452b304fce',bytes:27675},
+];
+const contrast={path:'scripts/component-high-contrast-contract.mjs',
+ sha256:'514e200f68626f0a0994cb8e80c2751da61358368accfdb5167780390d7625b4',bytes:4007};
 export function browserSandboxSourceSuccessor({root,read,line}){
  assert.equal(line,'main');assert.equal(typeof read,'function');
  const physical=path=>readCheckerOwnerMember(root,path),env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
  const parent='fdcdadee28c4552e3500b5099de9f42e456adb5c',commit='8e9e7316806fe9266373865b0784e9917659e5e8';
  assert.equal(execFileSync('git',['--no-replace-objects','rev-list','--parents','-n','1',commit],{cwd:root,env,encoding:'utf8'}).trim(),commit+' '+parent);
  execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',commit,'HEAD'],{cwd:root,env});
+ const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env});
+ assert.equal(git('rev-list','--parents','-n','1',smokeCommit).toString().trim(),smokeCommit+' '+smokeParent);
+ git('merge-base','--is-ancestor',commit,smokeParent);
+ git('merge-base','--is-ancestor',smokeCommit,'HEAD');
+ assert.deepEqual(git('diff','--name-only','--no-renames',smokeParent,smokeCommit).toString().trim().split('\n'),
+  [...smokeFixtures.map(ref=>ref.path),contrast.path,'tests/test_component_high_contrast_contract.py']);
+ const beforeContrast=git('show',smokeParent+':'+contrast.path);
+ assert.equal(hash(beforeContrast),'13f0ca9fd5cb3796e2156166f5f1fc88e81fe7359a984a0c87fa22a4cb744176');
+ assert.equal(beforeContrast.length,3585);
+ for(const ref of [...smokeFixtures,contrast]){
+  const bytes=git('show',smokeCommit+':'+ref.path);
+  assert.equal(hash(bytes),ref.sha256);
+  assert.equal(bytes.length,ref.bytes);
+ }
  const recent=mainRequiredSources(root);
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},recent.bound[0]],images=new Map();
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},recent.bound[0],contrast],images=new Map();
  assert.ok(physical(SELF).equals(image));
  for(const [path,beforeHash,beforeLength,afterHash,afterLength] of refs){
   const before=execFileSync('git',['--no-replace-objects','show',parent+':'+path],{cwd:root,env,maxBuffer:2*1024*1024}),after=execFileSync('git',['--no-replace-objects','show',commit+':'+path],{cwd:root,env,maxBuffer:2*1024*1024});
   assert.equal(hash(before),beforeHash);assert.equal(before.length,beforeLength);assert.equal(hash(after),afterHash);assert.equal(after.length,afterLength);
   const text=before.toString('utf8'),needle="  '--no-sandbox',\n";assert.equal(text.split(needle).length,2);assert.ok(Buffer.from(text.replace(needle,'')).equals(after));
   const archived={path,sha256:afterHash,bytes:afterLength};
-  const current=recent.from.has(path)?recent.terminal.get(path):archived;
+  const smoke=smokeFixtures.find(ref=>ref.path===path);
+  if(smoke){
+   assert.ok(!recent.from.has(path));
+   assert.ok(git('show',smokeParent+':'+path).equals(after));
+  }
+  const current=smoke??(recent.from.has(path)?recent.terminal.get(path):archived);
   if(recent.from.has(path))assert.deepEqual(recent.from.get(path),archived);
   images.set(path,{before,after,archived,current});bound.push(current);
  }
