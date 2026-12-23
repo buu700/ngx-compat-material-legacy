@@ -327,6 +327,24 @@ export function prepareInventoryReaders(root){
  check(retainedTestCurrent,retainedTestAfter);
  assert.ok(equal(retainedTestHistory.at(-1).current,retainedTestOld));
  retainedTestHistory.push({before:retainedTestBefore,after:retainedTestAfter,old:retainedTestOld,current:retainedTestCurrent,commit:retainedFrameCommit});
+ const replayCiParent = '05f17a2f4f76317e6e9b588b03dbd608d8e7043e';
+ const replayCiCommit = '04def4a24552eacdb824626d5efdedfd493e03a7';
+ assert.equal(git(['rev-list','--parents','-n','1',replayCiCommit]).toString().trim(),
+  replayCiCommit+' '+replayCiParent);
+ for (const [path,sha256,bytes] of [
+  ['scripts/helper_ci.py','8e978529e619d97de073fdb5c89b97ec24a211a8d94aa63d716bb274c956e6c5',20752],
+  ['tests/test_helper_ci.py','4c73a1961bc20aafe37508d01ee1cd09f259da450998bf5c7e5fd7d907997f11',23747],
+ ]) {
+  const history = helperCiSources.get(path);
+  const before = history.at(-1).after;
+  const after = {path,sha256,bytes};
+  const old = git(['show',replayCiParent+':'+path]);
+  const current = git(['show',replayCiCommit+':'+path]);
+  check(old,before);
+  check(current,after);
+  assert.ok(equal(history.at(-1).current,old));
+  history.push({before,after,old,current,commit:replayCiCommit});
+ }
  for(const [path,history] of helperCiSources){
   assert.equal(git(['log','--format=%H','--reverse',helperCi.source_base+'..HEAD','--',path]).toString().trim(),
    history.map(step=>step.commit).join('\n'),'unexpected Main helper CI source history '+path);
