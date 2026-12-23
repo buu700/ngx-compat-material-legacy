@@ -1,12 +1,15 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
-export const MOTION_API_ARCHIVE_SHA = '6e9348dbcf822c62bb821549617bd0e966853616bbe5013c3389cf9f9c3a6469';
-export const MOTION_API_ARCHIVE_BYTES = 1169087;
+const motionArchiveSha = '6e9348dbcf822c62bb821549617bd0e966853616bbe5013c3389cf9f9c3a6469';
+const motionArchiveBytes = 1169087;
+export const MOTION_API_ARCHIVE_SHA = '9b7c80f3df6a46a8eaff7adde1f783de1d6abcf4a9850c2c09582b8e4de0178e';
+export const MOTION_API_ARCHIVE_BYTES = 1169222;
 export const MOTION_API_PREDECESSOR_SHA = '05239404107a9ed83656386bd1949272f625e2d1862b389a23febe0d1d993452';
 export const MOTION_CORE_BUNDLE_SHA = '9976b2c6fc3c42e30e6b69a5a4228fe29c540e32e9e2063a98eede2adb962f47';
 export const MOTION_CORE_DECLARATION = Object.freeze({
@@ -49,13 +52,30 @@ export function pseudoCheckboxMotionPredecessor(files) {
   assert.equal(packet.identity_only, true);
   assert.equal(packet.release_admission_granted, false);
   assert.equal(packet.predecessor.sha256, MOTION_API_PREDECESSOR_SHA);
-  assert.equal(packet.current.sha256, MOTION_API_ARCHIVE_SHA);
-  assert.equal(packet.current.bytes, MOTION_API_ARCHIVE_BYTES);
+  assert.equal(packet.current.sha256, motionArchiveSha);
+  assert.equal(packet.current.bytes, motionArchiveBytes);
   assert.equal(files.size, packet.current.members);
   assert.equal(packet.current.members, packet.predecessor.members);
   assert.deepEqual(packet.changed.map(row => row.path), [bundle, bundle + '.map', declaration, declaration + '.map']);
   assert.equal(packet.unchanged_members, files.size - packet.changed.length);
-  const predecessor = new Map(files);
+  // Only the schematic changed after the motion release. Verify its exact
+  // source and restore the original member for the historical fingerprint.
+  const member = 'schematics/migrate-legacy/ts-rewrite.js';
+  const source = 'projects/ngx-material-legacy/' + member;
+  const parent = 'f35c17a7922990cd0190a406b620cb61e791e210';
+  const commit = 'e62908f76852326814154767baf41924c4f13f62';
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {
+    cwd: root, env: {...process.env, GIT_NO_LAZY_FETCH: '1'},
+  });
+  assert.equal(git('rev-list', '--parents', '-n', '1', commit).toString().trim(), commit + ' ' + parent);
+  git('merge-base', '--is-ancestor', commit, 'HEAD');
+  const previous = git('show', parent + ':' + source);
+  const current = read(source);
+  assert.ok(files.get(member)?.equals(current));
+  assert.ok(git('show', commit + ':' + source).equals(current));
+  assert.deepEqual(identity(current), {sha256: 'd5b11ed3d50efb9ed67ba56f318a108c7a420aa0fd52fcf6a47cbe67d66513c5', bytes: 47274});
+  assert.deepEqual(identity(previous), {sha256: 'f57b120f579ba8c87e119f23f0b877b656b8d1cfc404ff16c27fe8d63326b124', bytes: 46891});
+  const predecessor = new Map(files).set(member, previous);
   for (const {path, before, after, predecessor_image: image} of packet.changed) {
     const compressed = read(directory + '/' + image.path);
     assert.deepEqual(identity(compressed), {sha256: image.sha256, bytes: image.bytes});
