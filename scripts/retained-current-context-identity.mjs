@@ -14,7 +14,7 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {
  currentLabelInputSource, currentSelectModalTestSource, dialogCloseInventoryCommit,
- historicalSpecInventoryCommit, labelInputInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit,
+ historicalSpecInventoryCommit, labelInputInventoryCommit, lazyMenuTimingCommit, pseudoCheckboxInventoryCommit, selectModalInventoryCommit,
 } from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
@@ -865,9 +865,10 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const verifierChanges = ['19308f3c9b9606eeb00d1f7021b82a393e01fb06',
   '63b4d9502d3c112d870b14dcbd9a4fe7de18edba', 'ef2525263a4fb0750d2754f23acdf7aa3254ed89'];
  const confinedOutputCommit = '3c28cd15a7c7e580cc5d643a45894ccdc43a341a';
+ const evidenceCommit = 'e436c7afc61446dd3016818304631a641aeef887';
  const sassVerifierCommit = '50734c3ae64a0a1a5945d7e74bc93fef65ffc0eb';
  assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut + '..HEAD', '--', verifierPath])
-  .toString().trim().split('\n'), [...verifierChanges, confinedOutputCommit, sassVerifierCommit]);
+  .toString().trim().split('\n'), [...verifierChanges, confinedOutputCommit, sassVerifierCommit, evidenceCommit]);
  const verifierCommit = verifierChanges.at(-1);
  const verifierBefore = git(['show', verifierCommit + '^:' + verifierPath]);
  exact(verifierBefore, readLatest(verifierPath));
@@ -887,7 +888,12 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const sassVerifierRef = {path: verifierPath, sha256: '21f25874dca4642073eb73b951ef56b893e4cb7cf8a62f1275d1399c67857698',
   bytes: 107231};
  exact(git(['show', sassVerifierCommit + ':' + verifierPath]), sassVerifierRef);
- member(sassVerifierRef);
+ const evidenceVerifierRef = {path: verifierPath, sha256: '5ccc218e294b61064fda77da28e20d38380e9e523d3bdeb8870ae549d5ed213b',
+  bytes: 107983};
+ exact(git(['show', evidenceCommit + '^:' + verifierPath]), sassVerifierRef);
+ exact(git(['show', evidenceCommit + ':' + verifierPath]), evidenceVerifierRef);
+ identity(sassVerifierRef);
+ member(evidenceVerifierRef);
  const repositionedTests = selectPositioning ? [selectPositioning.transition.path] : [];
  const inputLabel = currentLabelInputSource({physical, git});
  assert.deepEqual(readLatest(inputLabel.before.path), inputLabel.before);
@@ -1092,17 +1098,23 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const migrationPath = 'projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js';
  const migrationCommit = 'f8e71c9fe27ef159240be03b17ed69c714bea642';
  const migrationParent = '81674571484ee31409454b5329ad01a9369ac755';
+ const importCommit = 'e62908f76852326814154767baf41924c4f13f62';
+ const importAfter = {path:migrationPath,
+  sha256:'d5b11ed3d50efb9ed67ba56f318a108c7a420aa0fd52fcf6a47cbe67d66513c5',bytes:47274};
  const migrationBefore = readLatest(migrationPath);
  const migrationAfter = {path:migrationPath,
   sha256:'f57b120f579ba8c87e119f23f0b877b656b8d1cfc404ff16c27fe8d63326b124',bytes:46891};
  assert.equal(git(['rev-list','--parents','-n','1',migrationCommit]).toString().trim(),
   migrationCommit+' '+migrationParent);
  assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',migrationPath]).toString().trim(),
-  migrationCommit);
+  [importCommit, migrationCommit].join('\n'));
  exact(git(['show',migrationParent+':'+migrationPath]),migrationBefore);
  exact(git(['show',migrationCommit+':'+migrationPath]),migrationAfter);
  identity(migrationBefore);
- latestRefs.set(migrationPath,migrationAfter);
+ exact(git(['show',importCommit+'^:'+migrationPath]),migrationAfter);
+ exact(git(['show',importCommit+':'+migrationPath]),importAfter);
+ identity(migrationAfter);
+ latestRefs.set(migrationPath,importAfter);
  const confinedPackPrograms = [
   {path:'scripts/pack-draft-run.mjs',sha256:'86dff45ba2cf4c6d962bb08efab072be66c0d93c5bd93ab6655e7bd156f7002f',bytes:4306},
   {path:'scripts/write-draft-run.mjs',sha256:'958ad4b26a64e60415fdd1595c7ca60e09dc96fcf4cecdc45afa566388ce5656',bytes:7917},
@@ -1147,8 +1159,32 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.ok(currentChainman.equals(Buffer.from(previousChainman.toString().replace(
   verifyTask,verifyTask.replace('scripts/rc-verify.py','scripts/rc-product-verify.py')))));
  const chainmanAfter = {path:chainmanPath,sha256:sha(currentChainman),bytes:currentChainman.length};
+ // The ambient-motion repair and its follow-up changed only these core
+ // members in this product frame. Preserve both intermediate identities.
+ const motionRepair = pseudoCheckboxInventoryCommit;
+ const motionFollowUp = 'd3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f';
+ const motionMembers = new Map([
+  ['legacy-core/internal/legacy-animations.ts', [motionRepair, motionFollowUp]],
+  ['legacy-core/option/option.spec.ts', [motionRepair]],
+  ['legacy-core/pseudo-checkbox/pseudo-checkbox.ts', [motionRepair, motionFollowUp]],
+ ]);
+ for (const [suffix, commits] of motionMembers) {
+  const path = productRoot + suffix;
+  assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..HEAD', '--', path])
+   .toString().trim().split('\n'), commits);
+  let ref = readLatest(path);
+  for (const commit of commits) {
+   exact(git(['show', commit + '^:' + path]), ref);
+   identity(ref);
+   const raw = git(['show', commit + ':' + path]);
+   ref = {path, sha256: sha(raw), bytes: raw.length};
+  }
+  member(ref);
+  latestRefs.set(path, ref);
+ }
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
+   ...[...motionMembers.keys()].map(suffix => productRoot + suffix),
    ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
    selectBase, packPath, ...menuPaths, provenancePath, workflowPath, migrationPath, justfilePath,
    ...confinedPackPrograms.map(ref=>ref.path)]
@@ -1275,7 +1311,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
   assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim().split('\n'),
    currentSpecInventory
-    ? [lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
+    ? [motionRepair, lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
        historicalSpecInventoryCommit, commit]
     : [commit]);
   identity(before);
@@ -1285,6 +1321,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
    identity(inventory.intermediate.ref);
    identity(inventory.inputIntermediate.ref);
    identity(inventory.selectIntermediate.ref);
+   identity(inventory.menuIntermediate.ref);
   }
   latestRefs.set(path, currentSpecInventory ? inventory.after : after);
  }
@@ -1302,7 +1339,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  identity(readLatest(autocompletePath));
  identity(readLatest(verifierPath));
  latestRefs.set(autocompletePath, autocomplete.after);
- latestRefs.set(verifierPath, sassVerifierRef);
+ latestRefs.set(verifierPath, evidenceVerifierRef);
  add(autocomplete.receipt);
  add(inputLabel.receipt);
  for (const ref of fieldProof.bound) add(ref);
