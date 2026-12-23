@@ -49,7 +49,7 @@ export function menuCallerCurrentSource({root = process.cwd(), read = raw(root),
   const applied=hash(actualPanel)===proposal.after_sha256,projected=!!propose&&!applied;
   const originalRead=read;
   read=path=>{const value=originalRead(path);if(path.startsWith('projects/ngx-material-legacy/')||path==='compatibility/rc/api/export-name-allowlist.json'){
-    const committed=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','show','65015ae59f87127708e2be3c20e54a8738dd7307:'+path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});assert.equal(hash(value),hash(committed),'changed current menu member '+path);
+    const committed=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','show','d3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f:'+path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});assert.equal(hash(value),hash(committed),'changed current menu member '+path);
   }return value;};read(MENU_PANEL_SOURCE);read(prior.alias_allowlist.path);for(const member of prior.support)read(member.path);
   const view=path=>projected&&path===MENU_PANEL_SOURCE?Buffer.from(proposal.after):read(path);
 

@@ -26,9 +26,26 @@ class MenuCallerSourceSuccessorTests(unittest.TestCase):
         self.assertEqual([x['previous_complete_record'] for x in proof['selected']], prior['selected'])
         self.assertEqual(len(proof['selected']), 17)
         self.assertEqual(len({tuple(x['triple'].values()) for x in proof['selected']}), 17)
+        # The old admission and runtime receipts retain their exact historical inputs.
+        # Only the named animation and menu source changes have a second identity.
+        replay = (ROOT / 'compatibility/rc/main-menu-caller-motion-inputs.json').read_bytes()
+        self.assertEqual(sha(replay), 'ad893babeef70dc5142fff7788ccb2f25c41c80ca41fc34e623d652c7f3d1b7f')
+        changed = {r['path']: r for r in json.loads(replay)['changes'] if r['path'].startswith('projects/')}
+        self.assertEqual(len(changed), 4)
+        seen = set()
+
+        def check_source(source):
+            path = source['path']
+            expected = source['sha256']
+            if path in changed:
+                self.assertEqual(expected, changed[path]['before'])
+                expected = changed[path]['after']
+                seen.add(path)
+            self.assertEqual(sha((ROOT / path).read_bytes()), expected)
+
         for item in proof['selected']:
             source = item['current_source']
-            self.assertEqual(sha((ROOT / source['path']).read_bytes()), source['sha256'])
+            check_source(source)
             self.assertTrue(item['decision'])
         key = lambda row: (row['triple']['file'], row['triple']['symbol'])
         cases = {key(row): row for row in proof['selected']}
@@ -59,7 +76,8 @@ class MenuCallerSourceSuccessorTests(unittest.TestCase):
         self.assertEqual(receipt['integration_record'], evidence)
         self.assertEqual(len(receipt['source_members']), 52)
         for source in receipt['source_members']:
-            self.assertEqual(sha((ROOT / source['path']).read_bytes()), source['sha256'])
+            check_source(source)
+        self.assertEqual(seen, set(changed))
         for item in receipt['producer_and_output']:
             self.assertEqual(sha(item['exact_bytes_utf8'].encode()), item['sha256'])
         outputs = {item['role']: item['exact_bytes_utf8'] for item in receipt['producer_and_output']}
