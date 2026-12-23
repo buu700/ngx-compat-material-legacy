@@ -30,7 +30,7 @@ const census=historical.owned_scss_population.map(r=>qualify(r));
 const bridgePath='projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss';
 assert.equal(historical.boundaries.filter(r=>r.path===bridgePath).length,1);
 assert.equal(source.transitions.filter(r=>r.path===bridgePath).length,1);
-assert.equal(source.transitions.length, source.line === 'main' ? 7 : 6);
+assert.equal(source.transitions.length, source.line === 'main' ? 9 : 6);
 const focusPath='projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators.scss';
 const changed=source.transitions.map(r=>{
  if(source.line!=='main'||r.path!==focusPath)return inspectOwnedMaterialBoundary(r.path,read(r.path));
@@ -38,9 +38,17 @@ const changed=source.transitions.map(r=>{
  return {path:focusPath,sha256:hash(raw),bytes:raw.length,peer_url:'@angular/material',
   public_mixin_calls:['strong-focus-indicators'],local_function_lookups:[]};
 });
-assert.equal(changed.length,source.line==='main'?7:6);assert.equal(changed.filter(r=>r.path!==bridgePath).length,source.line==='main'?6:5);
-const boundaries=[...structuredClone(historical.boundaries).map(r=>r.path===bridgePath?changed.find(row=>row.path===bridgePath):r),
- ...changed.filter(r=>r.path!==bridgePath)].sort((a,b)=>a.path.localeCompare(b.path));
+const formBridge='projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss';
+const formTheme='projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss';
+assert.deepEqual(source.transitions.filter((_,i)=>!changed[i]).map(r=>r.path),
+ source.line==='main'?[formTheme]:[]);
+const replacements=source.line==='main'?[bridgePath,formBridge]:[bridgePath];
+const updated=changed.filter(Boolean);
+assert.deepEqual(updated.filter(row=>replacements.includes(row.path)).map(row=>row.path).sort(),replacements);
+const added=updated.filter(row=>!replacements.includes(row.path));
+assert.equal(added.length,source.line==='main'?6:5);
+const boundaries=[...structuredClone(historical.boundaries).map(r=>updated.find(row=>row.path===r.path)??r),
+ ...added].sort((a,b)=>a.path.localeCompare(b.path));
 const mixins=[...historical.public_override_mixins,'progress-spinner-overrides','snack-bar-overrides','checkbox-overrides','button-overrides','card-overrides'].sort();
 const companions=source.line==='main'?['strong-focus-indicators']:[];
 const candidate=structuredClone(historical.candidate),peer=structuredClone(historical.current);

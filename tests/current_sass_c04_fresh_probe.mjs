@@ -19,7 +19,12 @@ assert.equal(result.owned_scss_population.length,409);
 assert.equal(result.boundaries.length,result.line==='main'?10:9);
 assert.equal(result.public_override_mixins.length,21);
 assert.equal(result.compile_calls,2);
-assert.equal(result.current_source.source_modules.length,result.line==='main'?7:6);
+const modules=result.current_source.source_modules;
+assert.equal(modules.length,result.line==='main'?9:6);
+if(result.line==='main'){
+ const packet=JSON.parse(readFileSync(join(root,'compatibility/rc/current-main-form-field-source-successor-v1.json')));
+ assert.deepEqual(modules.slice(7),packet.transitions.map(({after:{path,sha256,bytes}})=>({path,sha256,bytes})));
+}
 if(result.line==='main')assert.deepEqual(result.public_companion_mixins,['strong-focus-indicators']);
 const historical=JSON.parse(gunzipSync(readFileSync(join(root,'compatibility/rc/upstream-sass-inspection-current-scope.json.gz')))).actual;
 const comparison=assertCurrentSassInspectionScopeSuccessor({root,historical,current:result});

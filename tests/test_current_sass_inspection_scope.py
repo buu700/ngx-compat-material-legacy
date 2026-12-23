@@ -46,7 +46,15 @@ console.log(JSON.stringify({comparison, line: value.line, result: value.result, 
             self.assertEqual(len(result['boundaries']), 10 if line == 'main' else 9)
             self.assertEqual(len(result['public_mixins']), 21)
             self.assertEqual(len(result['functions']), 25)
-            self.assertEqual(len(result['source_modules']), 7 if line == 'main' else 6)
+            modules = result['source_modules']
+            self.assertEqual(len(modules), 9 if line == 'main' else 6)
+            if line == 'main':
+                packet = root / 'compatibility/rc/current-main-form-field-source-successor-v1.json'
+                transitions = json.loads(packet.read_bytes())['transitions']
+                self.assertEqual(modules[7:], [
+                    {key: row['after'][key] for key in ('path', 'sha256', 'bytes')}
+                    for row in transitions
+                ])
             self.assertEqual(result['schema_version'], 2 if line == 'main' else 1)
             self.assertEqual(result['companion_mixins'], ['strong-focus-indicators'] if line == 'main' else [])
             self.assertEqual(result['compile_calls'], 2)

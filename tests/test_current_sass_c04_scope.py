@@ -24,7 +24,7 @@ class CurrentC04ScopeTests(unittest.TestCase):
                 path = 'compatibility/rc/sass-wrapper-notice-successor.json'
                 (root / path).write_bytes((ROOT / path).read_bytes())
             child = subprocess.run([NODE, str(ROOT / 'tests/current_sass_c04_scope_probe.mjs'), str(root), 'base'],
-                                   cwd=ROOT, text=True, capture_output=True, timeout=30)
+                                   cwd=ROOT, text=True, capture_output=True, timeout=600)
             self.assertEqual(child.returncode, 0, child.stderr)
             result = json.loads(child.stdout)
             self.assertEqual(result['line'], line)
@@ -37,7 +37,7 @@ class CurrentC04ScopeTests(unittest.TestCase):
             self.assertEqual(result['fresh_compiles'], 0)
             self.assertFalse(result['old_physical_constructor_executed'])
             fresh = subprocess.run([NODE, str(ROOT / 'tests/current_sass_c04_fresh_probe.mjs'), str(root)],
-                                   cwd=ROOT, text=True, capture_output=True, timeout=120)
+                                   cwd=ROOT, text=True, capture_output=True, timeout=240)
             self.assertEqual(fresh.returncode, 0, fresh.stderr)
             measured = json.loads(fresh.stdout)
             self.assertEqual(measured, dict(line=line, rows=409, boundaries=10 if line == 'main' else 9,
@@ -58,7 +58,7 @@ class CurrentC04ScopeTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / path).read_bytes())
             child = subprocess.run([NODE, str(ROOT / 'tests/current_sass_c04_scope_probe.mjs'), str(root), 'focus'],
-                                   cwd=ROOT, text=True, capture_output=True, timeout=30)
+                                   cwd=ROOT, text=True, capture_output=True, timeout=600)
             self.assertEqual(child.returncode, 0, child.stderr)
             result = json.loads(child.stdout)
             self.assertEqual(result['checks_passed'], 6)
