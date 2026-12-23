@@ -25,7 +25,7 @@ import {snackMotionFixture} from './snack-motion-fixture.mjs';
 import {tooltipAriaLifetimeFixture} from './tooltip-aria-lifetime-fixture.mjs';
 import {observeTabPaginationNative,tabPaginationNativeOkay} from './tab-pagination-native-contract.mjs';
 import {observeLegacyInkBarNative,legacyInkBarSelectionSequenceOkay} from './legacy-ink-bar-native-contract.mjs';
-import {legacyTooltipMessageSequenceOkay, observeLegacyTooltipNative,
+import {legacyTooltipMessageSequenceOkay, legacyTooltipNativeOkay, observeLegacyTooltipNative,
   legacyTooltipAriaLifetimeNativeOkay, observeLegacyTooltipAriaLifetimeNative} from './legacy-tooltip-native-contract.mjs';
 import {legacySnackMotionNativeOkay, observeLegacySnackMotionNative} from './legacy-snack-motion-native-contract.mjs';
 import {announcedChromeEndpoint,debuggerMatchesChild} from './chromium-debug-endpoint.mjs';
@@ -119,6 +119,7 @@ if (relative(realpathSync(consumer), installed).startsWith('..')) fail(1, `Libra
 mkdirSync(join(consumer, 'src'), {recursive: true});
 writeFileSync(join(consumer, 'src/main.ts'), `${zoneless ? '' : `import 'zone.js';
 `}import {Component, Directive, NgModule, NgZone, TemplateRef, ViewChild, ViewContainerRef, inject, signal${zoneless ? ', provideZonelessChangeDetection' : ', provideZoneChangeDetection'}} from '@angular/core';
+import {FormsModule} from '@angular/forms';
 import {BrowserModule} from '@angular/platform-browser';
 import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
@@ -148,7 +149,7 @@ ${snackMotionFixture}
     <lab-snack-motion></lab-snack-motion>
 
     <button id="tip-host" type="button" [matTooltip]="tipMessage" [matTooltipShowDelay]="0" [matTooltipHideDelay]="0">Tip</button>
-    <button id="tip-change" type="button" (click)="tipMessage = 'A longer tooltip message for repositioning'">Change tooltip</button>
+    <input id="tip-change" [(ngModel)]="tipMessage" aria-label="Change tooltip message">
     <lab-tooltip-aria-lifetime></lab-tooltip-aria-lifetime>
 
     <mat-form-field>
@@ -187,6 +188,7 @@ export class LabRoot {
 @NgModule({
   imports: [
     BrowserModule,
+    FormsModule,
     MatLegacyMenuModule,
     MatLegacySnackBarModule,
     MatLegacyTooltipModule,
@@ -412,6 +414,9 @@ try {
   const tipBox = await evaluate(`(() => {
     const el = document.getElementById("tip-host");
     if (!el) return null;
+    const change = document.getElementById('tip-change');
+    change.focus();
+    change.select();
     const r = el.getBoundingClientRect();
     return {x: r.x + r.width / 2, y: r.y + r.height / 2};
   })()`);
@@ -420,10 +425,27 @@ try {
     await evaluate(`document.getElementById("tip-host").dispatchEvent(new MouseEvent("mouseenter", {bubbles: true}))`);
   }
   families.tooltip.shown = await waitFor('!!document.querySelector(".mat-tooltip")');
-  families.tooltip.message_positions = [await observeLegacyTooltipNative({evaluate})];
-  await evaluate(`document.getElementById('tip-change').click()`);
-  await waitFor(`document.querySelector('.mat-tooltip')?.textContent.trim() === 'A longer tooltip message for repositioning'`);
-  families.tooltip.message_positions.push(await observeLegacyTooltipNative({evaluate}));
+  // Text can change a frame before the overlay position updates. Keep the
+  // actual observation and require the same geometry as the release fixture.
+  const observePosition = async message => {
+    let position;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      position = await observeLegacyTooltipNative({evaluate});
+      if (legacyTooltipNativeOkay(position, message)) break;
+      await sleep(50);
+    }
+    return position;
+  };
+  families.tooltip.message_positions = [await observePosition('Hello tip')];
+  // An outside click dismisses the tooltip. Edit the focused form input
+  // and finish the edit while keeping the pointer over the same host.
+  const longerMessage = 'A longer tooltip message for repositioning';
+  await send('Input.insertText', {text: longerMessage});
+  if (!await waitFor(`document.querySelector('.mat-tooltip')?.textContent.trim() === ${JSON.stringify(longerMessage)}`)) {
+    throw new Error('Open tooltip did not reflect the edited message');
+  }
+  await evaluate(`document.getElementById('tip-change').blur()`);
+  families.tooltip.message_positions.push(await observePosition(longerMessage));
   if (tipBox) {
     await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: tipBox.x + 400, y: tipBox.y + 400});
     await evaluate(`document.getElementById("tip-host").dispatchEvent(new MouseEvent("mouseleave", {bubbles: true}))`);

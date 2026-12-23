@@ -130,7 +130,8 @@ export class DialogBody {}
 @Component({
   standalone: false,
   selector: 'lab-root',
-  template: '<button id="open" type="button" (click)="open()">Open</button><lab-dialog-title-lifetime></lab-dialog-title-lifetime><mat-select id="choice" style="font-size:20px"><mat-option id="option-a" value="a">A</mat-option></mat-select>',
+  styles: ['#choice {font-size: 20px;}'],
+  template: '<button id="open" type="button" (click)="open()">Open</button><lab-dialog-title-lifetime></lab-dialog-title-lifetime><mat-select id="choice"><mat-option id="option-a" value="a">A</mat-option></mat-select>',
 })
 export class LabRoot {
   readonly angularZoneEntered = (() => { const zone = inject(NgZone); const entered = zone.run(() => NgZone.isInAngularZone()); (window as unknown as {__closeoutAngularZoneEntered: boolean}).__closeoutAngularZoneEntered = entered; return entered; })();
