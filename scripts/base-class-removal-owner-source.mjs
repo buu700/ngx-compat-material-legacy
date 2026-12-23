@@ -50,6 +50,7 @@ const functionToString = Function.prototype.toString;
 const loadedComposeCanonicalSourceGuards = composeCanonicalSourceGuards;
 const bufferIsBuffer = Buffer.isBuffer, bufferEquals = Buffer.prototype.equals;
 const apply = Reflect.apply;
+const CURRENT_INSPECTOR = '0b7a36e6982f4638e5122e68430ae219c66748b914e194007830e4163a9f9490';
 const loadedInspectSource = ownValue(admission, 'inspectSource');
 const loadedMetadataOk = ownValue(admission, 'metadataOk');
 const loadedSourceReferences = ownValue(admission, 'loadedSourceReferences');
@@ -68,7 +69,7 @@ export function assertBaseClassRemovalSourceInspectorIdentity() {
   assert.equal(ownValue(admission, 'loadedSourceReferences'), loadedSourceReferences, 'late loaded base-class image references change');
   assert.equal(ownValue(admission, 'loadedProducerFunctionSha256'), loadedProducerFunctionSha256, 'late loaded base-class producer references change');
   assert.equal(ownValue(admission, 'inspectSource'), loadedInspectSource, 'late loaded base-class source inspector change');
-  assert.equal(hash(functionToString.call(loadedInspectSource)), '04804bcf2d65cfb53e66acd791598189101e15780b99a991263bda68b2ac717e',
+  assert.equal(hash(functionToString.call(loadedInspectSource)), CURRENT_INSPECTOR,
     'unauthenticated loaded base-class source inspector');
   assert.equal(ownValue(admission, 'metadataOk'), loadedMetadataOk, 'late loaded base-class metadata predicate change');
   assert.equal(hash(functionToString.call(loadedMetadataOk)), METADATA_OK_FUNCTION_SHA256,
@@ -182,7 +183,28 @@ function admissionTransitionPhysical(root) {
   assert.deepEqual({path:product.transitions[1].path,...product.transitions[1].after},{path:focusTransition.transitions[0].path,...focusTransition.transitions[0].before});
   assert.ok(oldHistorical);const predecessorImages=new Map([[focusTransition.transitions[0].path,oldHistorical],[focusTransition.transitions[1].path,currentInspector]]);
   const activeHelperFunction = '06fd3f4e3781f5f913dd7174893ef31072204283699dc2a6498856a1e29653ce';
-  let activeInspector;
+  // Compare the reconstructed review to the actual predecessor, then bind
+  // both the committed successor and the loaded code to the updated image.
+  const sourceUpdates = new Map([
+    ['scripts/historical-contract-repair-source.mjs', {
+      sha256: '4fe14a21bd986df4444531cd215ee678f555fcbeac07f6623c2b09b7f0c885e5', bytes: 27105,
+      git_blob: '43c5634e815eb9491aa8a4de27e698943894d00e',
+    }],
+    ['scripts/upstream-base-class-removal-admission.cjs', {
+      sha256: '11322558a029b38b6b64affcf66d9b22bf9711a5a66829661a92bd167fcd9237', bytes: 19948,
+      git_blob: 'f33422675e8358cc9e702d863b6f38fe35fbec34',
+    }],
+  ]);
+  function updatedSource(path, previous) {
+    const ref = {path, sha256: hash(previous), bytes: previous.length, git_blob: blob(previous)};
+    assert.ok(equalBuffers(previous, original(root, 'ff0ce6c915b9b3efda84b91a50c9e8bc726c0448', ref)));
+    const revision = sourceUpdates.get(path);
+    assert.ok(revision, 'unexpected retained source path');
+    const bytes = original(root, '7c47fc1f2d5040a40ed7b078e8cccc9249613d3a', {path, ...revision});
+    assert.ok(equalBuffers(bytes, physical(root, path)), 'changed retained source ' + path);
+    return {path, sha256: revision.sha256, bytes: revision.bytes};
+  }
+  let activeInspector, activeRepair;
   for (const row of focusTransition.transitions) {
     const before = predecessorImages.get(row.path);
     assert.equal(hash(before), row.before.sha256);
@@ -201,17 +223,16 @@ function admissionTransitionPhysical(root) {
     assert.equal(hash(after), row.after.sha256);
     assert.equal(after.length, row.after.bytes);
     if (row.path !== terminal.inspector_transition.path) {
-      assert.ok(equalBuffers(after, physical(root, row.path)));
+      activeRepair = updatedSource(row.path, after);
       continue;
     }
     const source = after.toString();
     const oldHelperFunction = terminal.loaded_helper_function_sha256.after;
     assert.equal(source.split(oldHelperFunction).length, 2);
     const continued = Buffer.from(source.replace(oldHelperFunction, activeHelperFunction));
-    assert.ok(equalBuffers(continued, physical(root, row.path)));
-    activeInspector = {path: row.path, sha256: hash(continued), bytes: continued.length};
+    activeInspector = updatedSource(row.path, continued);
   }
-  assert.ok(activeInspector);
+  assert.ok(activeInspector && activeRepair);
 
   const helperPath = terminal.helper_transition.path;
   const helperHistory = [
@@ -234,14 +255,17 @@ function admissionTransitionPhysical(root) {
   const focusRows = new Map(focusTransition.transitions.map(row => [row.path, row]));
   const selectedRefs = inspector.loaded_source_references.map(ref => {
     if (ref.path === activeInspector.path) return activeInspector;
+    if (ref.path === activeRepair.path) return activeRepair;
     const row = focusRows.get(ref.path);
     return row ? {path: ref.path, ...row.after} : productRows.get(ref.path)?.after ?? ref;
   });
   selectedRefs.push({path, sha256, bytes});
+  const currentFunctions = new Map([
+    ['historicalContractRepairSourceSubject', '3763f9d3deb2c062fe2aebcd584a28d4444e7a31c1d126ad282310b2f5c4d1bb'],
+    ['readHistoricalContractRepairMember', '7230efd6f26c3bb1f0cc46a3d7f81579eecd03afd7b9df494089cd1105fdd7a7'],
+  ]);
   const selectedFunctions = successor.loaded_producer_function_sha256.map(ref =>
-    ref.name === 'historicalContractRepairSourceSubject'
-      ? {...ref, sha256: focusTransition.loaded_function_sha256.historical_repair_after}
-      : ref);
+    currentFunctions.has(ref.name) ? {...ref, sha256: currentFunctions.get(ref.name)} : ref);
   selectedFunctions.push({name: 'selectDialogFiniteSuccessor', sha256: activeHelperFunction});
   assert.equal(inspector.schema_version, 1); assert.equal(inspector.role, 'base-admission-tabs-inspector-successor');
   assert.equal(inspector.line, '21.x'); assert.equal(inspector.source_parent, '2f5201af2294a1c99552fb1876583b4e8d11b5f2');
@@ -356,7 +380,7 @@ function admissionTransitionPhysical(root) {
   const tabs = tabsFiniteSourceSuccessor({root, line: '21.x', read: path => physical(root, path)});
   const productGuard=selectDialogFiniteSuccessor({root,line:'21.x',read:path=>physical(root,path)});
   const focusGuard=dialogFocusFiniteSourceSuccessor({root,line:'21.x',read:path=>physical(root,path)});
-  return {...transition, inspect_source_function_sha256: {before: transition.inspect_source_function_sha256.before, after: focusTransition.loaded_function_sha256.inspector_after},
+  return {...transition, inspect_source_function_sha256: {before: transition.inspect_source_function_sha256.before, after: CURRENT_INSPECTOR},
     loaded_source_references: selectedRefs,
     additional_members: [FOCUS_TRANSITION,focusOrigin,focusHelper,FINAL_TRANSITION,reviewedHelper,PRODUCT_TRANSITION,previousProduct,olderProduct,ADMISSION_INSPECTOR_TRANSITION,...successor.additional_members,...tabs.bound,...productGuard.bound,...focusGuard.bound]};
 }
