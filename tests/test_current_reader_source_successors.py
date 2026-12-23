@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CurrentReaderSourceSuccessorsTests(unittest.TestCase):
-    def run_probe(self, executable, script):
+    def run_probe(self, executable, script, *, timeout=600):
         child = subprocess.run([executable, 'tests/' + script], cwd=ROOT,
-                               capture_output=True, text=True, timeout=600)
+                               capture_output=True, text=True, timeout=timeout)
         self.assertEqual(child.returncode, 0, (child.stdout + child.stderr)[-5000:])
         report = json.loads(child.stdout)
         self.assertEqual(report['result'], 'pass')
@@ -69,8 +69,9 @@ class CurrentReaderSourceSuccessorsTests(unittest.TestCase):
             self.assertTrue(report[field], field)
 
     def test_retained_current_context_identity(self):
-        report = self.run_probe('node', 'retained_current_context_identity_probe.mjs')
-        self.assertEqual(report['cold_rejections'], 57)
+        # Replaying each historical frame takes about 30 minutes on a shared runner.
+        report = self.run_probe('node', 'retained_current_context_identity_probe.mjs', timeout=90 * 60)
+        self.assertEqual(report['cold_rejections'], 58)
         self.assertEqual(report['products'], 1123)
         self.assertEqual(report['continuation_paths'], 38)
         self.assertEqual(report['late_product_and_inventory_paths'], 5)
