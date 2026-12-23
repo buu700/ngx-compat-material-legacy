@@ -105,6 +105,17 @@ export function prepareBrowserReferenceSourceMetadata({root,read=path=>readCheck
  const sources=new Map(packet.source_transitions.map(row=>{
   if(row.path===source.formBefore.path){assert.deepEqual(row.current,source.formBefore);member(row.current);const previous=original(root,pin.parent,row.path);assert.equal(hash(previous),source.formBefore.sha256);assert.equal(previous.length,source.formBefore.bytes);source.assertCurrent();return [row.path,previous];}
   if(row.path===source.surfaceBefore.path){assert.deepEqual(row.current,source.surfaceBefore);member(row.current);const previous=original(root,pin.parent,row.path);assert.equal(hash(previous),source.surfaceBefore.sha256);assert.equal(previous.length,source.surfaceBefore.bytes);source.assertCurrent();return [row.path,previous];}
+  if(line==='21.x' && row.path==='scripts/browser-required-probe.js'){
+   // The source reader checks this probe's four later commits and binds the live file.
+   // The proposal still describes the reviewed image at its own parent.
+   const live=source.bound.filter(ref=>ref.path===row.path);
+   assert.equal(live.length,1);
+   member(live[0]);
+   const previous=original(root,pin.parent,row.path);
+   assert.deepEqual(row.current,{path:row.path,sha256:hash(previous),bytes:previous.length});
+   source.assertCurrent();
+   return [row.path,previous];
+  }
   if(row.path!==zone.before.path)return [row.path,member(row.current)];
   assert.deepEqual(row.current,zone.before);const previous=original(root,pin.parent,row.path);
   assert.equal(hash(previous),zone.before.sha256);assert.equal(previous.length,zone.before.bytes);zone.assertCurrent();return [row.path,previous];
