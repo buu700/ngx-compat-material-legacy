@@ -13,7 +13,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync,realpathSync} from 'node:fs';
 import {join,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {readTableOwnerMember} from './table-local-compilation-owner-source.mjs';
 const PATH='scripts/browser-owner-source.mjs',INPUTS='compatibility/rc/c04-browser-owner-inputs.json';
 const PINS={"main":"d22d4c657197ee2640dd1079861e54fde35e55b9091b7d44f4e024d4b37b46cb","21.x":"710201dd63bfb326485cd2933a9747d53f54b2cf833c47ce332816b0e0db526a"};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
@@ -22,7 +22,7 @@ export function readBrowserOwnerMember(root,path){
   const base=realpathSync(join(root,'node_modules/typescript')),file=realpathSync(join(base,path.slice('node_modules/typescript/'.length)));
   assert.ok(file.startsWith(base+sep));return readFileSync(file);
  }
- return readEvidenceMember(root,path);
+ return readTableOwnerMember(root,path);
 }
 function original(root,commit,path){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};

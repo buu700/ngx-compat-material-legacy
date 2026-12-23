@@ -10,7 +10,11 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {readBrowserOwnerMember} from '../scripts/browser-owner-source.mjs';
+import {readCheckerOwnerMember} from '../scripts/checker-owner-source.mjs';
 import {gunzipSync} from 'node:zlib';
 import {historicalContractRepairSourceSubject, readHistoricalContractRepairMember}
   from '../scripts/historical-contract-repair-source.mjs';
@@ -18,6 +22,40 @@ import {applyBaseClassRemovalCanonicalStage} from '../scripts/base-class-removal
 import admission from '../scripts/upstream-base-class-removal-admission.cjs';
 
 const root = process.cwd();
+// Each downstream owner rereads these inherited declarations independently.
+const declarations = [
+  'core.d.ts', '_discovery-chunk.d.ts', '_chrome_dev_tools_performance-chunk.d.ts',
+];
+const linked = mkdtempSync(join(tmpdir(), 'retained-declarations-'));
+try {
+  const angular = join(linked, 'node_modules/@angular'), core = join(linked, 'core');
+  mkdirSync(angular, {recursive: true});
+  mkdirSync(join(core, 'types'), {recursive: true});
+  symlinkSync(core, join(angular, 'core'), 'dir');
+  for (const file of [...declarations, 'other.d.ts']) {
+    writeFileSync(join(core, 'types', file), file);
+  }
+  for (const readOwner of [readBrowserOwnerMember, readCheckerOwnerMember]) {
+    for (const file of declarations) {
+      const path = 'node_modules/@angular/core/types/' + file;
+      assert.deepEqual(readOwner(linked, path), Buffer.from(file));
+      assert.deepEqual(readOwner(root, path), readFileSync(path));
+    }
+    assert.throws(() => readOwner(linked, 'node_modules/@angular/core/types/other.d.ts'), /symlink member/);
+    for (const path of ['node_modules/typescript/lib/typescript.js', 'node_modules/typescript/package.json']) {
+      assert.deepEqual(readOwner(root, path), readFileSync(path));
+    }
+  }
+  const declaration = join(core, 'types/core.d.ts');
+  rmSync(declaration);
+  symlinkSync('other.d.ts', declaration);
+  for (const readOwner of [readBrowserOwnerMember, readCheckerOwnerMember]) {
+    assert.throws(() => readOwner(linked, 'node_modules/@angular/core/types/core.d.ts'));
+  }
+} finally {
+  rmSync(linked, {recursive: true});
+}
+
 const paths = [
   'compatibility/rc/api/signature-differences.json',
   'scripts/api-surface.mjs',
