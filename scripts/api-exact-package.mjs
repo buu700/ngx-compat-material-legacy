@@ -18,7 +18,8 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const corePredecessor = 'ee5320afb5ce045fa5d8891569d705695c2a12f832a7695cd12ab70b24e93405';
 // The RC packaging refresh changed only README.md and the package description
 // relative to 678634ee7. All declarations and executable files are identical.
-const coreContinuation = 'f0946e893270a7f6606e66613f11e58f304d1b7a6df9fe647622744103b553b5';
+// The subsequent import fix changed only schematics/migrate-legacy/ts-rewrite.js.
+const coreContinuation = 'eedc1ce155e6c5015046c120b49cd113abd9cf7ea5264fa2a0727936a5f9cff8';
 
 export function exactApiArtifact({tarball}, digest) {
   if (!tarball) return null;
