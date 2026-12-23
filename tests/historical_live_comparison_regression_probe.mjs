@@ -6,7 +6,7 @@ import {join,dirname,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {currentAuthoredTabSourceSuccessor as make} from '../scripts/current-authored-tab-source-successor.mjs';
-import {currentMotionProvider,assertHistoricalLiveSupportComparison,historicalLiveA11yMotion,qualifyHistoricalLiveAuthored} from '../scripts/historical-repair-live-source-successor.mjs';
+import {checkMotionProviderEdits,currentMotionProvider,assertHistoricalLiveSupportComparison,historicalLiveA11yMotion,qualifyHistoricalLiveAuthored} from '../scripts/historical-repair-live-source-successor.mjs';
 const source=process.cwd(),base=make({root:source}),fixture=mkdtempSync(join(tmpdir(),'historical-live-comparison-'));
 const clean=x=>({path:x.path,sha256:x.sha256,bytes:x.bytes});
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -53,6 +53,11 @@ try {
  const archived={path:providerPath,sha256:hash(oldProvider),bytes:oldProvider.length};
  const providerArgs={git,physical:sourceBytes,commit,archived};
  const liveProvider=sourceBytes(providerPath);
+ checkMotionProviderEdits(oldProvider,liveProvider);
+ for(const token of ['inject(MediaMatcher)','prefers-reduced-motion','includeModeToken && ']){
+  const changed=Buffer.from(liveProvider.toString().replace(token,''));
+  assert.throws(()=>checkMotionProviderEdits(oldProvider,changed),/unexpected legacy motion edit/);
+ }
  assert.deepEqual(currentMotionProvider(providerArgs),{path:providerPath,sha256:hash(liveProvider),bytes:liveProvider.length});
  assert.throws(()=>currentMotionProvider({...providerArgs,archived:{...archived,bytes:1}}));
  assert.throws(()=>currentMotionProvider({...providerArgs,physical:p=>p===providerPath?oldProvider:sourceBytes(p)}));

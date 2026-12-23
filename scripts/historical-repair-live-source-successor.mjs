@@ -47,6 +47,21 @@ export function qualifyHistoricalLiveAuthored(ref,authoredTab,oldest,sweep){
 /** Bind the single producer change that recorded the pseudo-checkbox motion source successor. */
 const motionPacket=Object.freeze({path:'compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
    sha256:'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb',bytes:1686});
+// Only the owned mode lookup became conditional. The MediaMatcher import,
+// query, fallback and their position after Material's configuration are fixed.
+export function checkMotionProviderEdits(archived,current) {
+ let text=archived.toString('utf8');
+ for(const [old,next] of [
+  ['function getLegacyAnimationsState()', 'function getLegacyAnimationsState(includeModeToken = true)'],
+  ['if (inject(LEGACY_ANIMATION_MODE,', 'if (includeModeToken && inject(LEGACY_ANIMATION_MODE,'],
+  ['function legacyAnimationsDisabled()', 'function legacyAnimationsDisabled(includeModeToken = true)'],
+  ['return getLegacyAnimationsState() !==', 'return getLegacyAnimationsState(includeModeToken) !=='],
+ ]) {
+  assert.equal(text.split(old).length,2);
+  text=text.replace(old,next);
+ }
+ assert.ok(same(Buffer.from(text),current),'unexpected legacy motion edit');
+}
 export function currentMotionProvider({git,physical,commit,archived}) {
  const raw=physical(motionPacket.path);
  exact(raw,motionPacket);
@@ -55,11 +70,14 @@ export function currentMotionProvider({git,physical,commit,archived}) {
  assert.deepEqual(before,archived);
  assert.equal(after.path,before.path);
  assert.equal(commits.at(-1),source_commit);
- exact(git(['show',commit+':'+before.path]),before);
+ const original=git(['show',commit+':'+before.path]);
+ exact(original,before);
  assert.deepEqual(git(['log','--format=%H','--reverse',commit+'..HEAD','--',before.path])
   .toString().trim().split('\n'),commits);
  exact(git(['show',source_commit+':'+after.path]),after);
- exact(physical(after.path),after);
+ const current=physical(after.path);
+ exact(current,after);
+ checkMotionProviderEdits(original,current);
  return after;
 }
 export function historicalLiveA11yMotion({git, physical, previous}) {
@@ -253,7 +271,8 @@ export function historicalRepairLiveSourceSuccessor({root}){
  });
  const motionProvider = retainedProduct.ink_bar_motion_provider;
  assert.equal(motionProvider.path, 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts');
- add(currentMotionProvider({git,physical,commit:retainedProduct.product_transitions[1].commit,archived:motionProvider}));
+ const liveMotionProvider=currentMotionProvider({git,physical,commit:retainedProduct.product_transitions[1].commit,archived:motionProvider});
+ add(liveMotionProvider);
  const earlySignature = retainedProduct.earlier_signature;
  assert.equal(earlySignature.commit, '68606c1ee64a6f529ef71b4576cc13c7863dbc85');
  assert.deepEqual(earlySignature.after, signature.steps[0].before);
@@ -497,6 +516,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const continuedRoles=new Set();
  const continuedDialogRoles = new Set();
  let continuedMenuRole=false;
+ let matchedHistoricalMediaMatcher=false;
  for (const role of callers.reviewed_current_roles) {
   const {ledger, old_report: oldReport, review, current_source_sha256: currentSha} = role;
   const identity = JSON.stringify(role.key);
@@ -548,11 +568,22 @@ export function historicalRepairLiveSourceSuccessor({root}){
    assert.equal(current.conclusion,priorCurrent.conclusion);
    assert.ok(current.independent_evidence.some(ref=>isDeepStrictEqual(ref,autocompleteChange)));
    continuedRoles.add(identity);
+  } else if(path===motionProvider.path) {
+   // Preserve the recorded conclusion on its original source. The only
+   // current claim here is the exact source comparison above.
+   assert.equal(matchedHistoricalMediaMatcher,false);
+   assert.deepEqual(role.key,['legacy-core/internal/legacy-animations.ts','@angular/cdk/layout','MediaMatcher']);
+   assert.equal(ledger,'compatibility/f10/authored-dependency-dispositions.json');
+   assert.equal(currentSha,motionProvider.sha256);
+   assert.equal(review.sha256,'ad69bda91caad16810d0d693c387075502641f6c03dfeb0c67dab11ad0115209');
+   exact(physical(path),liveMotionProvider);
+   matchedHistoricalMediaMatcher=true;
   } else add({path,sha256:currentSha,bytes:physical(path).length});
  }
  assert.equal(continuedRoles.size,currentRoles.size);
  assert.deepEqual(continuedDialogRoles, dialogRoles);
  assert.equal(continuedMenuRole,true);
+ assert.equal(matchedHistoricalMediaMatcher,true);
  const nav=transition(tab.source_parent,tab.source_commit,tab.before,tab.after,tab.edits),f=form.form_field,ff=transition(f.parent,f.commit,f.before,f.after,f.edits);assert.ok(same(nav.next,comparison(tab.after)));assert.ok(same(ff.next,comparison(f.after)));const auth=transition(authored.source_parent,authored.source_commit,authored.before,authored.after,authored.edits);assert.ok(same(auth.next,physical(authored.after.path)));
  const sigPrior=JSON.parse(sig[0].old),sigTab=JSON.parse(sig[0].next),sigDialog=JSON.parse(sig[1].next);assert.equal(sigPrior.differences.length,114);assert.equal(sigTab.differences.length,119);assert.equal(sigDialog.differences.length,124);assert.deepEqual(sigTab.differences.slice(0,114),sigPrior.differences);assert.ok(sigTab.differences.slice(114).every(x=>x.symbol_id.startsWith('legacy-tabs/primary/')));assert.deepEqual(sigDialog.differences.slice(5),sigTab.differences);assert.ok(sigDialog.differences.slice(0,5).every(x=>x.symbol_id.startsWith('legacy-dialog/primary/')));assert.deepEqual({...sigPrior,differences:[]},{...sigTab,differences:[]});assert.deepEqual({...sigPrior,differences:[]},{...sigDialog,differences:[]});
  const tabReceipt=JSON.parse(physical(tab.receipt.path)),formReceipt=JSON.parse(physical(form.receipt.path));assert.equal(tabReceipt.base_head,tab.source_parent);assert.deepEqual(tabReceipt.files,tab.support);assert.equal(tabReceipt.before_product_sha256,tab.before.sha256);assert.equal(formReceipt.base_head,f.parent);assert.equal(formReceipt.changes.length,9);for(const r of form.support){const a=formReceipt.changes.filter(x=>x.path.endsWith('/'+r.path));assert.equal(a.length,1);assert.equal(a[0].sha256,r.sha256);assert.equal(a[0].bytes,r.bytes);}
