@@ -47,6 +47,34 @@ export function inventoryFiniteToolSuccessor({root,line,read}){
  assert.match(testEdit.after,/\.replace\(source_regressions, ''\)/);
  const currentTest=Buffer.concat([oldTest.subarray(0,testEdit.offset),nextTest,oldTest.subarray(testEdit.offset+priorTest.length)]);
  assert.equal(hash(currentTest),helperTest.current.sha256);assert.equal(currentTest.length,helperTest.current.bytes);assert.ok(physical(helperTest.current.path).equals(currentTest),'unreviewed helper CI test change');
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PIN,bytes:packetRaw.length},previous,...rows.map(row=>({...row.after})),{path:WORKFLOW_PACKET,sha256:WORKFLOW_PIN,bytes:workflowRaw.length},{...workflow.current},...workflow.targets.map(ref=>({...ref})),{path:HELPER_TEST_PACKET,sha256:HELPER_TEST_PIN,bytes:helperTestRaw.length},{...helperTest.current}];let active=false;const sweep=()=>{for(const ref of bound){const raw=physical(ref.path);assert.equal(hash(raw),ref.sha256);assert.equal(raw.length,ref.bytes);}assert.ok(physical(SELF).equals(image));};const assertCurrent=()=>{assert.equal(active,false,'reentrant inventory successor');active=true;try{sweep();for(const ref of bound){const raw=physical(ref.path);const supplied=read(ref.path);assert.ok(Buffer.isBuffer(supplied));assert.ok(raw.equals(supplied),'nonphysical inventory successor');assert.ok(raw.equals(physical(ref.path)));}sweep();}finally{active=false;}};
- const qualify=ref=>{const row=rows.find(item=>item.path===ref?.path)??(ref?.path===workflow.current.path?{before:workflow.historical_after,after:workflow.current}:ref?.path===helperTest.current.path?{before:helperTest.before,after:helperTest.current}:null);if(!row)return null;assert.ok(ref.sha256===row.before.sha256||ref.sha256===row.after.sha256,'unknown inventory verifier predecessor');const prior=ref.sha256===row.before.sha256?row.before:row.after;if(ref.bytes!==undefined)assert.equal(ref.bytes,prior.bytes);return {...ref,sha256:row.after.sha256,...(ref.bytes===undefined?{}:{bytes:row.after.bytes})};};assertCurrent();return{bound:structuredClone(bound),qualify,assertCurrent,workflow:{before:{...workflow.historical_after},current:{...workflow.current},targets:structuredClone(workflow.targets),source_test_expectations:structuredClone(workflow.current_source_test_expectations),helper_test:{before:{...helperTest.before},current:{...helperTest.current}},full_Actions_execution_qualified:false}};
+ // The two original repair recipes above remain immutable. The later
+ // fixture verifier and the proposal consuming it are finite Git images.
+ // Only these paths may continue beyond the original repair.
+ const references = new Map(rows.map(row => [row.path, [row.before,row.after]]));
+ if (line === '21.x') {
+  const verifier = '2da5c2da18423a961d62d11a2f8ca938c1487006';
+  const proposal = '4ea72008ce6bc87b590cc4772b94ce503e71ed76';
+  const selector = 'scripts/select_dialog_finite_source_successor.py';
+  references.set(selector,[{path:selector,sha256:'d5cb25d0908f93fb0d8e8d4701f2db0ec9a0726df8133dabe45906372b17fda7',bytes:5306}]);
+  for (const [path,commit] of [
+   [rows[0].path,verifier], [rows[1].path,proposal],
+   [selector,verifier], ['scripts/select_dialog_finite_source_successor_v4.py',verifier],
+  ]) {
+   const archived = execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env});
+   assert.ok(physical(path).equals(archived), 'changed retained inventory tool '+path);
+   const next = {path,sha256:hash(archived),bytes:archived.length};
+   references.set(path,[...(references.get(path)??[]),next]);
+  }
+ }
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PIN,bytes:packetRaw.length},previous,...[...references.values()].map(images=>images.at(-1)),{path:WORKFLOW_PACKET,sha256:WORKFLOW_PIN,bytes:workflowRaw.length},{...workflow.current},...workflow.targets.map(ref=>({...ref})),{path:HELPER_TEST_PACKET,sha256:HELPER_TEST_PIN,bytes:helperTestRaw.length},{...helperTest.current}];let active=false;const sweep=()=>{for(const ref of bound){const raw=physical(ref.path);assert.equal(hash(raw),ref.sha256);assert.equal(raw.length,ref.bytes);}assert.ok(physical(SELF).equals(image));};const assertCurrent=()=>{assert.equal(active,false,'reentrant inventory successor');active=true;try{sweep();for(const ref of bound){const raw=physical(ref.path);const supplied=read(ref.path);assert.ok(Buffer.isBuffer(supplied));assert.ok(raw.equals(supplied),'nonphysical inventory successor');assert.ok(raw.equals(physical(ref.path)));}sweep();}finally{active=false;}};
+ const qualify=ref=>{
+  const images=references.get(ref?.path);
+  if(images){
+   const prior=images.find(item=>item.sha256===ref.sha256);
+   assert.ok(prior,'unknown inventory verifier predecessor');
+   if(ref.bytes!==undefined)assert.equal(ref.bytes,prior.bytes);
+   const latest=images.at(-1);
+   return {...ref,sha256:latest.sha256,...(ref.bytes===undefined?{}:{bytes:latest.bytes})};
+  }
+  const row=(ref?.path===workflow.current.path?{before:workflow.historical_after,after:workflow.current}:ref?.path===helperTest.current.path?{before:helperTest.before,after:helperTest.current}:null);if(!row)return null;assert.ok(ref.sha256===row.before.sha256||ref.sha256===row.after.sha256,'unknown inventory verifier predecessor');const prior=ref.sha256===row.before.sha256?row.before:row.after;if(ref.bytes!==undefined)assert.equal(ref.bytes,prior.bytes);return {...ref,sha256:row.after.sha256,...(ref.bytes===undefined?{}:{bytes:row.after.bytes})};};assertCurrent();return{bound:structuredClone(bound),qualify,assertCurrent,workflow:{before:{...workflow.historical_after},current:{...workflow.current},targets:structuredClone(workflow.targets),source_test_expectations:structuredClone(workflow.current_source_test_expectations),helper_test:{before:{...helperTest.before},current:{...helperTest.current}},full_Actions_execution_qualified:false}};
 }
