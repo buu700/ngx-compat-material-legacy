@@ -294,6 +294,9 @@ def _current_21x_verification_tools(root, member):
         (8, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v8.json',
             sha256='261137cc87b4b148ff057d629bd7fbbd6e3cfbc7cd61be2ba9e7023219c5a809', bytes=1548), [
             'tests/current_sass_tool_reference_probe.mjs', 'tests/test_current_sass_tool_references.py']),
+        (9, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v9.json',
+            sha256='8d09e10356fb6e755b21bc5fbe628c56175848397e8d24ddd279f397d4c0fe12', bytes=1052), [
+            'scripts/browser-reference-proposal.mjs']),
     ]:
         retained = json.loads(member(ref))
         assert retained['schema_version'] == version and retained['line'] == packet['line'] and retained['role'] == packet['role']
