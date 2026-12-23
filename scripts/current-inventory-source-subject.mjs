@@ -793,6 +793,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ['scripts/retained-validator-program-source.mjs',
    'da0a5b2381c2d8043cc698bba9f93a18afd01699','72f1fc83f1c31f66dba1ed40dd2769fed2c7052e',
    '1c49a817bf83ff7d2ac47ed804e8138f47fea778732d0b4d6bfe9edc24c388ca',33714],
+  ['scripts/retained-validator-program-source.mjs',
+   '86220b4040a6df1af16dbbea2fe0bcdcb09ca652','767338069ad333274b4337ae88d739febeb45a6c',
+   '89d4ce707c093ff25ec068e22d9148dbabdb2071a37fecd4a30d05023697a581',33926],
   ['scripts/retained-current-consolidation-context.mjs',
    '1eecd9e28e0c521315aa5146a35f6cb076e006c8','5bd32448d97e4c33e759e3598440f15dfba9791d',
    'db92f74c958ca252b9196ceee81fa3e40b04e5c15c560413735fe93e5f3f3965',26723],
@@ -2471,6 +2474,11 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   steps.push({path,source_parent:productTestParent,source_commit:productTestCommit,
    before:cleanRetainedRef(steps.at(-1).after),after:{path,sha256,bytes}});
  }
+ const replayPath = 'tests/test_current_reader_source_successors.py';
+ const replaySteps = retainedBuildSteps.get(replayPath);
+ replaySteps.push({path:replayPath,source_parent:'dc6d502a430388db4a300f0a11d5dc94c1885549',
+  source_commit:'86220b4040a6df1af16dbbea2fe0bcdcb09ca652',before:cleanRetainedRef(replaySteps.at(-1).after),
+  after:{path:replayPath,sha256:'dbddd96e48cf29781c725b2edfb94a2737e3f159acbb1267718115425c8514ef',bytes:4648}});
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
