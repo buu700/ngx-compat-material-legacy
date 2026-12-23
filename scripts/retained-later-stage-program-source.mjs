@@ -42,6 +42,24 @@ export function retainedLaterStageProgramSource({root=process.cwd(),read}={}){
   assert.equal(currentPacket[key],value,key);
  }
  assert.deepEqual(currentPacket.reviews.map(row=>row.path),[...modules.keys(),...changedSupport]);
+ // The RC fixture updates only the two expected current hashes.
+ const probeParent = 'c76d4cbe236420cad1bd3c7b55213e406d2d7051';
+ const probeCommit = '00b58b86126306c2ef0f0c09bb2a5c507b950f03';
+ for (const [path,sha256,bytes,blob_oid,offset,oldHash,newHash] of [
+  ['tests/selection_native_current_source_probe.mjs',
+   '711212f903b2a8ed4b7970c2808f9a6b647988885c607da4e1a27ae304a91dc2',2201,'74affa791f855813e28005778ec347f57abba0ee',680,
+   'b4267df0a78789777bcea4943f6d1371239e94c51d32055ecdcfe818e4743eaa',
+   '26a05199052efd86b17f6ceaddd83f70625d68a712066df2226b1a554fbd93af'],
+  ['tests/autocomplete_current_spec_source_successor_probe.mjs',
+   '546ea1c1fea9caaea0ab8396adb92f5ea3e451539533b6f50b12a83779272d09',1969,'07c318619158f8de0221c07bdfec6ce44dd86b03',739,
+   'b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6',
+   'f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732'],
+ ]) {
+  const before = packet.support.find(ref => ref.path === path);
+  assert.ok(before);
+  currentPacket.reviews.push({path,steps:[{parent:probeParent,commit:probeCommit,before,
+   after:{path,sha256,bytes,blob_oid},edits:[{offset,before:oldHash,after:newHash}]}]});
+ }
  const reviews=new Map(currentPacket.reviews.map(row=>[row.path,row]));
  const env={PATH:process.env.PATH,LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
  const git=(args,input)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,input,maxBuffer:8*1024*1024});
