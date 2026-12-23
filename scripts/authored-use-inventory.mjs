@@ -185,13 +185,23 @@ function tabsSevenHistoricalEvidence() {
 /** Bind the retained review records and the exact successors of their evidence. */
 function retainedHistoricalEvidence(scope) {
   const inputs = new Map();
+  const snapshot = path => {
+    const bytes = physicalMember(path);
+    const previous = inputs.get(path);
+    if (previous) need(bytes.equals(previous), 'changed retained review during read');
+    else inputs.set(path, bytes);
+    return bytes;
+  };
   const read = ref => {
-    const bytes = physicalMember(ref.path);
+    const bytes = snapshot(ref.path);
     need(bidiHash(bytes) === ref.sha256, 'changed retained review input ' + ref.path);
     if (ref.bytes !== undefined) need(bytes.length === ref.bytes, 'changed retained review input size');
-    const previous = inputs.get(ref.path);
-    if (previous) need(bytes.equals(previous), 'changed retained review during read');
-    else inputs.set(ref.path, bytes);
+    return bytes;
+  };
+  const committed = (commit, ref) => {
+    const bytes = bidiGit('show', commit + ':' + ref.path);
+    need(bidiHash(bytes) === ref.sha256 && (ref.bytes === undefined || bytes.length === ref.bytes),
+      'changed committed retained review input ' + ref.path);
     return bytes;
   };
   const packet = JSON.parse(read({
@@ -206,26 +216,72 @@ function retainedHistoricalEvidence(scope) {
   const isA11y = scope === 'a11y';
   need(packet.rows.length === 24 && packet.transitions.length === 6
     && rows.length === (isA11y ? 4 : 20) && paths.size === (isA11y ? 4 : 2), 'changed retained evidence population');
+  const motion = isA11y ? {
+    formField: JSON.parse(read({path: 'compatibility/rc/historical-repair-a11y-caller-current-source-v3.json',
+      sha256: 'd3d82a9c974b2760084c2e1ae51b0332dd28ee4a4153d9723ce013d962fe2a5f', bytes: 3277})),
+    dialog: {path: 'compatibility/rc/a11y-caller-current-source-review-main-v4.json',
+      sha256: 'a617817831251d985c13ef81ac95a86fb388e979094b365f90e6f39c51eb476e', bytes: 285546},
+    review: {path: 'compatibility/rc/a11y-caller-current-source-review-main-v5.json',
+      sha256: 'ce10bf276bc1732d5e473693ae16bad34f50b01091141c99327a50417ddd80f4', bytes: 285546},
+    source: {path: 'compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
+      sha256: 'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb', bytes: 1686},
+    dialogCommits: new Map([
+      ['scripts/a11y-caller-contracts.mjs', '3c2c33aec3a0bbdb80f876135f68e5db286786b4'],
+      ['scripts/a11y-caller-type-evidence.mjs', '6a0a40af6fd1844ab3fa68e54602af6d2d9088f9'],
+      ['scripts/a11y-caller-reviews.mjs', 'a8a636f152f36f9263a5dc05f1cdfaef5f1de2f6'],
+      ['scripts/a11y-caller-runtime-evidence.mjs', 'a8a636f152f36f9263a5dc05f1cdfaef5f1de2f6'],
+    ]),
+  } : null;
+  const producerRefs = ref => new Map(JSON.parse(read(ref)).reviews[0].independent_evidence
+    .filter(item => paths.has(item.path)).map(item => [item.path, item]));
+  const dialogRefs = motion && producerRefs(motion.dialog);
+  const motionRefs = motion && producerRefs(motion.review);
+  const motionCommits = new Set();
   const archived = new Map();
   for (const {path, base, commits, before, after} of packet.transitions) {
     if (!paths.has(path)) continue;
     need(path === before.path && path === after.path && !archived.has(path) && commits.length > 0,
       'invalid retained proof transition');
     bidiGit('merge-base', '--is-ancestor', base, 'HEAD');
-    const history = bidiGit('log', '--format=%H', '--reverse', base + '..HEAD', '--', path).toString().trim();
-    need(history === commits.join('\n'), 'changed retained proof history ' + path);
-    const previous = bidiGit('show', base + ':' + path);
-    need(previous.length === before.bytes && bidiHash(previous) === before.sha256, 'changed archived review producer');
-    need(read(after).equals(bidiGit('show', commits.at(-1) + ':' + path)), 'changed current review producer');
+    const history = bidiGit('log', '--format=%H', '--reverse', base + '..HEAD', '--', path).toString().trim().split('\n');
+    const previous = committed(base, before);
+    const retained = committed(commits.at(-1), after);
+    if (motion) {
+      const step = motion.formField.steps.find(item => item.before.path === path);
+      const dialogCommit = motion.dialogCommits.get(path);
+      const nextCommit = history.at(-1);
+      const priorHistory = [...commits, motion.formField.commit, dialogCommit];
+      need(history.length === priorHistory.length + 1 && isDeepStrictEqual(history.slice(0, -1), priorHistory),
+        'changed a11y retained proof history ' + path);
+      need(isDeepStrictEqual(after, step?.before) && step.after.path === path, 'changed Form Field producer predecessor');
+      need(retained.equals(committed(motion.formField.parent, step.before)), 'changed Form Field producer base');
+      committed(motion.formField.commit, step.after);
+      committed(dialogCommit, dialogRefs.get(path));
+      const current = motionRefs.get(path);
+      need(read(current).equals(committed(nextCommit, current)), 'changed current a11y review producer');
+      motionCommits.add(nextCommit);
+    } else {
+      need(isDeepStrictEqual(history, commits), 'changed retained proof history ' + path);
+      need(read(after).equals(retained), 'changed current review producer');
+    }
     archived.set(path, {ref: before, bytes: previous});
   }
   need(archived.size === paths.size, 'changed retained producer population');
+  const legacyAnimations = 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts';
   let a11y;
-  if (isA11y) {
-    a11y = inspectA11yCallerReview({root: bidiOwnerRoot, read: path => physicalMember(path)});
+  if (motion) {
+    need(motionCommits.size === 1 && dialogRefs.size === paths.size && motionRefs.size === paths.size,
+      'changed a11y motion producer population');
     read(packet.a11y_review);
-    need(a11y.review_ref.sha256 === packet.a11y_review.sha256
-      && a11y.review_ref.path === packet.a11y_review.path, 'changed current accessibility validation');
+    a11y = inspectA11yCallerReview({root: bidiOwnerRoot, read: snapshot});
+    need(a11y.review_ref.sha256 === motion.review.sha256
+      && a11y.review_ref.path === motion.review.path, 'changed current accessibility validation');
+    const source = JSON.parse(read(motion.source));
+    const {before, after} = source.transitions.find(step => step.before.path === legacyAnimations);
+    const dialogEpoch = JSON.parse(read(motion.dialog)).current_source_epoch;
+    const motionBytes = committed(dialogEpoch, before);
+    need(read(after).equals(committed(source.source_commit, after)), 'changed current tooltip motion evidence');
+    archived.set(legacyAnimations, {ref: before, bytes: motionBytes});
   }
   const scopes = new Map();
   for (const {key, original_review: ref, archived_evidence: evidencePaths} of rows) {
@@ -242,11 +298,14 @@ function retainedHistoricalEvidence(scope) {
     } else {
       need(scope === 'form-field' && row.file === 'legacy-form-field/form-field.ts', 'wrong Form Field review scope');
     }
-    for (const path of evidencePaths) {
+    // Only the historical Tooltip AriaDescriber receipt cited this motion helper.
+    const retainedPaths = isA11y && row.file === 'legacy-tooltip/tooltip.ts' && row.symbol === 'AriaDescriber'
+      ? [...evidencePaths, legacyAnimations] : evidencePaths;
+    for (const path of retainedPaths) {
       need(row.independent_evidence.some(item => item.path === path && item.sha256 === archived.get(path)?.ref.sha256),
         'changed retained independent evidence reference');
     }
-    scopes.set(id, {ref, evidencePaths});
+    scopes.set(id, {ref, evidencePaths: retainedPaths});
   }
   need(scopes.size === rows.length, 'changed retained evidence population');
   const comparison = (row, ref, evidence) => {
