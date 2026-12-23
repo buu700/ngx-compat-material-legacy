@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class HistoricalSourceReplayTests(unittest.TestCase):
     def test_current_graph_and_exact_reference_corruption_controls(self):
-        # Preserve all97 full-graph controls; the current444 MB frame needs a
-        # bounded allowance for repeated fresh hashing on slower/shared hosts.
+        # Match the Main allowance for all 97 full-graph checks. The 21.x
+        # tree now includes the tab-body reversal specification.
         result = subprocess.run(['node', 'tests/historical_source_replay_probe.mjs'],
-                                cwd=ROOT, capture_output=True, text=True, timeout=180)
+                                cwd=ROOT, capture_output=True, text=True, timeout=600)
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-8000:])
         report = json.loads(result.stdout.strip().splitlines()[-1])
         self.assertEqual(report['controls'], 97)
-        self.assertEqual(report['current_product_members'], 1142)
+        self.assertEqual(report['current_product_members'], 1143)
         self.assertEqual(report['historical_probes_executed'], 0)
         self.assertFalse(report['actual_current_native_or_packed_qualified'])
