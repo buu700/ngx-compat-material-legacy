@@ -2032,9 +2032,16 @@ export function prepareInventoryReaders(root){
   after:{path:repairPath,sha256:'1e49c2848b4077b63fb4c7113c049d6a648394e5b9dddaf5de061a9d6573624a',bytes:47947},
   support:[],
  };
+ const motionProviderReader = {
+  parent:'fe9aa369d70b4f087cff7e03f1e45fa655688514',
+  commit:'0d831a5cfcb1e444400edb5a619c1154f3c275f3',
+  before:callerEvidenceReader.after,
+  after:{path:repairPath,sha256:'0a5a4598e6458e2d0e1dfe04d7dd6e725fcc8121711bababc1e606338b9ab709',bytes:48634},
+  support:[],
+ };
  const repairEpochs = [repair, latestRepair, retainedRepair, callerRepair, binaryRepair, a11yRepair,
   formFieldRepair,labelRepair,a11yFormFieldRepair,inertDialogRepair,dialogPortalRepair,dialogSelectCallerRepair,
-  dialogSelectEvidenceRepair,lazyMenuCallerRepair,lazyMenuTransitionReader,autocompleteLandscapeReader,callerEvidenceReader];
+  dialogSelectEvidenceRepair,lazyMenuCallerRepair,lazyMenuTransitionReader,autocompleteLandscapeReader,callerEvidenceReader,motionProviderReader];
  const sassCheckerRef = {path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
   sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601};
  const sassCheckerRaw = physical(sassCheckerRef.path);
@@ -2300,7 +2307,7 @@ export function prepareInventoryReaders(root){
   currentRepair = after;
  }
  assert.ok(equal(physical(repairPath), currentRepair));
- previousRepair.update = {...previousRepair.update, after: callerEvidenceReader.after};
+ previousRepair.update = {...previousRepair.update, after: motionProviderReader.after};
  previousRepair.after = currentRepair;
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
