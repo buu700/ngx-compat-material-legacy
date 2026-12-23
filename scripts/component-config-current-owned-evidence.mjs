@@ -14,8 +14,10 @@ import {qualifiedComponentConfigPublicRuntime} from './component-config-current-
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
+const beforeMotionMain = {path: 'compatibility/rc/component-config-caller-owned-main-live-v4.json',
+  sha256: '3f89c36d0f9aaebffbd8a3de94d406e63e2258117a4bffa2d16aa9b9638487cc'};
 const pins = {
-  main: {path: 'compatibility/rc/component-config-caller-owned-main-live-v4.json', sha256: '3f89c36d0f9aaebffbd8a3de94d406e63e2258117a4bffa2d16aa9b9638487cc'},
+  main: {path: 'compatibility/rc/component-config-caller-owned-main-live-v5.json', sha256: '57977e27334448078ad6b41c86f44071de0917c0bb482007e30f8cf8ec900db1'},
   '21.x': {path: 'compatibility/rc/component-config-caller-owned-21.json', sha256: '550c1dbbed885d66330bb80e274bfa898863f1840686b8c638313b73bc7700bc'},
 };
 const markers = {
@@ -43,6 +45,17 @@ export function qualifiedComponentConfigOwned({root = process.cwd(), read = raw(
   assert.equal(proof.SDK_source_rewrites, false);
   assert.equal(proof.actual_native_packed_AOT_or_full_floor_qualified, false);
   assert.equal(proof.g11_claim, 'not-passed');
+  if (line === 'main') {
+    const beforeMotionBytes = read(beforeMotionMain.path);
+    assert.equal(hash(beforeMotionBytes), beforeMotionMain.sha256, 'changed owned configuration runtime before the motion changes');
+    const beforeMotion = JSON.parse(beforeMotionBytes);
+    const observations = subjects => subjects.map(({borrowed, ...subject}) => ({
+      ...subject,
+      borrowed: Object.fromEntries(Object.entries(borrowed).map(([name, pkg]) => [name, pkg.version])),
+    }));
+    assert.deepEqual(observations(proof.runtime_subjects), observations(beforeMotion.runtime_subjects));
+    assert.deepEqual(proof.source_faults, beforeMotion.source_faults);
+  }
   const inputs = new Map();
   for (const member of proof.inputs) {
     assert.equal(inputs.has(member.path), false, 'duplicate owned runtime input');

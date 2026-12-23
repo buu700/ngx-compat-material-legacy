@@ -10,21 +10,31 @@ import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {authoredUseReviewEvidence} from '../scripts/authored-use-inventory.mjs';
+import {COMPONENT_CONFIG_LIVE_SUCCESSOR, COMPONENT_CONFIG_MOTION_SUCCESSOR} from '../scripts/component-config-current-contracts.mjs';
 import {inspectComponentConfigCurrentReview,inspectComponentConfigHistoricalReceipt,COMPONENT_CONFIG_CURRENT_REVIEW,COMPONENT_CONFIG_REVIEW} from '../scripts/component-config-current-reviews.mjs';
 import {qualifiedComponentConfigOwned} from '../scripts/component-config-current-owned-evidence.mjs';
 import {inspectComponentConfigOwnedHelpers,compareComponentConfigHelpers} from '../scripts/component-config-current-owned-helpers.mjs';
 const root=process.cwd(),read=path=>readFileSync(join(root,path)),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const historical=inspectComponentConfigHistoricalReceipt({root}),current=inspectComponentConfigCurrentReview({root}),q=qualifiedComponentConfigOwned({root});
-assert.equal(historical.reviews.length,73);assert.equal(current.reviews.length,73);assert.equal(current.current_source_epoch,'45becbfb70ec9b599f8d2fd7e63fd25c87cec678');
+assert.equal(historical.reviews.length,73);assert.equal(current.reviews.length,73);assert.equal(current.current_source_epoch,'d3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f');
 const helpers=inspectComponentConfigOwnedHelpers({qualified:q,read}),mutant=structuredClone(helpers.inputs),from='PEER_PROGRESS_BAR_DEFAULT_OPTIONS;',to="new InjectionToken<MatProgressBarDefaultOptions>('MAT_PROGRESS_BAR_DEFAULT_OPTIONS');";
 assert.equal(mutant.ownedDefaults.split(from).length,2);mutant.ownedDefaults=mutant.ownedDefaults.replace(from,to);assert.throws(()=>compareComponentConfigHelpers(mutant),/wrong default token binding/);
 const proofPaths=[COMPONENT_CONFIG_CURRENT_REVIEW,COMPONENT_CONFIG_REVIEW,'compatibility/rc/component-config-caller-current-main.json',
  'compatibility/rc/component-config-caller-current-main-v2.json','compatibility/rc/component-config-caller-current-main-v3.json',
+ COMPONENT_CONFIG_LIVE_SUCCESSOR, COMPONENT_CONFIG_MOTION_SUCCESSOR,
  q.publicBoundary.types.ref.path,q.publicBoundary.ref.path,q.ref.path,
  'projects/ngx-material-legacy/legacy-paginator/paginator.ts','scripts/component-config-current-owned-helpers.mjs'];
 for(const path of proofPaths)assert.throws(()=>inspectComponentConfigCurrentReview({root,read:p=>p===path?Buffer.concat([read(p),Buffer.from('\n')]):read(p)}),e=>e?.code==='ERR_ASSERTION',path);
 const historicalCommit='fdef9be37d516b922efc5301c8f16d0e456f4d48', landedCommit='f689fec16f012cac75909849d957390c438efc27';
 function committedReader(commit){const cache=new Map();return path=>{if(!cache.has(path))cache.set(path,execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}}));return cache.get(path);};}
+const beforeMotion = committedReader(JSON.parse(read(COMPONENT_CONFIG_LIVE_SUCCESSOR)).source_commit);
+for (const {before: {path}} of JSON.parse(read(COMPONENT_CONFIG_MOTION_SUCCESSOR)).transitions) {
+ const previous = beforeMotion(path);
+ assert.throws(() => inspectComponentConfigCurrentReview({root, read: p => p === path ? previous : read(p)}),
+  {code: 'ERR_ASSERTION', message: /changed complete configuration source graph/});
+ assert.throws(() => inspectComponentConfigCurrentReview({root, read: p => p === path ? Buffer.concat([read(p), Buffer.from('\n')]) : read(p)}),
+  {code: 'ERR_ASSERTION', message: /changed complete configuration source graph/});
+}
 function assess(reader){
  const ledgers=new Map();return q.source.prior.selected.map(s=>{
   if(!ledgers.has(s.ledger))ledgers.set(s.ledger,JSON.parse(reader(s.ledger)));

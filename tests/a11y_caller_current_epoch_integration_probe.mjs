@@ -29,7 +29,7 @@ const a11y = inspectA11yCallerReview({root, read});
 assert.equal(prior.line, 'main');
 assert.equal(source.continuation.role, 'a11y-current-source-graph-continuation');
 assert.equal(source.sources.size, 116);
-assert.equal(source.current_parent, '45becbfb70ec9b599f8d2fd7e63fd25c87cec678');
+assert.equal(source.current_parent, 'd3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f');
 assert.equal(a11y.reviews.length, 16);
 assert.deepEqual(a11y.reviews.map(row => [row.file, row.module, row.symbol]).sort(),
   prior.selected.map(row => [row.original_row.file, row.original_row.module, row.original_row.symbol]).sort());
@@ -49,7 +49,7 @@ const current = inspectComponentConfigCurrentReview({root, read});
 assert.equal(current.line, 'main');
 assert.equal(current.status, 'reviewed');
 assert.equal(current.reviews.length, 73);
-assert.equal(current.current_source_epoch, '45becbfb70ec9b599f8d2fd7e63fd25c87cec678');
+assert.equal(current.current_source_epoch, source.current_parent);
 assert.equal(hash(read(COMPONENT_CONFIG_CURRENT_REVIEW)), hash(JSON.stringify(current, null, 2) + '\n'));
 assert.deepEqual(current.reviews.map(row => [row.file, row.module, row.symbol]).sort(),
   historical.reviews.map(row => [row.file, row.module, row.symbol]).sort());

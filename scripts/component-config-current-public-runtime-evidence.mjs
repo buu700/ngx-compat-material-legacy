@@ -15,8 +15,10 @@ import {qualifiedComponentConfigTypes} from './component-config-current-type-evi
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
+const beforeMotionMain = {path: 'compatibility/rc/component-config-caller-public-runtime-main-live-v4.json',
+  sha256: '76b907709ecc2c0cf415f659317bcd44c9cfb11cf4abd2f29c05f7ecefb33f97'};
 const pins = {
-  main: {path: 'compatibility/rc/component-config-caller-public-runtime-main-live-v4.json', sha256: '76b907709ecc2c0cf415f659317bcd44c9cfb11cf4abd2f29c05f7ecefb33f97'},
+  main: {path: 'compatibility/rc/component-config-caller-public-runtime-main-live-v5.json', sha256: '3d70049ce35906bccc61a1122bf2b5a0d8088eb9a0236c13daa42d8c71bf5e2c'},
   '21.x': {path: 'compatibility/rc/component-config-caller-public-runtime-21.json', sha256: 'fe53b1e7a7f401778f9bccf2a9bdecd7d43a72ed7be52781198843dcfa6b5eed'},
 };
 const tokenNames = ['MAT_SELECT_TRIGGER', 'MAT_SELECT_CONFIG', 'MAT_SNACK_BAR_DATA',
@@ -43,6 +45,17 @@ export function qualifiedComponentConfigPublicRuntime({root = process.cwd(), rea
   assert.equal(proof.source_closures, 0);
   assert.equal(proof.actual_native_packed_AOT_or_full_floor_qualified, false);
   assert.equal(proof.g11_claim, 'not-passed');
+  if (line === 'main') {
+    const beforeMotionBytes = read(beforeMotionMain.path);
+    assert.equal(hash(beforeMotionBytes), beforeMotionMain.sha256, 'changed public configuration runtime before the motion changes');
+    const beforeMotion = JSON.parse(beforeMotionBytes);
+    const observations = subjects => subjects.map(({borrowed, ...subject}) => ({
+      ...subject,
+      borrowed: Object.fromEntries(Object.entries(borrowed).map(([name, pkg]) => [name, pkg.version])),
+    }));
+    assert.deepEqual(observations(proof.runtime_subjects), observations(beforeMotion.runtime_subjects));
+    assert.deepEqual(proof.public_default_or_service_differences, beforeMotion.public_default_or_service_differences);
+  }
   const inputs = new Map();
   for (const member of proof.inputs) {
     assert.equal(inputs.has(member.path), false, 'duplicate public runtime input');

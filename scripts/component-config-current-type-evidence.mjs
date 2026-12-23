@@ -14,8 +14,10 @@ import {componentConfigSource} from './component-config-current-contracts.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
+const beforeMotionMain = {path: 'compatibility/rc/component-config-caller-public-types-main-live-v4.json',
+  sha256: '2d69de665aab35ccc3c78cbe2c3ec921f788213afdf571fd29c721a940f68d4e'};
 const pins = {
-  main: {path: 'compatibility/rc/component-config-caller-public-types-main-live-v4.json', sha256: '2d69de665aab35ccc3c78cbe2c3ec921f788213afdf571fd29c721a940f68d4e'},
+  main: {path: 'compatibility/rc/component-config-caller-public-types-main-live-v5.json', sha256: '1830ac06ba060cb3543ed552cd6914a40f4bb41201ad4b609067157317f05c34'},
   '21.x': {path: 'compatibility/rc/component-config-caller-public-types-21.json', sha256: 'e6e482f0f110ed2e92ec24d96ad7b8f3a307307487db43201b2a88771f07339a'},
 };
 const unstable = new Set(['docs-private', 'deprecated', 'breaking-change', 'experimental', 'developerPreview']);
@@ -39,6 +41,11 @@ export function qualifiedComponentConfigTypes({root = process.cwd(), read = raw(
   assert.equal(proof.actual_runtime_native_packed_AOT_or_full_floor_qualified, false);
   assert.equal(proof.g11_claim, 'not-passed');
   assert.deepEqual(proof.metadata, source.metadata);
+  if (line === 'main') {
+    const beforeMotionBytes = read(beforeMotionMain.path);
+    assert.equal(hash(beforeMotionBytes), beforeMotionMain.sha256, 'changed configuration type receipt before the motion changes');
+    assert.deepEqual(proof.subjects, JSON.parse(beforeMotionBytes).subjects);
+  }
   const inputs = new Map();
   for (const member of proof.inputs) {
     assert.equal(inputs.has(member.path), false, 'duplicate configuration type input');

@@ -19,10 +19,12 @@ export const COMPONENT_CONFIG_CURRENT_MAIN='compatibility/rc/component-config-ca
 export const COMPONENT_CONFIG_LIVE_MAIN='compatibility/rc/component-config-caller-current-main-v2.json';
 export const COMPONENT_CONFIG_PREVIOUS_SUCCESSOR='compatibility/rc/component-config-caller-current-main-v3.json';
 export const COMPONENT_CONFIG_LIVE_SUCCESSOR='compatibility/rc/component-config-caller-current-main-v4.json';
+export const COMPONENT_CONFIG_MOTION_SUCCESSOR='compatibility/rc/component-config-caller-current-main-v5.json';
 const CURRENT_MAIN_PIN='044a5f30efde42550c4c03ba2d2b52f776363921c981892fb3c45a89ab3f1bc4', authenticated=new Set();
 const LIVE_MAIN_PIN='961cd7d5b1d14610b9ca1463f1857e0905d09f300a526488fb6b9350a8aa6388';
 const PREVIOUS_SUCCESSOR_PIN='146a34d8d826ba20618c0c3e93651b3bc15e2429f58a1aee8c57f7e281e58813';
 const LIVE_SUCCESSOR_PIN='04d5ec190fee9b4708396761fc4747f8438a7f205c6265ecca13500064b9a9f6';
+const MOTION_SUCCESSOR_PIN='d3578f59ec118ae34e1003309b54f8a9194a5bdc10400f4f488f0e1cb09f779b';
 function original(root,parent,member){const key=JSON.stringify([root,parent,member.path,member.sha256]);if(authenticated.has(key))return;const bytes=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+member.path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});assert.equal(hash(bytes),member.sha256,'unauthenticated current configuration input '+member.path);assert.equal(bytes.length,member.bytes);authenticated.add(key);}
 
 function continueConfigurationSource(root, read, epoch, continuation, predecessor, paths, terminal) {
@@ -51,11 +53,25 @@ function continueConfigurationSource(root, read, epoch, continuation, predecesso
     assert.equal(after.path, before.path);
     assert.notEqual(after.sha256, before.sha256);
     assert.deepEqual(git('log', '--format=%H', '--reverse', epoch.source_commit + '..' + (terminal ? 'HEAD' : commit), '--', before.path).split('\n'), commits);
+    original(root, epoch.source_commit, before);
     original(root, commit, after);
     replacements.set(after.path, after);
   }
+  const edges = [...epoch.edges];
+  if (continuation.path === COMPONENT_CONFIG_MOTION_SUCCESSOR) {
+    const edge = {
+      from: 'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
+      specifier: '../internal/legacy-animations',
+      to: 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+    };
+    assert.deepEqual(next.merged_import_edge, edge);
+    const matches = edges.map((current, i) => current.from === edge.from &&
+      current.specifier === edge.specifier && current.to === edge.to ? i : -1).filter(i => i >= 0);
+    assert.equal(matches.length, 2, 'expected the two original pseudo-checkbox animation imports');
+    edges.splice(matches[1], 1);
+  }
   const update = members => members.map(member => replacements.get(member.path) ?? member);
-  return {...epoch, source_commit: commit, graph: update(epoch.graph), selected_sources: update(epoch.selected_sources)};
+  return {...epoch, source_commit: commit, graph: update(epoch.graph), selected_sources: update(epoch.selected_sources), edges};
 }
 
 export function componentConfigSource({root = process.cwd(), read = raw(root)} = {}) {
@@ -92,9 +108,14 @@ export function componentConfigSource({root = process.cwd(), read = raw(root)} =
         'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts',
         'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
       ], false);
-    epoch = continueConfigurationSource(root, read, epoch,
-      {path: COMPONENT_CONFIG_LIVE_SUCCESSOR, sha256: LIVE_SUCCESSOR_PIN}, previousRef,
+    const liveRef = {path: COMPONENT_CONFIG_LIVE_SUCCESSOR, sha256: LIVE_SUCCESSOR_PIN};
+    epoch = continueConfigurationSource(root, read, epoch, liveRef, previousRef,
       ['projects/ngx-material-legacy/legacy-select/internal/select-base.ts'], true);
+    epoch = continueConfigurationSource(root, read, epoch,
+      {path: COMPONENT_CONFIG_MOTION_SUCCESSOR, sha256: MOTION_SUCCESSOR_PIN}, liveRef, [
+        'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+        'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
+      ], true);
   }
   for (const member of [...(epoch.selected_sources || prior.sources), epoch.alias_allowlist]) {
     assert.equal(hash(read(member.path)), member.sha256, 'changed raw configuration caller ' + member.path);

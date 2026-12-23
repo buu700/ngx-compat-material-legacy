@@ -30,8 +30,9 @@ for(const review of [historic,current]){
  assert.equal(review.reviews.filter(r=>r.conclusion==='owned-replacement').length,5);
  assert.equal(review.reviews.filter(r=>r.unused_header_binding).length,3);
 }
-assert.equal(current.current_source_epoch,'45becbfb70ec9b599f8d2fd7e63fd25c87cec678');
+assert.equal(current.current_source_epoch,'d3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f');
 const controls=[...new Set([COMPONENT_CONFIG_REVIEW,COMPONENT_CONFIG_CURRENT_REVIEW,
+ 'compatibility/f10/authored-use-reviews/component-config-callers-current-main-v4.json',
  ...historic.reviews[0].independent_evidence.map(m=>m.path),...current.reviews[0].independent_evidence.map(m=>m.path),
  ...legacyTests,'compatibility/rc/api/export-name-allowlist.json',...q.source.prior.sources.map(m=>m.path)])];
 for(const path of controls)assert.throws(()=>verify(p=>p===path?Buffer.concat([read(p),Buffer.from('\n')]):read(p)),e=>e?.code==='ERR_ASSERTION',path);
