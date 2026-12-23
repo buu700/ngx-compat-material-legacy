@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {dirname, isAbsolute, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {floorConfigurations,candidateFloorConfigurations} from './consumer-floor-roster.mjs';
-import {runtimeProfile,verifyRuntimeArchive,verifyRuntimeExecutable} from './consumer-floor-runtime.mjs';
+import {downloadRuntimeArchive,runtimeProfile,verifyRuntimeExecutable} from './consumer-floor-runtime.mjs';
 import {extractMigrationCli} from './migration-run-inputs.mjs';
 import {coordinatorRequest, lineForPackageVersion} from './packed-consumer-evidence.mjs';
 
@@ -66,10 +66,7 @@ if (!npmCli.endsWith('/npm-cli.js') || child(process.execPath, [npmCli, '--versi
 async function runtime(version) {
   if (binaries.has(version)) return binaries.get(version);
   const {platform, pin} = runtimeProfile(plan, process.platform, process.arch, version);
-  const response = await fetch(pin.url, {signal: AbortSignal.timeout(120000)});
-  if (!response.ok) throw new Error(`Node ${version} acquisition HTTP ${response.status}`);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  verifyRuntimeArchive(bytes, pin);
+  const bytes = await downloadRuntimeArchive(pin, version);
   const archive = join(owned, `node-${version}.tar.xz`);
   writeFileSync(archive, bytes);
   const prefix = `node-v${version}-${platform}`;
