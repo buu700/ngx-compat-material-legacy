@@ -862,6 +862,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'d5f0b26b12bb930458b6abc334110a628f6c4617a61c8da7e0a07fa986e2d77e',bytes:19812};
   const releaseCiRef={path:'compatibility/rc/main-current-release-ci-source-v1.json',
    sha256:'9d4868182386edcd5557b5e3ebfd4161112edd4bdccd21d0c082163defcd1f1b',bytes:3500};
+  const releaseChecksRef={path:'compatibility/rc/main-current-release-checks-source-v1.json',
+   sha256:'02f1aa535f21db634c68a535cd3f94d2a2483acc305859950f8a95284eb6c0fc',bytes:32358};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -2235,6 +2237,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [auditRoutingTestRef,'main audit routing test source history',[['tests/test_source_contract_regression_gate.py']]],
    [releaseFixtureRef,'main release fixture and migration source history',null],
    [releaseCiRef,'main release helper CI source history',null],
+   [releaseChecksRef,'main release browser and source regression history',null],
   ];
   const mainSourceFrames=new Map([
    [maintainedLazyMenuRef,['dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e','cd3caf7ec32b28445119edccbc427c318cb62150',417]],
@@ -2308,6 +2311,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [pseudoCheckboxMotionReaderRef,['394f8408f8304751f5f797e7e799550955597c60','426a432f2020e504af4da6d8eaf60119b8ce3ee2',463]],
    [releaseFixtureRef,['f35c17a7922990cd0190a406b620cb61e791e210','4566e96cbc32fb22b56a02a6328663f2341ff79f',463]],
    [releaseCiRef,['2783f849cd3e8666271a554ab5c0200f508a9032','89bd0b841d9b8aaa1d4c3e20d99dd6b0fe4a76da',463]],
+   [releaseChecksRef,['83bfed870023eb1e3b6ad3689e0d1a923423c590','b3b5b470dfd2672bde8aaa6250c0ffa42151db1d',463]],
   ]);
   const additions=new Set([
 

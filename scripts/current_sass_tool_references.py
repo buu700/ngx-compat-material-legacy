@@ -930,6 +930,8 @@ class CurrentSassToolReferences:
                 sha256='d5f0b26b12bb930458b6abc334110a628f6c4617a61c8da7e0a07fa986e2d77e', bytes=19812)
             release_ci_ref = dict(path='compatibility/rc/main-current-release-ci-source-v1.json',
                 sha256='9d4868182386edcd5557b5e3ebfd4161112edd4bdccd21d0c082163defcd1f1b', bytes=3500)
+            release_checks_ref = dict(path='compatibility/rc/main-current-release-checks-source-v1.json',
+                sha256='02f1aa535f21db634c68a535cd3f94d2a2483acc305859950f8a95284eb6c0fc', bytes=32358)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -2315,6 +2317,7 @@ class CurrentSassToolReferences:
                 (audit_routing_test_ref,'main audit routing test source history',[['tests/test_source_contract_regression_gate.py']]),
                 (release_fixture_ref,'main release fixture and migration source history',None),
                 (release_ci_ref,'main release helper CI source history',None),
+                (release_checks_ref,'main release browser and source regression history',None),
             )
             main_source_frames = {
                 maintained_lazy_menu_ref['path']: ('dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e',
@@ -2459,6 +2462,8 @@ class CurrentSassToolReferences:
                     '4566e96cbc32fb22b56a02a6328663f2341ff79f', 463),
                 release_ci_ref['path']: ('2783f849cd3e8666271a554ab5c0200f508a9032',
                     '89bd0b841d9b8aaa1d4c3e20d99dd6b0fe4a76da', 463),
+                release_checks_ref['path']: ('83bfed870023eb1e3b6ad3689e0d1a923423c590',
+                    'b3b5b470dfd2672bde8aaa6250c0ffa42151db1d', 463),
             }
             additions = {
 
