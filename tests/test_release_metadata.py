@@ -63,6 +63,10 @@ MISMATCH = {
 
 
 class ReleaseMetadataTests(unittest.TestCase):
+    def test_public_description_is_ready_for_packaging(self):
+        declared = json.loads((ROOT / "compatibility/library-package-metadata.json").read_text())
+        self.assertIn("Angular 21", declared["description"])
+
     def test_peer_ranges_and_optional_peers_must_match(self):
         result = node_eval(
             """
