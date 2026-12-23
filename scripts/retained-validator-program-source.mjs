@@ -143,6 +143,8 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
   ['tests/test_current_reader_source_successors.py',[
    ['132867b5b1330cfbc77bc5f24685aee2826311cb','f0f17c12e3cc887e8f5a8bddc819e77e8eb46622',
     '05fcf19ad50d328abb70e3f448bd5cde83d39ec7df5c1fce94d977de9c92dfb8',4526,'c65b498899339ef64843a44581b58c644fcc74d0'],
+   ['dc6d502a430388db4a300f0a11d5dc94c1885549','86220b4040a6df1af16dbbea2fe0bcdcb09ca652',
+    'dbddd96e48cf29781c725b2edfb94a2737e3f159acbb1267718115425c8514ef',4648,'319252ba3b7e73d167e1f2d4f42073bdf7b7512e'],
   ]],
   [identityPath,[
    ['05018c417c5aa897886b4c935db5c34771bab62b','67ea248438ab9c47adaa65acacfb1ef2549d215e',
