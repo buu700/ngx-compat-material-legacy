@@ -124,15 +124,40 @@ export function prepareInventoryReferenceSourceMetadata({root,read=path=>readEvi
  member(self,hash(image));
  for(const ref of packet.source_members){const selected=tool.qualify(product.qualify(ref)??ref)??product.qualify(ref)??ref;const raw=member(ref.path,ref.sha256);assert.equal(raw.length,selected.bytes);}
  member(sourceValidator,validatorHash);member('scripts/select_dialog_finite_source_successor.py','d5cb25d0908f93fb0d8e8d4701f2db0ec9a0726df8133dabe45906372b17fda7');
- const inventory=member(INVENTORY_REFERENCE_PATH,pin.inventory),inventoryData=JSON.parse(inventory);
+ // The ledger recorded the original 13-member repair. The published 21.x
+ // verifier independently reconstructs both later fixture repairs on top.
+ const currentHash = line === '21.x'
+  ? '289e0d98d46158373ddac99648484444a04aae5f726a111befd7072e67c7b274' : pin.inventory;
+ const current = member(INVENTORY_REFERENCE_PATH, currentHash), inventoryData = JSON.parse(current);
+ const inventory = line === '21.x' ? oldBytes(root, pin.parent, INVENTORY_REFERENCE_PATH) : current;
  assert.equal(inventoryData.rows.length,57);assert.equal(inventoryData.shared_suite_shims.length,21);
  for(const row of inventoryData.rows)member(row.candidate,row.candidate_sha256);
  for(const row of inventoryData.shared_suite_shims)member(row.path,row.sha256);
  const before=oldBytes(root,pin.parent,INVENTORY_REFERENCE_LEDGER);
  const result=deriveInventoryReferenceMetadata({before,packet,inventory});
  const verifier=JSON.parse(execFileSync('python3',[sourceValidator],{cwd:root,encoding:'utf8',maxBuffer:1024*1024}));
- assert.equal(verifier.line,line);assert.equal(verifier.current_inventory_sha256,pin.inventory);
- assert.equal(verifier.source_bindings_changed,13);assert.equal(verifier.derived_summary_scalars_changed,2);
+ assert.equal(verifier.line,line);assert.equal(verifier.current_inventory_sha256,currentHash);
+ assert.equal(verifier.current_inventory_bytes,current.length);
+ const refreshes = inventoryData.candidate_snapshot.source_binding_refreshes;
+ const original = refreshes[0], latest = refreshes.at(-1);
+ assert.deepEqual(JSON.parse(inventory).candidate_snapshot.source_binding_refreshes, [original]);
+ assert.equal(original.before_inventory_sha256,pin.priorInventory);
+ assert.equal(original.current_source_bindings_changed,13);
+ assert.equal(original.derived_summary_scalars_changed,2);
+ assert.deepEqual(refreshes.map(r => r.current_source_bindings_changed), line === '21.x' ? [13,9,2] : [13]);
+ if (line === '21.x') assert.equal(refreshes[1].before_inventory_sha256,pin.inventory);
+ for (const refresh of refreshes) {
+  assert.equal(refresh.members.length,refresh.current_source_bindings_changed);
+  assert.equal(refresh.execution_claims_changed,0);
+  assert.equal(refresh.historical_reference_identities_changed,0);
+  assert.equal(refresh.actual_Angular_native_packed_or_floor_qualified,false);
+  assert.equal(refresh.g11_claim,'not-passed');
+ }
+ assert.equal(verifier.source_parent,latest.source_parent);
+ assert.equal(verifier.before_inventory_sha256,latest.before_inventory_sha256);
+ assert.deepEqual(verifier.members,latest.members);
+ assert.equal(verifier.source_bindings_changed,latest.current_source_bindings_changed);
+ assert.equal(verifier.derived_summary_scalars_changed,line === '21.x' ? 0 : 2);
  assert.equal(verifier.execution_claims_changed,0);assert.equal(verifier.actual_native_packed_browser_floor_or_full_audit_qualified,false);
  assert.equal(verifier.g11_claim,'not-passed');
  const sweep=()=>{for(const ref of bound.values()){const actual=readEvidenceMember(root,ref.path);assert.equal(hash(actual),ref.sha256,'physical inventory reference input change '+ref.path);assert.equal(actual.length,ref.bytes);}};
@@ -144,6 +169,7 @@ export function prepareInventoryReferenceSourceMetadata({root,read=path=>readEvi
  return {line,before:Buffer.from(before),after:Buffer.from(result.after),updates:structuredClone(result.updates),
   historical:structuredClone(result.historical),metadata_reference_updates:pin.count,unselected_entries_preserved:1697-pin.count,
   bound:structuredClone([...bound.values()]),assertCurrent,verifyAfter,
+  ledgerRefresh:structuredClone(original),ledgerInventory:structuredClone(packet.current_inventory),
   verifier:structuredClone(verifier),canonical_owner_integration_complete:false,current_native_packed_browser_floor_or_full_audit_qualified:false,g11_claim:'not-passed'};
 }
 

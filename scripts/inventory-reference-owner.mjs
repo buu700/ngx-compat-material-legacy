@@ -40,7 +40,7 @@ function titleMeasurementCurrentSubject(root,scope,source){
  let expected=before.toString();for(const edit of transition.literal_edits){assert.equal(expected.split(edit.before).length,2);expected=expected.replace(edit.before,edit.after);}
  assert.equal(hash(expected),transition.after.sha256);assert.equal(Buffer.byteLength(expected),transition.after.bytes);
  const native=readEvidenceMember(root,path);assert.equal(native.toString(),expected);
- const priorInventory=original(root,source.verifier.source_parent,INVENTORY);
+ const priorInventory=original(root,source.ledgerRefresh.source_parent,INVENTORY);
  const current=source.bound.find(ref=>ref.path===INVENTORY);assert.ok(current);
  const previous=new Map(),references=new Map([[INVENTORY,current],[path,transition.after]]);
  for(const[member,ref]of references){
@@ -195,8 +195,9 @@ export function inventoryReferenceOwnerContext({root,read=path=>readCheckerOwner
  assert.equal(source.line,line);assert.equal(hash(source.before),packet.before_ledger.sha256);assert.equal(hash(source.after),packet.after_ledger.sha256);
  assert.equal(source.metadata_reference_updates,packet.metadata_entries);assert.equal(source.canonical_owner_integration_complete,false);
  for(const ref of source.bound)bound.set(ref.path,{...ref});
- const oldInventory=original(root,source.verifier.source_parent,INVENTORY);
- assert.equal(hash(oldInventory),packet.prior_inventory_sha256);assert.equal(source.verifier.before_inventory_sha256,packet.prior_inventory_sha256);
+ assert.deepEqual(source.ledgerInventory,packet.current_inventory);
+ const oldInventory=original(root,source.ledgerRefresh.source_parent,INVENTORY);
+ assert.equal(hash(oldInventory),packet.prior_inventory_sha256);assert.equal(source.ledgerRefresh.before_inventory_sha256,packet.prior_inventory_sha256);
  const requiredCI=['.github/workflows/ci.yml','scripts/helper_ci.py','tests/test_helper_ci.py','tests/test_packed_upstream_ledger_epoch.py',
   'compatibility/rc/c04-retained-ledger-phases-stage-population.json',line==='main'?'scripts/rc-verify-lite.py':'scripts/run-helper-checks.py'];
  if(line==='main')requiredCI.push('scripts/rc_acceptance.py','scripts/historical_inventory_source.py');
@@ -217,7 +218,7 @@ export function inventoryReferenceOwnerContext({root,read=path=>readCheckerOwner
  };
  const metadataRead=path=>{
   const handler=historicalHandlers.get(path);if(handler){assert.equal(hash(read(path)),handler.after.sha256,'changed current title handler');return Buffer.from(handler.before);}
-  if(path===INVENTORY){assert.equal(hash(read(path)),packet.current_inventory.sha256,'changed current inventory metadata');return Buffer.from(oldInventory);}
+  if(path===INVENTORY){assert.equal(hash(read(path)),source.verifier.current_inventory_sha256,'changed current inventory metadata');return Buffer.from(oldInventory);}
   if(path===workflow.path){assert.equal(hash(read(path)),currentWorkflowRef.sha256,'changed current workflow');return Buffer.from(oldWorkflow);}
   if(path===OWNER&&line==='main'){const current=read(path);assert.equal(hash(current),packet.after_owner.sha256,'changed current owner code');return current;}
   if(path===LEDGER){const raw=read(path);assert.equal(hash(raw),hash(currentLedger),'late canonical metadata image change');return applied?Buffer.from(source.before):raw;}
