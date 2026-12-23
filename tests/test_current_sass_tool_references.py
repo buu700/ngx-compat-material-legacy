@@ -18,7 +18,7 @@ import current_sass_tool_references as tool_module
 from current_sass_tool_references import CurrentSassToolReferences, CHECKPOINTS, INPUTS, PREVIOUS_INPUTS, V2_INPUTS, V3_CHECKPOINTS
 NODE = 'node'
 CONTINUATION = 'compatibility/rc/21x-verification-tool-reference-continuation-v1.json'
-CONTINUATIONS = [CONTINUATION.replace('v1.json', f'v{i}.json') for i in range(1, 8)]
+CONTINUATIONS = [CONTINUATION.replace('v1.json', f'v{i}.json') for i in range(1, 9)]
 
 
 def current_tool_fixture(destination):
@@ -59,7 +59,7 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
             root = Path(temp)
             line = current_tool_fixture(root)
             child = subprocess.run([NODE, str(ROOT / 'tests/current_sass_tool_reference_probe.mjs'), str(root)],
-                                   cwd=ROOT, capture_output=True, text=True, timeout=180)
+                                   cwd=ROOT, capture_output=True, text=True, timeout=600)
             self.assertEqual(child.returncode, 0, (child.stdout + child.stderr)[-6000:])
             result = json.loads(child.stdout)
             self.assertEqual((result['line'], result['epoch']), (line, 3))

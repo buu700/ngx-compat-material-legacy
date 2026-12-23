@@ -68,7 +68,7 @@ check('all V2 current identities remain exact comparison data',()=>{
 const nextBranch=successor.branches[source.line];
 const continued = source.line === '21.x'
  ? JSON.parse(readFileSync(join(root,'compatibility/rc/21x-verification-tool-reference-continuation-v1.json'))).transitions : [];
-const followup = source.line === '21.x' ? [2, 3, 4, 5, 6, 7].flatMap(version =>
+const followup = source.line === '21.x' ? [2, 3, 4, 5, 6, 7, 8].flatMap(version =>
  JSON.parse(readFileSync(join(root,'compatibility/rc/21x-verification-tool-reference-continuation-v'+version+'.json'))).transitions) : [];
 const currentFor = row => [...continued, ...followup].findLast(change => change.before.path === row.path)?.after ?? row.after;
 check('each V3 predecessor and literal successor is exact',()=>{
