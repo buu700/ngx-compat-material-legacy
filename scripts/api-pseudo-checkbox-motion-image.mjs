@@ -8,8 +8,8 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
 const motionArchiveSha = '6e9348dbcf822c62bb821549617bd0e966853616bbe5013c3389cf9f9c3a6469';
 const motionArchiveBytes = 1169087;
-export const MOTION_API_ARCHIVE_SHA = '9b7c80f3df6a46a8eaff7adde1f783de1d6abcf4a9850c2c09582b8e4de0178e';
-export const MOTION_API_ARCHIVE_BYTES = 1169222;
+export const MOTION_API_ARCHIVE_SHA = '96faf675c32a8892fa8decd2808def7e22ebfb44683d0b924f98fa134c5715c8';
+export const MOTION_API_ARCHIVE_BYTES = 1171285;
 export const MOTION_API_PREDECESSOR_SHA = '05239404107a9ed83656386bd1949272f625e2d1862b389a23febe0d1d993452';
 export const MOTION_CORE_BUNDLE_SHA = '9976b2c6fc3c42e30e6b69a5a4228fe29c540e32e9e2063a98eede2adb962f47';
 export const MOTION_CORE_DECLARATION = Object.freeze({
@@ -58,24 +58,36 @@ export function pseudoCheckboxMotionPredecessor(files) {
   assert.equal(packet.current.members, packet.predecessor.members);
   assert.deepEqual(packet.changed.map(row => row.path), [bundle, bundle + '.map', declaration, declaration + '.map']);
   assert.equal(packet.unchanged_members, files.size - packet.changed.length);
-  // Only the schematic changed after the motion release. Verify its exact
-  // source and restore the original member for the historical fingerprint.
-  const member = 'schematics/migrate-legacy/ts-rewrite.js';
-  const source = 'projects/ngx-material-legacy/' + member;
-  const parent = 'f35c17a7922990cd0190a406b620cb61e791e210';
-  const commit = 'e62908f76852326814154767baf41924c4f13f62';
+  // Reconstruct only the two schematic members that changed. All other
+  // members remain subject to the original complete package fingerprint.
+  const original = 'f35c17a7922990cd0190a406b620cb61e791e210';
+  const importFix = 'e62908f76852326814154767baf41924c4f13f62';
+  const migration = '96e4b0fdf7818d38e67611324ddf38e67c7ef1a5';
   const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {
     cwd: root, env: {...process.env, GIT_NO_LAZY_FETCH: '1'},
   });
-  assert.equal(git('rev-list', '--parents', '-n', '1', commit).toString().trim(), commit + ' ' + parent);
-  git('merge-base', '--is-ancestor', commit, 'HEAD');
-  const previous = git('show', parent + ':' + source);
-  const current = read(source);
-  assert.ok(files.get(member)?.equals(current));
-  assert.ok(git('show', commit + ':' + source).equals(current));
-  assert.deepEqual(identity(current), {sha256: 'd5b11ed3d50efb9ed67ba56f318a108c7a420aa0fd52fcf6a47cbe67d66513c5', bytes: 47274});
-  assert.deepEqual(identity(previous), {sha256: 'f57b120f579ba8c87e119f23f0b877b656b8d1cfc404ff16c27fe8d63326b124', bytes: 46891});
-  const predecessor = new Map(files).set(member, previous);
+  assert.equal(git('rev-list', '--parents', '-n', '1', importFix).toString().trim(), importFix + ' ' + original);
+  git('merge-base', '--is-ancestor', migration, 'HEAD');
+  const predecessor = new Map(files);
+  for (const [name, history] of [
+    ['ts-rewrite.js', [importFix, migration]],
+    ['sass-rewrite.js', [migration]],
+  ]) {
+    const member = 'schematics/migrate-legacy/' + name;
+    const source = 'projects/ngx-material-legacy/' + member;
+    assert.deepEqual(git('log', '--reverse', '--format=%H', original + '..HEAD', '--', source)
+      .toString().trim().split('\n'), history);
+    const current = read(source);
+    assert.ok(files.get(member)?.equals(current));
+    assert.ok(git('show', migration + ':' + source).equals(current));
+    const previous = git('show', original + ':' + source);
+    if (name === 'ts-rewrite.js') {
+      assert.deepEqual(identity(git('show', importFix + ':' + source)),
+        {sha256: 'd5b11ed3d50efb9ed67ba56f318a108c7a420aa0fd52fcf6a47cbe67d66513c5', bytes: 47274});
+      assert.deepEqual(identity(previous), {sha256: 'f57b120f579ba8c87e119f23f0b877b656b8d1cfc404ff16c27fe8d63326b124', bytes: 46891});
+    }
+    predecessor.set(member, previous);
+  }
   for (const {path, before, after, predecessor_image: image} of packet.changed) {
     const compressed = read(directory + '/' + image.path);
     assert.deepEqual(identity(compressed), {sha256: image.sha256, bytes: image.bytes});
