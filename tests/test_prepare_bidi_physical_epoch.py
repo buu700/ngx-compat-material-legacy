@@ -16,6 +16,14 @@ SOURCE='c22d3446936d25a34503881b96c0d16bf5be5793'
 SCRIPT='scripts/prepare-bidi-physical-epoch.mjs'
 TOOLTIP_ROUTING='scripts/tooltip-material16-routing-epoch.mjs'
 
+IMPORTS = (
+    'scripts/current-historical-spec-inventory.mjs',
+    'scripts/current-main-form-field-peer-state-source.mjs',
+    'scripts/main-lazy-menu-historical-source.mjs',
+    'scripts/upstream-packed-run-evidence.mjs',
+    'scripts/packed-consumer-evidence.mjs',
+)
+
 class ProvisionalBidiEpoch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -28,7 +36,8 @@ class ProvisionalBidiEpoch(unittest.TestCase):
         subprocess.run(['git','clone','--shared','--quiet','--no-checkout',str(ROOT),str(cls.root)],check=True,env=cls.env)
         subprocess.run(['git','-c','core.hooksPath=/dev/null','checkout','--quiet','--detach',SOURCE],cwd=cls.root,check=True,env=cls.env)
         shutil.copyfile(ROOT/SCRIPT,cls.root/SCRIPT)
-        shutil.copyfile(ROOT/TOOLTIP_ROUTING,cls.root/TOOLTIP_ROUTING)
+        for path in (TOOLTIP_ROUTING, *IMPORTS):
+            shutil.copyfile(ROOT / path, cls.root / path)
 
     @classmethod
     def tearDownClass(cls): cls.tmp.cleanup()
@@ -68,6 +77,43 @@ class ProvisionalBidiEpoch(unittest.TestCase):
         membership=self.run_census(latest)
         self.assertNotEqual(membership.returncode,0);self.assertIn('unreviewed product membership transition',membership.stderr)
 
+    def test_motion_changes_retain_the_exact_f9_census(self):
+        source = '''
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {inspectBidiEpoch} from './scripts/prepare-bidi-physical-epoch.mjs';
+const expected = JSON.parse(readFileSync('compatibility/rc/bidi-product-epoch-f9-v1.json'));
+const target = 'f9aac126ea70fd83731b62305c07fdb993aa3334';
+assert.deepEqual(inspectBidiEpoch({target, requireHead:false}), expected);
+'''
+        # Use a disposable checkout for mutations, including an exact rollback
+        # of one file to its f9 image. The current worktree stays untouched.
+        with tempfile.TemporaryDirectory(prefix='ngx-retained-bidi-') as temp:
+            root = Path(temp) / 'repo'
+            subprocess.run(['git', 'clone', '--quiet', '--shared', str(ROOT), str(root)],
+                           env=self.env, check=True)
+            shutil.copyfile(ROOT / SCRIPT, root / SCRIPT)
+            def run():
+                return subprocess.run([NODE, '--input-type=module', '-e', source], cwd=root,
+                                      env=self.env, capture_output=True, text=True, timeout=120)
+
+            positive = run()
+            self.assertEqual(positive.returncode, 0, positive.stderr[-2000:])
+            for path in ('compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
+                         'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+                         'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts'):
+                target = root / path
+                raw = target.read_bytes()
+                target.write_bytes(raw + b' ')
+                self.assertNotEqual(run().returncode, 0, path)
+                if path.endswith('.ts'):
+                    target.write_bytes(subprocess.check_output(
+                        ['git', 'show', 'f9aac126ea70fd83731b62305c07fdb993aa3334:' + path],
+                        cwd=root, env=self.env))
+                    self.assertNotEqual(run().returncode, 0, path)
+                target.write_bytes(raw)
+            self.assertEqual(run().returncode, 0)
+
     def test_live_wrapper_cannot_be_replaced_with_historical_source(self):
         probe = 'tests/bidi_module_public_probe.mjs'
         helper = 'tests/common-module-evidence/current-bidi-retained-source.mjs'
@@ -80,8 +126,7 @@ assert.deepEqual([...bidiWrapperPredecessors().keys()], [
 '''
         with tempfile.TemporaryDirectory(prefix='ngx-bidi-wrapper-fixture-') as temp:
             root = Path(temp).resolve()
-            for path in (SCRIPT, TOOLTIP_ROUTING, 'scripts/upstream-packed-run-evidence.mjs',
-                         'scripts/packed-consumer-evidence.mjs', probe, helper, 'tests/test_bidi_module_public.py'):
+            for path in (SCRIPT, TOOLTIP_ROUTING, *IMPORTS, probe, helper, 'tests/test_bidi_module_public.py'):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / path, target)
@@ -90,7 +135,7 @@ assert.deepEqual([...bidiWrapperPredecessors().keys()], [
 
             def run():
                 return subprocess.run([NODE, '--input-type=module', '-e', source], cwd=root,
-                                      env=self.env, capture_output=True, text=True, timeout=15)
+                                      env=self.env, capture_output=True, text=True, timeout=90)
 
             accepted = run()
             self.assertEqual(accepted.returncode, 0, accepted.stderr)

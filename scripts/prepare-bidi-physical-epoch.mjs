@@ -152,6 +152,22 @@ export function bidiProductSuccessors() {
   const menu=lazyMenuSourceTransition({physical,git:args=>git(...args)},menuPath);
   changes.push({path:menuPath,commits:[menu.source_commit],before:menu.before,after:menu.after});
  }
+ // Keep the retirement census at f9. Qualify the two later motion
+ // edits only for unchanged Bidi and common-module classifications.
+ const motionBytes=physical('compatibility/rc/a11y-caller-current-source-continuation-main-v5.json');
+ assert.equal(hash(motionBytes),'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb');
+ const motion=JSON.parse(motionBytes);
+ assert.equal(motion.line,'main');
+ assert.equal(motion.role,'a11y-current-pseudo-checkbox-motion-source-successor');
+ assert.deepEqual(motion.transitions.map(row=>row.before.path),[
+  'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+  'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
+ ]);
+ for(const {before,after,commits} of motion.transitions) {
+  assert.equal(before.path,after.path);
+  assert.equal(commits.at(-1),motion.source_commit);
+  changes.push({path:before.path,commits,before,after});
+ }
  for(const {path,commits,before,after} of changes) {
   assert.equal(git('log','--reverse','--format=%H',retainedEpoch+'..HEAD','--',path).toString().trim(),commits.join('\n'));
   assert.equal(hash(git('show',commits[0]+'^:'+path)),before.sha256);
