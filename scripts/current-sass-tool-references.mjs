@@ -257,6 +257,20 @@ function current21xVerificationTools(root, member) {
   [9, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v9.json',
    sha256:'8d09e10356fb6e755b21bc5fbe628c56175848397e8d24ddd279f397d4c0fe12', bytes:1052}, [
     'scripts/browser-reference-proposal.mjs']],
+  [10, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v10.json',
+   sha256:'fde81b7867c0fa27c25e1d737fb6c2eb8022a795f0e00375e5d41d088d1c9c35', bytes:6243}, [
+    '.github/workflows/ci.yml',
+    'flake.nix',
+    'scripts/base-class-removal-canonical-stage.mjs',
+    'scripts/base-class-removal-owner-source.mjs',
+    'scripts/browser-reference-source.mjs',
+    'scripts/historical-contract-repair-source.mjs',
+    'scripts/migrate-cli-bundle/bin-template.js',
+    'scripts/migrate-cli-bundle/package-README.md',
+    'scripts/migrate-legacy-cli.mjs',
+    'scripts/upstream-base-class-removal-admission.cjs',
+    'tests/retained_21x_sources_probe.mjs',
+    'tests/test_helper_ci.py']],
  ]) {
   const retained = JSON.parse(member(ref));
   assert.equal(retained.schema_version, version);
