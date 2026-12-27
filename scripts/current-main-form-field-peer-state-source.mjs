@@ -24,6 +24,27 @@ const sourcePaths = [
   'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
   'projects/ngx-material-legacy/legacy-form-field/form-field.html',
 ];
+const controlSource = {
+  parent: '656409dc465f24ab15d09149ddf6480b78b25254',
+  commit: '21fc54a5bad48d416edd8bfbbae4f1c92088ee77',
+  changed: [
+    sourcePaths[0],
+    'tests/form-field-control-replacement/README.md',
+    'tests/form-field-control-replacement/fixture.ts',
+    'tests/form-field-control-replacement/run.mjs',
+  ],
+  after: {
+    path: sourcePaths[0],
+    sha256: 'baf35eff18c74ab8e66b5ee19ef446394b24093d248db5888d042e8ce4dc6687', bytes: 30233,
+    git_blob: 'f74303f683d447702f5ce319cbe9584f2253f367',
+  },
+  edits: [{
+    offset: 15877,
+    before: '',
+    after: '      // The OnPush template also reads the label identity and empty state from the control.\n' +
+      '      this._changeDetectorRef.markForCheck();\n',
+  }],
+};
 const sha = raw => createHash('sha256').update(raw).digest('hex');
 const ref = (path, raw) => ({path, sha256: sha(raw), bytes: raw.length});
 const gitRef = (path, raw) => ({
@@ -107,14 +128,27 @@ export function currentMainFormFieldPeerStateSource(root) {
     git('merge-base', '--is-ancestor', commit, label.parent);
     git('merge-base', '--is-ancestor', label.commit, 'HEAD');
     assert.equal(git('diff', '--name-only', '--no-renames', label.parent, label.commit).toString().trim(), field);
-    assert.equal(git('log', '--format=%H', label.parent + '..HEAD', '--', field).toString().trim(), label.commit);
+    assert.deepEqual(git('log', '--format=%H', label.parent + '..HEAD', '--', field).toString().trim().split('\n'),
+      [controlSource.commit, label.commit]);
     const before = git('show', label.parent + ':' + field);
     const after = git('show', label.commit + ':' + field);
     assert.deepEqual(ref(field, before), sources.get(field).after);
     assert.deepEqual(gitRef(field, before), label.transition.before);
     assert.deepEqual(gitRef(field, after), label.transition.after);
     verifyEdits(label.transition.edits, before, after);
-    bound.splice(bound.findIndex(row => row.path === field), 1, ref(field, after));
+
+    assert.equal(git('rev-list', '--parents', '-n', '1', controlSource.commit).toString().trim(),
+      controlSource.commit + ' ' + controlSource.parent);
+    git('merge-base', '--is-ancestor', label.commit, controlSource.parent);
+    git('merge-base', '--is-ancestor', controlSource.commit, 'HEAD');
+    assert.deepEqual(git('diff', '--name-only', '--no-renames', controlSource.parent, controlSource.commit)
+      .toString().trim().split('\n'), controlSource.changed);
+    const controlBefore = git('show', controlSource.parent + ':' + field);
+    const controlAfter = git('show', controlSource.commit + ':' + field);
+    assert.deepEqual(gitRef(field, controlBefore), label.transition.after);
+    assert.deepEqual(gitRef(field, controlAfter), controlSource.after);
+    verifyEdits(controlSource.edits, controlBefore, controlAfter);
+    bound.splice(bound.findIndex(row => row.path === field), 1, ref(field, controlAfter));
     bound.push(labelSource);
   }
 

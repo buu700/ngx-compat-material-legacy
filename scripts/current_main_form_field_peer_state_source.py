@@ -11,8 +11,8 @@ import subprocess
 SELF = 'scripts/current_main_form_field_peer_state_source.py'
 JS_READER = {
     'path': 'scripts/current-main-form-field-peer-state-source.mjs',
-    'sha256': '35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3',
-    'bytes': 6357,
+    'sha256': '5ee55f91220ad6c2cd1a864310f67f81c9add066253cf785bebdc2e1e1f14cec',
+    'bytes': 7995,
 }
 PACKET = {
     'path': 'compatibility/rc/current-main-form-field-peer-state-source-v1.json',
@@ -30,6 +30,28 @@ SOURCES = [
     'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
     'projects/ngx-material-legacy/legacy-form-field/form-field.html',
 ]
+CONTROL_SOURCE = {
+    'parent': '656409dc465f24ab15d09149ddf6480b78b25254',
+    'commit': '21fc54a5bad48d416edd8bfbbae4f1c92088ee77',
+    'changed': [
+        SOURCES[0],
+        'tests/form-field-control-replacement/README.md',
+        'tests/form-field-control-replacement/fixture.ts',
+        'tests/form-field-control-replacement/run.mjs',
+    ],
+    'after': {
+        'path': SOURCES[0],
+        'sha256': 'baf35eff18c74ab8e66b5ee19ef446394b24093d248db5888d042e8ce4dc6687',
+        'bytes': 30233,
+        'git_blob': 'f74303f683d447702f5ce319cbe9584f2253f367',
+    },
+    'edits': [{
+        'offset': 15877,
+        'before': '',
+        'after': '      // The OnPush template also reads the label identity and empty state from the control.\n'
+                 '      this._changeDetectorRef.markForCheck();\n',
+    }],
+}
 _IMAGE = Path(__file__).read_bytes()
 
 
@@ -121,14 +143,28 @@ def current_main_form_field_peer_state_source(root):
         git('merge-base', '--is-ancestor', COMMIT, parent)
         git('merge-base', '--is-ancestor', commit, 'HEAD')
         assert git('diff', '--name-only', '--no-renames', parent, commit).decode().strip() == field
-        assert git('log', '--format=%H', parent + '..HEAD', '--', field).decode().strip() == commit
+        assert git('log', '--format=%H', parent + '..HEAD', '--', field).decode().split() == [
+            CONTROL_SOURCE['commit'], commit]
         before = git('show', parent + ':' + field)
         after = git('show', commit + ':' + field)
         assert ref(field, before) == transitions[field]['after']
         assert git_ref(field, before) == step['before'] and git_ref(field, after) == step['after']
         verify_edits(step['edits'], before, after)
+
+        control_parent, control_commit = CONTROL_SOURCE['parent'], CONTROL_SOURCE['commit']
+        assert git('rev-list', '--parents', '-n', '1', control_commit).decode().split() == [
+            control_commit, control_parent]
+        git('merge-base', '--is-ancestor', commit, control_parent)
+        git('merge-base', '--is-ancestor', control_commit, 'HEAD')
+        assert git('diff', '--name-only', '--no-renames', control_parent,
+                   control_commit).decode().splitlines() == CONTROL_SOURCE['changed']
+        control_before = git('show', control_parent + ':' + field)
+        control_after = git('show', control_commit + ':' + field)
+        assert git_ref(field, control_before) == step['after']
+        assert git_ref(field, control_after) == CONTROL_SOURCE['after']
+        verify_edits(CONTROL_SOURCE['edits'], control_before, control_after)
         index, = (i for i, item in enumerate(bound) if item['path'] == field)
-        bound[index] = ref(field, after)
+        bound[index] = ref(field, control_after)
         bound.append(dict(LABEL_SOURCE))
 
     for row in bound:
