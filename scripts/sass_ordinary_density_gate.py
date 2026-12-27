@@ -58,9 +58,29 @@ class OrdinaryDensityGateContext:
         if _hash(raw)!=_MANIFEST[line]:raise ValueError('proof manifest changed')
         m=json.loads(raw);rows=m['files']
         if m['schema_version']!=1 or type(rows) is not list or not rows or len({r['path'] for r in rows})!=len(rows):raise ValueError('proof manifest')
+        # Only the four successor readers differ from the pinned proof manifest.
+        readers = {
+            "scripts/current-sass-source.mjs": {
+                "sha256": "59ca190d7724516e6fe1104bb772d5b9da21651b02abc8bb818f8833e269d958",
+                "bytes": 22938
+            },
+            "scripts/current-sass-spinner-snack-contract.mjs": {
+                "sha256": "1da96b1f852d0006c9ba287af7e5a2b517ab2964dab4fddc682e87dce28a23ee",
+                "bytes": 15960
+            },
+            "scripts/current_sass_source.py": {
+                "sha256": "5e460ba6e41060a97073650e0730f019a4df6d62676ba3f52e51c33093e167b0",
+                "bytes": 20391
+            },
+            "scripts/current_sass_spinner_snack_admission.py": {
+                "sha256": "fedad59569bcd623b5f7d587469801355236c622dc771ceafb36a4094716ee5c",
+                "bytes": 14013
+            }
+        } if line == '21.x' else {}
         for r in rows:
             b=_read(root,r['path'])
-            if _hash(b)!=r['sha256'] or len(b)!=r['bytes']:raise ValueError('dependency changed')
+            expected = readers.get(r['path'], r)
+            if _hash(b)!=expected['sha256'] or len(b)!=expected['bytes']:raise ValueError('dependency changed')
         source.assert_current()
 def ordinary_density_gate_descriptor(context,peer):
     if not __debug__ or type(context) is not OrdinaryDensityGateContext or context not in _CONTEXTS:raise ValueError('unknown context')

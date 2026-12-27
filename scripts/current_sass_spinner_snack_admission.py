@@ -18,8 +18,8 @@ INPUTS = 'compatibility/rc/parallel-spinner-snack-css-contract-inputs-v1.json'
 SOURCE_INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 SIXTH_PACKET = 'compatibility/rc/current-sass-stepper-sixth-source-inputs-v1.json'
 PINS = [
-    ('scripts/current-sass-source.mjs', '5422358f5dfda6cbcd6826fc1d3e887a294d9d5e34ea7093623d71dcb1087d15', 19266),
-    ('scripts/current_sass_source.py', '1bf1bd2ff60bf3ee7b1aa44c7e0f443ae0642098cdac8f1d9d81f2aa0587bbbb', 16237),
+    ('scripts/current-sass-source.mjs', '59ca190d7724516e6fe1104bb772d5b9da21651b02abc8bb818f8833e269d958', 22938),
+    ('scripts/current_sass_source.py', '5e460ba6e41060a97073650e0730f019a4df6d62676ba3f52e51c33093e167b0', 20391),
     (SOURCE_INPUTS, '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9', 20239),
     ('scripts/sass_spinner_snack_bridge_admission.py', '66a9ad634bede4e0eeef23ece0fe50d49d6fbf28d5bc619da0873d6ec8fae0f3', 19824),
     (SIXTH_PACKET, '1d566395c25e3569cee1031526ec05508e40cb866d7d5fda008cb6a325a9caec', 7504),
@@ -142,7 +142,7 @@ class CurrentSpinnerSnackContract:
         assert branch['compiler'] == provenance['sass_info']
         assert tuple(r['case_id'] for r in branch['cases']) == SPINNER_SNACK_BRIDGE_CASES
         successors, current_sets = source_context.source_set_successors, source_context.source_sets
-        transitions = {r['path']: r['current'] for r in source_context.transitions}
+        transitions = {r['path']: r['current'] for r in source_context.transitions + source_context.continuations}
         assert len(successors) == len(branch['source_sets']) == len(current_sets)
         assert len({r['historical_sha256'] for r in successors}) == len(successors)
         assert len({r['current_sha256'] for r in successors}) == len(successors)

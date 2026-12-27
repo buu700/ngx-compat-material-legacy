@@ -20,7 +20,7 @@ const INPUTS = 'compatibility/rc/parallel-spinner-snack-css-contract-inputs-v1.j
 const SOURCE_INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json';
 const SIXTH_PACKET = 'compatibility/rc/current-sass-stepper-sixth-source-inputs-v1.json';
 const PINS = [
-  ['scripts/current-sass-source.mjs', '5422358f5dfda6cbcd6826fc1d3e887a294d9d5e34ea7093623d71dcb1087d15', 19266],
+  ['scripts/current-sass-source.mjs', '59ca190d7724516e6fe1104bb772d5b9da21651b02abc8bb818f8833e269d958', 22938],
   [SOURCE_INPUTS, '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9', 20239],
   ['scripts/sass-spinner-snack-bridge-contract.mjs', '5fe7386872355fa2261856a64392433b29e332d40446c4c03a95db4a5d36ba46', 15205],
   [SIXTH_PACKET, '1d566395c25e3569cee1031526ec05508e40cb866d7d5fda008cb6a325a9caec', 7504],
@@ -126,7 +126,7 @@ export function createCurrentSpinnerSnackContract(args = {}) {
   assert.deepEqual(source_context.descriptor, expectedDescriptor);
   const oracle = JSON.parse(read(packet.oracle.path)), catalog = JSON.parse(read(packet.catalog.path)), provenance = JSON.parse(read(packet.provenance.path)), lock = JSON.parse(read(packet.reference_lock.path));
   assert.equal(branch.compiler, provenance.sass_info); assert.deepEqual(branch.cases.map(r => r.case_id), SPINNER_SNACK_BRIDGE_CASES);
-  const successors = plain(source_context.source_set_successors), currentSets = plain(source_context.source_sets), transitions = new Map(source_context.transitions.map(r => [r.path, r.current]));
+  const successors = plain(source_context.source_set_successors), currentSets = plain(source_context.source_sets), transitions = new Map([...source_context.transitions, ...source_context.continuations].map(r => [r.path, r.current]));
   assert.equal(successors.length, Object.keys(branch.source_sets).length);
   assert.equal(new Set(successors.map(r => r.historical_sha256)).size, successors.length);
   assert.equal(new Set(successors.map(r => r.current_sha256)).size, successors.length);

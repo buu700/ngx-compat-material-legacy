@@ -99,6 +99,10 @@ export function createOrdinaryCardGateContext(args={}){
  assert.deepEqual(modules.map(r=>r.path).sort(),[...['progress-spinner','snack-bar','checkbox','button','card'].map(f=>'projects/ngx-material-legacy/styles/'+f+'/_'+f+'-theme.scss'),'projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss'].sort());
  assert.deepEqual(modules.find(r=>r.path.endsWith('/card/_card-theme.scss')),{path:'projects/ngx-material-legacy/styles/card/_card-theme.scss',sha256:'dc5e055d95aabf5c8a8ae4ba70acee8a9a1315e6f46715e8846c932f79d51fbf',bytes:5349});
  const currentByPath=new Map(modules.map(r=>[r.path,r])),sets=plain(source.source_sets),successors=plain(source.source_set_successors);assert.equal(Object.keys(sets).length,1);assert.equal(successors.length,1);
+ for (const row of source.continuations) {
+  assert.ok(!currentByPath.has(row.path));
+  currentByPath.set(row.path, row.current);
+ }
  for(const [historical_sha256,rows]of Object.entries(branch.source_sets)){
   assert.equal(hash(JSON.stringify(rows)),historical_sha256);const expected=rows.map(r=>{const current=r.root===0&&currentByPath.get('projects/ngx-material-legacy/'+r.path);return current?{...r,sha256:current.sha256,bytes:current.bytes}:{...r};}),current_sha256=hash(JSON.stringify(expected));
   assert.deepEqual(successors,[{historical_sha256,current_sha256}]);assert.deepEqual(sets[current_sha256],expected);

@@ -43,7 +43,7 @@ _DEPENDENCIES={
  'compatibility/rc/ordinary-checkbox-button-legacy-composition-model-v1.mjs':'2b136425698aa80d0ae368f74968fff94267d40b612b00b0bfba5577763a0692',
  'compatibility/rc/ordinary-checkbox-button-legacy-composition-cases-v1.json':'8f4186d34848a0f298170c2124bbb727ff31a3995a1e8f041ab05476ffe1125d',
  'compatibility/rc/ordinary-checkbox-button-legacy-composition-known-before-v1.json':'3e96bf8c73dc35d1cb9d132c74f69b6f91ee7d22b19b185cf3540d68d3cb9f43',
- 'scripts/current_sass_spinner_snack_admission.py':'1af5a8902551ceddaf6d773d6b0abef10e2733ffa85ec5472bae0f6a9feb6c5b',
+ 'scripts/current_sass_spinner_snack_admission.py':'fedad59569bcd623b5f7d587469801355236c622dc771ceafb36a4094716ee5c',
  'scripts/sass_ordinary_control_css.py':'fd6e306d13fc5a1abb054065ee0e7e9208b5fe49e89d586d6733eaba18afb559',
  'scripts/sass_default_aggregate_admission.py':'55c4e90b3d807fbd80e811f6832e65f31e1d7bad1c93544dfbd05fabc99a2cd9',
  'scripts/sass_aggregate_color_theme_admission.py':'6c3333c914e4b254a7829d13a47a17a4fa6b1950d2ed00adba5f7afe43cc73df',

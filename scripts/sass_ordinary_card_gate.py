@@ -128,6 +128,9 @@ class OrdinaryCardGateContext:
         assert next(r for r in modules if r['path'].endswith('/card/_card-theme.scss'))==dict(path='projects/ngx-material-legacy/styles/card/_card-theme.scss',sha256='dc5e055d95aabf5c8a8ae4ba70acee8a9a1315e6f46715e8846c932f79d51fbf',bytes=5349)
         current_by_path={r['path']:r for r in modules};sets=_plain(source.source_sets);successors=_plain(source.source_set_successors)
         assert len(sets)==len(successors)==1
+        for change in source.continuations:
+            assert change['path'] not in current_by_path
+            current_by_path[change['path']] = change['current']
         for historical_sha256,rows in branch['source_sets'].items():
             assert _hash(json.dumps(rows,separators=(',',':')))==historical_sha256
             expected=[]
