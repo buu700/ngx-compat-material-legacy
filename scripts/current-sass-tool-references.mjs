@@ -277,6 +277,9 @@ function current21xVerificationTools(root, member) {
   [12, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v12.json',
    sha256:'bcb4015e0fd083a62d9a4ff78fad268527ebe32f6367ddced7beabd92e600809', bytes:1052}, [
     'tests/test_browser_reference_source.py']],
+  [13, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v13.json',
+   sha256:'8d0a51f73c82eb737106c822987fccadd0e71f64758d54da5a10d2729af12586', bytes:1034}, [
+    'scripts/api-exact-package.mjs']],
  ]) {
   const retained = JSON.parse(member(ref));
   assert.equal(retained.schema_version, version);
