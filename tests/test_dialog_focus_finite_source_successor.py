@@ -41,8 +41,13 @@ class DialogFocusFiniteSourceV5Tests(unittest.TestCase):
         self.assertEqual(len([ref for ref in self.subject.bound if ref['path'].startswith(PEER_PREFIX)]), 3)
         for row in self.subject.transitions:
             old = {key: row['before'][key] for key in ('path', 'sha256', 'bytes')}
-            current = {key: row['after'][key] for key in ('path', 'sha256', 'bytes')}
+            intermediate = {key: row['after'][key] for key in ('path', 'sha256', 'bytes')}
+            terminal = next((later['after'] for later in reversed(self.subject.continuations)
+                             if later['path'] == row['path']), row['after'])
+            current = {key: terminal[key] for key in ('path', 'sha256', 'bytes')}
             self.assertEqual(self.subject.qualify(old), current)
+            self.assertEqual(self.subject.qualify(intermediate), current)
+            self.assertEqual(self.subject.historical_reference(intermediate), old)
             self.assertEqual(self.subject.qualify(current), current)
             self.assertEqual(self.subject.historical_reference(current), old)
             with self.assertRaises(AssertionError):
@@ -57,8 +62,39 @@ class DialogFocusFiniteSourceV5Tests(unittest.TestCase):
         self.assertNotEqual(self.subject.bound[0]['sha256'], '0' * 64)
         self.assertNotEqual(self.subject.transitions[0]['after']['sha256'], '0' * 64)
 
+    def test_exact_continuation_retains_the_v5_image_as_a_predecessor(self):
+        if self.line == 'main':
+            self.assertEqual(self.subject.continuations, [])
+            return
+        original = self.subject.transitions[0]
+        [later] = self.subject.continuations
+        self.assertEqual(original['after']['sha256'], 'c413b76dfa611d3eaabcc38446861161f134d63f9427f29a61fc175963827fdd')
+        self.assertEqual(later['before'], original['after'])
+        self.assertEqual((later['source_commit'], later['after']['sha256'], later['after']['bytes']),
+                         ('8c6da91f59cb5f90c006536e1fed669dece3ab8b',
+                          '3a308cbb8507cb061e7871cc2c5ed9f3259dc1351184c613384b60e49b789e81', 18608))
+        self.assertEqual([ref for ref in self.subject.bound if ref['path'] == PATHS[0]],
+                         [{key: later['after'][key] for key in ('path', 'sha256', 'bytes')}])
+        with self.assertRaises(AssertionError):
+            self.subject.qualify(dict(path=PATHS[0], sha256=later['before']['sha256'], bytes=later['after']['bytes']))
+        later['after']['sha256'] = '0' * 64
+        self.assertNotEqual(self.subject.continuations[0]['after']['sha256'], '0' * 64)
+        target = self.root / PATHS[0]
+        current = target.read_bytes()
+        superseded = subprocess.check_output(['git', 'show', later['source_parent'] + ':' + PATHS[0]], cwd=ROOT)
+        try:
+            target.write_bytes(superseded)
+            with self.assertRaises(AssertionError):
+                self.subject.assert_current()
+            with self.assertRaisesRegex(AssertionError, 'changed current focus product'):
+                DialogFocusFiniteSourceV5(self.root, line=self.line)
+        finally:
+            target.write_bytes(current)
+        self.subject.assert_current()
+
     def test_retained_state_cannot_be_replaced_or_deleted(self):
         for name, replacement in (('_bound', ()), ('_records', ()), ('_row_images', ()),
+                                  ('_continuation_images', ()),
                                   ('_read', lambda _: b'wrong'), ('_root', Path('/tmp')),
                                   ('_active', False)):
             with self.subTest(name=name):

@@ -17,6 +17,19 @@ const ROSTER='compatibility/rc/parent-dialog-focus-authored-use-successor-v5.jso
 const PEER_PREFIX='node_modules/@angular/core/types/';
 const SOURCE_PINS={'21.x':'74890ca9a672ac9ce3114087447c7117eea0502bfac1a96d54b1ac4e327caa51',main:'c7a93f8d17e3aafb5e93297bcb4af98ba9df4d1bb88c1841fc1c7eeb4434b733'};
 const ROSTER_PINS={'21.x':'9c967f9246bf68cc5e599e6a4fc12c3d8cce40018fe426f1d8db53127f01d956',main:'d244b2cacae1ac2c90898ab76f2f399eb734d2b49c07759ff14424df0cf2d3d4'};
+/** Later exact committed edits. The v5 packet and roster stay the unchanged historical record. */
+const CONTINUATIONS={'21.x':[
+ {path: 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts',
+  source_parent: '35bc4bfd11e41076e3bee55dcfb8c105a5c68b2b',
+  source_commit: '8c6da91f59cb5f90c006536e1fed669dece3ab8b',
+  before: {path: 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts', sha256: 'c413b76dfa611d3eaabcc38446861161f134d63f9427f29a61fc175963827fdd', bytes: 17839, git_blob: '7a38f04c79ecb0c9d6fd783ac5e79927b280071c'},
+  after: {path: 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts', sha256: '3a308cbb8507cb061e7871cc2c5ed9f3259dc1351184c613384b60e49b789e81', bytes: 18608, git_blob: '03492915d843fa6aa81207b3a8b21fc2b3bfba34'},
+  edits: [
+   {offset: 14377, before: 'focus', after: '() => {\n        focus();\n        if (initial && !this._legacyFocusDestroyed && this._legacyPendingOpenedTime !== null) {\n          const totalTime = this._legacyPendingOpenedTime;\n          this._legacyPendingOpenedTime = null;\n          // onStable runs outside the zone, but afterOpened observers expect to be inside it.\n          this._ngZone.run(() => this._animationStateChanged.next({state: \'opened\', totalTime}));\n        }\n      }'},
+   {offset: 16273, before: '', after: '    // Noop motion finishes in a microtask, before the opening zone turn becomes stable.\n    // A stable zone may not run another turn, so never wait for one there.\n    const waitingForZone = !this._config.delayFocusTrap && !this._ngZone.isStable\n      && this._legacyPendingInitialZoneSubscription?.closed === false;\n'},
+   {offset: 16312, before: '', after: ' || waitingForZone'},
+  ]}
+],main:[]};
 const hash=b=>createHash('sha256').update(b).digest('hex'),blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const image=readFileSync(fileURLToPath(import.meta.url));
 const same=(a,b)=>Buffer.isBuffer(b)&&Buffer.prototype.equals.call(a,b);
@@ -48,10 +61,12 @@ export function dialogFocusFiniteSourceSuccessor({root,read,line}){
  const v4roster={path:'compatibility/rc/parent-dialog-menu-snack-d61-menu-authored-use-successor-v4.json',sha256:'67861dc8b64cdfcd7f9792065b755084a51e25490bab46c6f71ac6b47d122e35',bytes:301398};
  assert.deepEqual(packet.previous_packet,v4source);assert.deepEqual(roster.previous_packet,v4roster);
  assert.deepEqual(rows.map(r=>r.path),['projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts','projects/ngx-material-legacy/legacy-dialog/dialog-container.ts']);
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:SOURCE_PINS[line],bytes:sourceRaw.length},{path:ROSTER,sha256:ROSTER_PINS[line],bytes:rosterRaw.length},v4source,v4roster,...rows.map(r=>({path:r.after.path,sha256:r.after.sha256,bytes:r.after.bytes})),...delta.core_declarations];
+ const continuations=CONTINUATIONS[line],images=new Map(rows.map(r=>[r.path,[r.before,r.after]]));
+ for(const row of continuations){const chain=images.get(row.path);assert.ok(chain,'unowned focus continuation');assert.deepEqual(row.before,chain.at(-1),'detached focus continuation');assert.ok(chain.every(image=>image.sha256!==row.after.sha256),'repeated focus image');chain.push(row.after);}
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:SOURCE_PINS[line],bytes:sourceRaw.length},{path:ROSTER,sha256:ROSTER_PINS[line],bytes:rosterRaw.length},v4source,v4roster,...rows.map(r=>{const {path,sha256,bytes}=images.get(r.path).at(-1);return {path,sha256,bytes};}),...delta.core_declarations];
  assert.equal(new Set(bound.map(r=>r.path)).size,bound.length);
  for(const ref of [v4source,v4roster]){const bytes=physical(ref.path);assert.equal(hash(bytes),ref.sha256);assert.equal(bytes.length,ref.bytes);}
- for(const row of rows){
+ for(const row of [...rows,...continuations]){
   assert.equal(row.before.path,row.path);assert.equal(row.after.path,row.path);
   const before=historical(root,row.source_parent,row.path),after=historical(root,row.source_commit,row.path);
   assert.equal(hash(before),row.before.sha256);assert.equal(before.length,row.before.bytes);assert.equal(blob(before),row.before.git_blob);
@@ -70,6 +85,6 @@ export function dialogFocusFiniteSourceSuccessor({root,read,line}){
  assert.deepEqual(delta.added_uses.map(r=>r.symbol).sort(),['AfterRenderRef','ApplicationRef','Injector','afterNextRender'].sort());
  const sweep=()=>{for(const ref of bound){const b=physical(ref.path);assert.equal(hash(b),ref.sha256,'changed physical focus member '+ref.path);assert.equal(b.length,ref.bytes);}assert.ok(same(physical(SELF),image));};
  let active=false;const assertCurrent=()=>{assert.equal(active,false,'reentrant focus successor');active=true;try{sweep();for(const ref of bound){const b=physical(ref.path);if(!ref.path.startsWith(PEER_PREFIX)){assert.ok(same(b,read(ref.path)),'nonphysical focus input '+ref.path);sweep();assert.ok(same(b,physical(ref.path)),'focus input changed during callback '+ref.path);}else{sweep();}}sweep();}finally{active=false;}};
- const select=(ref,side)=>{const row=rows.find(r=>r.path===ref?.path);if(!row)return null;sweep();const chosen=[row.before,row.after].find(r=>r.sha256===ref.sha256);assert.ok(chosen,'unknown focus predecessor');if(ref.bytes!==undefined)assert.equal(ref.bytes,chosen.bytes);return {...ref,sha256:row[side].sha256,...(ref.bytes===undefined?{}:{bytes:row[side].bytes})};};
- assertCurrent();return {bound:structuredClone(bound),packet:structuredClone(packet),roster:structuredClone(roster),delta:structuredClone(delta),qualify:ref=>select(ref,'after'),historicalReference:ref=>select(ref,'before'),assertCurrent,assertPhysical:sweep};
+ const select=(ref,side)=>{const chain=images.get(ref?.path);if(!chain)return null;sweep();const chosen=chain.find(r=>r.sha256===ref.sha256);assert.ok(chosen,'unknown focus predecessor');if(ref.bytes!==undefined)assert.equal(ref.bytes,chosen.bytes);const target=side==='after'?chain.at(-1):chain[0];return {...ref,sha256:target.sha256,...(ref.bytes===undefined?{}:{bytes:target.bytes})};};
+ assertCurrent();return {bound:structuredClone(bound),packet:structuredClone(packet),continuations:structuredClone(continuations),roster:structuredClone(roster),delta:structuredClone(delta),qualify:ref=>select(ref,'after'),historicalReference:ref=>select(ref,'before'),assertCurrent,assertPhysical:sweep};
 }

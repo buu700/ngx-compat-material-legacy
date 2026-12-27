@@ -1,7 +1,7 @@
 # Copyright Google LLC All Rights Reserved.
 # Copyright (c) 2026 Ryan Lester.
 # Use of this source code is governed by the MIT license in LICENSE.
-"""Authenticate the two committed dialog focus edits against physical current source."""
+"""Authenticate the committed dialog focus edits and their exact continuation against physical current source."""
 from collections import namedtuple
 import hashlib
 import json
@@ -27,8 +27,21 @@ PATHS = ('projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-b
 PEER_PREFIX = 'node_modules/@angular/core/types/'
 COMMITS = {'21.x': ('4b80ca0ac0ce6255c83b7eaea1c04bd6cd51f4cb', '616bf749eb63e4f7d300291d38ecfed9bb573213'),
            'main': ('36cc0feb5ff9fefe95d354b251ac8f6b37b067e2', 'b8e00f603869daaabb72e5b5ee464ce510fe9b47')}
+# Later exact committed edits. The v5 packet and roster stay the unchanged historical record.
+CONTINUATIONS = {'21.x': (
+    {'path': 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts',
+     'source_parent': '35bc4bfd11e41076e3bee55dcfb8c105a5c68b2b',
+     'source_commit': '8c6da91f59cb5f90c006536e1fed669dece3ab8b',
+     'before': {'path': 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts', 'sha256': 'c413b76dfa611d3eaabcc38446861161f134d63f9427f29a61fc175963827fdd', 'bytes': 17839, 'git_blob': '7a38f04c79ecb0c9d6fd783ac5e79927b280071c'},
+     'after': {'path': 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts', 'sha256': '3a308cbb8507cb061e7871cc2c5ed9f3259dc1351184c613384b60e49b789e81', 'bytes': 18608, 'git_blob': '03492915d843fa6aa81207b3a8b21fc2b3bfba34'},
+     'edits': [
+      {'offset': 14377, 'before': 'focus', 'after': '() => {\n        focus();\n        if (initial && !this._legacyFocusDestroyed && this._legacyPendingOpenedTime !== null) {\n          const totalTime = this._legacyPendingOpenedTime;\n          this._legacyPendingOpenedTime = null;\n          // onStable runs outside the zone, but afterOpened observers expect to be inside it.\n          this._ngZone.run(() => this._animationStateChanged.next({state: \'opened\', totalTime}));\n        }\n      }'},
+      {'offset': 16273, 'before': '', 'after': '    // Noop motion finishes in a microtask, before the opening zone turn becomes stable.\n    // A stable zone may not run another turn, so never wait for one there.\n    const waitingForZone = !this._config.delayFocusTrap && !this._ngZone.isStable\n      && this._legacyPendingInitialZoneSubscription?.closed === false;\n'},
+      {'offset': 16312, 'before': '', 'after': ' || waitingForZone'},
+     ]},
+), 'main': ()}
 _IMAGE = (Path(__file__).absolute().parents[1] / SELF).read_bytes()
-_State = namedtuple('_State', 'root read bound records row_images')
+_State = namedtuple('_State', 'root read bound records row_images continuation_images')
 _STATES = WeakKeyDictionary()
 _ACTIVE = WeakSet()
 
@@ -110,6 +123,10 @@ class DialogFocusFiniteSourceV5:
         return _STATES[self].row_images
 
     @property
+    def _continuation_images(self):
+        return _STATES[self].continuation_images
+
+    @property
     def _active(self):
         return self in _ACTIVE
 
@@ -158,10 +175,19 @@ class DialogFocusFiniteSourceV5:
             raw = _physical(root, path)
             assert (_hash(raw), len(raw)) == (digest, size), 'changed v4 predecessor ' + path
             bound.append((path, digest, size))
-        records = []
+        images = {row['path']: [row['before'], row['after']] for row in rows}
+        committed = {}
         for row in rows:
-            path = row['path']
             assert row['source_parent'] == COMMITS[actual_line][0] and row['source_commit'] == COMMITS[actual_line][1]
+        continuations = CONTINUATIONS[actual_line]
+        for row in continuations:
+            assert row['path'] in images, 'unowned focus continuation'
+            chain = images[row['path']]
+            assert row['before'] == chain[-1], 'detached focus continuation'
+            assert all(image['sha256'] != row['after']['sha256'] for image in chain), 'repeated focus image'
+            chain.append(row['after'])
+        for row in (*rows, *continuations):
+            path = row['path']
             before, committed_after = (_historical(root, row[key], path) for key in ('source_parent', 'source_commit'))
             for side, raw in (('before', before), ('after', committed_after)):
                 ref = row[side]
@@ -176,9 +202,12 @@ class DialogFocusFiniteSourceV5:
                 chunks.extend((before[cursor:offset], edit['after'].encode()))
                 cursor = offset + len(old_bytes)
             assert b''.join(chunks) + before[cursor:] == committed_after, 'bad focus exact edit'
-            assert _physical(root, path) == committed_after, 'changed current focus product ' + path
-            bound.append(_ref(path, committed_after))
-            records.append((path, row['before']['sha256'], row['before']['bytes'], row['after']['sha256'], row['after']['bytes']))
+            committed[path] = committed_after
+        records = []
+        for path, chain in images.items():
+            assert _physical(root, path) == committed[path], 'changed current focus product ' + path
+            bound.append(_ref(path, committed[path]))
+            records.append((path, tuple((image['sha256'], image['bytes']) for image in chain)))
         declaration_text = {}
         for ref in declarations:
             assert set(ref) == {'path', 'sha256', 'bytes'}
@@ -201,7 +230,8 @@ class DialogFocusFiniteSourceV5:
         bound.append(_ref('node_modules/@angular/core/package.json', core_package))
         assert len({ref[0] for ref in bound}) == len(bound)
         _STATES[self] = _State(root, read, tuple(bound), tuple(records),
-                               tuple(json.dumps(row, sort_keys=True, separators=(',', ':')).encode() for row in rows))
+                               tuple(json.dumps(row, sort_keys=True, separators=(',', ':')).encode() for row in rows),
+                               tuple(json.dumps(row, sort_keys=True, separators=(',', ':')).encode() for row in continuations))
         try:
             self.assert_current()
         except BaseException:
@@ -215,6 +245,10 @@ class DialogFocusFiniteSourceV5:
     @property
     def transitions(self):
         return [json.loads(raw) for raw in self._row_images]
+
+    @property
+    def continuations(self):
+        return [json.loads(raw) for raw in self._continuation_images]
 
     def assert_physical(self):
         for path, digest, size in self._bound:
@@ -246,12 +280,11 @@ class DialogFocusFiniteSourceV5:
             return None
         self.assert_physical()
         assert set(incoming) in ({'path', 'sha256'}, {'path', 'sha256', 'bytes'})
-        source = next((candidate for candidate in ((record[1], record[2]), (record[3], record[4]))
-                       if candidate[0] == incoming['sha256']), None)
+        source = next((candidate for candidate in record[1] if candidate[0] == incoming['sha256']), None)
         assert source is not None, 'unknown focus predecessor ' + path
         assert 'bytes' not in incoming or incoming['bytes'] == source[1]
-        return dict(path=path, sha256=record[3 if side == 'after' else 1],
-                    **({'bytes': record[4 if side == 'after' else 2]} if 'bytes' in incoming else {}))
+        digest, size = record[1][-1 if side == 'after' else 0]
+        return dict(path=path, sha256=digest, **({'bytes': size} if 'bytes' in incoming else {}))
 
     def qualify(self, incoming):
         return self._select(incoming, 'after')

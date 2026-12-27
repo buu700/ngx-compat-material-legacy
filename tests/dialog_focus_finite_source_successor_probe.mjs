@@ -14,7 +14,10 @@ const focus=dialogFocusFiniteSourceSuccessor({root,line,read});
 assert.equal(focus.delta.previous_uses,1966);assert.equal(focus.delta.current_uses,1970);
 for(const row of focus.packet.branches[line].transitions){
  const old={path:row.path,sha256:row.before.sha256,bytes:row.before.bytes};
- const now=focus.qualify(old);assert.equal(now.sha256,row.after.sha256);
+ const current=focus.continuations.filter(r=>r.path===row.path).at(-1)?.after??row.after;
+ const now=focus.qualify(old);assert.equal(now.sha256,current.sha256);assert.equal(now.bytes,current.bytes);
+ const intermediate={path:row.path,sha256:row.after.sha256,bytes:row.after.bytes};
+ assert.deepEqual(focus.qualify(intermediate),now);assert.deepEqual(focus.historicalReference(intermediate),old);
  assert.deepEqual(focus.historicalReference(now),old);
  assert.deepEqual(focus.qualify(now),now);
  assert.throws(()=>focus.qualify({...old,sha256:'0'.repeat(64)}),/unknown focus predecessor/);
