@@ -866,6 +866,14 @@ export function prepareInventoryReaders(root){
  // This reader owns only the histories already present in its review.
  const selectedPrograms = new Set(selectReviewPrograms.map(step => step.path));
  selectReviewPrograms.push(...lifecycle.programs.filter(step => selectedPrograms.has(step.path)));
+ const themeReaderRef = {"path": "compatibility/rc/main-lifecycle-theme-readers-v1.json", "sha256": "7d26fafdeeb48ccb16ba818727319407a8f8d5233dbd885db326f84fc364f040", "bytes": 3146};
+ const themeReaderRaw = physical(themeReaderRef.path);
+ check(themeReaderRaw, themeReaderRef);
+ const themeReaders = JSON.parse(themeReaderRaw);
+ assert.equal(themeReaders.line, 'main');
+ assert.equal(themeReaders.source_scope_only, true);
+ assert.equal(themeReaders.artifact_or_audit_admission_granted, false);
+ selectReviewPrograms.push(...themeReaders.programs.filter(step => selectedPrograms.has(step.path)));
  const programBlobs = readHistoricalBlobs(git, selectReviewPrograms.flatMap(step => [
   {commit: step.source_parent, path: step.path},
   {commit: step.source_commit, path: step.path},
