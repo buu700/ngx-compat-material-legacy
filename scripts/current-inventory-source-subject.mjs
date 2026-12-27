@@ -742,6 +742,9 @@ export function prepareInventoryReaders(root){
  assert.equal(menuCanonical.source_scope_only,true);
  assert.equal(menuCanonical.artifact_or_audit_admission_granted,false);
  const menuBidiPath='scripts/prepare-bidi-physical-epoch.mjs';
+ const motionBidiStep={parent:'1d85d401e68fa05fe1882d7167ea7dc08ac306b3',commit:'87b78ea58d469d1b81e7c95f661c53780e444d94',
+   before:{path:menuBidiPath,sha256:'772c25e491eb9090984b4fc3170cdc459ec175b91937ae11aa0300aeeaa6d82d',bytes:17034},
+   after:{path:menuBidiPath,sha256:'b1f771b96b44e5989cbf0d87601fac48ae04076735c5f70c9700ec0a83df8433',bytes:17969}};
  const [menuBidiProgram]=menuCanonical.programs.filter(step=>step.path===menuBidiPath);
  assert.equal(menuBidiProgram.source_commit,'4074443132c7b6b99f6588719379ac94db1398ba');
  assert.equal(menuCanonical.programs.length,7);
@@ -1171,7 +1174,7 @@ export function prepareInventoryReaders(root){
   const menuProgram=path===menuBidiPath?menuBidiProgram:undefined;
   const history = [commit,...(authoredReview?authoredReviewCommits:[]),liveProgram?.source_commit,
    dialogProgramCommit(path),inertProgramCommit(path),modalBidiProgramCommit(path),maintainedFixtureCommit,
-   menuProgram?.source_commit,authoredReview?currentCallerProgram.commit:undefined].filter(Boolean);
+   menuProgram?.source_commit,menuProgram?motionBidiStep.commit:undefined,authoredReview?currentCallerProgram.commit:undefined].filter(Boolean);
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -1246,6 +1249,16 @@ export function prepareInventoryReaders(root){
    archived.push(current);
    current={ref:after,bytes:next};
   }
+  if(menuProgram){
+   const step=motionBidiStep;
+   assert.deepEqual(step.before,current.ref);
+   assert.equal(git(['rev-list','--parents','-n','1',step.commit]).toString().trim(),step.commit+' '+step.parent);
+   assert.ok(equal(git(['show',step.parent+':'+path]),current.bytes));
+   const next=git(['show',step.commit+':'+path]);
+   check(next,step.after);
+   archived.push(current);
+   current={ref:step.after,bytes:next};
+  }
   if(authoredReview){
    const step=currentCallerProgram;
    assert.deepEqual(step.before,current.ref);
@@ -1311,6 +1324,7 @@ export function prepareInventoryReaders(root){
        ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : []),
        frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path),
        modalBidiProgramCommit(path),path===menuBidiPath?menuBidiProgram.source_commit:undefined,
+       path===menuBidiPath?motionBidiStep.commit:undefined,
        path===AUTHORED_REVIEW_HELPER?currentCallerProgram.commit:undefined].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
@@ -3101,6 +3115,17 @@ export function prepareInventoryReaders(root){
    after:{path:landscapeProgramsPath,sha256:'8d8981304cdec2e3a294fbd57b2a338eb981edefae9e40e3342e099161e35ffc',bytes:10207},
   }],
  }];
+ for(const [path,change] of [
+  [selectionMetadataPath, {parent:'287aa5020412942c526cd8098c924b84caccd3b2',commit:'2062ef31535531f303efac8ccb2ccf555d275523',
+   before:{path:selectionMetadataPath,sha256:'fecde87f9e16de304616e3181545af33c2fbea03b4d4d91abfb814677deada51',bytes:18637},
+   after:{path:selectionMetadataPath,sha256:'90877dce505d2516a32e907f32598027c6917ede294afcbcab797800e1a6c0ef',bytes:19600}}],
+  [landscapeProgramsPath, {parent:'2062ef31535531f303efac8ccb2ccf555d275523',commit:'1d85d401e68fa05fe1882d7167ea7dc08ac306b3',
+   before:{path:landscapeProgramsPath,sha256:'8d8981304cdec2e3a294fbd57b2a338eb981edefae9e40e3342e099161e35ffc',bytes:10207},
+   after:{path:landscapeProgramsPath,sha256:'c73049827abb938c0fe3ba76e61cc61569949e59a94e0265d63c122fe8fcfc1c',bytes:10253}}],
+ ]){
+  const {parent,commit,before,after}=change;
+  selectionOutputSteps.push({parent,commit,updates:[{path,before,after}]});
+ }
  const selectionJudgmentStep={parent:selectionJudgmentParent,commit:selectionJudgmentCommit,updates:[{
   path:selectionJudgmentProbe,
   before:{path:selectionJudgmentProbe,sha256:'d24348001cd94093aa3e975109a7ff1928cc5ee776ddc4cdb3989464303af952',bytes:5800},
