@@ -175,7 +175,23 @@ function admissionTransitionPhysical(root) {
   assert.deepEqual(focusTransition.transitions.map(row=>row.path),['scripts/historical-contract-repair-source.mjs','scripts/upstream-base-class-removal-admission.cjs']);
   assert.deepEqual(focusTransition.loaded_function_sha256,{historical_repair_before:'7255839162c783597c2c69d6e5f81051a5ba46cc6bdeaf3d45a882f82d3a16fd',historical_repair_after:'51435959193c0c4e4dd952c2e03e2d2fa0f4e8df27dd0ef5f5754099d9b2c786',inspector_before:terminal.inspect_source_function_sha256.after,inspector_after:'04804bcf2d65cfb53e66acd791598189101e15780b99a991263bda68b2ac717e'});
   const focusOrigin=focusTransition.reviewed_focus_origin;assert.deepEqual(focusOrigin,{path:'compatibility/rc/parent-dialog-focus-finite-source-successor-v5.json',sha256:'74890ca9a672ac9ce3114087447c7117eea0502bfac1a96d54b1ac4e327caa51',bytes:12280});const originRaw=physical(root,focusOrigin.path);assert.equal(hash(originRaw),focusOrigin.sha256);assert.equal(originRaw.length,focusOrigin.bytes);
-  const focusHelper=focusTransition.focus_helper;assert.deepEqual(focusHelper,{path:'scripts/dialog-focus-finite-source-successor.mjs',sha256:'d45ce542f0d8a546d77e1a43fc0385f01ff51f908987871803a3a9fd8cc384d7',bytes:9207});const focusHelperRaw=physical(root,focusHelper.path);assert.equal(hash(focusHelperRaw),focusHelper.sha256);assert.equal(focusHelperRaw.length,focusHelper.bytes);
+  const focusHelper=focusTransition.focus_helper;assert.deepEqual(focusHelper,{path:'scripts/dialog-focus-finite-source-successor.mjs',sha256:'d45ce542f0d8a546d77e1a43fc0385f01ff51f908987871803a3a9fd8cc384d7',bytes:9207});
+  // The transition keeps naming its reviewed helper image. Verify that image
+  // from Git, then bind the physical helper to its exact committed successor.
+  const focusHelperHistory = [
+    ['cfba3744a523b4c91ff987cc1533d7cfd82a2d73', {
+      ...focusHelper, git_blob: '168b4e2cab47c8976fc366c1dac1329237493f47',
+    }],
+    ['f873dd94d4030994a4670f849c04cc4922663fdb', {
+      path: focusHelper.path, sha256: '643b82d33ad1f6884e716602ce0ecfa083860b59a6e77f9628bd0447bb8d8b42',
+      bytes: 11477, git_blob: 'fccaa9a899d80197ad2e2052032a065b419ac4a7',
+    }],
+  ];
+  for (const [commit, ref] of focusHelperHistory) original(root, commit, ref);
+  const [lastFocusHelperCommit, focusHelperRevision] = focusHelperHistory.at(-1);
+  assert.ok(equalBuffers(physical(root, focusHelper.path), original(root, lastFocusHelperCommit, focusHelperRevision)),
+    'changed current focus helper');
+  const activeFocusHelper = {path: focusHelper.path, sha256: focusHelperRevision.sha256, bytes: focusHelperRevision.bytes};
   const reviewedHelper=terminal.reviewed_helper_origin;assert.deepEqual(reviewedHelper,{path:'compatibility/rc/parent-select-dialog-menu-snack-d61-menu-finite-source-v4.json',sha256:'f8f9423c7dff2ffd5ee72fa812f137bb5db8e59a4b88b7c1868086e3bdb28777',bytes:112277,independent_review_sha256:'b8b2acf50e772dd0e913db1b6dfa0fd17c56ef3ac6d259bddf555f2947f37357'});const reviewedRaw=physical(root,reviewedHelper.path);assert.equal(hash(reviewedRaw),reviewedHelper.sha256);assert.equal(reviewedRaw.length,reviewedHelper.bytes);
   let oldInspector,oldHistorical;
   for(const row of product.transitions){const before=original(root,product.source_parent,row.before);let cursor=0,parts=[];for(const edit of row.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(equalBuffers(before.subarray(edit.offset,edit.offset+old.length),old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}const after=Buffer.concat([...parts,before.subarray(cursor)]);assert.equal(hash(after),row.after.sha256);assert.equal(after.length,row.after.bytes);if(row.path===terminal.inspector_transition.path)oldInspector=after;else oldHistorical=after;}
@@ -412,7 +428,7 @@ function admissionTransitionPhysical(root) {
   const focusGuard=dialogFocusFiniteSourceSuccessor({root,line:'21.x',read:path=>physical(root,path)});
   return {...transition, inspect_source_function_sha256: {before: transition.inspect_source_function_sha256.before, after: CURRENT_INSPECTOR},
     loaded_source_references: selectedRefs,
-    additional_members: [FOCUS_TRANSITION,focusOrigin,focusHelper,FINAL_TRANSITION,reviewedHelper,PRODUCT_TRANSITION,previousProduct,olderProduct,ADMISSION_INSPECTOR_TRANSITION,...successor.additional_members,...tabs.bound,...productGuard.bound,...focusGuard.bound]};
+    additional_members: [FOCUS_TRANSITION,focusOrigin,activeFocusHelper,FINAL_TRANSITION,reviewedHelper,PRODUCT_TRANSITION,previousProduct,olderProduct,ADMISSION_INSPECTOR_TRANSITION,...successor.additional_members,...tabs.bound,...productGuard.bound,...focusGuard.bound]};
 }
 
 /** Only actual physical callbacks are accepted. No historical-reader fallback. */
