@@ -8,8 +8,8 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
 const motionArchiveSha = '6e9348dbcf822c62bb821549617bd0e966853616bbe5013c3389cf9f9c3a6469';
 const motionArchiveBytes = 1169087;
-export const MOTION_API_ARCHIVE_SHA = '96faf675c32a8892fa8decd2808def7e22ebfb44683d0b924f98fa134c5715c8';
-export const MOTION_API_ARCHIVE_BYTES = 1171285;
+export const MOTION_API_ARCHIVE_SHA = 'd083df97480eee367e5414ec8eeb854925c9791557cdbee14e97d0cacff8c369';
+export const MOTION_API_ARCHIVE_BYTES = 1171644;
 export const MOTION_API_PREDECESSOR_SHA = '05239404107a9ed83656386bd1949272f625e2d1862b389a23febe0d1d993452';
 export const MOTION_CORE_BUNDLE_SHA = '9976b2c6fc3c42e30e6b69a5a4228fe29c540e32e9e2063a98eede2adb962f47';
 export const MOTION_CORE_DECLARATION = Object.freeze({
@@ -63,6 +63,7 @@ export function pseudoCheckboxMotionPredecessor(files) {
   const original = 'f35c17a7922990cd0190a406b620cb61e791e210';
   const importFix = 'e62908f76852326814154767baf41924c4f13f62';
   const migration = '96e4b0fdf7818d38e67611324ddf38e67c7ef1a5';
+  const sassReview = '181b5da8ec4c901a45a1cda656b073e888ee6be9';
   const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {
     cwd: root, env: {...process.env, GIT_NO_LAZY_FETCH: '1'},
   });
@@ -71,7 +72,7 @@ export function pseudoCheckboxMotionPredecessor(files) {
   const predecessor = new Map(files);
   for (const [name, history] of [
     ['ts-rewrite.js', [importFix, migration]],
-    ['sass-rewrite.js', [migration]],
+    ['sass-rewrite.js', [migration, sassReview]],
   ]) {
     const member = 'schematics/migrate-legacy/' + name;
     const source = 'projects/ngx-material-legacy/' + member;
@@ -79,7 +80,7 @@ export function pseudoCheckboxMotionPredecessor(files) {
       .toString().trim().split('\n'), history);
     const current = read(source);
     assert.ok(files.get(member)?.equals(current));
-    assert.ok(git('show', migration + ':' + source).equals(current));
+    assert.ok(git('show', history.at(-1) + ':' + source).equals(current));
     const previous = git('show', original + ':' + source);
     if (name === 'ts-rewrite.js') {
       assert.deepEqual(identity(git('show', importFix + ':' + source)),
