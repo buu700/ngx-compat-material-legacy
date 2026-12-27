@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../core/tokens/m2/mat/menu' as tokens-mat-menu;
 @use '../core/style/sass-utils';
 @use '../core/tokens/token-utils';
@@ -25,12 +26,28 @@
 
 @mixin density($config-or-theme) {}
 
+// Fixed Material 16 geometry. The current menu falls back to M3 spacing without these tokens.
+// Emitted only by the historical full theme entry point, like the peer's own M2 base tokens.
+@mixin _current-base() {
+  @include mat.menu-overrides((
+    item-leading-spacing: 16px,
+    item-trailing-spacing: 16px,
+    item-with-icon-leading-spacing: 16px,
+    item-with-icon-trailing-spacing: 16px,
+    item-spacing: 16px,
+    divider-top-spacing: 0,
+    divider-bottom-spacing: 0,
+  ));
+}
+
 @mixin theme($theme-or-color-config) {
   $theme: theming.private-legacy-get-theme($theme-or-color-config);
   @include theming.private-check-duplicate-theme-styles($theme, 'mat-menu') {
     $color: theming.get-color-config($theme);
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
+
+    @include _current-base();
 
     @if $color != null {
       @include color($color);
