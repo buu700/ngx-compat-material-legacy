@@ -65,7 +65,7 @@ const RECIPE_NAME = /\bmatLegacy[A-Za-z0-9]*Animations\b/;
  * @param {string} source
  * @returns {string}
  */
-function maskNonCode(source, flags = null) {
+function maskNonCode(source, flags = null, quoteStarts = null) {
   const chars = source.split('');
   const n = chars.length;
   let i = 0;
@@ -98,6 +98,7 @@ function maskNonCode(source, flags = null) {
       continue;
     }
     if (c === '\'' || c === '"') {
+      if (quoteStarts) quoteStarts.push(i);
       const quote = c;
       const start = i;
       i++;
@@ -725,14 +726,26 @@ function rewriteLegacyTypescriptImports(content, options) {
   const diagnostics = [];
   /** @type {string[]} */
   const acknowledgements = [];
-  const flags = nonCodeFlags(content);
-  const masked = maskNonCode(content);
+  const quoteStarts = [];
+  const flags = new Array(content.length).fill(false);
+  const masked = maskNonCode(content, flags, quoteStarts);
   const found = collectLegacyImports(content, flags);
   const noopPlan = scopedLegacyNoopPlan(content, masked, flags, Boolean(options && options.legacyAnimationWorkspace));
   if (noopPlan.diagnostic) diagnostics.push(noopPlan.diagnostic);
 
-  if (/import\s*\(\s*(['"])@angular\/material\/\1\s*\+/.test(masked)) {
-    diagnostics.push('computed-import: dynamic import uses concatenation; refusing rewrite.');
+  // Inspect module URLs on the original input. The code mask deliberately
+  // blanks quoted strings, so only use it to locate real import keywords.
+  const computed = /\bimport\s*\(\s*(?:['"]@angular\/material\/[^'"]*['"]\s*\+|`@angular\/material\/[^`]*\$\{)/g;
+  if ([...content.matchAll(computed)].some(match => !flags[match.index])) {
+    diagnostics.push('computed-import: review the computed Material module path manually.');
+  }
+  const positions = new Set(found.map(item => item.specStart));
+  for (const start of quoteStarts) {
+    if (positions.has(start + 1) || !content.startsWith('@angular/material/legacy-', start + 1)) continue;
+    if (/(?:^|[^\w$.])(from|import(?:\s*\()?)\s*$/.test(masked.slice(0, start))) {
+      diagnostics.push('unrecognized-import: review the legacy module declaration manually.');
+      break;
+    }
   }
 
   for (const item of found) {

@@ -11,7 +11,7 @@
  * flags (same semantics as the schematic options).
  *
  * Usage:
- *   node scripts/migrate-legacy-cli.mjs <path> [--apply] [--json]
+ *   node scripts/migrate-legacy-cli.mjs <path> [--apply | --dry-run] [--json]
  *     [--acknowledge-companion-bridges]
  *     [--acknowledge-aggregates]
  *     [--acknowledge-current-components]
@@ -66,7 +66,7 @@ Shares the migrate-legacy Sass/TS transformation engine with the Angular
 schematic. Does not load the target workspace's Angular runtime.
 
 Usage:
-  node scripts/migrate-legacy-cli.mjs <path> [--apply] [--json]
+  node scripts/migrate-legacy-cli.mjs <path> [--apply | --dry-run] [--json]
     [--acknowledge-companion-bridges]
     [--acknowledge-aggregates]
     [--acknowledge-current-components]
@@ -74,7 +74,8 @@ Usage:
 
 Options:
   <path>     File or directory to scan (scss/sass/ts/tsx).
-  --apply    Write safe edits. Default is dry-run (report only).
+  --dry-run  Report proposed edits without writing files (default).
+  --apply    Write safe edits.
   --json     Emit a machine-readable summary on stdout.
   --acknowledge-companion-bridges
              Allow safe @use rewrite when ordinary-current companions
@@ -161,6 +162,20 @@ function main(argv) {
   if (args.includes('--help') || args.includes('-h') || args.length === 0) {
     printHelp();
     process.exit(args.length === 0 ? 2 : 0);
+  }
+
+  const allowed = new Set([
+    '--apply', '--dry-run', '--json', '--acknowledge-companion-bridges',
+    '--acknowledge-aggregates', '--acknowledge-current-components',
+  ]);
+  const unknown = args.find(arg => arg.startsWith('-') && !allowed.has(arg));
+  if (unknown) {
+    console.error('Unknown option ' + unknown);
+    process.exit(2);
+  }
+  if (args.includes('--apply') && args.includes('--dry-run')) {
+    console.error('Choose either --apply or --dry-run.');
+    process.exit(2);
   }
 
   const apply = args.includes('--apply');
@@ -339,7 +354,7 @@ function main(argv) {
     }
   }
 
-  process.exit(blocking ? 1 : 0);
+  process.exitCode = blocking ? 1 : 0;
 }
 
 main(process.argv);
