@@ -339,6 +339,13 @@ def _current_21x_verification_tools(root, member):
             sha256='8b56c664af2fa8ede85f477b68176952d9663ec2d224e787768c0cad8e720622', bytes=1538), [
             'tests/browser_pointer_input_probe.mjs',
             'tests/ripple_delegation_fixture_subject.mjs']),
+        (19, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v19.json',
+            sha256='319780635792a6c6a76e1ed3580f6c73087b3bf327e5b55c51c9a894edd9b131', bytes=3048), [
+            'scripts/base-class-removal-owner-source.mjs',
+            'scripts/select-dialog-finite-source-successor.mjs',
+            'scripts/select_dialog_finite_source_successor.py',
+            'scripts/select_dialog_finite_source_successor_v4.py',
+            'tests/select_dialog_finite_source_probe.mjs']),
     ]:
         retained = json.loads(member(ref))
         assert retained['schema_version'] == version and retained['line'] == packet['line'] and retained['role'] == packet['role']
