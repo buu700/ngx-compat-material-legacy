@@ -1,5 +1,6 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
@@ -18,6 +19,10 @@ export const LABEL_LIFETIME_MAP_SHA =
   '02821410075dfb4d88638fded5d795486b5f232fbf1b08e608b4007c7209f92b';
 export const LABEL_LIFETIME_SOURCE_SHA =
   '27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce';
+const LABEL_LIFETIME_COMMIT = 'ddc0f75cf2fcd47845529cb29b39e7b6d9225177';
+const CONTROL_INVALIDATION_COMMIT = '21fc54a5bad48d416edd8bfbbae4f1c92088ee77';
+const CONTROL_INVALIDATION_SOURCE_SHA =
+  'baf35eff18c74ab8e66b5ee19ef446394b24093d248db5888d042e8ce4dc6687';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const directory = 'compatibility/rc/qualification/api-form-field-label-lifetime-v1';
@@ -31,6 +36,29 @@ const ref = (path, bytes) => ({path, bytes: bytes.length, sha256: hash(bytes)});
 function replaceOnce(text, before, after) {
   assert.equal(text.split(before).length, 2);
   return text.replace(before, after);
+}
+
+function committedSource(commit) {
+  return execFileSync('git', ['--no-replace-objects', 'show', commit + ':' + source], {
+    cwd: root,
+    env: {PATH: process.env.PATH, GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0'},
+    maxBuffer: 1024 * 1024,
+  });
+}
+
+/** Return the archived label source after tying it to the later control invalidation in the checkout. */
+function verifyLabelSource(sourceProof) {
+  const label = committedSource(LABEL_LIFETIME_COMMIT);
+  assert.equal(hash(label), LABEL_LIFETIME_SOURCE_SHA);
+  const current = committedSource(CONTROL_INVALIDATION_COMMIT);
+  assert.equal(hash(current), CONTROL_INVALIDATION_SOURCE_SHA);
+  const anchor = '      this._initializeControl(this._previousControl);\n';
+  assert.equal(current.toString(), replaceOnce(label.toString(), anchor, anchor +
+    '      // The OnPush template also reads the label identity and empty state from the control.\n' +
+    '      this._changeDetectorRef.markForCheck();\n'));
+  assert.deepEqual(sourceProof.getCurrent(source), ref(source, current),
+    'current Form Field source differs from the control invalidation commit');
+  return label;
 }
 
 function verifyBundle(previous, current) {
@@ -51,7 +79,8 @@ function verifyBundle(previous, current) {
   assert.equal(hash(current), LABEL_LIFETIME_BUNDLE_SHA);
 }
 
-function verifyMaps(previous, current, sourceProof) {
+/** Verify the packed maps against the label commit, which predates the control invalidation. */
+export function verifyFormFieldLabelLifetimeMaps(previous, current, sourceProof) {
   const {sourcesContent: oldContents, mappings: oldMappings, ...oldMap} = JSON.parse(previous.get(bundle + '.map'));
   const {sourcesContent: newContents, mappings: newMappings, ...newMap} = JSON.parse(current.get(bundle + '.map'));
   assert.deepEqual(newMap, oldMap);
@@ -64,9 +93,9 @@ function verifyMaps(previous, current, sourceProof) {
   const identities = oldContents.flatMap((value, index) => value === newContents[index] ? [] : [index]);
   assert.deepEqual(identities, indices);
   assert.deepEqual(ref(source, Buffer.from(oldContents[field])), sourceProof.getTransition(source).after);
-  const currentRef = sourceProof.getCurrent(source);
-  assert.deepEqual(ref(source, Buffer.from(newContents[field])), currentRef);
-  assert.equal(currentRef.sha256, LABEL_LIFETIME_SOURCE_SHA);
+  const labelSource = verifyLabelSource(sourceProof);
+  assert.ok(Buffer.from(newContents[field]).equals(labelSource),
+    'packed Form Field source differs from the label commit');
   assert.equal(hash(current.get(bundle + '.map')), LABEL_LIFETIME_MAP_SHA);
 
   const {mappings: oldTypesMappings, ...oldTypesMap} = JSON.parse(previous.get(declarations + '.map'));
@@ -105,7 +134,7 @@ export function verifyFormFieldLabelLifetimeMembers(files) {
     const field = currentMainFormFieldPeerStateSource(root);
     assert.deepEqual(field.bound.find(row => row.path === packet.source.path), packet.source);
     verifyBundle(previous.get(bundle), files.get(bundle));
-    verifyMaps(previous, files, field);
+    verifyFormFieldLabelLifetimeMaps(previous, files, field);
     assert.equal(verifyPackageDocumentationMembers(previous), true);
     field.assertPhysical();
     return true;
