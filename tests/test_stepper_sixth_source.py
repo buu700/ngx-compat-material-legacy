@@ -109,4 +109,33 @@ if mode=='predecessor':s.qualify({'path':'projects/ngx-material-legacy/styles/br
                 self.assertEqual(report['source_set_sha256'],subject.source_set['v3_current_sha256'])
                 self.assertEqual(report['bound_count'],len(subject.bound))
 
+    def test_exact_theme_continuations_and_detached_rows(self):
+        with tempfile.TemporaryDirectory(prefix='ngx-stepper-sixth-source-test-') as scratch:
+            root=Path(scratch);line,branch=fixture(root)
+            spec=importlib.util.spec_from_file_location('isolated_stepper_continued',root/'scripts/stepper_sixth_source.py')
+            module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            subject=module.StepperSixthSource(root);sets=subject.source_set
+            self.assertEqual(module.source_set_key(sets['rows']),branch['source_set']['v3_current_sha256'])
+            self.assertEqual(module.source_set_key(sets['current_rows']),sets['current_sha256'])
+            changed=['projects/ngx-material-legacy/'+after['path'] for before,after in zip(sets['rows'],sets['current_rows'],strict=True) if before!=after]
+            self.assertEqual(sorted(changed),sorted(row['path'] for row in subject.continuations))
+            self.assertEqual(len(changed),8 if line=='21.x' else 0)
+            command="import {createStepperSixthSource as create} from './scripts/stepper-sixth-source.mjs';const s=create();console.log(JSON.stringify([s.source_set,s.continuations]));"
+            child=subprocess.run([NODE,'--input-type=module','-e',command],cwd=root,capture_output=True,text=True,timeout=45)
+            self.assertEqual(child.returncode,0,child.stderr)
+            self.assertEqual(json.loads(child.stdout),[sets,subject.continuations])
+            if line!='21.x':return
+            original=module.CONTINUATIONS;first=original[line][0]
+            for changed_rows in ([],original[line][1:],[*original[line],first],
+                                 [dict(first,source_commit=first['source_parent']),*original[line][1:]],
+                                 [dict(first,source_parent=first['source_commit']),*original[line][1:]],
+                                 [dict(first,before=first['current']),*original[line][1:]],
+                                 [dict(first,path=BRIDGE),*original[line][1:]],
+                                 [dict(first,path='projects/ngx-material-legacy/legacy-menu/menu.html'),*original[line][1:]]):
+                module.CONTINUATIONS={**original,line:changed_rows}
+                try:
+                    with self.assertRaises(AssertionError):module.StepperSixthSource(root)
+                finally:module.CONTINUATIONS=original
+            module.StepperSixthSource(root)
+
 if __name__=='__main__':unittest.main()

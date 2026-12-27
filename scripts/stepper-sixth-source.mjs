@@ -18,6 +18,41 @@ const PACKET = 'compatibility/rc/current-sass-stepper-sixth-source-inputs-v1.jso
 const PACKET_SHA = '1d566395c25e3569cee1031526ec05508e40cb866d7d5fda008cb6a325a9caec';
 const BRIDGE = 'projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss';
 const SHORT = 'styles/bridges/_companion-overrides.scss';
+/** Later exact committed theme edits. The packet and its v3 source set stay the unchanged historical record. */
+const CONTINUATIONS = {'21.x': [
+  {path: 'projects/ngx-material-legacy/styles/button/_fab-theme.scss',
+   source_parent: '8c6da91f59cb5f90c006536e1fed669dece3ab8b', source_commit: '2053500aa9806b2774a301a417716fa583bfa0d0',
+   before: {sha256: '90e592f3533807ea23509a82a4976d9fa15a1a2fb9d855a3e1cb66eabb2737b1', bytes: 3606, git_blob: '6ed79edec24778ed6a8729d19b1272e40208a9bf'},
+   current: {sha256: '6008d2273854fa4417c0e898a716e784e07019b5008e6307e9e3ba8a539ad195', bytes: 6891, git_blob: '684b902106e2ca011629a01311cc2d02b6d2e2f6'}},
+  {path: 'projects/ngx-material-legacy/styles/chips/_chips-theme.scss',
+   source_parent: '8c6da91f59cb5f90c006536e1fed669dece3ab8b', source_commit: '2053500aa9806b2774a301a417716fa583bfa0d0',
+   before: {sha256: '04835046a2991c17be7e81962257dab57bd25882b3804e8e815d427bb583af08', bytes: 3212, git_blob: 'bc585df3b911458108f674b1d3623a8710d8417b'},
+   current: {sha256: '675d18f4bdad1297c8cf1f38417f7c0e859547c7d15c95214404e9955d91be02', bytes: 6123, git_blob: '52f67a78472e2142c85155ebe8481635cf8e4f3d'}},
+  {path: 'projects/ngx-material-legacy/styles/dialog/_dialog-theme.scss',
+   source_parent: '8c6da91f59cb5f90c006536e1fed669dece3ab8b', source_commit: '2053500aa9806b2774a301a417716fa583bfa0d0',
+   before: {sha256: 'bbd63bc2b103786eb4209e083a01f6fc60120a63e21f6bcf1fb88c6effd34af8', bytes: 1327, git_blob: '1d9c7b0b42940cdf065452f6200f5cb637c9dd60'},
+   current: {sha256: '875de092198a9b286409337ccd875ac661cb91890a6752e644007343a2325f9b', bytes: 2217, git_blob: 'bd3be872839e1a2d9d2b72782b26c9d34df92ff4'}},
+  {path: 'projects/ngx-material-legacy/styles/list/_list-theme.scss',
+   source_parent: '8c6da91f59cb5f90c006536e1fed669dece3ab8b', source_commit: '2053500aa9806b2774a301a417716fa583bfa0d0',
+   before: {sha256: 'd46fdf03a1ad4a374e5b47215dc0dee386078298b198255de4efbea8a627321e', bytes: 5085, git_blob: 'b1dd4558dde22c39f74991508082407bfc542d54'},
+   current: {sha256: '9498075d011db75d9453dc796ab4732052efe70c4dab1c854b70165a0603988e', bytes: 7409, git_blob: '23c81b9118c49f5f36b2dc6fd63a83a8301a4fc0'}},
+  {path: 'projects/ngx-material-legacy/styles/menu/_menu-theme.scss',
+   source_parent: '6ac410a137566eda28d1b901eb45309c24334564', source_commit: '4532393c1ea49825dc4d29f9b347519b323767d1',
+   before: {sha256: 'c160628755a4ede3805c7c58d9f4c6d7680bf30890f4ee42df75e6e2e764aaec', bytes: 1381, git_blob: 'bc0d4fe382f5f5daf2df96e280f9ef79a2721457'},
+   current: {sha256: 'd9d203a0cd50999b2219c9812dc5d9e6bfce37d39b35560e4c82f15120301240', bytes: 1933, git_blob: '93467b23d0ef093afb61f0c30f4c116a478865da'}},
+  {path: 'projects/ngx-material-legacy/styles/slider/_slider-theme.scss',
+   source_parent: '8c6da91f59cb5f90c006536e1fed669dece3ab8b', source_commit: '2053500aa9806b2774a301a417716fa583bfa0d0',
+   before: {sha256: 'e3147c5ad0689799c17ed1588c67be87fe4dfaff60dff6c7ab0a10169249f101', bytes: 3649, git_blob: '94158955023a48fca9997835d3d75464d3f4430b'},
+   current: {sha256: 'b170451fa818fdc8d8140507eb79e85ec07e2366526dd2d1fbe323e9f076ae23', bytes: 5275, git_blob: 'fbb816328d954fa28e254733b835eea8534e80f8'}},
+  {path: 'projects/ngx-material-legacy/styles/tabs/_tabs-theme.scss',
+   source_parent: '70c78a0b302d7b2050d99c4fff5c64fa08dd6b5a', source_commit: '635838da0a3d1ef1a4e1b6398c929aabdf724fef',
+   before: {sha256: '95129e9ba413439589c4ef341fd81dfafc6e9ad4017ca0260e38f596c885ae70', bytes: 3855, git_blob: '54302ab222be4caef0a359edc33bfcf870c2db06'},
+   current: {sha256: 'fc834e77b3199b089ce56dc9880d14f454687dcef245ebc4db69890af50f4c5f', bytes: 6151, git_blob: 'b2badfa06a352a4c50af0bacb4a43fc825e139c7'}},
+  {path: 'projects/ngx-material-legacy/styles/tooltip/_tooltip-theme.scss',
+   source_parent: '8c6da91f59cb5f90c006536e1fed669dece3ab8b', source_commit: '2053500aa9806b2774a301a417716fa583bfa0d0',
+   before: {sha256: '71de982631421fb0f488cee8a04f475f11e2c54fbc1c689af98fad79476a2733', bytes: 1788, git_blob: 'dc868b48d7afaad33023c8011a84288c077bef71'},
+   current: {sha256: '59c443572ed77fd5efa7e7a4da88ac59975f512ab20813b88bfc58ec38c9034c', bytes: 2202, git_blob: 'a9f6b2ee832bd84553436893cb50ace7f3230c7e'}},
+], main: []};
 const loadedImage = readFileSync(fileURLToPath(import.meta.url));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const blob = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
@@ -164,9 +199,26 @@ export function createStepperSixthSource({root = process.cwd(), read: providedRe
     assert.equal(row.sha256, anchor.sha256);
     assert.equal(row.bytes, anchor.bytes);
   }
+  const continuations = CONTINUATIONS[line], continued = new Map(continuations.map(row => [row.path, row]));
+  assert.equal(continued.size, continuations.length, 'repeated Stepper source continuation');
+  for (const row of continuations) {
+    assert.ok(row.path !== BRIDGE && !fiveMap.has(row.path), 'continued Stepper transition ' + row.path);
+    const members = owned.filter(value => 'projects/ngx-material-legacy/' + value.path === row.path);
+    assert.equal(members.length, 1, 'unowned Stepper source continuation ' + row.path);
+    assert.deepEqual({sha256: members[0].sha256, bytes: members[0].bytes},
+      {sha256: row.before.sha256, bytes: row.before.bytes}, 'detached Stepper source continuation ' + row.path);
+    assert.notEqual(row.before.sha256, row.current.sha256);
+    identity(historical(root, row.source_parent, row.path), {path: row.path, ...row.before});
+    identity(historical(root, row.source_commit, row.path), {path: row.path, ...row.current});
+  }
+  const currentRows = rows.map(row => {
+    const next = row.root === 0 && continued.get('projects/ngx-material-legacy/' + row.path);
+    return next ? {...row, sha256: next.current.sha256, bytes: next.current.bytes} : {...row};
+  });
+  assert.equal(currentRows.filter((row, i) => row.sha256 !== rows[i].sha256).length, continuations.length);
   const bound = [self, descriptor(PACKET, packetBytes), prior, v2.historical_source_packet,
     v2.historical_css_packet, v2.protected_input_packet, v2.style_template_census,
-    ...owned.map(row => ({path:'projects/ngx-material-legacy/' + row.path,
+    ...currentRows.filter(row => row.root === 0).map(row => ({path:'projects/ngx-material-legacy/' + row.path,
       sha256:row.sha256, bytes:row.bytes}))];
   assert.equal(new Set(bound.map(row => row.path)).size, bound.length);
   const assertPhysical = () => {
@@ -205,6 +257,8 @@ export function createStepperSixthSource({root = process.cwd(), read: providedRe
   assertCurrent();
   return {line, root, bound:structuredClone(bound), transition:structuredClone({path:BRIDGE,before:branch.before_git,current:branch.reviewed_after}),
     source_set:structuredClone({historical_sha256:historicalKey,v2_current_sha256:branch.source_set.v2_current_sha256,
-      v3_current_sha256:branch.source_set.v3_current_sha256,rows}),
+      v3_current_sha256:branch.source_set.v3_current_sha256,rows,
+      current_sha256:hash(JSON.stringify(currentRows)),current_rows:currentRows}),
+    continuations:structuredClone(continuations),
     assertPhysical, assertCurrent, qualify, source_scope_only:true, css_or_artifact_admission_granted:false};
 }

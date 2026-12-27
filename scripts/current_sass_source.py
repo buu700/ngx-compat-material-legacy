@@ -16,11 +16,18 @@ ROOT = Path(__file__).resolve().parents[1]
 SELF = 'scripts/current_sass_source.py'
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 INPUTS_SHA = '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9'
-SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='89d16db6e68c0b7b003475224c9be082577e92fb183fd15237a8818d8314d84d', bytes=19266)
+SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='59ca190d7724516e6fe1104bb772d5b9da21651b02abc8bb818f8833e269d958', bytes=22938)
 ADDITIONAL = ['projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss',
               'projects/ngx-material-legacy/styles/button/_button-theme.scss',
               'projects/ngx-material-legacy/styles/card/_card-theme.scss']
 CARD = ADDITIONAL[2]
+# Exact committed edits to census members outside the Stepper helper's Sass source set.
+TEMPLATE_CONTINUATIONS = {'21.x': [
+    {'path': 'projects/ngx-material-legacy/legacy-menu/menu.html',
+     'source_parent': 'aaaddf3f182b920edaddc3f9ccd4e519e8714fdd', 'source_commit': '95f6d9d27e0663cc540f237e0c0241904ca7b83f',
+     'before': {'sha256': 'c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47', 'bytes': 710, 'git_blob': 'af381c279eafb55d2b1ac5fd436ee540bc4b13db'},
+     'current': {'sha256': 'e01a5ddacdeb3f2b5f3de1cd16d8e4853bf9ab568990cf598e5b2b8e3f7a2da2', 'bytes': 762, 'git_blob': '4cd81e797964d13291326b4cccf27773da4d6c20'}},
+], 'main': []}
 _IMAGE = (ROOT / SELF).read_bytes()
 _STATES = weakref.WeakKeyDictionary()
 
@@ -68,6 +75,18 @@ def _metadata(value):
     assert type(value.get('path')) is str and type(value.get('sha256')) is str
     assert 'bytes' not in value or type(value['bytes']) is int
     return {key: value[key] for key in ('path', 'sha256', 'bytes') if key in value}
+
+
+def _assert_template_continuations(root, rows):
+    env = dict(PATH=os.environ.get('PATH', ''), LANG='C', LC_ALL='C', GIT_CONFIG_GLOBAL='/dev/null',
+               GIT_CONFIG_SYSTEM='/dev/null', GIT_TERMINAL_PROMPT='0', GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1')
+    for row in rows:
+        for commit, expected in ((row['source_parent'], row['before']), (row['source_commit'], row['current'])):
+            assert re.fullmatch('[0-9a-f]{40}', commit)
+            raw = subprocess.check_output(['git', '--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0',
+                                           'show', commit + ':' + _safe(row['path'])], cwd=root, env=env)
+            blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+            assert dict(sha256=_hash(raw), bytes=len(raw), git_blob=blob) == expected, 'changed committed template image ' + row['path']
 
 
 def _historical_blobs(root, source, profile):
@@ -136,8 +155,17 @@ class CurrentSassSource:
                 assert type(supplied) is bytes and actual == supplied, 'nonphysical current source ' + path
             assert _physical(root, path) == actual, 'source changed during read ' + path
             return actual
+        # One lookup only: the caller still compares the returned identity with physical bytes.
+        def continuation(ref):
+            row = continued.get(ref['path'])
+            if row is None:
+                return None
+            selected = next((value for value in (row['before'], row['current']) if value['sha256'] == ref['sha256']), None)
+            assert selected is not None, 'unknown continued source hash ' + ref['path']
+            assert 'bytes' not in ref or ref['bytes'] == selected['bytes']
+            return dict(path=row['path'], sha256=row['current']['sha256'], bytes=row['current']['bytes'])
         def member(row):
-            row = sixth.qualify(row) or focus.qualify(row) or product.qualify(row) or row
+            row = sixth.qualify(row) or continuation(row) or focus.qualify(row) or product.qualify(row) or row
             raw = current(row['path'])
             assert _hash(raw) == row['sha256'] and len(raw) == row['bytes'], 'changed current Sass source ' + row['path']
             return raw
@@ -147,9 +175,13 @@ class CurrentSassSource:
         Focus = _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py',
                                  'd2a99c3669dfa712c09ad42f19b8248a61cf959969872a4951384510c9e4b39b', 'DialogFocusFiniteSourceV5')
         Sixth = _verified_helper(root, 'scripts/stepper_sixth_source.py',
-                                 '3b6408d97f09d887686952600844c306ad434d1f626cc6a4b74701b536ce79d7', 'StepperSixthSource')
+                                 'de0479bdd073d139c3a791590c25062a08068251e46a3b5965566b1089b021b6', 'StepperSixthSource')
         focus = Focus(root, read=read, line=initial_line)
         sixth = Sixth(root, read=read)
+        _assert_template_continuations(root, TEMPLATE_CONTINUATIONS[sixth.line])
+        continuations = sixth.continuations + copy.deepcopy(TEMPLATE_CONTINUATIONS[sixth.line])
+        continued = {row['path']: row for row in continuations}
+        assert len(continued) == len(continuations)
         for owner in (product, focus, sixth):
             for row in owner.bound:
                 if row['path'] in bound:
@@ -208,12 +240,17 @@ class CurrentSassSource:
         sixth_transition = sixth.transition
         assert sixth_transition['path'] not in changes
         changes[sixth_transition['path']] = sixth_transition
+        assert not any(row['path'] in changes or row['path'] in {value['path'] for value in source['modules']} for row in continuations)
         for row in source['inputs']:
             member(changes[row['path']]['current'] if row['path'] in changes else row)
         member(source['semantic_receipt'])
         for row in source['unchanged_owned_sass_before_inputs']:
             actual = member(changes[row['path']]['current'] if row['path'] in changes else row)
-            if row['path'] not in changes:
+            if row['path'] in changes:
+                continue
+            if row['path'] in continued:
+                assert _hash(historical[row['path']]) == continued[row['path']]['before']['sha256']
+            else:
                 assert actual == historical[row['path']]
         for row in protected_packet['branches'][line]['protected_inputs']:
             member(row)
@@ -227,17 +264,31 @@ class CurrentSassSource:
         transitions = [dict(path=row['path'], before=row['before'], current=row['current']) for row in source['modules'] + packet['additional_modules']] + [sixth_transition]
         for row in transitions:
             member(row['current'])
+        # Every continued path must be a member of the retained census, compared above with its physical bytes.
+        for row in continuations:
+            members = [value for value in graph['non_target_owned_style_template_graph'] if value['path'] == row['path']]
+            assert len(members) == 1, 'continued source outside the census ' + row['path']
+            assert members[0]['sha256'] == row['before']['sha256']
+            member(dict(path=row['path'], sha256=row['current']['sha256'], bytes=row['current']['bytes']))
         source_sets, source_set_successors = {}, []
         for key, rows in css['branches'][line]['source_sets'].items():
             assert _hash(json.dumps(rows, separators=(',', ':')).encode()) == key
-            current_rows = []
+            reviewed_rows = []
             for row in rows:
                 changed = changes.get('projects/ngx-material-legacy/' + row['path']) if row['root'] == 0 else None
-                current_rows.append(dict(row, sha256=changed['current']['sha256'], bytes=changed['current']['bytes']) if changed else dict(row))
+                reviewed_rows.append(dict(row, sha256=changed['current']['sha256'], bytes=changed['current']['bytes']) if changed else dict(row))
+            sixth_set = sixth.source_set
+            assert key == sixth_set['historical_sha256']
+            assert _hash(json.dumps(reviewed_rows, separators=(',', ':')).encode()) == sixth_set['v3_current_sha256']
+            assert reviewed_rows == sixth_set['rows']
+            # Continue the retained six-module set through the exact later theme edits.
+            current_rows = []
+            for row in reviewed_rows:
+                following = continued.get('projects/ngx-material-legacy/' + row['path']) if row['root'] == 0 else None
+                current_rows.append(dict(row, sha256=following['current']['sha256'], bytes=following['current']['bytes']) if following else dict(row))
             current_hash = _hash(json.dumps(current_rows, separators=(',', ':')).encode())
-            assert key == sixth.source_set['historical_sha256']
-            assert current_hash == sixth.source_set['v3_current_sha256']
-            assert current_rows == sixth.source_set['rows']
+            assert current_hash == sixth_set['current_sha256']
+            assert current_rows == sixth_set['current_rows']
             source_sets[current_hash] = current_rows
             source_set_successors.append(dict(historical_sha256=key, current_sha256=current_hash))
         def assert_current():
@@ -245,7 +296,7 @@ class CurrentSassSource:
                 member(row)
             assert_physical()
         descriptor = dict(source_subject=dict(SOURCE_JS), source_packet=_ref(INPUTS, raw), source_modules=[row['current'] for row in transitions])
-        _STATES[self] = dict(root=root, line=line, bound=bound, transitions=transitions, source_sets=source_sets, source_set_successors=source_set_successors,
+        _STATES[self] = dict(root=root, line=line, bound=bound, transitions=transitions, continuations=continuations, source_sets=source_sets, source_set_successors=source_set_successors,
                              descriptor=descriptor, historical=historical, assert_current=assert_current, assert_physical=assert_physical)
         assert_current()
 
@@ -260,6 +311,10 @@ class CurrentSassSource:
     @property
     def transitions(self):
         return copy.deepcopy(_STATES[self]['transitions'])
+
+    @property
+    def continuations(self):
+        return copy.deepcopy(_STATES[self]['continuations'])
 
     @property
     def source_sets(self):
@@ -279,7 +334,7 @@ class CurrentSassSource:
     def qualify(self, incoming):
         original = _metadata(incoming)
         state = _STATES[self]
-        row = next((row for row in state['transitions'] if row['path'] == original['path']), None)
+        row = next((row for row in state['transitions'] + state['continuations'] if row['path'] == original['path']), None)
         if row is None:
             return None
         selected = next((value for value in (row['before'], row['current']) if value['sha256'] == original['sha256']), None)

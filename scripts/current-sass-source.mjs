@@ -18,7 +18,7 @@ import {dialogFocusFiniteSourceSuccessor} from './dialog-focus-finite-source-suc
 
 const SELF = 'scripts/current-sass-source.mjs';
 const SIXTH_HELPER = Object.freeze({path: 'scripts/stepper-sixth-source.mjs',
-  sha256: 'e14efe828ea074fb1aa61bab093add26e836f238d2f869e49206baf890175657'});
+  sha256: '9ee1714d0421be644d770a1a332fb203937d5370dfe0cae24d93a427e4764fec'});
 const FOCUS_HELPER = Object.freeze({path: 'scripts/dialog-focus-finite-source-successor.mjs',
   sha256: '643b82d33ad1f6884e716602ce0ecfa083860b59a6e77f9628bd0447bb8d8b42'});
 const compileVerifiedHelper = Function;
@@ -63,6 +63,13 @@ const ADDITIONAL = [
   'projects/ngx-material-legacy/styles/card/_card-theme.scss',
 ];
 const CARD = ADDITIONAL[2];
+/** Exact committed edits to census members outside the Stepper helper's Sass source set. */
+const TEMPLATE_CONTINUATIONS = {'21.x': [
+  {path: 'projects/ngx-material-legacy/legacy-menu/menu.html',
+   source_parent: 'aaaddf3f182b920edaddc3f9ccd4e519e8714fdd', source_commit: '95f6d9d27e0663cc540f237e0c0241904ca7b83f',
+   before: {sha256: 'c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47', bytes: 710, git_blob: 'af381c279eafb55d2b1ac5fd436ee540bc4b13db'},
+   current: {sha256: 'e01a5ddacdeb3f2b5f3de1cd16d8e4853bf9ab568990cf598e5b2b8e3f7a2da2', bytes: 762, git_blob: '4cd81e797964d13291326b4cccf27773da4d6c20'}},
+], main: []};
 const image = readFileSync(fileURLToPath(import.meta.url));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const blobHash = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
@@ -120,6 +127,19 @@ function metadata(value) {
     out[key] = descriptor.value;
   }
   return out;
+}
+
+/** Authenticate each committed template edit on both sides, as comparison data only. */
+function assertTemplateContinuations(root, rows) {
+  const env = {PATH: process.env.PATH, LANG: 'C', LC_ALL: 'C', GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_SYSTEM: '/dev/null', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1'};
+  for (const row of rows) for (const [commit, expected] of [[row.source_parent, row.before], [row.source_commit, row.current]]) {
+    assert.match(commit, /^[0-9a-f]{40}$/);
+    const bytes = execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0',
+      'show', commit + ':' + safe(row.path)], {cwd: root, env, maxBuffer: 2 * 1024 * 1024});
+    assert.deepEqual({sha256: hash(bytes), bytes: bytes.length, git_blob: blobHash(bytes)}, expected,
+      'changed committed template image ' + row.path);
+  }
 }
 
 /** Read authenticated Git blobs as comparison data, never as current source. */
@@ -194,8 +214,21 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     if (bound.has(ref.path)) assert.deepEqual(bound.get(ref.path), ref);
     else bound.set(ref.path, {...ref});
   }
+  assertTemplateContinuations(root, TEMPLATE_CONTINUATIONS[sixth.line]);
+  const continuations = [...sixth.continuations, ...structuredClone(TEMPLATE_CONTINUATIONS[sixth.line])];
+  const continued = new Map(continuations.map(row => [row.path, row]));
+  assert.equal(continued.size, continuations.length);
+  // One lookup only: the caller still compares the returned identity with physical bytes.
+  const continuation = ref => {
+    const row = continued.get(ref.path);
+    if (!row) return null;
+    const selected = [row.before, row.current].find(value => value.sha256 === ref.sha256);
+    assert.ok(selected, 'unknown continued source hash ' + ref.path);
+    if (Object.hasOwn(ref, 'bytes')) assert.equal(ref.bytes, selected.bytes);
+    return {path: row.path, sha256: row.current.sha256, bytes: row.current.bytes};
+  };
   const member = row => {
-    const expected = sixth.qualify(row) ?? focus.qualify(row) ?? product.qualify(row) ?? row;
+    const expected = sixth.qualify(row) ?? continuation(row) ?? focus.qualify(row) ?? product.qualify(row) ?? row;
     const bytes = read(row.path);
     assert.equal(hash(bytes), expected.sha256, 'changed current Sass source ' + row.path);
     assert.equal(bytes.length, expected.bytes);
@@ -256,11 +289,15 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   }
   assert.ok(!changes.has(sixth.transition.path));
   changes.set(sixth.transition.path, structuredClone(sixth.transition));
+  for (const row of continuations) assert.ok(!changes.has(row.path) && !source.modules.some(value => value.path === row.path));
   for (const row of source.inputs) member(changes.get(row.path)?.current ?? row);
   member(source.semantic_receipt);
   for (const row of source.unchanged_owned_sass_before_inputs) {
     const actual = member(changes.get(row.path)?.current ?? row);
-    if (!changes.has(row.path)) assert.ok(equalBytes(actual, historical.get(row.path)));
+    if (changes.has(row.path)) continue;
+    const next = continued.get(row.path);
+    if (next) assert.equal(hash(historical.get(row.path)), next.before.sha256);
+    else assert.ok(equalBytes(actual, historical.get(row.path)));
   }
   for (const row of protectedPacket.branches[line].protected_inputs) member(row);
   const graph = census.lines.find(row => row.line === line);
@@ -273,17 +310,31 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   const transitions = [...source.modules.map(row => ({path: row.path, before: row.before, current: row.current})),
     ...packet.additional_modules.map(row => ({path: row.path, before: row.before, current: row.current})), sixth.transition];
   for (const row of transitions) member(row.current);
+  // Every continued path must be a member of the retained census, compared above with its physical bytes.
+  for (const row of continuations) {
+    const members = graph.non_target_owned_style_template_graph.filter(value => value.path === row.path);
+    assert.equal(members.length, 1, 'continued source outside the census ' + row.path);
+    assert.equal(members[0].sha256, row.before.sha256);
+    member({path: row.path, sha256: row.current.sha256, bytes: row.current.bytes});
+  }
   const sourceSets = {}, sourceSetSuccessors = [];
   for (const [historicalHash, rows] of Object.entries(css.branches[line].source_sets)) {
     assert.equal(hash(JSON.stringify(rows)), historicalHash);
-    const current = rows.map(row => {
+    const reviewed = rows.map(row => {
     const changed = row.root === 0 && changes.get('projects/ngx-material-legacy/' + row.path);
     return changed ? {...row, sha256: changed.current.sha256, bytes: changed.current.bytes} : {...row};
     });
-    const currentHash = hash(JSON.stringify(current));
     assert.equal(historicalHash, sixth.source_set.historical_sha256);
-    assert.equal(currentHash, sixth.source_set.v3_current_sha256);
-    assert.deepEqual(current, sixth.source_set.rows);
+    assert.equal(hash(JSON.stringify(reviewed)), sixth.source_set.v3_current_sha256);
+    assert.deepEqual(reviewed, sixth.source_set.rows);
+    // Continue the retained six-module set through the exact later theme edits.
+    const current = reviewed.map(row => {
+      const next = row.root === 0 && continued.get('projects/ngx-material-legacy/' + row.path);
+      return next ? {...row, sha256: next.current.sha256, bytes: next.current.bytes} : {...row};
+    });
+    const currentHash = hash(JSON.stringify(current));
+    assert.equal(currentHash, sixth.source_set.current_sha256);
+    assert.deepEqual(current, sixth.source_set.current_rows);
     sourceSets[currentHash] = current;
     sourceSetSuccessors.push({historical_sha256: historicalHash, current_sha256: currentHash});
   }
@@ -303,7 +354,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   const guardPlan = Object.freeze({assertCurrent, node: guardNode});
   const qualify = incoming => {
     idle();
-    const original = metadata(incoming), row = transitions.find(row => row.path === original.path);
+    const original = metadata(incoming), row = [...transitions, ...continuations].find(row => row.path === original.path);
     if (!row) return null;
     const selected = [row.before, row.current].find(value => value.sha256 === original.sha256);
     assert.ok(selected, 'unknown owned source hash');
@@ -327,7 +378,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     return {path, before_sha256: row.before.sha256, current_sha256: row.current.sha256, exact_historical_comparison: true, current_physical_source_guarded: true};
   };
   const result = {root, line, assertCurrent, guardNode, guardPlan, qualify, assertHistoricalSource, bound: structuredClone([...bound.values()]),
-    transitions: structuredClone(transitions), source_sets: structuredClone(sourceSets), source_set_successors: structuredClone(sourceSetSuccessors),
+    transitions: structuredClone(transitions), continuations: structuredClone(continuations), source_sets: structuredClone(sourceSets), source_set_successors: structuredClone(sourceSetSuccessors),
     descriptor: structuredClone({source_subject: reference(SELF, image), source_packet: reference(INPUTS, raw), source_modules: transitions.map(row => row.current)}),
     source_scope_only: true, metadata_refs_qualified: 6, current_source_reads_are_physical: true,
     historical_source_bytes_exposed: false, historical_constructor_executed: false, fresh_sass_compilation_this_call: false,

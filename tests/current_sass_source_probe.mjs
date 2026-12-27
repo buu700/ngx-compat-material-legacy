@@ -6,6 +6,7 @@
  */
 /** Operates only on the isolated candidate fixture made by test_current_sass_source.py. */
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
@@ -63,7 +64,30 @@ check('last callback cannot mutate an earlier member', () => {
   finally {writeFileSync(file, before);}
   guarded.assertCurrent();
 });
-console.log(JSON.stringify({line: context.line, checks, transitions: context.transitions, source_sets: context.source_sets,
+check('finite continued source identities', () => assert.equal(context.continuations.length, context.line === '21.x' ? 9 : 0));
+for (const row of context.continuations) {
+  const file = join(root, row.path), current = readFileSync(file);
+  const next = {path: row.path, sha256: createHash('sha256').update(current).digest('hex'), bytes: current.length};
+  for (const side of ['before', 'current']) check('qualify continued ' + side + ' ' + row.path, () => {
+    const {sha256, bytes} = row[side];
+    assert.deepEqual(context.qualify({path: row.path, sha256, bytes}), next);
+    assert.throws(() => context.qualify({path: row.path, sha256, bytes: bytes + 1}));
+  });
+  check('reject foreign continued hash ' + row.path, () => assert.throws(() => context.qualify({path: row.path, sha256: '0'.repeat(64)})));
+  check('continued predecessor is not current ' + row.path, () => {
+    const before = execFileSync('git', ['--no-replace-objects', 'show', row.source_parent + ':' + row.path], {cwd: root});
+    assert.equal(createHash('sha256').update(before).digest('hex'), row.before.sha256);
+    for (const wrong of [before, Buffer.concat([current, Buffer.from('\n')])]) {
+      try {
+        writeFileSync(file, wrong);
+        assert.throws(() => context.assertCurrent());
+        assert.throws(() => createCurrentSassSource({root}));
+      } finally {writeFileSync(file, current);}
+    }
+    context.assertCurrent();
+  });
+}
+console.log(JSON.stringify({line: context.line, checks, transitions: context.transitions, continuations: context.continuations, source_sets: context.source_sets,
   source_set_successors: context.source_set_successors,
   descriptor: context.descriptor,
   protected_bound_inputs: context.bound.length, actual_workspace_source_or_css_admission: false}));

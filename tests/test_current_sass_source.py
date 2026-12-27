@@ -22,6 +22,11 @@ NODE = '/nix/store/w8jijs92barihdb0z54dsgq5szj2wd47-nodejs-24.21.0/bin/node'
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 FOCUS_JS = 'scripts/dialog-focus-finite-source-successor.mjs'
 FOCUS_PY = 'scripts/dialog_focus_finite_source_successor_v5.py'
+CONTINUED_BASE = 'de73a7573'
+CONTINUED_THEMES = tuple('projects/ngx-material-legacy/styles/' + name for name in (
+    'button/_fab-theme.scss', 'chips/_chips-theme.scss', 'dialog/_dialog-theme.scss', 'list/_list-theme.scss',
+    'menu/_menu-theme.scss', 'slider/_slider-theme.scss', 'tabs/_tabs-theme.scss', 'tooltip/_tooltip-theme.scss'))
+CONTINUED_TEMPLATE = 'projects/ngx-material-legacy/legacy-menu/menu.html'
 
 
 def candidate_fixture(destination):
@@ -296,13 +301,103 @@ class CurrentSassSourceTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest(), key)
         self.assertEqual(len(self.context.source_set_successors), len(self.context.source_sets))
 
+    def git_ref(self, commit, path):
+        raw = subprocess.check_output(['git', '--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0',
+                                       'show', commit + ':' + path], cwd=ROOT)
+        return dict(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw),
+                    git_blob=hashlib.sha1(b'blob %d\0' % len(raw) + raw).hexdigest()), raw
+
+    def census_graph(self):
+        packet = json.loads((self.root / INPUTS).read_bytes())
+        census = json.loads((self.root / packet['style_template_census']['path']).read_bytes())
+        return next(row for row in census['lines'] if row['line'] == self.line)['non_target_owned_style_template_graph']
+
+    def test_exact_continued_themes_and_menu_template(self):
+        rows = self.context.continuations
+        self.assertEqual([row['path'] for row in rows], [*CONTINUED_THEMES, CONTINUED_TEMPLATE] if self.line == '21.x' else [])
+        for row in rows:
+            path = row['path']
+            with self.subTest(path=path):
+                self.assertEqual(self.git_ref(CONTINUED_BASE, path)[0], row['before'])
+                self.assertEqual(self.git_ref(row['source_parent'], path)[0], row['before'])
+                self.assertEqual(self.git_ref(row['source_commit'], path)[0], row['current'])
+                raw = (ROOT / path).read_bytes()
+                current = dict(path=path, sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+                self.assertEqual({key: row['current'][key] for key in ('sha256', 'bytes')}, {key: current[key] for key in ('sha256', 'bytes')})
+                self.assertIn(current, self.context.bound)
+                for side in ('before', 'current'):
+                    self.assertEqual(self.context.qualify(dict(path=path, sha256=row[side]['sha256'], bytes=row[side]['bytes'])), current)
+                    self.assertEqual(self.context.qualify(dict(path=path, sha256=row[side]['sha256'])), dict(path=path, sha256=current['sha256']))
+                    with self.assertRaises(AssertionError):
+                        self.context.qualify(dict(path=path, sha256=row[side]['sha256'], bytes=row[side]['bytes'] + 1))
+                with self.assertRaises(AssertionError):
+                    self.context.qualify(dict(path=path, sha256='0' * 64))
+        if rows:
+            rows[0]['current']['sha256'] = '0' * 64
+            self.assertNotEqual(self.context.continuations[0]['current']['sha256'], '0' * 64)
+
+    def test_continued_predecessor_and_unreviewed_bytes_are_not_current(self):
+        for row in self.context.continuations:
+            path = self.root / row['path']
+            current = path.read_bytes()
+            before = self.git_ref(row['source_parent'], row['path'])[1]
+            for wrong in (before, current + b'\n'):
+                with self.subTest(path=row['path'], restored=wrong == before):
+                    try:
+                        path.write_bytes(wrong)
+                        with self.assertRaises(AssertionError):
+                            self.context.assert_current()
+                        with self.assertRaises(AssertionError):
+                            CurrentSassSource(self.root)
+                    finally:
+                        path.write_bytes(current)
+        self.context.assert_current()
+
+    def test_census_differs_from_physical_source_only_at_registered_paths(self):
+        graph = self.census_graph()
+        product = SelectDialogFiniteSourceV4(self.root, line=self.line)
+        changed = set()
+        for row in graph:
+            raw = (self.root / row['path']).read_bytes()
+            current = dict(path=row['path'], sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+            incoming = {key: row[key] for key in ('path', 'sha256', 'bytes')}
+            if incoming != current:
+                changed.add(row['path'])
+                self.assertEqual(self.context.qualify(incoming) or product.qualify(incoming), current)
+        registered = {row['path'] for row in self.context.transitions + self.context.continuations}
+        registered.update(row['path'] for row in product.bound if row['path'].startswith('projects/'))
+        self.assertLessEqual(changed, registered)
+        self.assertLessEqual({row['path'] for row in self.context.continuations}, changed)
+
+    def test_source_set_continues_the_retained_v3_set(self):
+        packet = json.loads((self.root / 'compatibility/rc/current-sass-stepper-sixth-source-inputs-v1.json').read_bytes())
+        retained = packet['branches'][self.line]['source_set']
+        self.assertEqual(self.context.source_set_successors[0]['historical_sha256'], retained['historical_sha256'])
+        (key, rows), = self.context.source_sets.items()
+        self.assertEqual(len(rows), retained['all_source_count'])
+        self.assertEqual(self.context.source_set_successors[0]['current_sha256'], key)
+        continued = {row['path']: row for row in self.context.continuations}
+        reverted, changed = [], []
+        for row in rows:
+            path = 'projects/ngx-material-legacy/' + row['path']
+            if row['root'] == 0:
+                self.assertEqual(row['sha256'], hashlib.sha256((self.root / path).read_bytes()).hexdigest())
+            if row['root'] == 0 and path in continued:
+                changed.append(path)
+                row = dict(row, sha256=continued[path]['before']['sha256'], bytes=continued[path]['before']['bytes'])
+            reverted.append(row)
+        self.assertEqual(sorted(changed), sorted(CONTINUED_THEMES) if self.line == '21.x' else [])
+        self.assertEqual(hashlib.sha256(json.dumps(reverted, separators=(',', ':')).encode()).hexdigest(), retained['v3_current_sha256'])
+
     def test_js_and_python_source_sets_match(self):
+        # The complete source comparison also replays the theme and Menu transitions.
         child = subprocess.run([NODE, str(ROOT / 'tests/current_sass_source_probe.mjs'), str(self.root)], cwd=ROOT,
-                               text=True, capture_output=True, timeout=30)
+                               text=True, capture_output=True, timeout=120)
         self.assertEqual(child.returncode, 0, child.stderr)
         result = json.loads(child.stdout)
         self.assertEqual(result['line'], self.line)
         self.assertEqual(result['transitions'], self.context.transitions)
+        self.assertEqual(result['continuations'], self.context.continuations)
         self.assertEqual(result['source_sets'], self.context.source_sets)
         self.assertEqual(result['source_set_successors'], self.context.source_set_successors)
         # The Python verifier authenticates the canonical JavaScript authority used in JS-produced assertions.
