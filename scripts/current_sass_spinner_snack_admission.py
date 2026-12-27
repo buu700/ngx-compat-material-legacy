@@ -408,6 +408,8 @@ class CurrentSpinnerSnackContract:
         canonical_source = dict(source_subject=layout_programs[form_source_successor['updates'][0]['path']][1] if main else dict(path=PINS[0][0], sha256=PINS[0][1], bytes=PINS[0][2]),
             source_packet=dict(path=SOURCE_INPUTS, sha256=PINS[2][1], bytes=PINS[2][2]),
             source_modules=[r['current'] for r in base['branches'][line]['modules'] + current_packet['additional_modules']] + [json.loads(current('compatibility/rc/current-sass-stepper-current-peer-source-inputs-v4.json'))['transition']['after'] if main else sixth['branches'][line]['reviewed_after']] + ([json.loads(current('compatibility/rc/current-main-strong-focus-source-v1.json'))['after']] + [dict(path=r['path'],sha256=r['after']['sha256'],bytes=r['after']['bytes']) for r in json.loads(current('compatibility/rc/current-main-form-field-source-successor-v1.json'))['transitions']] if main else []))
+        if main:
+            canonical_source['source_modules'].extend(json.loads(member({"path": "compatibility/rc/main-lifecycle-theme-modules-v1.json", "sha256": "d6b48b66cf255b6b6290286b322d2a6c2bc411c15b1cd753a7d976c024576998", "bytes": 1476})))
         assert source_context.descriptor == canonical_source
         oracle, catalog, provenance, lock = [json.loads(current(packet[k]['path'])) for k in ('oracle', 'catalog', 'provenance', 'reference_lock')]
         assert branch['compiler'] == provenance['sass_info']

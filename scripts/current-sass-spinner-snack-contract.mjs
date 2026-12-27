@@ -259,6 +259,16 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     assert.deepEqual(before,prior.steps.at(-1).after);
     prior.steps.push({parent,commit,before,after});
    }
+   const lifecycle = JSON.parse(member({"path": "compatibility/rc/main-lifecycle-source-readers-v1.json", "sha256": "58db1b6ed81f4604419b1825952b80d6ff80dcfb81a2c16fc2c22ee7b8184d00", "bytes": 6061}));
+   assert.equal(lifecycle.line, 'main');
+   assert.equal(lifecycle.source_scope_only, true);
+   assert.equal(lifecycle.artifact_or_audit_admission_granted, false);
+   for (const {path,source_parent:parent,source_commit:commit,before,after} of lifecycle.programs) {
+    const prior = runtimeReaders.get(path);
+    if (!prior) continue;
+    assert.deepEqual(before,prior.steps.at(-1).after);
+    prior.steps.push({parent,commit,before,after});
+   }
    const currentRuntimeReader = (path, initial) => {
     const history = runtimeReaders.get(path);
     if (!history) return initial;
@@ -361,6 +371,7 @@ export function createCurrentSpinnerSnackContract(args = {}) {
   const base = JSON.parse(read(packet.source_packet.path));
   const sixth = JSON.parse(read(SIXTH_PACKET));
   const expectedDescriptor = {source_subject: main?layoutPrograms.get(formSourceSuccessor.updates[0].path).after:{path: PINS[0][0], sha256: PINS[0][1], bytes: PINS[0][2]}, source_packet: {path: SOURCE_INPUTS, sha256: PINS[1][1], bytes: PINS[1][2]}, source_modules: [...base.branches[line].modules.map(r => r.current), ...currentPacket.additional_modules.map(r => r.current), main?JSON.parse(read('compatibility/rc/current-sass-stepper-current-peer-source-inputs-v4.json')).transition.after:sixth.branches[line].reviewed_after,...(main?[JSON.parse(read('compatibility/rc/current-main-strong-focus-source-v1.json')).after,...JSON.parse(read('compatibility/rc/current-main-form-field-source-successor-v1.json')).transitions.map(row=>({path:row.path,sha256:row.after.sha256,bytes:row.after.bytes}))]:[])]};
+  if (main) expectedDescriptor.source_modules.push(...JSON.parse(member({"path": "compatibility/rc/main-lifecycle-theme-modules-v1.json", "sha256": "d6b48b66cf255b6b6290286b322d2a6c2bc411c15b1cd753a7d976c024576998", "bytes": 1476})));
   assert.deepEqual(source_context.descriptor, expectedDescriptor);
   const oracle = JSON.parse(read(packet.oracle.path)), catalog = JSON.parse(read(packet.catalog.path)), provenance = JSON.parse(read(packet.provenance.path)), lock = JSON.parse(read(packet.reference_lock.path));
   assert.equal(branch.compiler, provenance.sass_info); assert.deepEqual(branch.cases.map(r => r.case_id), SPINNER_SNACK_BRIDGE_CASES);

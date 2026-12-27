@@ -125,8 +125,11 @@ class OrdinaryCardGateContext:
         member(sd['source_subject']);member(sd['source_packet'])
         modules=sd['source_modules'];focus_path='projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators.scss'
         form_paths=['projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss','projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss'] if line=='main' else []
-        assert len(modules)==len({r['path'] for r in modules})==(9 if line=='main' else 6)
-        old_modules=[r for r in modules if r['path'] not in form_paths]
+        if line == 'main':
+            themes = json.loads(member({"path": "compatibility/rc/main-lifecycle-theme-modules-v1.json", "sha256": "d6b48b66cf255b6b6290286b322d2a6c2bc411c15b1cd753a7d976c024576998", "bytes": 1476}))
+            assert len(themes) == 8 and modules[9:] == themes
+        assert len(modules)==len({r['path'] for r in modules})==(17 if line=='main' else 6)
+        old_modules=[r for r in modules[:9] if r['path'] not in form_paths]
         assert len(old_modules)==(7 if line=='main' else 6)
         assert sorted(r['path'] for r in old_modules)==sorted([*('projects/ngx-material-legacy/styles/'+f+'/_'+f+'-theme.scss' for f in ('progress-spinner','snack-bar','checkbox','button','card')),'projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss',*([focus_path] if line=='main' else [])])
         if line=='main':
