@@ -37,6 +37,10 @@ await bidiPointerClick(send, 'owned-context', point, async type => {
   assert.deepEqual(sent[0][1].actions[0].actions.map(action => action.type), ['pointerMove', 'pointerDown']);
 });
 assert.deepEqual(sent[1][1].actions[0].actions, [{type:'pointerUp', button:0}]);
+sent.length = 0;
+await assert.rejects(() => bidiPointerClick(send, 'owned-context', point, async () => {throw Error('press not delivered');}),
+  /press not delivered/);
+assert.deepEqual(sent.map(([, p]) => p.actions[0].actions.map(action => action.type)), [['pointerMove', 'pointerDown'], ['pointerUp']]);
 
 for (const wrong of [null, {}, {x: NaN, y: 0}, {x: -1, y: 0}, {x: '10', y: 0}, {x: 1, y: Infinity}]) {
   assert.throws(() => pointerPoint(wrong), /finite viewport/);
@@ -81,6 +85,32 @@ await assert.rejects(() => servicePointerRequest({...driver, pointerClick: nativ
     return false;
   }}, action), /did not deliver trusted mouseup/);
 await servicePointerRequest({...driver, pointerClick: nativeClick, evaluate: async () => 'true'}, action);
+
+// The native press stays held until the page reports readiness. A press that never becomes ready is released and rejected.
+for (const [name, click] of [
+  ['cdp', (p, wait) => cdpPointerClick(send, 'owned-session', p, wait)],
+  ['bidi', (p, wait) => bidiPointerClick(send, 'owned-context', p, wait)],
+]) {
+  const released = () => sent.some(([, p]) => p.type === 'mouseReleased' ||
+    p.actions?.[0].actions.some(step => step.type === 'pointerUp'));
+  for (const readyAfter of [4, Infinity]) {
+    sent.length = 0;
+    let polls = 0, done = false;
+    const request = servicePointerRequest({pointerClick: click, evaluate: async expression => {
+      if (expression === 'window.__pointerObserved(1, "mousedown")') {
+        assert.equal(released(), false, name + ' released before readiness');
+        return ++polls >= readyAfter;
+      }
+      assert.equal(released(), true, name + ' continued without a release');
+      if (expression === 'window.__pointerDone(1)') done = true;
+      return true;
+    }}, action);
+    if (readyAfter === Infinity) await assert.rejects(request, /did not deliver trusted mousedown/);
+    else {await request; assert.equal(polls, readyAfter);}
+    assert.equal(released(), true, name + ' left the button pressed');
+    assert.equal(done, readyAfter !== Infinity);
+  }
+}
 
 let killed = 0, ownedDisplay;
 function serverFactory(announcement, fault) {
