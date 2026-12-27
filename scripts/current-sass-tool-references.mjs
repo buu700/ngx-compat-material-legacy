@@ -292,6 +292,9 @@ function current21xVerificationTools(root, member) {
     'scripts/base-class-removal-canonical-stage.mjs',
     'scripts/base-class-removal-owner-source.mjs',
     'scripts/upstream-base-class-removal-admission.cjs']],
+  [17, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v17.json',
+   sha256:'273a978f0db55870f87d8c7a70ad62cd93d4782ea1ddd8d56b6c6161ed37fe8d', bytes:1052}, [
+    'tests/test_historical_source_replay.py']],
  ]) {
   const retained = JSON.parse(member(ref));
   assert.equal(retained.schema_version, version);
