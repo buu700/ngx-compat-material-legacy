@@ -344,7 +344,15 @@ export abstract class _MatDialogContainerBase extends BasePortalOutlet implement
         }}, {injector, manualCleanup: true});
       })}, {injector, manualCleanup: true});
     } else if (firstTabbable && !this._ngZone.isStable) {
-      const subscription = this._ngZone.onStable.pipe(take(1)).subscribe(focus);
+      const subscription = this._ngZone.onStable.pipe(take(1)).subscribe(() => {
+        focus();
+        if (initial && !this._legacyFocusDestroyed && this._legacyPendingOpenedTime !== null) {
+          const totalTime = this._legacyPendingOpenedTime;
+          this._legacyPendingOpenedTime = null;
+          // onStable runs outside the zone, but afterOpened observers expect to be inside it.
+          this._ngZone.run(() => this._animationStateChanged.next({state: 'opened', totalTime}));
+        }
+      });
       this._legacyFocusStableSubscriptions.add(subscription);
       if (initial) {
         this._legacyPendingInitialZoneSubscription = subscription;
@@ -410,7 +418,11 @@ export abstract class _MatDialogContainerBase extends BasePortalOutlet implement
     if (this._config.delayFocusTrap) {
       this._trapFocus(true);
     }
-    if (this._legacyInitialFocusPending) {
+    // Noop motion finishes in a microtask, before the opening zone turn becomes stable.
+    // A stable zone may not run another turn, so never wait for one there.
+    const waitingForZone = !this._config.delayFocusTrap && !this._ngZone.isStable
+      && this._legacyPendingInitialZoneSubscription?.closed === false;
+    if (this._legacyInitialFocusPending || waitingForZone) {
       this._legacyPendingOpenedTime = totalTime;
     } else {
       this._animationStateChanged.next({state: 'opened', totalTime});

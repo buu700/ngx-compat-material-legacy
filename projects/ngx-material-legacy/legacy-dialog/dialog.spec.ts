@@ -56,6 +56,7 @@ import {
   MAT_LEGACY_DIALOG_DEFAULT_OPTIONS,
 } from './index';
 import {Subject} from 'rxjs';
+import {take} from 'rxjs/operators';
 import {MatLegacyDialogRef, MatLegacyDialogState} from '@ngx-compat/material-legacy/legacy-dialog';
 
 /** Read the stream installed by the packed container instead of a workspace-local WeakMap. */
@@ -2671,6 +2672,120 @@ for (const mode of ['enabled', 'di-disabled'] as const) {
     }));
   });
 }
+
+@Component({
+  standalone: false,
+  template: '<button id="motion-first">First</button><input id="motion-second">',
+})
+class LegacyMotionFocusContent {}
+
+describe('Owned legacy dialog disabled-motion focus order', () => {
+  let dialog: MatLegacyDialog;
+  let ngZone: NgZone;
+  let origin: HTMLButtonElement;
+  const control = (id: string) => document.getElementById(id) as HTMLElement;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [MatLegacyDialogModule],
+      declarations: [LegacyMotionFocusContent],
+      providers: [LEGACY_NOOP_ANIMATIONS],
+    });
+    dialog = TestBed.inject(MatLegacyDialog);
+    ngZone = TestBed.inject(NgZone);
+    origin = document.createElement('button');
+    document.body.appendChild(origin);
+    origin.focus();
+  });
+
+  afterEach(() => origin.remove());
+
+  it('should focus before afterOpened and keep focus moved by its observer', fakeAsync(() => {
+    const opened: {active: Element | null; inZone: boolean}[] = [];
+    // Like an event handler, this keeps the zone unstable until its microtasks drain.
+    ngZone.run(() => {
+      dialog.open(LegacyMotionFocusContent, {delayFocusTrap: false}).afterOpened().subscribe(() => {
+        opened.push({active: document.activeElement, inZone: NgZone.isInAngularZone()});
+        control('motion-second').focus();
+      });
+    });
+    flush();
+    expect(opened).toEqual([{active: control('motion-first'), inZone: true}]);
+    expect(document.activeElement).toBe(control('motion-second'));
+  }));
+
+  it('should preserve afterOpened before delayed initial focus by default', fakeAsync(() => {
+    const opened: (Element | null)[] = [];
+    ngZone.run(() => {
+      dialog.open(LegacyMotionFocusContent).afterOpened().subscribe(() => {
+        opened.push(document.activeElement);
+        control('motion-second').focus();
+      });
+    });
+    flush();
+    expect(opened).toEqual([origin]);
+    expect(document.activeElement).toBe(control('motion-first'));
+  }));
+
+  it('should not wait for another zone turn when opened by a stability observer', fakeAsync(() => {
+    const opened = jasmine.createSpy('opened');
+    ngZone.onStable.pipe(take(1)).subscribe(() => {
+      dialog.open(LegacyMotionFocusContent, {delayFocusTrap: false}).afterOpened().subscribe(opened);
+    });
+    ngZone.run(() => {});
+    flushMicrotasks();
+    expect(opened).toHaveBeenCalledTimes(1);
+    flush();
+    expect(opened).toHaveBeenCalledTimes(1);
+  }));
+
+  // The microtask cases end the dialog after noop motion finishes but before the zone is stable.
+  for (const timing of ['synchronously', 'in a microtask'] as const) {
+    for (const action of ['close', 'detach'] as const) {
+      it(`should drop pending focus and afterOpened on ${action} ${timing}`, fakeAsync(() => {
+        const opened = jasmine.createSpy('opened');
+        const completed = jasmine.createSpy('completed');
+        const closed = jasmine.createSpy('closed');
+        let focused!: jasmine.Spy;
+        ngZone.run(() => {
+          const ref = dialog.open(LegacyMotionFocusContent, {delayFocusTrap: false});
+          const overlay = TestBed.inject(CdkDialog).getDialogById(ref.id)!.overlayRef;
+          focused = spyOn(control('motion-first'), 'focus').and.callThrough();
+          ref.afterOpened().subscribe({next: opened, complete: completed});
+          ref.afterClosed().subscribe(closed);
+          const end = () => action === 'close' ? ref.close() : overlay.detach();
+          if (timing === 'synchronously') {
+            end();
+          } else {
+            Promise.resolve().then(end);
+          }
+        });
+        flush();
+        ngZone.run(() => {});
+        flush();
+        expect(focused).not.toHaveBeenCalled();
+        expect(opened).not.toHaveBeenCalled();
+        expect(completed).toHaveBeenCalledTimes(1);
+        expect(closed).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(origin);
+      }));
+    }
+  }
+
+  it('should not emit afterOpened when initial focus closes the dialog', fakeAsync(() => {
+    const opened = jasmine.createSpy('opened');
+    const closed = jasmine.createSpy('closed');
+    ngZone.run(() => {
+      const ref = dialog.open(LegacyMotionFocusContent, {delayFocusTrap: false});
+      spyOn(control('motion-first'), 'focus').and.callFake(() => ref.close('focused'));
+      ref.afterOpened().subscribe(opened);
+      ref.afterClosed().subscribe(closed);
+    });
+    flush();
+    expect(opened).not.toHaveBeenCalled();
+    expect(closed).toHaveBeenCalledOnceWith('focused');
+  }));
+});
 
 for (const mode of ['enabled', 'di-disabled'] as const) {
   describe(`Owned legacy dialog motion (${mode})`, () => {
