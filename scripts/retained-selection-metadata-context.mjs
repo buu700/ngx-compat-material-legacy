@@ -42,6 +42,21 @@ const SASS_ASSERTION_STAGE={
     commits:['50734c3ae64a0a1a5945d7e74bc93fef65ffc0eb'],
   }],
 };
+// Retain the failed upstream admission report without granting a pass.
+// The pseudo-checkbox fixture changed provider setup, preserving case IDs.
+const AUDIT_AND_FIXTURE_STAGE={
+  source_commit:'f1ae3e6a50ea1e1bd8d275640374928e11a79b8c',
+  source_tree:'811fd718e8d09ba599d1ac9bc94c8ecab9e671f2',
+  transitions:[{
+    before:SASS_ASSERTION_STAGE.transitions[0].after,
+    after:{path:'scripts/rc-verify.py',sha256:'5ccc218e294b61064fda77da28e20d38380e9e523d3bdeb8870ae549d5ed213b',bytes:107983},
+    commits:['e436c7afc61446dd3016818304631a641aeef887'],
+  },{
+    before:{path:'testing/legacy-runner/historical-inventory.json',sha256:'623bd862352642a9d7a4e775155312cb09a995634972d65943ffbd0f8b455b45',bytes:123263},
+    after:{path:'testing/legacy-runner/historical-inventory.json',sha256:'197777129cc3d7574e3b8950a140f880786dca252bcd44cdb0acfce9b84a3ce0',bytes:123861},
+    commits:['f1ae3e6a50ea1e1bd8d275640374928e11a79b8c'],
+  }],
+};
 const BASE='92ee0d1cd06a939ed21d790d542fdfeae808c746';
 const loaded=judgments.autocompleteSelectionSourceJudgments,toString=Function.prototype.toString;
 const FUNCTION_SHA='d6022fba2f9b729749efa3b61fdacd31c8134defae074f0ec3964009b2d23292';
@@ -136,7 +151,7 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   const priorMembers=new Map([...packet.current_source_members,...packet.support].map(ref=>[ref.path,clean(ref)]));
   const pathHistories=new Map(),transitionalIdentities=[];
   let start=BASE;
-  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage,PACKAGE_OUTPUT_STAGE,SASS_ASSERTION_STAGE]){
+  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage,PACKAGE_OUTPUT_STAGE,SASS_ASSERTION_STAGE,AUDIT_AND_FIXTURE_STAGE]){
     const terminal=stage.source_commit;
     assert.match(terminal,/^[a-f0-9]{40}$/);
     git(['merge-base','--is-ancestor',start,terminal]);git(['merge-base','--is-ancestor',terminal,'HEAD']);
