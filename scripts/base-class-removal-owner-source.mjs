@@ -273,6 +273,10 @@ function admissionTransitionPhysical(root) {
       path: helperPath, sha256: '06dbf7226eda40a66304fa108083593469a5c5fefead7fdb437d24f1b1fc82be',
       bytes: 9503, git_blob: 'c50a22a3cfa5887d439b8f6230e2521b57a7f468',
     }],
+    ['951cd4547d00927eb917366ced8e26e0799477bc', {
+      path: helperPath, sha256: '092ca5d26abb41c62011ebcf135105a756bf54a78e56b465b6b5f5e64a75466e',
+      bytes: 9883, git_blob: 'f1dd36c7afa27855d6553280a41f69c569f8e7a3',
+    }],
   ];
   const [lastHelperCommit, activeHelperRevision] = helperHistory.at(-1);
   const {path, sha256, bytes} = activeHelperRevision;
