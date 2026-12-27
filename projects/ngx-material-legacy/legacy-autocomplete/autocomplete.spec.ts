@@ -1,4 +1,5 @@
 import {Directionality} from '@angular/cdk/bidi';
+import {CommonModule} from '@angular/common';
 import {BreakpointObserver, Breakpoints} from '@angular/cdk/layout';
 import {DOWN_ARROW, ENTER, ESCAPE, SPACE, TAB, UP_ARROW} from '@angular/cdk/keycodes';
 import {Overlay, OverlayContainer} from '@angular/cdk/overlay';
@@ -17,6 +18,9 @@ import {
 import {
   ChangeDetectionStrategy,
   Component,
+  Directive,
+  ElementRef,
+  Input,
   NgZone,
   OnDestroy,
   OnInit,
@@ -3706,6 +3710,89 @@ describe('MatAutocomplete', () => {
     subscription.unsubscribe();
   }));
 
+  for (const openByFocus of [false, true]) {
+    const action = openByFocus ? 'focused' : 'opened programmatically';
+
+    it(`should track options when ${action} before content initialization`, fakeAsync(() => {
+      TestBed.configureTestingModule({imports: [AutocompleteOpenedBeforeContentInit]});
+      const fixture = TestBed.createComponent(AutocompleteOpenedBeforeContentInit);
+      const component = fixture.componentInstance;
+      component.openByFocus = openByFocus;
+
+      fixture.detectChanges();
+      flush();
+      expect(component.earlyOpen.optionsAtOpen).toBeUndefined();
+      expect(component.earlyOpen.trigger.panelOpen).toBe(false);
+
+      component.showOption = true;
+      fixture.detectChanges();
+      tick();
+
+      const trigger = component.earlyOpen.trigger;
+      expect(trigger.panelOpen).toBe(true);
+      const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+      expect(overlay.querySelector('.cdk-overlay-backdrop')).toBeNull();
+
+      component.showOption = false;
+      fixture.detectChanges();
+      tick();
+      expect(trigger.panelOpen).toBe(false);
+
+      component.showOption = true;
+      fixture.detectChanges();
+      tick();
+      expect(trigger.panelOpen).toBe(true);
+      (overlay.querySelector('mat-option') as HTMLElement).click();
+      expect(component.selected).toBe('Choice');
+      expect(trigger.panelOpen).toBe(false);
+    }));
+  }
+
+  it('should release an empty group pane and restore inline pointer policy when options return', fakeAsync(() => {
+    const fixture = createComponent(AutocompleteWithGroups);
+    fixture.componentInstance.stateGroups = [{label: 'Empty', states: []}];
+    fixture.detectChanges();
+    fixture.componentInstance.trigger.openPanel();
+    fixture.detectChanges();
+    zone.simulateZoneExit();
+    fixture.detectChanges();
+    const pane = overlayContainerElement.querySelector('.cdk-overlay-pane') as HTMLElement;
+    expect(pane.style.getPropertyValue('pointer-events')).toBe('none');
+
+    fixture.componentInstance.stateGroups[0].states = ['One'];
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    expect(pane.style.getPropertyValue('pointer-events')).toBe('');
+
+    pane.style.setProperty('pointer-events', 'auto', 'important');
+    fixture.componentInstance.stateGroups[0].states = [];
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    expect(pane.style.getPropertyValue('pointer-events')).toBe('none');
+    fixture.componentInstance.stateGroups[0].states = ['One'];
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    expect(pane.style.getPropertyValue('pointer-events')).toBe('auto');
+    expect(pane.style.getPropertyPriority('pointer-events')).toBe('important');
+
+    fixture.componentInstance.stateGroups[0].states = [];
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    pane.style.setProperty('pointer-events', 'none', 'important');
+    fixture.componentInstance.stateGroups[0].states = ['One'];
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    expect(pane.style.getPropertyValue('pointer-events')).toBe('none');
+    expect(pane.style.getPropertyPriority('pointer-events')).toBe('important');
+    fixture.componentInstance.trigger.closePanel();
+    fixture.destroy();
+  }));
+
   it('should not throw errors when closing without options', fakeAsync(() => {
     const fixture = createComponent(SimpleAutocomplete);
     fixture.detectChanges();
@@ -3749,6 +3836,43 @@ describe('MatAutocomplete', () => {
     fixture.destroy();
   }));
 });
+
+@Directive({selector: '[openAutocompleteEarly]', standalone: true})
+class OpenAutocompleteBeforeContentInit implements OnInit {
+  @Input() openAutocompleteEarly = false;
+  optionsAtOpen: QueryList<MatLegacyOption> | undefined;
+
+  constructor(
+    readonly trigger: MatLegacyAutocompleteTrigger,
+    private readonly input: ElementRef<HTMLInputElement>,
+  ) {}
+
+  ngOnInit() {
+    this.optionsAtOpen = this.trigger.autocomplete.options;
+    if (this.openAutocompleteEarly) {
+      dispatchFakeEvent(this.input.nativeElement, 'focusin');
+    } else {
+      this.trigger.openPanel();
+    }
+  }
+}
+
+@Component({
+  standalone: true,
+  imports: [CommonModule, MatLegacyAutocompleteModule, OpenAutocompleteBeforeContentInit],
+  template: `
+    <input [matAutocomplete]="auto" [openAutocompleteEarly]="openByFocus">
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected = $event.option.value">
+      <mat-option *ngIf="showOption" value="Choice">Choice</mat-option>
+    </mat-autocomplete>
+  `,
+})
+class AutocompleteOpenedBeforeContentInit {
+  @ViewChild(OpenAutocompleteBeforeContentInit) earlyOpen: OpenAutocompleteBeforeContentInit;
+  openByFocus = false;
+  showOption = false;
+  selected: string | undefined;
+}
 
 const SIMPLE_AUTOCOMPLETE_TEMPLATE = `
   <mat-form-field [floatLabel]="floatLabel" [style.width.px]="width">
