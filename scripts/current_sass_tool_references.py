@@ -2912,7 +2912,7 @@ class CurrentSassToolReferences:
             verifier = 'scripts/historical-source-replay.mjs'
             replay_paths = [registry, verifier]
             reader_paths = ['scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py']
-            seal, next_seal, latest_seal = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
+            seal, next_seal, latest_seal, control_seal = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
             reader = browser_git('rev-parse', seal+'^')
             for parent, commit, paths in [(replay_base, reader, reader_paths), (reader, seal, replay_paths)]:
                 assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
@@ -3006,6 +3006,107 @@ class CurrentSassToolReferences:
                     extend_reader(path, browser_git('rev-parse',revision+'^'), revision, checker_blob(revision,path))
             extend_reader(registry, latest_reader, latest_seal, latest_registry)
             extend_reader(verifier, latest_reader, latest_seal, latest_program)
+
+            # Bind only the named pointer and fixture transitions before replay.
+            assert latest_seal == '656409dc465f24ab15d09149ddf6480b78b25254'
+            controls = '4eace4747dd2edb8b27850b95bbdec6cd905800b'
+            control_reader = browser_git('rev-parse', control_seal+'^')
+            browser_git('merge-base', '--is-ancestor', latest_seal, controls)
+            for parent, commit, paths in [(controls, control_reader, reader_paths), (control_reader, control_seal, replay_paths)]:
+                assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
+                assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == paths
+            listing = subprocess.check_output(['git','--no-replace-objects','ls-tree','-rz',control_reader],cwd=self.root,env=env)
+            replay_data['current_frame'] = dict(commit=control_reader, tree=browser_git('rev-parse',control_reader+'^{tree}'),
+                tree_listing_sha256=hashlib.sha256(listing).hexdigest(), members=listing.count(b'\0'))
+            control_registry = (json.dumps(replay_data,ensure_ascii=False,indent=2)+'\n').encode()
+            control_program = latest_program.replace(hashlib.sha256(latest_registry).hexdigest().encode(),
+                hashlib.sha256(control_registry).hexdigest().encode())
+            pointer = '152933131bee03f84830a420c47b05bc455378f1'
+            pointer_paths = [
+                'scripts/browser-pointer-input.mjs',
+                'scripts/browser-required-cells.mjs',
+                'scripts/browser-required-probe.js',
+                'scripts/browser-webkit-session.py',
+                'scripts/ripple-delegation-lifetime-fixture.mjs',
+                'tests/browser_pointer_input_probe.mjs',
+                'tests/ripple_delegation_fixture_subject.mjs',
+            ]
+            browser_git('merge-base', '--is-ancestor', pointer, controls)
+            assert browser_git('diff','--name-only','--no-renames',pointer+'^',pointer).splitlines() == pointer_paths
+            for path in pointer_paths:
+                extend_reader(path, browser_git('rev-parse',pointer+'^'), pointer, checker_blob(pointer,path))
+            inventory_path = 'testing/legacy-runner/historical-inventory.json'
+            assert browser_git('diff','--name-only','--no-renames','3b5181d9dfeed26fd6c89494351d33e6d718aaf3'+'^','3b5181d9dfeed26fd6c89494351d33e6d718aaf3') == inventory_path
+            extend_reader(inventory_path, browser_git('rev-parse','3b5181d9dfeed26fd6c89494351d33e6d718aaf3'+'^'), '3b5181d9dfeed26fd6c89494351d33e6d718aaf3', checker_blob('3b5181d9dfeed26fd6c89494351d33e6d718aaf3',inventory_path))
+            # Include the autocomplete fixture and the source readers used by the inventory history.
+            for path in [
+                'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',
+                'projects/ngx-material-legacy/legacy-autocomplete/internal/after-legacy-render.ts',
+                'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+                'projects/ngx-material-legacy/legacy-menu/menu.html',
+                'projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
+                'projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts',
+                'projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts',
+                'projects/ngx-material-legacy/styles/button/_fab-theme.scss',
+                'projects/ngx-material-legacy/styles/chips/_chips-theme.scss',
+                'projects/ngx-material-legacy/styles/dialog/_dialog-theme.scss',
+                'projects/ngx-material-legacy/styles/list/_list-theme.scss',
+                'projects/ngx-material-legacy/styles/menu/_menu-theme.scss',
+                'projects/ngx-material-legacy/styles/slider/_slider-theme.scss',
+                'projects/ngx-material-legacy/styles/tabs/_tabs-theme.scss',
+                'projects/ngx-material-legacy/styles/tooltip/_tooltip-theme.scss',
+                'compatibility/rc/matrices/full-verify.json',
+                'scripts/api-form-field-label-lifetime-image.mjs',
+                'scripts/autocomplete-current-spec-source-successor.mjs',
+                'scripts/browser-reference-source.mjs',
+                'scripts/current-historical-spec-inventory.mjs',
+                'scripts/current-inventory-source-subject.mjs',
+                'scripts/current-main-form-field-peer-state-source.mjs',
+                'scripts/current-sass-source.mjs',
+                'scripts/current-sass-spinner-snack-contract.mjs',
+                'scripts/current-tool-matrix-source.mjs',
+                'scripts/current_main_form_field_peer_state_source.py',
+                'scripts/current_sass_source.py',
+                'scripts/current_sass_spinner_snack_admission.py',
+                'scripts/current_tool_matrix_source.py',
+                'scripts/form-field-retired-use.mjs',
+                'scripts/historical-contract-repair-source.mjs',
+                'scripts/historical-repair-live-source-successor.mjs',
+                'scripts/hosted-browser-runtime-source.mjs',
+                'scripts/inventory-reference-proposal.mjs',
+                'scripts/main-density-native-owner-v2.mjs',
+                'scripts/main-density-resource-owner-v2.mjs',
+                'scripts/prepare-bidi-physical-epoch.mjs',
+                'scripts/sass-ordinary-card-gate.mjs',
+                'scripts/sass-ordinary-control-gate.mjs',
+                'scripts/sass-ordinary-density-gate.mjs',
+                'scripts/sass-private-card-gate.mjs',
+                'scripts/sass-spinner-snack-gate-integration.mjs',
+                'scripts/sass_ordinary_card_gate.py',
+                'scripts/sass_ordinary_control_gate.py',
+                'scripts/sass_ordinary_density_gate.py',
+                'scripts/sass_private_card_gate.py',
+                'scripts/sass_spinner_snack_gate_integration.py',
+                'scripts/select-dialog-finite-source-v8.mjs',
+                'scripts/select-program-transition-source-v2.mjs',
+                'scripts/select_dialog_finite_source_successor_v8.py',
+                'scripts/select_program_transition_source_v2.py',
+                'scripts/tooltip-material16-routing-epoch.mjs',
+                'tests/current_sass_focus_source_probe.mjs',
+                'tests/select_dialog_source_v8_test.mjs',
+                'tests/stepper_form_field_source_probe.mjs',
+                'tests/test_current_sass_source.py',
+                'tests/test_select_dialog_python_v8.py',
+                'tests/test_stepper_form_field_source.py',
+            ]:
+                if path.startswith('projects/') and path not in frames and path != 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts':
+                    continue
+                revisions = browser_git('log','--format=%H','--reverse',latest_seal+'..'+controls,'--',path).splitlines()
+                assert revisions
+                for revision in revisions:
+                    extend_reader(path, browser_git('rev-parse',revision+'^'), revision, checker_blob(revision,path))
+            extend_reader(registry, control_reader, control_seal, control_registry)
+            extend_reader(verifier, control_reader, control_seal, control_program)
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()

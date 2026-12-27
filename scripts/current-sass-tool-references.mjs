@@ -2777,8 +2777,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const replayPaths=[registry,verifier];
    const readerPaths=['scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py'];
    const replayHistory=git('log','--format=%H','--reverse',replayBase+'..HEAD','--',...replayPaths).split('\n');
-   assert.equal(replayHistory.length,3);
-   const [seal,nextSeal,latestSeal]=replayHistory;
+   assert.equal(replayHistory.length,4);
+   const [seal,nextSeal,latestSeal,controlSeal]=replayHistory;
+   assert.equal(latestSeal,'656409dc465f24ab15d09149ddf6480b78b25254');
    assert.equal(nextSeal,'287aa5020412942c526cd8098c924b84caccd3b2');
    assert.equal(seal,'7632899715a8cf2a49b1c7a3c82485961fcd9513');
    assert.match(seal,/^[0-9a-f]{40}$/);
@@ -2891,6 +2892,103 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    }
    extend(registry,latestReader,latestSeal,latestRegistry);
    extend(verifier,latestReader,latestSeal,latestProgram);
+
+   // Keep the pointer fixture, spec inventory and replay reader histories distinct.
+   const controls='4eace4747dd2edb8b27850b95bbdec6cd905800b';
+   const controlReader=git('rev-parse',controlSeal+'^');
+   git('merge-base','--is-ancestor',latestSeal,controls);
+   for(const [parent,commit,paths] of [[controls,controlReader,readerPaths],[controlReader,controlSeal,replayPaths]]){
+    assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+    assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),paths);
+   }
+   const controlListing=runGit(['--no-replace-objects','ls-tree','-rz',controlReader],{cwd:root,env,maxBuffer:16*1024*1024});
+   data.current_frame={commit:controlReader,tree:git('rev-parse',controlReader+'^{tree}'),
+    tree_listing_sha256:digest(controlListing),members:controlListing.reduce((n,b)=>n+(b===0),0)};
+   const controlRegistry=Buffer.from(JSON.stringify(data,null,2)+'\n');
+   const controlProgram=Buffer.from(latestProgram.toString().replace(digest(latestRegistry),digest(controlRegistry)));
+   const pointer='152933131bee03f84830a420c47b05bc455378f1';
+   const pointerPaths=[
+    'scripts/browser-pointer-input.mjs',
+    'scripts/browser-required-cells.mjs',
+    'scripts/browser-required-probe.js',
+    'scripts/browser-webkit-session.py',
+    'scripts/ripple-delegation-lifetime-fixture.mjs',
+    'tests/browser_pointer_input_probe.mjs',
+    'tests/ripple_delegation_fixture_subject.mjs',
+   ];
+   git('merge-base','--is-ancestor',pointer,controls);
+   assert.deepEqual(git('diff','--name-only','--no-renames',pointer+'^',pointer).split('\n'),pointerPaths);
+   for(const path of pointerPaths)extend(path,git('rev-parse',pointer+'^'),pointer,replayBlob(pointer,path));
+   const inventoryPath='testing/legacy-runner/historical-inventory.json';
+   assert.equal(git('diff','--name-only','--no-renames','3b5181d9dfeed26fd6c89494351d33e6d718aaf3'+'^','3b5181d9dfeed26fd6c89494351d33e6d718aaf3'),inventoryPath);
+   extend(inventoryPath,git('rev-parse','3b5181d9dfeed26fd6c89494351d33e6d718aaf3'+'^'),'3b5181d9dfeed26fd6c89494351d33e6d718aaf3',replayBlob('3b5181d9dfeed26fd6c89494351d33e6d718aaf3',inventoryPath));
+   // Advance the existing source frames through the reviewed component series.
+   for(const path of [
+    'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',
+    'projects/ngx-material-legacy/legacy-autocomplete/internal/after-legacy-render.ts',
+    'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+    'projects/ngx-material-legacy/legacy-menu/menu.html',
+    'projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
+    'projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts',
+    'projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts',
+    'projects/ngx-material-legacy/styles/button/_fab-theme.scss',
+    'projects/ngx-material-legacy/styles/chips/_chips-theme.scss',
+    'projects/ngx-material-legacy/styles/dialog/_dialog-theme.scss',
+    'projects/ngx-material-legacy/styles/list/_list-theme.scss',
+    'projects/ngx-material-legacy/styles/menu/_menu-theme.scss',
+    'projects/ngx-material-legacy/styles/slider/_slider-theme.scss',
+    'projects/ngx-material-legacy/styles/tabs/_tabs-theme.scss',
+    'projects/ngx-material-legacy/styles/tooltip/_tooltip-theme.scss',
+    'compatibility/rc/matrices/full-verify.json',
+    'scripts/api-form-field-label-lifetime-image.mjs',
+    'scripts/autocomplete-current-spec-source-successor.mjs',
+    'scripts/browser-reference-source.mjs',
+    'scripts/current-historical-spec-inventory.mjs',
+    'scripts/current-inventory-source-subject.mjs',
+    'scripts/current-main-form-field-peer-state-source.mjs',
+    'scripts/current-sass-source.mjs',
+    'scripts/current-sass-spinner-snack-contract.mjs',
+    'scripts/current-tool-matrix-source.mjs',
+    'scripts/current_main_form_field_peer_state_source.py',
+    'scripts/current_sass_source.py',
+    'scripts/current_sass_spinner_snack_admission.py',
+    'scripts/current_tool_matrix_source.py',
+    'scripts/form-field-retired-use.mjs',
+    'scripts/historical-contract-repair-source.mjs',
+    'scripts/historical-repair-live-source-successor.mjs',
+    'scripts/hosted-browser-runtime-source.mjs',
+    'scripts/inventory-reference-proposal.mjs',
+    'scripts/main-density-native-owner-v2.mjs',
+    'scripts/main-density-resource-owner-v2.mjs',
+    'scripts/prepare-bidi-physical-epoch.mjs',
+    'scripts/sass-ordinary-card-gate.mjs',
+    'scripts/sass-ordinary-control-gate.mjs',
+    'scripts/sass-ordinary-density-gate.mjs',
+    'scripts/sass-private-card-gate.mjs',
+    'scripts/sass-spinner-snack-gate-integration.mjs',
+    'scripts/sass_ordinary_card_gate.py',
+    'scripts/sass_ordinary_control_gate.py',
+    'scripts/sass_ordinary_density_gate.py',
+    'scripts/sass_private_card_gate.py',
+    'scripts/sass_spinner_snack_gate_integration.py',
+    'scripts/select-dialog-finite-source-v8.mjs',
+    'scripts/select-program-transition-source-v2.mjs',
+    'scripts/select_dialog_finite_source_successor_v8.py',
+    'scripts/select_program_transition_source_v2.py',
+    'scripts/tooltip-material16-routing-epoch.mjs',
+    'tests/current_sass_focus_source_probe.mjs',
+    'tests/select_dialog_source_v8_test.mjs',
+    'tests/stepper_form_field_source_probe.mjs',
+    'tests/test_current_sass_source.py',
+    'tests/test_select_dialog_python_v8.py',
+    'tests/test_stepper_form_field_source.py',
+   ]){
+    if(path.startsWith('projects/')&&!frames.has(path)&&path!=='projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts')continue;
+    const revisions=git('log','--format=%H','--reverse',latestSeal+'..'+controls,'--',path).split('\n');
+    for(const revision of revisions)extend(path,git('rev-parse',revision+'^'),revision,replayBlob(revision,path));
+   }
+   extend(registry,controlReader,controlSeal,controlRegistry);
+   extend(verifier,controlReader,controlSeal,controlProgram);
   }
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
@@ -4095,7 +4193,18 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
-  assert.equal(inventoryBound.size,formInventoryOwner?.bound ?? overlayOwner.bound_inputs);
+  // The pointer fixture adds five physical inputs. The expanded lifecycle
+  // inventory also reads the Tabs group spec, in addition to the original set.
+  const lifecycleSupport = [
+   {"path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts", "sha256": "ecad39430a3b09fb4eff16dc708c29dac36368daddc4815c095703d9959eb2bd", "bytes": 52028},
+   {"path": "scripts/browser-required-cells.mjs", "sha256": "ebc6979ec17128a48726003e4cffab84593e54c95df70b60f1840d35cb5681b4", "bytes": 69512},
+   {"path": "scripts/browser-required-probe.js", "sha256": "b7d529e09c1819656b21e882a380a463eb0a022b96b1797e8854d2e858c89dba", "bytes": 36889},
+   {"path": "scripts/browser-webkit-session.py", "sha256": "67ca3aac9905552ee8d90053252a98a74bb7add817d7d42fe223f86bce7e9a93", "bytes": 6798},
+   {"path": "scripts/ripple-delegation-lifetime-fixture.mjs", "sha256": "9fbd9bc2587cfee82edbc8007fc1c596f1a08344127b8382809ca92b1604f489", "bytes": 17031},
+   {"path": "tests/ripple_delegation_fixture_subject.mjs", "sha256": "d3834169468e7c40ad746fff03303bb8dd237467de98d039101c4b90a89679a8", "bytes": 11371},
+  ];
+  assert.equal(inventoryBound.size,(formInventoryOwner?.bound ?? overlayOwner.bound_inputs) + lifecycleSupport.length);
+  for (const ref of lifecycleSupport) assert.deepEqual(inventoryBound.get(ref.path), ref);
   for(const ref of historicalSupport)assert.deepEqual(inventoryBound.get(ref.path),ref);
   assert.deepEqual(inventoryBound.get(nativeSeal.support[0].path),nativeSeal.support[0]);
   assert.deepEqual(inventoryBound.get(overlaySealRef.path),overlaySealRef);
@@ -4938,7 +5047,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const loaded = requireLocal('./current-tool-matrix-source.mjs');
   assert.ok(Object.isFrozen(loaded.currentToolMatrixSourceLoadedImage));
   assert.deepEqual(loaded.currentToolMatrixSourceLoadedImage, matrixCurrent);
-  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), formMatrixEntrypointSha??matrixControl.js_factory_sha256);
+  // The lifecycle matrix reader adds the historical inventory successor.
+  assert.equal(formMatrixEntrypointSha ?? matrixControl.js_factory_sha256,
+   '821396cdbf2c8dc68b1a132a2f74b0d4fcf433f30164fff91d87a9ae0db0f0a0');
+  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)),
+   '4da3ca4fc75c6041a2dcdcf0d99e015b7b1b0bc6af9c249f9ac077daf75f7240');
   matrixOwner = loaded.currentToolMatrixSource({root, read});
   assert.equal(matrixOwner.line, 'main');
   const domain=JSON.parse(member(DOMAIN_PACKET));assert.equal(domain.schema_version,1);assert.equal(domain.role,'current-tool-domain-source-successor');assert.equal(domain.line,'main');assert.equal(domain.source_scope_only,true);assert.equal(domain.historical_programs_executed,false);assert.equal(domain.artifact_or_audit_admission_granted,false);
