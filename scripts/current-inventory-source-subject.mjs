@@ -1089,6 +1089,12 @@ export function prepareInventoryReaders(root){
  assert.equal(maintainedTests.role,'main maintained native audit, retained source and signature test controls');
  assert.equal(maintainedTests.source_scope_only,true);
  assert.equal(maintainedTests.artifact_or_audit_admission_granted,false);
+ const motionFixturePath='tests/test_prepare_bidi_physical_epoch.py';
+ const motionFixtureStep={
+  parent:motionBidiStep.parent,commit:motionBidiStep.commit,
+  before:{path:motionFixturePath,sha256:'85de2cd23a1d9cc806aa782767fb3c0a6914f58b9f3420f41cd645a5adfb473d',bytes:7272},
+  after:{path:motionFixturePath,sha256:'ed14087d96bb3e6d13d55b55571452e4695d29e772d1964fc8a4bfc004b64bd0',bytes:9643},
+ };
  const maintainedFixturePath='tests/test_authored_f9_physical_successor.py';
  const maintainedFixtureSteps=maintainedTests.steps.filter(step=>step.updates.some(row=>row.path===maintainedFixturePath));
  assert.equal(maintainedFixtureSteps.length,1);
@@ -1179,7 +1185,7 @@ export function prepareInventoryReaders(root){
   const menuProgram=path===menuBidiPath?menuBidiProgram:undefined;
   const history = [commit,...(authoredReview?authoredReviewCommits:[]),liveProgram?.source_commit,
    dialogProgramCommit(path),inertProgramCommit(path),modalBidiProgramCommit(path),maintainedFixtureCommit,
-   menuProgram?.source_commit,menuProgram?motionBidiStep.commit:undefined,...(authoredReview?[currentCallerProgram.commit,motionCallerProgram.commit]:[])].filter(Boolean);
+   menuProgram?.source_commit,menuProgram||path===motionFixturePath?motionBidiStep.commit:undefined,...(authoredReview?[currentCallerProgram.commit,motionCallerProgram.commit]:[])].filter(Boolean);
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -1254,8 +1260,8 @@ export function prepareInventoryReaders(root){
    archived.push(current);
    current={ref:after,bytes:next};
   }
-  if(menuProgram){
-   const step=motionBidiStep;
+  if(menuProgram||path===motionFixturePath){
+   const step=menuProgram?motionBidiStep:motionFixtureStep;
    assert.deepEqual(step.before,current.ref);
    assert.equal(git(['rev-list','--parents','-n','1',step.commit]).toString().trim(),step.commit+' '+step.parent);
    assert.ok(equal(git(['show',step.parent+':'+path]),current.bytes));
@@ -1328,7 +1334,7 @@ export function prepareInventoryReaders(root){
        ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : []),
        frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path),
        modalBidiProgramCommit(path),path===menuBidiPath?menuBidiProgram.source_commit:undefined,
-       path===menuBidiPath?motionBidiStep.commit:undefined,
+       path===menuBidiPath||path===motionFixturePath?motionBidiStep.commit:undefined,
        ...(path===AUTHORED_REVIEW_HELPER?[currentCallerProgram.commit,motionCallerProgram.commit]:[])].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
