@@ -5,6 +5,7 @@
 import hashlib,json,re,weakref
 from pathlib import Path
 from current_sass_spinner_snack_admission import CurrentSpinnerSnackContract
+from sass_ordinary_roles import compose_roles
 from sass_ordinary_aggregate_composition import compose_ordinary_aggregate_density
 from sass_ordinary_density_peer import ordinary_density_peer_matches
 from sass_default_aggregate_admission import default_aggregate_expected_css,DEFAULT_AGGREGATE_CASES
@@ -98,7 +99,7 @@ def ordinary_density_gate_match(context,body):
         else:base=aggregate_density_expected_css(b)
         if type(base) is not str:return False
         expected=compose_ordinary_aggregate_density(dict(caseId=case,css=base))
-        if type(expected) is not str or not ordinary_density_peer_matches(case,d['peer'],line,expected) or actual['css']!=expected:return False
+        if type(expected) is not str or not ordinary_density_peer_matches(case,d['peer'],line,expected) or actual['css']!=compose_roles(case,expected):return False
         context.assert_current()
         return _plain(body)==b
     except (KeyError,TypeError,ValueError,AttributeError,AssertionError,IndexError,OSError):return False

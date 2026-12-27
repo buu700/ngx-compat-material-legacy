@@ -35,6 +35,7 @@ from owned_rendered_admission import owned_rendered_ok
 from migration_workspace_admission import old_workspace_assertion_ok, workspace_support_records
 from migration_transaction_admission import transaction_assertion_ok
 from migration_frontend_admission import frontend_assertion_ok
+from sass_ordinary_roles import CASES as ROLE_CASES, default_assertion as role_default_assertion
 from sass_function_admission import function_assertion_ok
 from sass_private_card_gate import private_card_assertion_ok
 from sass_mixin_argument_admission import mixin_argument_assertion_ok
@@ -1213,6 +1214,8 @@ def _consumer_floor_assertion_ok(body: dict, invocation: str) -> bool:
 
 
 def _sass_seal_assertion_ok(body: dict, invocation: str) -> bool:
+    if body.get('case_id') in ROLE_CASES and body['case_id'].startswith('mixin-css/'):
+        return role_default_assertion(ROOT, ACTIVE_RUN, body, invocation)
     if body.get('case_id')=='mixin-css/private-check-duplicate-theme-styles':return private_card_assertion_ok(ROOT,ACTIVE_RUN,body,invocation)
     if 'current_private_card' in body:return False
     if body.get('case_id') in ORDINARY_CARD_GATE_CASES and str(body.get('case_id','')).startswith('mixin-css/'):

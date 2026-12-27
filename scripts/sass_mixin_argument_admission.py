@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from sass_ordinary_roles import CASES as ROLE_CASES, CONTRACT as ROLE_CONTRACT, role_matches
 from sass_sort_companion_admission import SORT_CASES, sort_companion_results_match
 from sass_tree_companion_admission import TREE_CASES, tree_companion_results_match
 from sass_companion_addition_admission import COMPANION_ADDITION_CASES, companion_addition_results_match
@@ -81,7 +82,11 @@ def mixin_argument_assertion_ok(root,active,body,invocation):
         if 'current_spinner_snack_bridge' in body:return False
         original=body['expected']['css'];actual=body['actual']['css']
         if body['case_id'] not in PROGRESS_COLOR_ALIAS_CASES and 'current_peer_alias' in body:return False
-        if body['case_id'] in RIPPLE_COLOR_ARGUMENT_CASES or body['case_id'] in RIPPLE_COLOR_OWNED_CASES:
+        if body['case_id'] in ROLE_CASES:
+            if (body.get('comparison') != ROLE_CONTRACT or 'current_companion' in body
+                or not role_matches(body['case_id'], body['expected'], body['actual'])):
+                return False
+        elif body['case_id'] in RIPPLE_COLOR_ARGUMENT_CASES or body['case_id'] in RIPPLE_COLOR_OWNED_CASES:
             if not ripple_color_argument_results_match(body):return False
         elif body['case_id'] in FORM_FIELD_STATE_ARGUMENT_CASES:
             if not form_field_state_argument_results_match(body):return False

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import weakref
+from sass_ordinary_roles import compose_roles
 from sass_spinner_snack_bridge_admission import (SPINNER_SNACK_BRIDGE_CASES, SPINNER_SNACK_BRIDGE_CONTRACT)
 from current_sass_spinner_snack_admission import (CurrentSpinnerSnackContract,
     current_spinner_snack_assertion_ok)
@@ -192,7 +193,7 @@ def _aggregate(s,body):
     ordinary=insert_ordinary_checkbox_button_into_aggregate_model(case_id=case,css=spinner_snack)
     if ordinary is None:return False
     expected=insert_card_into_aggregate_model(case_id=case,css=ordinary)
-    return expected is not None and actual['css']==expected
+    return expected is not None and actual['css']==compose_roles(case,expected)
 
 def spinner_snack_gate_assertion_ok(root,active,body,invocation,*,context=None):
     """Compose only inside the independently validated active packed gate envelope."""

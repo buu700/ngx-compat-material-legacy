@@ -5,6 +5,7 @@
  * Use of this source code is governed by the MIT license in LICENSE.
  */
 /** Finite gate composition. Candidate CSS is always compared in its original form. */
+import {composeOrdinaryRoles} from './sass-ordinary-roles.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync,lstatSync,realpathSync} from 'node:fs';
@@ -126,7 +127,7 @@ export function spinnerSnackGateAggregateMatch(args={}){
   else{if(v.companion.contract!=='historical-color-theme-aggregate-with-qualified-members'||!originalMeasurement(s,v.caseId,v.original)||!rippleColorMeasurementOkay(v.caseId,v.actual,s.line))return false;before=aggregateColorThemeExpectedCss(v.caseId,v.original,v.companion.peer);}
   if(before===null)return false;const spinnerSnack=insertSpinnerSnackIntoAggregateModel({caseId:v.caseId,css:before});if(spinnerSnack===null)return false;
   const ordinary=insertOrdinaryCheckboxButtonIntoAggregateModel({caseId:v.caseId,css:spinnerSnack});if(ordinary===null)return false;
-  const expected=insertCardIntoAggregateModel({caseId:v.caseId,css:ordinary});return expected!==null&&v.actual.css===expected;
+  const expected=insertCardIntoAggregateModel({caseId:v.caseId,css:ordinary});return expected!==null&&v.actual.css===composeOrdinaryRoles(v.caseId,expected);
  },{original:null});
 }
 /** Only referenceObserver's already-authenticated untouched16 environment belongs here. */

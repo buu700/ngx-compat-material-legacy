@@ -1,4 +1,5 @@
 /** Compare every configurable historical mixin with custom theme/config arguments. */
+import {isOrdinaryRoleCase, checkOrdinaryRole, ORDINARY_ROLES} from './sass-ordinary-roles.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync,realpathSync} from 'node:fs';
 import {dirname,isAbsolute,join,relative,resolve} from 'node:path';
@@ -130,7 +131,8 @@ export function runMixinArgumentContracts({sass,entry,loadPaths,allowedRoots,imp
     }catch(caught){error=String(caught.message || caught);}
     const wrongCss=(actual?.css || '')+'\n.wrong-nonempty-mixin { color: red; }\n';
     const mutation={css:wrongCss,css_sha256:sha(wrongCss),css_bytes:Buffer.byteLength(wrongCss)};
-    const conforms=value=>ORDINARY_CARD_GATE_CASES.includes(probe.case_id)
+    const role = isOrdinaryRoleCase(probe.case_id);
+    const conforms=value=>role ? checkOrdinaryRole(probe.case_id,expected,value) : ORDINARY_CARD_GATE_CASES.includes(probe.case_id)
       ? ordinaryCardGateDirectMatch({context:ordinaryCardContext,caseId:probe.case_id,original:expected,actual:{...actual,...value},identity:provenance,descriptor:current_ordinary_card})
       : ORDINARY_CONTROL_GATE_CASES.includes(probe.case_id)
       ? ordinaryControlGateDirectMatch({context:ordinaryControlContext,caseId:probe.case_id,original:expected,actual:{...actual,...value},identity:provenance,descriptor:current_ordinary_controls,companion:current_companion??null})
@@ -167,7 +169,7 @@ export function runMixinArgumentContracts({sass,entry,loadPaths,allowedRoots,imp
     const exact=mixinArgumentResultsMatch(expected,actual);
     return {...probe,line,expected,actual,error:error??null,identity:provenance,mutation,mutation_rejected,
       ...(current_ordinary_density?{current_ordinary_density}:{}),...(current_companion?{current_companion}:{}),...(current_peer_alias?{current_peer_alias}:{}),...(current_spinner_snack_bridge?{current_spinner_snack_bridge}:{}),...(current_ordinary_controls?{current_ordinary_controls}:{}),...(current_ordinary_card?{current_ordinary_card}:{}),
-      comparison:ORDINARY_CARD_GATE_CASES.includes(probe.case_id)?ORDINARY_CARD_CONTRACT:ORDINARY_CONTROL_GATE_CASES.includes(probe.case_id)?ORDINARY_CONTROL_CONTRACT:SPINNER_SNACK_BRIDGE_CASES.includes(probe.case_id)?SPINNER_SNACK_BRIDGE_CONTRACT:current_companion?'current-companion-contract':current_peer_alias?'current-peer-color-alias-contract':exact?'historical-exact':'historical-mismatch',
+      comparison:role ? ORDINARY_ROLES : ORDINARY_CARD_GATE_CASES.includes(probe.case_id)?ORDINARY_CARD_CONTRACT:ORDINARY_CONTROL_GATE_CASES.includes(probe.case_id)?ORDINARY_CONTROL_CONTRACT:SPINNER_SNACK_BRIDGE_CASES.includes(probe.case_id)?SPINNER_SNACK_BRIDGE_CONTRACT:current_companion?'current-companion-contract':current_peer_alias?'current-peer-color-alias-contract':exact?'historical-exact':'historical-mismatch',
       result:!error && conforms(actual) && mutation_rejected?'pass':'fail'};
   });
   return {results,identity:provenance,...(diagnosticCaseId===undefined?{}:{diagnostic_only:true}),ok:diagnosticCaseId===undefined && results.length===498 && results.every(r=>r.result==='pass')};

@@ -16,6 +16,7 @@
  * environment-package*.json). sass-seal.mjs imports the same functions for the
  * packed candidate.
  */
+import {isOrdinaryRoleCase, checkOrdinaryRole, ORDINARY_ROLES} from './sass-ordinary-roles.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -428,8 +429,13 @@ export function compareInventory(oracle, candidate, candidateCss,{spinnerSnackCo
       continue;
     }
     const got = candidateCss?.[name];
+    const roleId = 'mixin-css/' + name;
+    const role = isOrdinaryRoleCase(roleId);
+    const measurement = role && typeof got?.css === 'string'
+      ? {css:got.css, css_sha256:got.sha256, css_bytes:Buffer.byteLength(got.css)} : null;
     const failure = !got ? 'candidate invocation missing'
       : got.error ? `candidate invocation failed: ${got.error}`
+        : role ? (checkOrdinaryRole(roleId, invocation, measurement) ? null : 'public M2 roles differ')
         : `mixin-css/${name}`===PRIVATE_CARD_CASE
           ? (privateCardContext&&got.comparison===PRIVATE_CARD_CONTRACT&&got.error===null&&got.mutation_rejected===true&&!['current_companion','current_infrastructure','current_spinner_snack_bridge','current_ordinary_card','current_ordinary_controls','current_ordinary_density','current_peer_alias'].some(k=>Object.hasOwn(got,k))&&got.mutation?.css===got.css+'\n.wrong-nonempty-mixin { color: red; }\n'&&got.mutation?.css_sha256===sha256(got.mutation.css)&&got.mutation?.css_bytes===Buffer.byteLength(got.mutation.css)&&got.css===got.actual_measurement?.css&&got.sha256===got.actual_measurement?.css_sha256&&privateCardGateMatch({context:privateCardContext,caseId:PRIVATE_CARD_CASE,expected:got.expected,actual:got.actual_measurement,identity:got.identity,descriptor:got.current_private_card})?null:'finite private card comparison differs')
         : Object.hasOwn(got,'current_private_card') ? 'private card capsule outside finite scope'
@@ -453,6 +459,7 @@ export function compareInventory(oracle, candidate, candidateCss,{spinnerSnackCo
             ? companionFailure(`mixin-css/${name}`,got,spinnerSnackContext)
             : got.sha256 !== invocation.css_sha256 ? 'compiled CSS differs' : null;
     push(`mixin-css/${name}`, failure, {
+      ...(role ? {comparison:ORDINARY_ROLES,actual:measurement} : {}),
       invocable: true, expected_sha256: invocation.css_sha256, expected_bytes: invocation.css_bytes,
       actual_sha256: got?.sha256 ?? null, actual_bytes: got?.css === undefined ? null : Buffer.byteLength(got.css),
       ...(got&&`mixin-css/${name}`===PRIVATE_CARD_CASE?{current_private_card:got.current_private_card,error:got.error??null,actual_measurement:got.actual_measurement,expected:got.expected,actual:got.actual_measurement,identity:got.identity,mixin:got.mixin,variant:got.variant,call:got.call,comparison:got.comparison,mutation:got.mutation,mutation_rejected:got.mutation_rejected}:{}),

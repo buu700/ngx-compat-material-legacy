@@ -26,6 +26,7 @@
  *
  * Does not claim G06–G08.
  */
+import {ORDINARY_ROLES} from './sass-ordinary-roles.mjs';
 import {ORDINARY_DENSITY_CASES,measureOrdinaryDensityPeer} from './sass-ordinary-density-peer.mjs';
 import {createOrdinaryDensityGateContext,ordinaryDensityGateDescriptor,ordinaryDensityGateMatch} from './sass-ordinary-density-gate.mjs';
 import {PRIVATE_CARD_CASE,PRIVATE_CARD_CONTRACT,createPrivateCardGateContext,privateCardGateDescriptor,privateCardGateMatch,measurePrivateCardReference,attachPrivateCardReference} from './sass-private-card-gate.mjs';
@@ -441,6 +442,10 @@ export function apiAssertionBody(result, {oracleSha256, tarballSha256, runId, in
   };
   for (const key of ['expected', 'actual', 'expected_params', 'actual_params', 'expected_sha256', 'actual_sha256', 'expected_bytes', 'actual_bytes','current_infrastructure','current_companion','actual_measurement','comparison','current_ordinary_controls','current_ordinary_card','current_private_card','current_ordinary_density','current_spinner_snack_bridge','identity','mixin','variant','call','mutation','mutation_rejected','error']) {
     if (result[key] !== undefined) body[key] = result[key];
+  }
+  if (result.comparison === ORDINARY_ROLES) {
+    body.binding = binding;
+    body.exit_code = 0;
   }
   if(result.current_infrastructure||result.current_companion||result.current_spinner_snack_bridge||result.current_ordinary_controls||result.current_ordinary_card||result.current_private_card){body.binding=binding;body.exit_code=0;}
   if(result.current_spinner_snack_bridge||result.current_ordinary_controls||result.current_ordinary_card||result.current_private_card){body.error=null;}
