@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@angular/material' as mat;
 @use '../vendor/mdc/tab-indicator/tab-indicator-theme' as mdc-tab-indicator-theme;
 @use '../vendor/mdc/tab/tab-theme' as mdc-tab-theme;
 @use '../core/tokens/m2/mdc/tab' as tokens-mdc-tab;
@@ -10,7 +11,21 @@
 @use '../core/tokens/token-utils';
 
 
+// Material 16 tabs had no line under the header. Current tabs draw one by default. This is set on
+// the including selector, not on the tabs, so that a nested scope can still turn the line back on.
+@mixin _without-divider() {
+  @include mat.tabs-overrides((
+    divider-color: transparent,
+    divider-height: 0,
+  ));
+}
+
 @mixin color($config-or-theme) {
+  @include _without-divider();
+  @include _color-styles($config-or-theme);
+}
+
+@mixin _color-styles($config-or-theme) {
   $config: theming.get-color-config($config-or-theme);
 
   .mat-mdc-tab-group, .mat-mdc-tab-nav-bar {
@@ -40,18 +55,38 @@
 
 @mixin _background-styles($initial-config, $palette) {
   $config: map.merge($initial-config, (primary: map.get($initial-config, $palette)));
-  @include token-utils.create-token-values(tokens-mat-tab-header-with-background.$prefix,
-    tokens-mat-tab-header-with-background.get-color-tokens($config));
+  $tokens: tokens-mat-tab-header-with-background.get-color-tokens($config);
+  @include token-utils.create-token-values(tokens-mat-tab-header-with-background.$prefix, $tokens);
+  // Current tabs read the same roles through the public overrides.
+  @include mat.tabs-overrides((
+    background-color: map.get($tokens, background-color),
+    foreground-color: map.get($tokens, foreground-color),
+  ));
 }
 
 @mixin _palette-styles($initial-config, $palette) {
   $config: map.merge($initial-config, (primary: map.get($initial-config, $palette)));
   @include mdc-tab-theme.secondary-navigation-tab-theme(
     tokens-mdc-tab.get-color-tokens($config));
-  @include mdc-tab-indicator-theme.theme(
-    tokens-mdc-tab-indicator.get-color-tokens($config));
-  @include token-utils.create-token-values(tokens-mat-tab-header.$prefix,
-   tokens-mat-tab-header.get-color-tokens($config));
+  $indicator: tokens-mdc-tab-indicator.get-color-tokens($config);
+  @include mdc-tab-indicator-theme.theme($indicator);
+  $header: tokens-mat-tab-header.get-color-tokens($config);
+  @include token-utils.create-token-values(tokens-mat-tab-header.$prefix, $header);
+  @include mat.tabs-overrides((
+    disabled-ripple-color: map.get($header, disabled-ripple-color),
+    pagination-icon-color: map.get($header, pagination-icon-color),
+    inactive-label-text-color: map.get($header, inactive-label-text-color),
+    active-label-text-color: map.get($header, active-label-text-color),
+    active-ripple-color: map.get($header, active-ripple-color),
+    inactive-ripple-color: map.get($header, inactive-ripple-color),
+    inactive-focus-label-text-color: map.get($header, inactive-focus-label-text-color),
+    inactive-hover-label-text-color: map.get($header, inactive-hover-label-text-color),
+    active-focus-label-text-color: map.get($header, active-focus-label-text-color),
+    active-hover-label-text-color: map.get($header, active-hover-label-text-color),
+    active-focus-indicator-color: map.get($header, active-focus-indicator-color),
+    active-hover-indicator-color: map.get($header, active-hover-indicator-color),
+    active-indicator-color: map.get($indicator, active-indicator-color),
+  ));
 }
 
 @mixin typography($config-or-theme) {
@@ -63,24 +98,32 @@
       tokens-mdc-tab.get-typography-tokens($config));
     @include mdc-tab-indicator-theme.theme(
       tokens-mdc-tab-indicator.get-typography-tokens($config));
-    @include token-utils.create-token-values(tokens-mat-tab-header.$prefix,
-      tokens-mat-tab-header.get-typography-tokens($config));
+    $header: tokens-mat-tab-header.get-typography-tokens($config);
+    @include token-utils.create-token-values(tokens-mat-tab-header.$prefix, $header);
     @include token-utils.create-token-values(tokens-mat-tab-header-with-background.$prefix,
       tokens-mat-tab-header-with-background.get-typography-tokens($config));
+    @include mat.tabs-overrides((
+      label-text-font: map.get($header, label-text-font),
+      label-text-size: map.get($header, label-text-size),
+      label-text-tracking: map.get($header, label-text-tracking),
+      label-text-line-height: map.get($header, label-text-line-height),
+      label-text-weight: map.get($header, label-text-weight),
+    ));
   }
 }
 
 @mixin density($config-or-theme) {
   $density-scale: theming.get-density-config($config-or-theme);
   .mat-mdc-tab-header {
-    @include mdc-tab-theme.secondary-navigation-tab-theme(
-      tokens-mdc-tab.get-density-tokens($density-scale));
+    $tab: tokens-mdc-tab.get-density-tokens($density-scale);
+    @include mdc-tab-theme.secondary-navigation-tab-theme($tab);
     @include mdc-tab-indicator-theme.theme(
       tokens-mdc-tab-indicator.get-density-tokens($density-scale));
     @include token-utils.create-token-values(tokens-mat-tab-header.$prefix,
       tokens-mat-tab-header.get-density-tokens($density-scale));
     @include token-utils.create-token-values(tokens-mat-tab-header-with-background.$prefix,
       tokens-mat-tab-header-with-background.get-density-tokens($density-scale));
+    @include mat.tabs-overrides((container-height: map.get($tab, container-height)));
   }
 }
 
@@ -91,8 +134,9 @@
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
 
+    @include _without-divider();
     @if $color != null {
-      @include color($color);
+      @include _color-styles($color);
     }
     @if $density != null {
       @include density($density);
