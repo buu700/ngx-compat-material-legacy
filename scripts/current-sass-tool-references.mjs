@@ -346,6 +346,21 @@ function current21xVerificationTools(root, member) {
     'tests/test_current_sass_source.py',
     'tests/test_dialog_focus_finite_source_successor.py',
     'tests/test_stepper_sixth_source.py']],
+  [21, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v21.json',
+   sha256:'6550c5ea4d4cab3bc3a3b20a537ad97e499baf02c6b01388e0bfbb514a8585c5', bytes:6865}, [
+    'scripts/rc-verify.py',
+    'scripts/sass-api-inventory.mjs',
+    'scripts/sass-mixin-arguments.mjs',
+    'scripts/sass-ordered-aggregate-contract.mjs',
+    'scripts/sass-ordered-button-source-guard.mjs',
+    'scripts/sass-ordinary-density-gate.mjs',
+    'scripts/sass-seal.mjs',
+    'scripts/sass-spinner-snack-gate-integration.mjs',
+    'scripts/sass_mixin_argument_admission.py',
+    'scripts/sass_ordered_aggregate_admission.py',
+    'scripts/sass_ordered_button_source_guard.py',
+    'scripts/sass_ordinary_density_gate.py',
+    'scripts/sass_spinner_snack_gate_integration.py']],
  ]) {
   const retained = JSON.parse(member(ref));
   assert.equal(retained.schema_version, version);
