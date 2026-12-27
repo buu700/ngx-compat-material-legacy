@@ -2777,8 +2777,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const replayPaths=[registry,verifier];
    const readerPaths=['scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py'];
    const replayHistory=git('log','--format=%H','--reverse',replayBase+'..HEAD','--',...replayPaths).split('\n');
-   assert.equal(replayHistory.length,2);
-   const [seal,nextSeal]=replayHistory;
+   assert.equal(replayHistory.length,3);
+   const [seal,nextSeal,latestSeal]=replayHistory;
+   assert.equal(nextSeal,'287aa5020412942c526cd8098c924b84caccd3b2');
    assert.equal(seal,'7632899715a8cf2a49b1c7a3c82485961fcd9513');
    assert.match(seal,/^[0-9a-f]{40}$/);
    const reader=git('rev-parse',seal+'^');
@@ -2842,6 +2843,54 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     frame.commits.push(commit);
     frames.set(path,frame);
    }
+
+   // Bind the complete reviewed series by its terminal commit. Rebuild
+   // the two self-referential replay files from the subsequent reader tree.
+   const reviewed='7cc9a84219a5b1ace74bba13aa856683c6f34417';
+   const latestReader=git('rev-parse',latestSeal+'^');
+   git('merge-base','--is-ancestor',nextSeal,reviewed);
+   for(const [parent,commit,paths] of [[reviewed,latestReader,readerPaths],[latestReader,latestSeal,replayPaths]]){
+    assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+    assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),paths);
+   }
+   const latestListing=runGit(['--no-replace-objects','ls-tree','-rz',latestReader],{cwd:root,env,maxBuffer:16*1024*1024});
+   data.current_frame={commit:latestReader,tree:git('rev-parse',latestReader+'^{tree}'),
+    tree_listing_sha256:digest(latestListing),members:latestListing.reduce((n,b)=>n+(b===0),0)};
+   const latestRegistry=Buffer.from(JSON.stringify(data,null,2)+'\n');
+   const latestProgram=Buffer.from(nextProgram.toString().replace(digest(nextRegistry),digest(latestRegistry)));
+   function extend(path,parent,commit,current){
+    const old=replayBlob(parent,path);
+    const before={path,sha256:digest(old),bytes:old.length};
+    const frame=frames.get(path)??{before,base:parent,old,current:old,after:before,commits:[],comparisons:new Map()};
+    assert.deepEqual(frame.after,before);
+    assert.ok(equalBytes(old,frame.current));
+    assert.ok(equalBytes(current,replayBlob(commit,path)));
+    frame.comparisons.set(before.sha256,{ref:before,bytes:old,commit:parent});
+    frame.after={path,sha256:digest(current),bytes:current.length};
+    frame.current=current;
+    frame.commits.push(commit);
+    frames.set(path,frame);
+   }
+   for(const path of [
+    'scripts/retained-selection-metadata-context.mjs','scripts/retained-landscape-program-source.mjs',
+    'scripts/prepare-bidi-physical-epoch.mjs','tests/test_prepare_bidi_physical_epoch.py','scripts/api-pseudo-checkbox-motion-image.mjs',
+    'scripts/current-inventory-source-subject.mjs','scripts/authored-use-inventory.mjs',
+    'scripts/migrate-cli-bundle/bin-template.js','scripts/migrate-cli-bundle/package-README.md',
+    'scripts/migrate-legacy-cli.mjs',
+    'compatibility/migrate-legacy-cli-artifact.json',
+    'migration/dist/ngx-compat-material-legacy-migrate-cli-22.0.0-rc.0.tgz',
+    'migration/dist/package/README.md',
+    'migration/dist/package/bin/migrate-legacy.js',
+    'migration/dist/package/lib/sass-rewrite.js',
+    'migration/dist/package/lib/ts-rewrite.js',
+    'projects/ngx-material-legacy/schematics/migrate-legacy/sass-rewrite.js',
+    'projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js',
+   ]){
+    const revisions=git('log','--format=%H','--reverse',nextSeal+'..'+reviewed,'--',path).split('\n');
+    for(const revision of revisions)extend(path,git('rev-parse',revision+'^'),revision,replayBlob(revision,path));
+   }
+   extend(registry,latestReader,latestSeal,latestRegistry);
+   extend(verifier,latestReader,latestSeal,latestProgram);
   }
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
@@ -4202,7 +4251,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(helperContinuation.before,priorHelper);
   const callerHelper=verifierSassReaders.get(priorHelper.path);
   assert.deepEqual(callerHelper.before,helperContinuation.after);
-  assert.deepEqual(callerHelper.commits,['fc2685befdf0d7d4af0027114e596a811eb7b5fd']);
+  assert.deepEqual(callerHelper.commits,[
+   'fc2685befdf0d7d4af0027114e596a811eb7b5fd',
+   'df184961bb67b1cabdfcca00129ee93ff5944345'
+  ]);
   const currentHelper=callerHelper.after;
   const tabsHelper = currentInventory.tabs_review_helper;
   const frozenHelper = currentInventory.frozen_review_helper;

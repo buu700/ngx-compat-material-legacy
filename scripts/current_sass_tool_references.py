@@ -2912,7 +2912,7 @@ class CurrentSassToolReferences:
             verifier = 'scripts/historical-source-replay.mjs'
             replay_paths = [registry, verifier]
             reader_paths = ['scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py']
-            seal, next_seal = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
+            seal, next_seal, latest_seal = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
             reader = browser_git('rev-parse', seal+'^')
             for parent, commit, paths in [(replay_base, reader, reader_paths), (reader, seal, replay_paths)]:
                 assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
@@ -2963,6 +2963,49 @@ class CurrentSassToolReferences:
                 comparisons[ref['sha256']] = (ref,prior,parent)
                 after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
                 frames[path] = (before,after,old,image,base,[*commits,commit],comparisons)
+            assert next_seal == '287aa5020412942c526cd8098c924b84caccd3b2'
+            reviewed = '7cc9a84219a5b1ace74bba13aa856683c6f34417'
+            latest_reader = browser_git('rev-parse', latest_seal+'^')
+            browser_git('merge-base', '--is-ancestor', next_seal, reviewed)
+            for parent, commit, paths in [(reviewed, latest_reader, reader_paths), (latest_reader, latest_seal, replay_paths)]:
+                assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
+                assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == paths
+            listing = subprocess.check_output(['git','--no-replace-objects','ls-tree','-rz',latest_reader],cwd=self.root,env=env)
+            replay_data['current_frame'] = dict(commit=latest_reader, tree=browser_git('rev-parse',latest_reader+'^{tree}'),
+                tree_listing_sha256=hashlib.sha256(listing).hexdigest(), members=listing.count(b'\0'))
+            latest_registry = (json.dumps(replay_data,ensure_ascii=False,indent=2)+'\n').encode()
+            latest_program = next_program.replace(hashlib.sha256(next_registry).hexdigest().encode(),
+                hashlib.sha256(latest_registry).hexdigest().encode())
+            def extend_reader(path, parent, commit, image):
+                prior = checker_blob(parent,path)
+                assert checker_blob(commit,path) == image
+                ref = dict(path=path,sha256=hashlib.sha256(prior).hexdigest(),bytes=len(prior))
+                before,after,old,current,base,commits,comparisons = frames.get(path,(ref,ref,prior,prior,parent,[],{}))
+                assert after == ref and current == prior
+                comparisons[ref['sha256']] = (ref,prior,parent)
+                after = dict(path=path,sha256=hashlib.sha256(image).hexdigest(),bytes=len(image))
+                frames[path] = (before,after,old,image,base,[*commits,commit],comparisons)
+            for path in [
+                'scripts/retained-selection-metadata-context.mjs','scripts/retained-landscape-program-source.mjs',
+                'scripts/prepare-bidi-physical-epoch.mjs','tests/test_prepare_bidi_physical_epoch.py','scripts/api-pseudo-checkbox-motion-image.mjs',
+                'scripts/current-inventory-source-subject.mjs','scripts/authored-use-inventory.mjs',
+                'scripts/migrate-cli-bundle/bin-template.js','scripts/migrate-cli-bundle/package-README.md',
+                'scripts/migrate-legacy-cli.mjs',
+                'compatibility/migrate-legacy-cli-artifact.json',
+                'migration/dist/ngx-compat-material-legacy-migrate-cli-22.0.0-rc.0.tgz',
+                'migration/dist/package/README.md',
+                'migration/dist/package/bin/migrate-legacy.js',
+                'migration/dist/package/lib/sass-rewrite.js',
+                'migration/dist/package/lib/ts-rewrite.js',
+                'projects/ngx-material-legacy/schematics/migrate-legacy/sass-rewrite.js',
+                'projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js',
+            ]:
+                revisions = browser_git('log','--format=%H','--reverse',next_seal+'..'+reviewed,'--',path).splitlines()
+                assert revisions
+                for revision in revisions:
+                    extend_reader(path, browser_git('rev-parse',revision+'^'), revision, checker_blob(revision,path))
+            extend_reader(registry, latest_reader, latest_seal, latest_registry)
+            extend_reader(verifier, latest_reader, latest_seal, latest_program)
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()
@@ -4224,7 +4267,8 @@ class CurrentSassToolReferences:
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     '--reverse', parent + '..' + (self._tool_history_end(path)
                         if path in frozen_current_programs or path in
-                        (tooltip_inventory_path, 'tests/test_authored_f9_physical_successor.py') else 'HEAD'),
+                        (tooltip_inventory_path, 'tests/test_authored_f9_physical_successor.py',
+                         'tests/test_prepare_bidi_physical_epoch.py') else 'HEAD'),
                     '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
                 frames = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(frames[parent, path], row['before'])
