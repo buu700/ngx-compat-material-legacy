@@ -2912,7 +2912,7 @@ class CurrentSassToolReferences:
             verifier = 'scripts/historical-source-replay.mjs'
             replay_paths = [registry, verifier]
             reader_paths = ['scripts/current-sass-tool-references.mjs', 'scripts/current_sass_tool_references.py']
-            seal, next_seal, latest_seal, control_seal = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
+            seal, next_seal, latest_seal, control_seal, role_seal = browser_git('log', '--format=%H', '--reverse', replay_base+'..HEAD', '--', *replay_paths).splitlines()
             reader = browser_git('rev-parse', seal+'^')
             for parent, commit, paths in [(replay_base, reader, reader_paths), (reader, seal, replay_paths)]:
                 assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
@@ -3107,6 +3107,62 @@ class CurrentSassToolReferences:
                     extend_reader(path, browser_git('rev-parse',revision+'^'), revision, checker_blob(revision,path))
             extend_reader(registry, control_reader, control_seal, control_registry)
             extend_reader(verifier, control_reader, control_seal, control_program)
+            assert control_seal == '665d4f2b3f907b9a94508c5bdce253afa9a22751'
+            role_base = '99eeef41e91163190e7a8192075e7885224df572'
+            role_reader = browser_git('rev-parse', role_seal+'^')
+            browser_git('merge-base', '--is-ancestor', control_seal, role_base)
+            for parent, commit, paths in [(role_base, role_reader, reader_paths), (role_reader, role_seal, replay_paths)]:
+                assert browser_git('rev-list','--parents','-n','1',commit) == commit+' '+parent
+                assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == paths
+            listing = subprocess.check_output(['git','--no-replace-objects','ls-tree','-rz',role_reader],cwd=self.root,env=env)
+            replay_data['current_frame'] = dict(commit=role_reader, tree=browser_git('rev-parse',role_reader+'^{tree}'),
+                tree_listing_sha256=hashlib.sha256(listing).hexdigest(), members=listing.count(b'\0'))
+            role_registry = (json.dumps(replay_data,ensure_ascii=False,indent=2)+'\n').encode()
+            role_program = control_program.replace(hashlib.sha256(control_registry).hexdigest().encode(),
+                hashlib.sha256(role_registry).hexdigest().encode())
+            for path, commit in [
+                ('scripts/api-attribute-mode-partition.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-attribute-owned-mode-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-combined-token-signatures.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-direct-owned-mode-context.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-focus-portal-combined-image.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-form-field-peer-state-image.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-full-combined-viewport-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-menu-artifact.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-paginator-tabbody-combined-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-paginator-tabbody-contract.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-pseudo-checkbox-motion-image.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-tab-header-context.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-tab-portal-context.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/api-tablink-combined-viewport-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'),
+                ('scripts/browser-zone-source-successor.mjs', 'ee1900d6c6bcccb754cb835d60cde37c07687a42'),
+                ('scripts/current-inventory-source-subject.mjs', 'a7ff310d7c6693b7af06459caabc5695d9689cd7'),
+                ('scripts/current-inventory-source-subject.mjs', 'bb574e79e18b98eff3490f8577e1e2604852a5ca'),
+                ('scripts/rc-verify.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/retained-current-context-identity.mjs', 'a7ff310d7c6693b7af06459caabc5695d9689cd7'),
+                ('scripts/retained-selection-metadata-context.mjs', 'a7ff310d7c6693b7af06459caabc5695d9689cd7'),
+                ('scripts/sass-aggregate-source-successor-v2.mjs', '32ffb867e5fe2bbac867d6e97b33e3f132122914'),
+                ('scripts/sass-api-inventory.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass-mixin-arguments.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass-ordered-aggregate-contract.mjs', '32ffb867e5fe2bbac867d6e97b33e3f132122914'),
+                ('scripts/sass-ordered-button-source-guard.mjs', '32ffb867e5fe2bbac867d6e97b33e3f132122914'),
+                ('scripts/sass-ordered-button-source-guard.mjs', 'e452e6385ec16eb81e133dcf7de4f369448dbe6b'),
+                ('scripts/sass-ordinary-density-gate.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass-seal.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass-spinner-snack-gate-integration.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass-strong-focus-infrastructure.mjs', '99eeef41e91163190e7a8192075e7885224df572'),
+                ('scripts/sass_mixin_argument_admission.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass_ordered_aggregate_admission.py', '32ffb867e5fe2bbac867d6e97b33e3f132122914'),
+                ('scripts/sass_ordered_button_source_guard.py', '32ffb867e5fe2bbac867d6e97b33e3f132122914'),
+                ('scripts/sass_ordered_button_source_guard.py', 'e452e6385ec16eb81e133dcf7de4f369448dbe6b'),
+                ('scripts/sass_ordinary_density_gate.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass_spinner_snack_gate_integration.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'),
+                ('scripts/sass_strong_focus_infrastructure.py', '99eeef41e91163190e7a8192075e7885224df572'),
+                ('tests/browser_reference_independent_support.py', 'ee1900d6c6bcccb754cb835d60cde37c07687a42'),
+            ]:
+                extend_reader(path, browser_git('rev-parse',commit+'^'), commit, checker_blob(commit,path))
+            extend_reader(registry, role_reader, role_seal, role_registry)
+            extend_reader(verifier, role_reader, role_seal, role_program)
             for path, frame in frames.items():
                 before, after, old, current, base, commits, comparisons = frame
                 observed = browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines()

@@ -2777,8 +2777,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const replayPaths=[registry,verifier];
    const readerPaths=['scripts/current-sass-tool-references.mjs','scripts/current_sass_tool_references.py'];
    const replayHistory=git('log','--format=%H','--reverse',replayBase+'..HEAD','--',...replayPaths).split('\n');
-   assert.equal(replayHistory.length,4);
-   const [seal,nextSeal,latestSeal,controlSeal]=replayHistory;
+   assert.equal(replayHistory.length,5);
+   const [seal,nextSeal,latestSeal,controlSeal,roleSeal]=replayHistory;
+   assert.equal(controlSeal,'665d4f2b3f907b9a94508c5bdce253afa9a22751');
    assert.equal(latestSeal,'656409dc465f24ab15d09149ddf6480b78b25254');
    assert.equal(nextSeal,'287aa5020412942c526cd8098c924b84caccd3b2');
    assert.equal(seal,'7632899715a8cf2a49b1c7a3c82485961fcd9513');
@@ -2989,6 +2990,63 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    }
    extend(registry,controlReader,controlSeal,controlRegistry);
    extend(verifier,controlReader,controlSeal,controlProgram);
+   // Reconstruct the next replay frame and each reviewed implementation change.
+   const roleBase='99eeef41e91163190e7a8192075e7885224df572';
+   const roleReader=git('rev-parse',roleSeal+'^');
+   git('merge-base','--is-ancestor',controlSeal,roleBase);
+   for(const [parent,commit,paths] of [[roleBase,roleReader,readerPaths],[roleReader,roleSeal,replayPaths]]){
+    assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+    assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),paths);
+   }
+   const roleListing=runGit(['--no-replace-objects','ls-tree','-rz',roleReader],{cwd:root,env,maxBuffer:16*1024*1024});
+   data.current_frame={commit:roleReader,tree:git('rev-parse',roleReader+'^{tree}'),
+    tree_listing_sha256:digest(roleListing),members:roleListing.reduce((n,b)=>n+(b===0),0)};
+   const roleRegistry=Buffer.from(JSON.stringify(data,null,2)+'\n');
+   const roleProgram=Buffer.from(controlProgram.toString().replace(digest(controlRegistry),digest(roleRegistry)));
+   for (const [path, commit] of [
+    ['scripts/api-attribute-mode-partition.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-attribute-owned-mode-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-combined-token-signatures.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-direct-owned-mode-context.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-focus-portal-combined-image.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-form-field-peer-state-image.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-full-combined-viewport-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-menu-artifact.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-paginator-tabbody-combined-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-paginator-tabbody-contract.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-pseudo-checkbox-motion-image.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-tab-header-context.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-tab-portal-context.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/api-tablink-combined-viewport-successor.mjs', 'ed99136ec94f0d33fd5e8be3937caef674f86fba'],
+    ['scripts/browser-zone-source-successor.mjs', 'ee1900d6c6bcccb754cb835d60cde37c07687a42'],
+    ['scripts/current-inventory-source-subject.mjs', 'a7ff310d7c6693b7af06459caabc5695d9689cd7'],
+    ['scripts/current-inventory-source-subject.mjs', 'bb574e79e18b98eff3490f8577e1e2604852a5ca'],
+    ['scripts/rc-verify.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/retained-current-context-identity.mjs', 'a7ff310d7c6693b7af06459caabc5695d9689cd7'],
+    ['scripts/retained-selection-metadata-context.mjs', 'a7ff310d7c6693b7af06459caabc5695d9689cd7'],
+    ['scripts/sass-aggregate-source-successor-v2.mjs', '32ffb867e5fe2bbac867d6e97b33e3f132122914'],
+    ['scripts/sass-api-inventory.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass-mixin-arguments.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass-ordered-aggregate-contract.mjs', '32ffb867e5fe2bbac867d6e97b33e3f132122914'],
+    ['scripts/sass-ordered-button-source-guard.mjs', '32ffb867e5fe2bbac867d6e97b33e3f132122914'],
+    ['scripts/sass-ordered-button-source-guard.mjs', 'e452e6385ec16eb81e133dcf7de4f369448dbe6b'],
+    ['scripts/sass-ordinary-density-gate.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass-seal.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass-spinner-snack-gate-integration.mjs', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass-strong-focus-infrastructure.mjs', '99eeef41e91163190e7a8192075e7885224df572'],
+    ['scripts/sass_mixin_argument_admission.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass_ordered_aggregate_admission.py', '32ffb867e5fe2bbac867d6e97b33e3f132122914'],
+    ['scripts/sass_ordered_button_source_guard.py', '32ffb867e5fe2bbac867d6e97b33e3f132122914'],
+    ['scripts/sass_ordered_button_source_guard.py', 'e452e6385ec16eb81e133dcf7de4f369448dbe6b'],
+    ['scripts/sass_ordinary_density_gate.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass_spinner_snack_gate_integration.py', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+    ['scripts/sass_strong_focus_infrastructure.py', '99eeef41e91163190e7a8192075e7885224df572'],
+    ['tests/browser_reference_independent_support.py', 'ee1900d6c6bcccb754cb835d60cde37c07687a42'],
+   ]) {
+    extend(path,git('rev-parse',commit+'^'),commit,replayBlob(commit,path));
+   }
+   extend(registry,roleReader,roleSeal,roleRegistry);
+   extend(verifier,roleReader,roleSeal,roleProgram);
   }
   for(const [path,frame] of frames){
    const observed=git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n');
