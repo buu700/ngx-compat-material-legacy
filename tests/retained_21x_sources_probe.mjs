@@ -62,6 +62,10 @@ const paths = [
   'scripts/api-surface.mjs',
   'testing/legacy-runner/historical-inventory.json',
   ...[
+    'legacy-autocomplete/internal/autocomplete-base.ts',
+    'legacy-autocomplete/internal/after-legacy-render.ts',
+    'legacy-form-field/form-field.ts',
+    'legacy-menu/menu.html',
     'README.md', 'ng-package.json', 'legacy-autocomplete/autocomplete.spec.ts',
     'legacy-autocomplete/internal/autocomplete-trigger-base.ts', 'legacy-chips/chip-list.spec.ts',
     'legacy-core/internal/legacy-animations.ts', 'legacy-core/option/option.spec.ts',
@@ -102,7 +106,7 @@ for (const path of paths) {
 const originalBoundary = JSON.parse(readFileSync('compatibility/rc/21x-legacy-removal-source-boundary-reviewed.json'));
 const projected = structuredClone(originalBoundary);
 projected.current_members = projected.current_members.map(row => subject.qualify(row) ?? row);
-assert.equal(subject.compareSourceReport(projected, originalBoundary).changed_source_references, 14 + 16);
+assert.equal(subject.compareSourceReport(projected, originalBoundary).changed_source_references, 14 + 16 + 4);
 const unrelated = structuredClone(projected);
 unrelated.current_members[0].sha256 = '0'.repeat(64);
 assert.throws(() => subject.compareSourceReport(unrelated, originalBoundary));

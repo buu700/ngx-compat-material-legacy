@@ -86,6 +86,10 @@ function currentProducerReference(root,line,ref){
 // the reviewed before/after metadata intact, including the intermediate
 // 113-entry API roster. Neither historical body is a current read result.
 const retainedRevisions = new Map([
+ ['projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts', '58e184e54a0ddc952cdaca979b19701b98ca9218'],
+ ['projects/ngx-material-legacy/legacy-autocomplete/internal/after-legacy-render.ts', '35bc4bfd11e41076e3bee55dcfb8c105a5c68b2b'],
+ ['projects/ngx-material-legacy/legacy-form-field/form-field.ts', '70c78a0b302d7b2050d99c4fff5c64fa08dd6b5a'],
+ ['projects/ngx-material-legacy/legacy-menu/menu.html', '95f6d9d27e0663cc540f237e0c0241904ca7b83f'],
  ['compatibility/rc/api/signature-differences.json', '8c8a12753901acb43b59da74564930db3cf81625'],
  ['scripts/api-surface.mjs', '68c95edba411f5ea6ce1504a90441df8aed87b67'],
  ['testing/legacy-runner/historical-inventory.json', '2da5c2da18423a961d62d11a2f8ca938c1487006'],
@@ -104,6 +108,12 @@ const retainedRevisions = new Map([
  ['projects/ngx-material-legacy/ng-package.json', 'bb64881dadb90f1d9f047ac61129fad5ccfba54b'],
  ['projects/ngx-material-legacy/schematics/migrate-legacy/sass-rewrite.js', '2be36a436414e2aec17bae7ea79d5f52f154f5bb'],
  ['projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js', 'fb00131ced9d612557f3b64b1e8d0d93e17bd442'],
+]);
+const lifecycleRevisions = new Map([
+ ['testing/legacy-runner/historical-inventory.json', ["496f771bca40fa7c7371b65816227b2bf59b9ada"]],
+ ['projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts', ["58e184e54a0ddc952cdaca979b19701b98ca9218", "35bc4bfd11e41076e3bee55dcfb8c105a5c68b2b"]],
+ ['projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts', ["58e184e54a0ddc952cdaca979b19701b98ca9218"]],
+ ['projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts', ["aaaddf3f182b920edaddc3f9ccd4e519e8714fdd"]],
 ]);
 function retainedSourceSuccessors(root, line, read) {
  const revisions = new Map();
@@ -137,14 +147,26 @@ function retainedSourceSuccessors(root, line, read) {
     assert.equal(current.differences.length, 113);
     assert.equal(hash(JSON.stringify(current, null, 2) + '\n'), before.sha256);
    }
-   assert.ok(equal(read(path),bytes), 'changed retained source '+path);
-   revisions.set(path, {before, after});
+   const later = lifecycleRevisions.get(path);
+   let current = bytes;
+   const prior = [];
+   if (later) {
+    const history = execFileSync('git', ['--no-replace-objects', 'log', '--reverse', '--format=%H',
+      commit+'..HEAD', '--', path], {cwd:root, encoding:'utf8'});
+    assert.deepEqual(history.trim().split('\n'), later);
+    for (const id of later) {
+     prior.push(reference(path, current));
+     current = original(root, id, path);
+    }
+   }
+   assert.ok(equal(read(path),current), 'changed retained source '+path);
+   revisions.set(path, {before, prior, after: reference(path, current)});
   }
  }
  return (ref, side='after') => {
   const revision = revisions.get(ref.path);
   if (!revision) return null;
-  const known = [revision.before, revision.after].find(row => row.sha256 === ref.sha256);
+  const known = [revision.before, ...revision.prior, revision.after].find(row => row.sha256 === ref.sha256);
   assert.ok(known, 'unknown retained source reference '+ref.path);
   if (ref.bytes !== undefined) assert.equal(ref.bytes, known.bytes);
   const current = read(ref.path);
