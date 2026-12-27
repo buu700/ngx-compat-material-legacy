@@ -23,14 +23,52 @@ assert.equal(sent[0][0], 'input.performActions');
 assert.equal(sent[0][1].context, 'owned-context');
 assert.deepEqual(sent[0][1].actions[0], {type: 'pointer', id: 'legacy-pointer', parameters: {pointerType: 'mouse'},
   actions: [{type: 'pointerMove', ...point, origin: 'viewport', duration: 0}, {type: 'pointerDown', button: 0}, {type: 'pointerUp', button: 0}]});
+sent.length = 0;
+await assert.rejects(() => cdpPointerClick(send, 'owned-session', point, async type => {
+  assert.equal(type, 'mousedown');
+  assert.deepEqual(sent.map(([, p]) => p.type), ['mouseMoved', 'mousePressed']);
+  throw Error('press not delivered');
+}), /press not delivered/);
+assert.equal(sent.at(-1)[1].type, 'mouseReleased');
+sent.length = 0;
+await bidiPointerClick(send, 'owned-context', point, async type => {
+  assert.equal(type, 'mousedown');
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0][1].actions[0].actions.map(action => action.type), ['pointerMove', 'pointerDown']);
+});
+assert.deepEqual(sent[1][1].actions[0].actions, [{type:'pointerUp', button:0}]);
+sent.length = 0;
+await assert.rejects(() => bidiPointerClick(send, 'owned-context', point, async () => {throw Error('press not delivered');}),
+  /press not delivered/);
+assert.deepEqual(sent.map(([, p]) => p.actions[0].actions.map(action => action.type)), [['pointerMove', 'pointerDown'], ['pointerUp']]);
+
 for (const wrong of [null, {}, {x: NaN, y: 0}, {x: -1, y: 0}, {x: '10', y: 0}, {x: 1, y: Infinity}]) {
   assert.throws(() => pointerPoint(wrong), /finite viewport/);
 }
-let acknowledged = false, clicked = false;
+let acknowledged = false;
+const levels = [];
 const action = {id: 1, type: 'pointer-click', ...point};
-const driver = {async pointerClick(p) {assert.deepEqual(p, point); clicked = true;},
-  async evaluate(expression) {assert.equal(clicked, true); assert.equal(expression, 'window.__pointerDone(1)'); acknowledged = true; return true;}};
-await servicePointerRequest(driver, action); assert.equal(acknowledged, true);
+const driver = {
+  async pointerClick(p, waitForPointer) {
+    assert.deepEqual(p, point);
+    levels.push('press');
+    await waitForPointer('mousedown');
+    levels.push('release');
+  },
+  async evaluate(expression) {
+    if (expression === 'window.__pointerObserved(1, "mousedown")') {
+      assert.deepEqual(levels, ['press']);
+      return true;
+    }
+    assert.deepEqual(levels, ['press', 'release']);
+    if (expression === 'window.__pointerObserved(1, "mouseup")') return true;
+    assert.equal(expression, 'window.__pointerDone(1)');
+    acknowledged = true;
+    return true;
+  },
+};
+await servicePointerRequest(driver, action);
+assert.equal(acknowledged, true);
 for (const wrong of [{...action, id: 0}, {...action, id: '1'}, {...action, type: 'click'}]) {
   await assert.rejects(() => servicePointerRequest(driver, wrong), /Invalid browser pointer/);
 }
@@ -38,8 +76,41 @@ await assert.rejects(() => servicePointerRequest({evaluate: driver.evaluate}, ac
 acknowledged = false;
 await assert.rejects(() => servicePointerRequest({...driver, pointerClick: async () => {throw Error('input rejected');}}, action), /input rejected/);
 assert.equal(acknowledged, false, 'failed driver input must not acknowledge or call DOM click');
-await assert.rejects(() => servicePointerRequest({...driver, evaluate: async () => false}, action), /lost its owner/);
-await servicePointerRequest({...driver, evaluate: async () => 'true'}, action); // WebKit JSON IPC primitive.
+const nativeClick = async () => {};
+await assert.rejects(() => servicePointerRequest({...driver, pointerClick: nativeClick,
+  evaluate: async expression => expression.includes('__pointerObserved')}, action), /lost its owner/);
+await assert.rejects(() => servicePointerRequest({...driver, pointerClick: nativeClick,
+  evaluate: async expression => {
+    assert.equal(expression, 'window.__pointerObserved(1, "mouseup")');
+    return false;
+  }}, action), /did not deliver trusted mouseup/);
+await servicePointerRequest({...driver, pointerClick: nativeClick, evaluate: async () => 'true'}, action);
+
+// The native press stays held until the page reports readiness. A press that never becomes ready is released and rejected.
+for (const [name, click] of [
+  ['cdp', (p, wait) => cdpPointerClick(send, 'owned-session', p, wait)],
+  ['bidi', (p, wait) => bidiPointerClick(send, 'owned-context', p, wait)],
+]) {
+  const released = () => sent.some(([, p]) => p.type === 'mouseReleased' ||
+    p.actions?.[0].actions.some(step => step.type === 'pointerUp'));
+  for (const readyAfter of [4, Infinity]) {
+    sent.length = 0;
+    let polls = 0, done = false;
+    const request = servicePointerRequest({pointerClick: click, evaluate: async expression => {
+      if (expression === 'window.__pointerObserved(1, "mousedown")') {
+        assert.equal(released(), false, name + ' released before readiness');
+        return ++polls >= readyAfter;
+      }
+      assert.equal(released(), true, name + ' continued without a release');
+      if (expression === 'window.__pointerDone(1)') done = true;
+      return true;
+    }}, action);
+    if (readyAfter === Infinity) await assert.rejects(request, /did not deliver trusted mousedown/);
+    else {await request; assert.equal(polls, readyAfter);}
+    assert.equal(released(), true, name + ' left the button pressed');
+    assert.equal(done, readyAfter !== Infinity);
+  }
+}
 
 let killed = 0, ownedDisplay;
 function serverFactory(announcement, fault) {

@@ -404,6 +404,7 @@ ${chipFocusLifecycleFixtureMembers()}
         return lab.rippleDelegationLab.finish();
       },
       disposeRippleDelegation() {lab.rippleDelegationLab?.dispose();},
+      rippleDelegationReadyForRelease() {return lab.rippleDelegationLab?.readyForPointerRelease() ?? false;},
       rippleDelegationTarget() {
         if (!lab.rippleDelegationLab) throw new Error('ripple child unavailable');
         return lab.rippleDelegationLab.target();
@@ -415,6 +416,8 @@ ${chipFocusLifecycleFixtureMembers()}
       disposeRippleFrame() {lab.rippleFrameLab?.dispose();},
       scrollRippleFrame() {lab.rippleFrameLab?.scrollIntoView();},
       rippleFrameTargetBox() {return lab.rippleFrameLab?.targetBox();},
+      rippleFramePointerTarget() {return lab.rippleFrameLab?.pointerTarget();},
+      rippleFrameReadyForRelease() {return lab.rippleFrameLab?.readyForPointerRelease() ?? false;},
       finishRippleFrame() {
         if (!lab.rippleFrameLab) return Promise.reject(new Error('ripple parent unavailable'));
         return lab.rippleFrameLab.finish();
@@ -871,7 +874,7 @@ export async function withChromium(origin, fn, options = {}) {
       await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]}, sessionId);
     }
     await goto(`${origin}${options.startPath || '/'}`);
-    await fn({evaluate, goto, pointerClick: point => cdpPointerClick(send, sessionId, point), browser: {
+    await fn({evaluate, goto, pointerClick: (point, waitForPointer) => cdpPointerClick(send, sessionId, point, waitForPointer), browser: {
       launched: true,
       engine: 'chromium',
       product: version.Browser || '',
@@ -967,7 +970,7 @@ export async function withFirefox(origin, fn, options = {}) {
     };
     await goto(`${origin}${options.startPath || '/'}`);
     const capabilities = session.result?.capabilities || {};
-    await fn({evaluate, goto, pointerClick: point => bidiPointerClick(send, context, point), browser: {
+    await fn({evaluate, goto, pointerClick: (point, waitForPointer) => bidiPointerClick(send, context, point, waitForPointer), browser: {
       launched: true,
       engine: 'firefox',
       browserName: capabilities.browserName || '',
@@ -1049,9 +1052,18 @@ function withWebKitDisplay(origin, fn, options, display) {
       const agent = await evaluate('navigator.userAgent');
       await fn({
         evaluate,
-        pointerClick: async point => {
-          const response = await request({cmd: 'pointer', ...pointerPoint(point)});
-          if (!response.ok) throw new Error(response.error || 'webkit pointer input failed');
+        pointerClick: async (point, waitForPointer) => {
+          const sendPointer = async pressed => {
+            const response = await request({cmd: 'pointer', ...pointerPoint(point), pressed});
+            if (!response.ok) throw new Error(response.error || 'webkit pointer input failed');
+          };
+          await sendPointer(true);
+          try {
+            // WebKit must process mousedown and establish capture before X11 sends the release.
+            await waitForPointer?.('mousedown');
+          } finally {
+            await sendPointer(false);
+          }
         },
         goto: async url => {
           const response = await request({cmd: 'load', url});
@@ -1124,7 +1136,7 @@ async function runCells(driver, ids, outcomes) {
     await driver.evaluate(`window.__begin(${JSON.stringify({family, state})})`);
     let status = null;
     // Sequential geometry/motion phases retain individual 1.5s deadlines.
-    const deadline = Date.now() + 12000;
+    const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
       status = asJson(await driver.evaluate('JSON.stringify(window.__poll())'));
       if (status && status.done) break;

@@ -31,13 +31,21 @@
   let pendingPointer = null;
   let cleanup = () => {};
 
+  function ownsPointer(id) {
+    return pendingPointer?.id === id && window.__status === pendingPointer.owner;
+  }
+
+  window.__pointerObserved = (id, type) => ownsPointer(id) && pendingPointer.observed.has(type) &&
+    (type !== 'mousedown' || pendingPointer.readyForRelease());
   window.__pointerDone = function (id) {
-    if (!pendingPointer || pendingPointer.id !== id || window.__status !== pendingPointer.owner) return false;
-    const complete = pendingPointer.complete; pendingPointer = null;
+    if (!ownsPointer(id) || !pendingPointer.observed.has('mousedown') || !pendingPointer.observed.has('mouseup')) return false;
+    const {complete, removeListeners} = pendingPointer;
+    pendingPointer = null;
+    removeListeners();
     complete(); return true;
   };
 
-  function pointerClick(node, then) {
+  function pointerClick(node, then, target = node, readyForRelease = () => true) {
     node.scrollIntoView({block: 'center'});
     const box = node.getBoundingClientRect();
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -45,12 +53,21 @@
         x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
       finish(false, 'native pointer geometry unavailable'); return;
     }
-    pendingPointer = {id: ++pointerSerial, owner: window.__status, x, y, complete: then};
+    const observed = new Set();
+    const capture = event => {if (event.isTrusted && event.button === 0) observed.add(event.type);};
+    target.addEventListener('mousedown', capture);
+    target.addEventListener('mouseup', capture);
+    const removeListeners = () => {
+      target.removeEventListener('mousedown', capture);
+      target.removeEventListener('mouseup', capture);
+    };
+    pendingPointer = {id: ++pointerSerial, owner: window.__status, x, y, complete: then, observed, removeListeners, readyForRelease};
   }
 
   function finish(ok, evidence) {
     if (window.__status && window.__status.done) return;
-    cleanup(); cleanup = () => {}; pendingPointer = null;
+    pendingPointer?.removeListeners(); pendingPointer = null;
+    cleanup(); cleanup = () => {};
     window.__status = {done: true, ok: !!ok, evidence: String(evidence || '')};
   }
 
@@ -111,7 +128,8 @@
   }
 
   window.__begin = function (spec) {
-    cleanup(); cleanup = () => {}; pendingPointer = null;
+    pendingPointer?.removeListeners(); pendingPointer = null;
+    cleanup(); cleanup = () => {};
     window.__status = {done: false, ok: false, evidence: ''};
     const family = spec && spec.family;
     const state = spec && spec.state;
@@ -247,7 +265,9 @@
     if (family === 'core') {
       if (!query('#p-core.mat-pseudo-checkbox-checked') || typeof lab.prepareRippleFrame !== 'function' ||
           typeof lab.rippleFrameTargetBox !== 'function' || typeof lab.finishRippleFrame !== 'function' ||
-          typeof lab.scrollRippleFrame !== 'function' || typeof lab.disposeRippleFrame !== 'function') {
+          typeof lab.scrollRippleFrame !== 'function' || typeof lab.rippleFramePointerTarget !== 'function' ||
+          typeof lab.rippleFrameReadyForRelease !== 'function' ||
+          typeof lab.disposeRippleFrame !== 'function') {
         finish(false, 'owned ripple native fixture missing'); return;
       }
       const owner = window.__status, priorCleanup = cleanup;
@@ -268,7 +288,8 @@
             const ripple = result && result.observation;
             finish(legacyRippleDelegationLifetimeNativeOkay(ripple), 'mat-pseudo-checkbox-checked; owned ripple native ' + JSON.stringify(ripple));
           });
-        });
+          // A release before the transform ends lets the enter fallback replace the native opacity end.
+        }, lab.rippleFramePointerTarget(), () => lab.rippleFrameReadyForRelease());
       });
       return;
     }

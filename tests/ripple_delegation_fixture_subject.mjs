@@ -67,12 +67,14 @@ const delegate={handleEvent(event){const entries=[...active];if(variant==='rever
  for(const[node,ripple]of entries)if(node.contains(event.target))ripple.fadeInRipple(event.clientX,event.clientY,{});}};
 class RefProtocol{constructor(element){this.element=element;this.state=0;}fadeOut(){}}
 class RippleProtocol{
- constructor(_target,zone,node){this.zone=zone;this.node=node;this.refs=[];this.up=()=>{for(const ref of this.refs)if(ref.held&&ref.state===1)clockTimeout(()=>{ref.state=3;ref.element.remove();},250);};}
+ constructor(_target,zone,node){this.zone=zone;this.node=node;this.refs=[];this.up=()=>{for(const ref of this.refs)if(ref.state===1){if(ref.held)clockTimeout(()=>{ref.state=3;ref.element.remove();},250);else this.fade(ref);}};}
+ fade(ref){ref.state=2;const node=ref.element;clockTimeout(()=>{ref.state=3;node.remove();if(variant!=='no-motion')node.emit({type:'transitionend',target:node,isTrusted:true,propertyName:'opacity',elapsedTime:0.15});},150);}
  setupTriggerEvents(node){if(!active.size)this.zone.runOutsideAngular(()=>{for(const type of['mousedown','touchstart'])document.addEventListener(type,delegate,{capture:true,passive:true});registrations+=2;});active.set(node,this);node.addEventListener('mouseup',this.up);}
  fadeInRipple(){const node=new ElementProtocol('ripple');node.style.transitionDuration='225ms';insert(this.node,node);const ref=new RefProtocol(node);this.refs.push(ref);
   clockTimeout(()=>{if(child.instance.phase==='held-missing-transition'){ref.held=true;ref.state=1;return;}
+   ref.state=1;
    if(variant!=='no-motion')node.emit({type:'transitionend',target:node,isTrusted:true,propertyName:'transform',elapsedTime:0.225});
-   clockTimeout(()=>{ref.state=3;node.remove();if(variant!=='no-motion')node.emit({type:'transitionend',target:node,isTrusted:true,propertyName:'opacity',elapsedTime:0.15});},150);},225);
+   if(child.instance.phase!=='trusted')this.fade(ref);},225);
   return ref;}
  _removeTriggerEvents(){active.delete(this.node);this.node.removeEventListener('mouseup',this.up);if(!active.size&&variant!=='missing-remove')for(const type of['mousedown','touchstart'])document.removeEventListener(type,delegate,true);}
  fadeOutAll(){for(const ref of this.refs){ref.state=3;ref.element.remove();}}
@@ -95,14 +97,20 @@ try{
  parent=core.createComponent(exported.RippleDelegationFrameLab,{environmentInjector:module.injector,hostElement:parentHost});
  app.attachView(child.hostView);app.attachView(parent.hostView);app.tick();
  childAPI={prepareRippleDelegation:()=>child.instance.prepare(),finishRippleDelegation:()=>child.instance.finish(),
+ rippleDelegationReadyForRelease:()=>child.instance.readyForPointerRelease(),
  rippleDelegationTarget:()=>child.instance.target(),disposeRippleDelegation:()=>child.instance.dispose()};
  const run=async()=>{
   await drive(parent.instance.prepare());const frame=parent.instance.frame;
   assert.match(frame.src,/entry=frozen/);assert.match(frame.src,/legacyRippleOnly=1/);
   assert.deepEqual(parent.instance.targetBox(),{x:105,y:87,width:120,height:48});
-  const node=child.instance.target();app.injector.get(core.NgZone).runOutsideAngular(()=>{
-   node.dispatchEvent(Object.assign(new MouseProtocol('mousedown',{detail:1,buttons:1,clientX:60,clientY:30}),{isTrusted:true}));
-   node.dispatchEvent(Object.assign(new MouseProtocol('mouseup'),{isTrusted:true}));});
+  const node=child.instance.target(),outside=fn=>app.injector.get(core.NgZone).runOutsideAngular(fn),ready=()=>parent.instance.readyForPointerRelease();
+  assert.equal(parent.instance.pointerTarget(),node);assert.equal(ready(),false);
+  outside(()=>node.dispatchEvent(Object.assign(new MouseProtocol('mousedown',{detail:1,buttons:1,clientX:60,clientY:30}),{isTrusted:true})));
+  assert.equal(ready(),false,'a press must stay held while the transforms run');
+  const pressed=now;await drive(new Promise(resolve=>{const poll=()=>ready()||now-pressed>=1500?resolve():clockTimeout(poll,20);poll();}));
+  assert.equal(ready(),variant!=='no-motion','release requires every native transform end');
+  if(variant!=='no-motion')assert.ok(now-pressed>=225);
+  outside(()=>node.dispatchEvent(Object.assign(new MouseProtocol('mouseup'),{isTrusted:true})));
   const observation=await drive(parent.instance.finish());assert.equal(frame.isConnected,false);assert.equal(active.size,0);
   assert.equal(observation.actual_angular_hydration_replay_executed,false);return observation;
  };

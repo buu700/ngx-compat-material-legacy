@@ -11,6 +11,7 @@ interface RippleChildAPI {
   prepareRippleDelegation(): Promise<void>;
   finishRippleDelegation(): Promise<unknown>;
   rippleDelegationTarget(): HTMLElement;
+  rippleDelegationReadyForRelease(): boolean;
   disposeRippleDelegation(): void;
 }
 interface RippleTraceRow {
@@ -114,6 +115,11 @@ export class RippleDelegationLab {
       this.result.set('ready for trusted ripple pointer');
     } catch (error) {this.dispose(); throw error;}
   }
+  readyForPointerRelease(): boolean {
+    const rows = this.rows.filter(row => row.phase === 'trusted');
+    return rows.length === 2 && rows.every(row => row.ref.state === LegacyRippleState.VISIBLE &&
+      row.ends.some(event => event.trusted && event.property === 'transform'));
+  }
   async finish() {
     if (!this.running || !this.view || !this.inner || !this.outer) throw new Error('ripple fixture was not prepared');
     try {
@@ -215,9 +221,14 @@ export class RippleDelegationFrameLab {
     } catch (error) {this.dispose(); throw error;}
   }
   scrollIntoView() {this.frame?.scrollIntoView({block: 'center'});}
+  readyForPointerRelease(): boolean {return this.child?.rippleDelegationReadyForRelease() ?? false;}
+  pointerTarget(): HTMLElement {
+    if (!this.frame?.isConnected || !this.child) throw new Error('ripple child unavailable');
+    return this.child.rippleDelegationTarget();
+  }
   targetBox() {
     if (!this.frame?.isConnected || !this.child) throw new Error('ripple child unavailable');
-    const frame = this.frame.getBoundingClientRect(), box = this.child.rippleDelegationTarget().getBoundingClientRect();
+    const frame = this.frame.getBoundingClientRect(), box = this.pointerTarget().getBoundingClientRect();
     return {x: frame.x + this.frame.clientLeft + box.x, y: frame.y + this.frame.clientTop + box.y,
       width: box.width, height: box.height};
   }
