@@ -42,7 +42,7 @@ def focus_assertion_ok(body):
         if source.line!='main' or len(sets)!=1:return False
         current_sources=sets[0]
         compact=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False)
-        if sha(compact(C['measurement_sources']))!='107fbea0ce4c8529c98cd243232ba833787e18cfc99b22300083d5a9f6b62eb0' or sha(compact(current_sources))!='9e9644112b2451b42b1f91d84fc00c963714e433d5b0c03fe3c1a9f2c6c2b56f':return False
+        if sha(compact(C['measurement_sources']))!='107fbea0ce4c8529c98cd243232ba833787e18cfc99b22300083d5a9f6b62eb0' or sha(compact(current_sources))!='c66222e32b44083341f3dc77aa2678abce3e55ce799b8b3d9970c2c18c20314b':return False
         body=plain(body)
         m=body['actual_measurement'];c=body['current_infrastructure']
         if body['case_id']!=CASE or body['line']!='main' or body['comparison']!=CONTRACT or c['classification']!='conforming-current-infrastructure' or c['contract']!=CONTRACT or not source_ok(m,current_sources) or m['program_sha256']!=C['default_program_sha256'] or body['expected_sha256']!=C['cases'][0]['original_sha256'] or body['expected_bytes']!=len(C['cases'][0]['original_css'].encode()) or body['actual_sha256']!=m['css_sha256'] or body['actual_bytes']!=m['css_bytes'] or len(c['variants'])!=8 or len(c['peers'])!=8:return False

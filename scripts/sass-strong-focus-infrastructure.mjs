@@ -43,7 +43,7 @@ export function focusResultsMatch(actual,contract){try{
  const source=createCurrentSassSource({root:fileURLToPath(new URL('..',import.meta.url))});
  const sets=Object.values(source.source_sets);if(source.line!=='main'||sets.length!==1)return false;
  const currentSources=sets[0];
- if(sha(JSON.stringify(catalog.measurement_sources))!=='107fbea0ce4c8529c98cd243232ba833787e18cfc99b22300083d5a9f6b62eb0'||sha(JSON.stringify(currentSources))!=='9e9644112b2451b42b1f91d84fc00c963714e433d5b0c03fe3c1a9f2c6c2b56f')return false;
+ if(sha(JSON.stringify(catalog.measurement_sources))!=='107fbea0ce4c8529c98cd243232ba833787e18cfc99b22300083d5a9f6b62eb0'||sha(JSON.stringify(currentSources))!=='c66222e32b44083341f3dc77aa2678abce3e55ce799b8b3d9970c2c18c20314b')return false;
  [actual,contract]=[plain(actual),plain(contract)];
  const m=actual?.actual_measurement;if(!sourceOk(m,currentSources)||m.program_sha256!==catalog.default_program_sha256||actual.css!==m.css||actual.sha256!==m.css_sha256||contract?.classification!=='conforming-current-infrastructure'||contract.contract!==STRONG_FOCUS_CONTRACT||!Array.isArray(contract.variants)||contract.variants.length!==catalog.cases.length||!Array.isArray(contract.peers)||contract.peers.length!==catalog.cases.length)return false;
  for(let i=0;i<catalog.cases.length;i++){const c=catalog.cases[i],v=contract.variants[i],e=expected(c,contract.peers[i]);if(!e||v?.name!==c.name||!sourceOk(v.measurement,currentSources)||v.measurement.program_sha256!==c.program_sha256||!isDeepStrictEqual(v.measurement.sources,m.sources)||v.measurement.css!==e)return false;}
