@@ -2968,7 +2968,7 @@ export function prepareInventoryReaders(root){
  assert.equal(git(['diff','--name-only','--no-renames',sassVerifierCommit,sassFixtureCommit]).toString().trim(),
   sassFixtureRef.path);
  const browserRuntime=hostedBrowserRuntimeSource(physical,git,
-  'dbf66a200c34dd54213539442a3ccea806b9631401999cf4a70858a1d7e3054a');
+  '7d7b130179a4f0fe0b59529284f11697ae7c2664cf6cebef4b46c0ef87b9d0cd');
  const browserSupport = browserCapture.support.map(ref => {
   const committed = git(['show', browserCaptureCommit + ':' + ref.path]);
   check(committed, ref);
@@ -3241,7 +3241,7 @@ export function prepareInventoryReaders(root){
  for(const {update,before,after,intermediates} of lateImages.values()){assert.equal(rows.has(update.path),false);const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}
  const metadataInventory=metadataImages.get('testing/legacy-runner/historical-inventory.json');assert.equal(rows.has(metadataInventory.update.path),false);const inventoryImages=new Map([[metadataInventory.update.before.sha256,{ref:{...metadataInventory.update.before},bytes:Buffer.from(metadataInventory.before)}],[metadataInventory.update.after.sha256,{ref:{...metadataInventory.update.after},bytes:Buffer.from(metadataInventory.after)}]]);for(const item of metadataInventory.intermediates??[])inventoryImages.set(item.ref.sha256,item);rows.set(metadataInventory.update.path,{before:{...metadataInventory.update.before},after:{...metadataInventory.update.after},images:inventoryImages});
  for(const {update,before,after,intermediate,intermediates} of callerImages.values()){if(update.path==='scripts/historical-repair-live-source-successor.mjs'||update.path==='scripts/inventory-finite-tool-successor.mjs')continue;const row=rows.get(update.path);if(row){assert.deepEqual(row.after,update.before);assert.ok(equal(row.images.get(update.before.sha256).bytes,before));if(intermediate)row.images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])row.images.set(item.ref.sha256,item);row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}else{const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);if(intermediate)images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}}
- for(const {before,after,commit} of browserRuntime.transitions.values()){
+ for(const {before,after,commit} of browserRuntime.steps){
   const row=rows.get(before.path);
   const previous=git(['show',commit+'^:'+before.path]);
   const current=git(['show',commit+':'+after.path]);

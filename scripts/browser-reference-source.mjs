@@ -49,7 +49,7 @@ function currentBrowserAuxiliarySources(root,line,read) {
  const gitRaw=args=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env});
  const git=(...args)=>gitRaw(args).toString().trim();
  const runtime=hostedBrowserRuntimeSource(read,gitRaw,
-  'dbf66a200c34dd54213539442a3ccea806b9631401999cf4a70858a1d7e3054a');
+  '7d7b130179a4f0fe0b59529284f11697ae7c2664cf6cebef4b46c0ef87b9d0cd');
  const timing={
   path:'scripts/checkbox-timer-lifetime-fixture.mjs',
   parent:'508cdcf8beced29ffec1142412c6a5d4d3c98df5',
@@ -63,7 +63,9 @@ function currentBrowserAuxiliarySources(root,line,read) {
  for(const [path,commit,beforeHash,beforeBytes,afterHash,afterBytes] of rows){
   const successor=runtime.transitions.get(path);
   const commits=path===timing.path?[commit,timing.commit]:[commit];
-  if(successor)commits.push(successor.commit);
+  const steps=runtime.steps.filter(step=>step.after.path===path);
+  assert.equal(steps.length>0,successor!==undefined);
+  commits.push(...steps.map(step=>step.commit));
   assert.deepEqual(git('log','--format=%H','--reverse',base+'..HEAD','--',path).split('\n'),commits);
   const before=original(root,base,path),after=original(root,commit,path);
   assert.equal(hash(before),beforeHash);assert.equal(before.length,beforeBytes);
@@ -71,7 +73,8 @@ function currentBrowserAuxiliarySources(root,line,read) {
   const known=[{sha256:beforeHash,bytes:beforeBytes},{sha256:afterHash,bytes:afterBytes}];
   if(successor){
    assert.deepEqual(successor.before,{path,sha256:afterHash,bytes:afterBytes});
-   known.push(successor.after);
+   for(const {after} of steps)known.push(after);
+   assert.deepEqual(known.at(-1),successor.after);
   }
   if(path===timing.path){
    assert.ok(original(root,timing.parent,path).equals(after));
@@ -83,7 +86,15 @@ function currentBrowserAuxiliarySources(root,line,read) {
   refs.set(path,known);
  }
  for(const [path,{before,after}] of runtime.transitions){
-  if(!refs.has(path))refs.set(path,[before,after]);
+  if(refs.has(path))continue;
+  // A path changed twice keeps its intermediate identity recognizable.
+  const known=[before];
+  for(const step of runtime.steps.filter(step=>step.after.path===path)){
+   assert.deepEqual(step.before,known.at(-1));
+   known.push(step.after);
+  }
+  assert.deepEqual(known.at(-1),after);
+  refs.set(path,known);
  }
  const buildFrameRef={path:'compatibility/rc/main-retained-build-current-source-frame-v1.json',
   sha256:'9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169',bytes:9428};
