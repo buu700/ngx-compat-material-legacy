@@ -265,7 +265,7 @@ export function currentToolMatrixSource(options={}){
  assert.deepEqual(labelMatrixFrame.last, labelMatrix.before);
  assert.ok(labelMatrix.previousBytes.equals(labelMatrixFrame.after));
  Object.assign(labelMatrixFrame, {priorLast: labelMatrixFrame.last, last: labelMatrix.after,
-  after: labelMatrix.currentBytes, intermediateRefs: [labelMatrix.labelIntermediate.ref]});
+  after: labelMatrix.currentBytes, intermediateRefs: [labelMatrix.labelIntermediate.ref, labelMatrix.menuIntermediate.ref]});
  const chipExecutionRef={path:'compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
   sha256:'95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes:1100};
  const chipExecutionRaw=physicalLabels(chipExecutionRef.path);

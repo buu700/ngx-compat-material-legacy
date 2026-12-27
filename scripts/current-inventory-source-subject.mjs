@@ -856,6 +856,16 @@ export function prepareInventoryReaders(root){
  }
  selectReviewPrograms.push(...sassMenu.programs);
  selectReviewPrograms.push(...retainedHelperPrograms.get(menuContextPath));
+ const lifecycleRef = {"path": "compatibility/rc/main-lifecycle-source-readers-v1.json", "sha256": "58db1b6ed81f4604419b1825952b80d6ff80dcfb81a2c16fc2c22ee7b8184d00", "bytes": 6061};
+ const lifecycleRaw = physical(lifecycleRef.path);
+ check(lifecycleRaw, lifecycleRef);
+ const lifecycle = JSON.parse(lifecycleRaw);
+ assert.equal(lifecycle.line, 'main');
+ assert.equal(lifecycle.source_scope_only, true);
+ assert.equal(lifecycle.artifact_or_audit_admission_granted, false);
+ // This reader owns only the histories already present in its review.
+ const selectedPrograms = new Set(selectReviewPrograms.map(step => step.path));
+ selectReviewPrograms.push(...lifecycle.programs.filter(step => selectedPrograms.has(step.path)));
  const programBlobs = readHistoricalBlobs(git, selectReviewPrograms.flatMap(step => [
   {commit: step.source_parent, path: step.path},
   {commit: step.source_commit, path: step.path},
@@ -2746,7 +2756,7 @@ export function prepareInventoryReaders(root){
  }
  assert.deepEqual(matrix.update.after, labelMatrix.before);
  assert.ok(equal(matrix.after, labelMatrix.previousBytes));
- matrix.intermediates.push({ref: labelMatrix.before, bytes: labelMatrix.previousBytes}, labelMatrix.labelIntermediate);
+ matrix.intermediates.push({ref: labelMatrix.before, bytes: labelMatrix.previousBytes}, labelMatrix.labelIntermediate, labelMatrix.menuIntermediate);
  matrix.update={...matrix.update, after:labelMatrix.after};
  matrix.after=labelMatrix.currentBytes;
  const lateProgramRaw = physical(LATE_PROGRAM_CONTINUATION.path);

@@ -281,6 +281,16 @@ class CurrentSpinnerSnackContract:
                 steps.append(dict(parent=step['source_parent'], commit=step['source_commit'],
                                   before=step['before'], after=step['after']))
 
+            lifecycle = json.loads(member({"path": "compatibility/rc/main-lifecycle-source-readers-v1.json", "sha256": "58db1b6ed81f4604419b1825952b80d6ff80dcfb81a2c16fc2c22ee7b8184d00", "bytes": 6061}))
+            assert lifecycle['line'] == 'main' and lifecycle['source_scope_only'] is True
+            assert lifecycle['artifact_or_audit_admission_granted'] is False
+            for step in lifecycle['programs']:
+                if step['path'] in runtime_readers:
+                    steps = runtime_readers[step['path']]['steps']
+                    assert step['before'] == steps[-1]['after']
+                    steps.append(dict(parent=step['source_parent'], commit=step['source_commit'],
+                                      before=step['before'], after=step['after']))
+
             def current_runtime_reader(path, expected):
                 if path not in runtime_readers:
                     return expected

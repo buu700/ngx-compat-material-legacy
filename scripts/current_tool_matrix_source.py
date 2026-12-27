@@ -51,6 +51,8 @@ LABEL_INPUT_MATRIX = dict(path='compatibility/rc/matrices/full-verify.json',
     sha256='b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes=636014)
 LABEL_INPUT_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-input/input.spec.ts#119'
 LAZY_MENU_TIMING_PARENT = 'dd76d9bfb55a6e1d11f26742352ffdcb32b55e3e'
+LIFECYCLE_MATRIX_COMMIT = '4c2b2e4c554e889115aa0b1decf7e1607f6c7218'
+LIFECYCLE_MATRIX = {'path': 'compatibility/rc/matrices/full-verify.json', 'sha256': 'b762a03ea2269c515a42907df01eeb3edaaef459878309c9863d1a04af335827', 'bytes': 638038}
 LAZY_MENU_TIMING_COMMIT = 'e0105ebbbad1aac51dffc5cea264afc4bce972df'
 LAZY_MENU_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
     sha256='623bd862352642a9d7a4e775155312cb09a995634972d65943ffbd0f8b455b45', bytes=123263)
@@ -203,7 +205,7 @@ def _lazy_menu_source(root, git, previous, ref):
     current = git('show', commit + ':' + path)
     _match(current, ref)
     # The inventory and the Menu spec have later committed versions, checked by _lifecycle_spec_inventory.
-    if path not in (LAZY_MENU_INVENTORY['path'], LAZY_MENU_SPEC['path']):
+    if path not in (LAZY_MENU_INVENTORY['path'], LAZY_MENU_SPEC['path'], LAZY_MENU_MATRIX['path']):
         _require(_physical(root, path) == current)
     return current
 
@@ -581,7 +583,7 @@ class CurrentToolMatrixSource:
         _require(hint_git('rev-list', '--parents', '-n', '1', LABEL_INPUT_MATRIX_COMMIT).decode().split()
                  == [LABEL_INPUT_MATRIX_COMMIT, LABEL_INPUT_INVENTORY_COMMIT])
         _require(hint_git('log', '--format=%H', LABEL_INPUT_INVENTORY_COMMIT + '..HEAD', '--', matrix_path)
-                 .decode().splitlines() == [LAZY_MENU_TIMING_COMMIT, LABEL_INPUT_MATRIX_COMMIT])
+                 .decode().splitlines() == [LIFECYCLE_MATRIX_COMMIT, LAZY_MENU_TIMING_COMMIT, LABEL_INPUT_MATRIX_COMMIT])
         old_matrix = hint_git('show', LABEL_INPUT_INVENTORY_COMMIT + ':' + matrix_path)
         _require(old_matrix == matrix_frame['after'])
         label_matrix = hint_git('show', LABEL_INPUT_MATRIX_COMMIT + ':' + matrix_path)
@@ -601,8 +603,22 @@ class CurrentToolMatrixSource:
         _require(case_index > 0 and case_ids[case_index - 1].endswith('/legacy-menu/menu.spec.ts#159'))
         case_ids.pop(case_index)
         _require(revised_matrix == json.loads(label_matrix))
-        matrix_frame.update(prior_last=matrix_frame['last'], last=LAZY_MENU_MATRIX, after=menu_matrix,
-                            intermediate_refs=[LABEL_INPUT_MATRIX])
+        _require(hint_git('show', LIFECYCLE_MATRIX_COMMIT + '^:' + matrix_path) == menu_matrix)
+        latest_matrix = hint_git('show', LIFECYCLE_MATRIX_COMMIT + ':' + matrix_path)
+        _match(latest_matrix, LIFECYCLE_MATRIX)
+        _require(_physical(self.root, matrix_path) == latest_matrix)
+        restored = json.loads(latest_matrix)
+        def historical_ids(value):
+            check = next(c for c in value['checks'] if c['check_id'] == 'historical-legacy-artifact')
+            return check['acceptance']['cases_by_line']['main']['original-and-shared-cases']
+        prior = json.loads(menu_matrix)
+        retained = set(historical_ids(prior))
+        cases = historical_ids(restored)
+        _require(len(cases) == len(set(cases)) == len(retained) + 16)
+        cases[:] = [case for case in cases if case in retained]
+        _require(restored == prior)
+        matrix_frame.update(prior_last=matrix_frame['last'], last=LIFECYCLE_MATRIX, after=latest_matrix,
+                            intermediate_refs=[LABEL_INPUT_MATRIX, LAZY_MENU_MATRIX])
         chip_execution_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
             sha256='95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes=1100)
         chip_execution_raw = _physical(self.root,chip_execution_ref['path'])

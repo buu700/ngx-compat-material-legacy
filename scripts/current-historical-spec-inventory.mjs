@@ -108,7 +108,7 @@ function currentLazyMenuSource({physical, git}, previousBytes, after) {
   const actual = git(['show', lazyMenuTimingCommit + ':' + after.path]);
   match(actual, after);
   // The inventory and the Menu spec have later committed versions, checked by currentLifecycleSpecInventory.
-  if (after.path !== path && after.path !== lazyMenuSpec.path) {
+  if (after.path !== path && after.path !== lazyMenuSpec.path && after.path !== fullMatrixPath) {
     assert.ok(physical(after.path).equals(actual));
   }
   return actual;
@@ -136,11 +136,14 @@ export function currentLabelInputSource({physical, git}) {
   return {before, after, previousBytes, currentBytes, receipt: {...inputReceipt}};
 }
 
+const lifecycleMatrixCommit = '4c2b2e4c554e889115aa0b1decf7e1607f6c7218';
+export const lifecycleMatrix = Object.freeze({"path": "compatibility/rc/matrices/full-verify.json", "sha256": "b762a03ea2269c515a42907df01eeb3edaaef459878309c9863d1a04af335827", "bytes": 638038});
+
 export function currentLabelInputMatrix({physical, git}) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', labelInputMatrixCommit]).toString().trim(),
     labelInputMatrixCommit + ' ' + labelInputInventoryCommit);
   assert.equal(git(['log', '--format=%H', labelInputInventoryCommit + '..HEAD', '--', fullMatrixPath])
-    .toString().trim(), lazyMenuTimingCommit + '\n' + labelInputMatrixCommit);
+    .toString().trim(), lifecycleMatrixCommit + '\n' + lazyMenuTimingCommit + '\n' + labelInputMatrixCommit);
   const previousBytes = git(['show', labelInputInventoryCommit + ':' + fullMatrixPath]);
   const currentBytes = git(['show', labelInputMatrixCommit + ':' + fullMatrixPath]);
   match(previousBytes, matrixBefore);
@@ -162,7 +165,18 @@ export function currentLabelInputMatrix({physical, git}) {
   assert.ok(revisedIds[menu - 1].endsWith('/legacy-menu/menu.spec.ts#159'));
   revisedIds.splice(menu, 1);
   assert.deepEqual(revised, JSON.parse(currentBytes));
-  return {before: {...matrixBefore}, after: {...lazyMenuMatrix}, previousBytes, currentBytes: revisedBytes,
+  assert.ok(git(['show', lifecycleMatrixCommit + '^:' + fullMatrixPath]).equals(revisedBytes));
+  const latest = git(['show', lifecycleMatrixCommit + ':' + fullMatrixPath]);
+  match(latest, lifecycleMatrix);
+  assert.ok(physical(fullMatrixPath).equals(latest));
+  const restored = JSON.parse(latest), prior = JSON.parse(revisedBytes);
+  const cases = ids(restored), retained = new Set(ids(prior));
+  assert.equal(cases.length, retained.size + 16);
+  assert.equal(new Set(cases).size, cases.length);
+  cases.splice(0, cases.length, ...cases.filter(id => retained.has(id)));
+  assert.deepEqual(restored, prior);
+  return {before: {...matrixBefore}, after: {...lifecycleMatrix}, previousBytes, currentBytes: latest,
+    menuIntermediate: {ref: {...lazyMenuMatrix}, bytes: revisedBytes},
     labelIntermediate: {ref: {...matrixAfter}, bytes: currentBytes}};
 }
 
