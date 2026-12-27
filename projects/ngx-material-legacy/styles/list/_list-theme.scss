@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@angular/material' as mat;
 @use '../vendor/mdc/list/evolution-mixins';
 @use '../vendor/mdc/checkbox/checkbox-theme' as mdc-checkbox-theme;
 @use '../vendor/mdc/radio/radio-theme' as mdc-radio-theme;
@@ -10,6 +11,41 @@
 @use '../core/tokens/m2/mdc/list' as tokens-mdc-list;
 @use '../core/typography/typography';
 @use '../core/typography/typography-utils';
+
+// The public radio and checkbox overrides that a list option's own controls read.
+@function _public($tokens, $names) {
+  $result: ();
+  @each $name in $names {
+    @if map.get($tokens, $name) != null {
+      $result: map.set($result, $name, map.get($tokens, $name));
+    }
+  }
+  @return $result;
+}
+
+@mixin _radio($config) {
+  $tokens: tokens-mdc-radio.get-color-tokens($config);
+  @include mdc-radio-theme.theme($tokens);
+  @include mat.radio-overrides(_public($tokens, (
+    disabled-selected-icon-color, disabled-unselected-icon-color, selected-focus-icon-color,
+    selected-hover-icon-color, selected-icon-color, selected-pressed-icon-color,
+    unselected-focus-icon-color, unselected-hover-icon-color, unselected-icon-color,
+    unselected-pressed-icon-color
+  )));
+}
+
+@mixin _checkbox($config) {
+  $tokens: tokens-mdc-checkbox.get-color-tokens($config);
+  @include mdc-checkbox-theme.theme($tokens);
+  @include mat.checkbox-overrides(_public($tokens, (
+    disabled-selected-icon-color, disabled-unselected-icon-color, selected-checkmark-color,
+    selected-focus-icon-color, selected-hover-icon-color, selected-icon-color,
+    selected-pressed-icon-color, unselected-focus-icon-color, unselected-hover-icon-color,
+    unselected-icon-color, selected-focus-state-layer-color, selected-hover-state-layer-color,
+    selected-pressed-state-layer-color, unselected-focus-state-layer-color,
+    unselected-hover-state-layer-color, unselected-pressed-state-layer-color
+  )));
+}
 
 @mixin color($config-or-theme) {
   $config: theming.get-color-config($config-or-theme);
@@ -25,35 +61,36 @@
   // Add values for MDC list tokens.
   .mat-mdc-list-base {
     @include mdc-list-theme.theme($mdc-list-color-tokens);
+    @include mat.list-overrides($mdc-list-color-tokens);
   }
 
   .mdc-list-item__start,
   .mdc-list-item__end {
-    @include mdc-radio-theme.theme(tokens-mdc-radio.get-color-tokens($inner-control-primary));
+    @include _radio($inner-control-primary);
   }
 
   .mat-accent {
     .mdc-list-item__start,
     .mdc-list-item__end {
-      @include mdc-radio-theme.theme(tokens-mdc-radio.get-color-tokens($inner-control-accent));
+      @include _radio($inner-control-accent);
     }
   }
 
   .mat-warn {
     .mdc-list-item__start,
     .mdc-list-item__end {
-      @include mdc-radio-theme.theme(tokens-mdc-radio.get-color-tokens($inner-control-warn));
+      @include _radio($inner-control-warn);
     }
   }
 
   .mat-mdc-list-option {
-    @include mdc-checkbox-theme.theme(tokens-mdc-checkbox.get-color-tokens($inner-control-primary));
+    @include _checkbox($inner-control-primary);
   }
   .mat-mdc-list-option.mat-accent {
-    @include mdc-checkbox-theme.theme(tokens-mdc-checkbox.get-color-tokens($inner-control-accent));
+    @include _checkbox($inner-control-accent);
   }
   .mat-mdc-list-option.mat-warn {
-    @include mdc-checkbox-theme.theme(tokens-mdc-checkbox.get-color-tokens($inner-control-warn));
+    @include _checkbox($inner-control-warn);
   }
 
   // There is no token for activated color on nav list.
@@ -81,6 +118,7 @@
   // Add values for MDC list tokens.
   .mat-mdc-list-base {
     @include mdc-list-theme.theme($mdc-list-density-tokens);
+    @include mat.list-overrides($mdc-list-density-tokens);
   }
 
   // TODO(mmalerba): This is added to maintain the same style MDC used prior to the token-based API,
@@ -124,6 +162,7 @@
   // Add values for MDC list tokens.
   .mat-mdc-list-base {
     @include mdc-list-theme.theme($mdc-list-typography-tokens);
+    @include mat.list-overrides($mdc-list-typography-tokens);
   }
 
   // MDC does not have tokens for the subheader.
@@ -133,6 +172,29 @@
   }
 }
 
+// Fixed Material 16 geometry. Emitted only by the historical full theme entry point.
+@mixin _current-base() {
+  @include mat.list-overrides((
+    active-indicator-color: transparent,
+    active-indicator-shape: 4px,
+    list-item-container-shape: 0,
+    list-item-container-color: transparent,
+    list-item-selected-container-color: transparent,
+    list-item-leading-avatar-shape: 50%,
+    list-item-leading-avatar-color: transparent,
+    list-item-leading-avatar-size: 40px,
+    list-item-leading-icon-size: 24px,
+    list-item-leading-icon-start-space: 16px,
+    list-item-leading-icon-end-space: 32px,
+    list-item-trailing-icon-size: 24px,
+    list-item-disabled-state-layer-color: transparent,
+    list-item-disabled-state-layer-opacity: 0,
+    list-item-disabled-label-text-opacity: 0.38,
+    list-item-disabled-leading-icon-opacity: 0.38,
+    list-item-disabled-trailing-icon-opacity: 0.38,
+  ));
+}
+
 @mixin theme($theme-or-color-config) {
   $theme: theming.private-legacy-get-theme($theme-or-color-config);
   @include theming.private-check-duplicate-theme-styles($theme, 'mat-list') {
@@ -140,6 +202,7 @@
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
 
+    @include _current-base();
     @if $color != null {
       @include color($color);
     }

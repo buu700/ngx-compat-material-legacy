@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@angular/material' as mat;
 @use '../vendor/mdc/fab/fab' as mdc-fab;
 @use '../vendor/mdc/fab/fab-theme' as mdc-fab-theme;
 @use '../vendor/mdc/fab/extended-fab-theme' as mdc-extended-fab-theme;
@@ -24,6 +25,22 @@
   @include mdc-fab-theme.theme($color-tokens);
 
   --mat-mdc-fab-color: #{$foreground};
+
+  // Current buttons read the same roles, separately for each size, through the public overrides.
+  @include mat.fab-overrides((
+    container-color: $background,
+    foreground-color: $foreground,
+    state-layer-color: $foreground,
+    ripple-color: rgba($foreground, 0.1),
+    disabled-state-container-color: $background,
+    disabled-state-foreground-color: $foreground,
+    small-container-color: $background,
+    small-foreground-color: $foreground,
+    small-state-layer-color: $foreground,
+    small-ripple-color: rgba($foreground, 0.1),
+    small-disabled-state-container-color: $background,
+    small-disabled-state-foreground-color: $foreground,
+  ));
 }
 
 @function white-or-black($color, $is-dark) {
@@ -92,10 +109,39 @@
   $typography-tokens: tokens-mdc-extended-fab.get-typography-tokens($config);
   .mat-mdc-extended-fab {
     @include mdc-extended-fab-theme.theme($typography-tokens);
+    @include mat.fab-overrides((
+      extended-label-text-font: map.get($typography-tokens, label-text-font),
+      extended-label-text-size: map.get($typography-tokens, label-text-size),
+      extended-label-text-tracking: map.get($typography-tokens, label-text-tracking),
+      extended-label-text-weight: map.get($typography-tokens, label-text-weight),
+    ));
   }
 }
 
 @mixin density($config-or-theme) {
+}
+
+// Fixed Material 16 geometry. The current component falls back to M3 values without these tokens.
+// Emitted only by the historical full theme entry point, like the peer's own M2 base tokens.
+@mixin _current-base() {
+  @include mat.fab-overrides((
+    container-shape: 50%,
+    small-container-shape: 50%,
+    extended-container-shape: 24px,
+    extended-container-height: 48px,
+    container-elevation-shadow: (0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12)),
+    focus-container-elevation-shadow: (0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)),
+    hover-container-elevation-shadow: (0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)),
+    pressed-container-elevation-shadow: (0 7px 8px -4px rgba(0, 0, 0, 0.2), 0 12px 17px 2px rgba(0, 0, 0, 0.14), 0 5px 22px 4px rgba(0, 0, 0, 0.12)),
+    small-container-elevation-shadow: (0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12)),
+    small-focus-container-elevation-shadow: (0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)),
+    small-hover-container-elevation-shadow: (0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)),
+    small-pressed-container-elevation-shadow: (0 7px 8px -4px rgba(0, 0, 0, 0.2), 0 12px 17px 2px rgba(0, 0, 0, 0.14), 0 5px 22px 4px rgba(0, 0, 0, 0.12)),
+    extended-container-elevation-shadow: (0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12)),
+    extended-focus-container-elevation-shadow: (0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)),
+    extended-hover-container-elevation-shadow: (0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)),
+    extended-pressed-container-elevation-shadow: (0 7px 8px -4px rgba(0, 0, 0, 0.2), 0 12px 17px 2px rgba(0, 0, 0, 0.14), 0 5px 22px 4px rgba(0, 0, 0, 0.12)),
+  ));
 }
 
 @mixin theme($theme-or-color-config) {
@@ -104,6 +150,8 @@
     $color: theming.get-color-config($theme);
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
+
+    @include _current-base();
 
     @if $color != null {
       @include color($color);

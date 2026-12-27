@@ -1,6 +1,7 @@
 @use 'sass:color';
 @use 'sass:map';
 @use 'sass:meta';
+@use '@angular/material' as mat;
 @use '../vendor/mdc/chips/chip-theme' as mdc-chip-theme;
 @use '../core/tokens/m2/mdc/chip' as tokens-mdc-chip;
 @use '../core/theming/palette';
@@ -29,6 +30,35 @@
   @return (default: $default-background, default-contrast: $default-foreground);
 }
 
+// Material 16 used one palette for a chip in every state. Current chips read separate selected roles.
+@mixin _color-tokens($tokens) {
+  @include mdc-chip-theme.theme($tokens);
+  @include mat.chips-overrides((
+    elevated-container-color: map.get($tokens, elevated-container-color),
+    elevated-disabled-container-color: map.get($tokens, elevated-container-color),
+    elevated-selected-container-color: map.get($tokens, elevated-container-color),
+    flat-disabled-selected-container-color: map.get($tokens, elevated-container-color),
+    label-text-color: map.get($tokens, label-text-color),
+    disabled-label-text-color: map.get($tokens, label-text-color),
+    selected-label-text-color: map.get($tokens, label-text-color),
+    with-icon-icon-color: map.get($tokens, label-text-color),
+    with-icon-disabled-icon-color: map.get($tokens, label-text-color),
+    with-icon-selected-icon-color: map.get($tokens, label-text-color),
+    with-trailing-icon-trailing-icon-color: map.get($tokens, label-text-color),
+    with-trailing-icon-disabled-trailing-icon-color: map.get($tokens, label-text-color),
+    selected-trailing-icon-color: map.get($tokens, label-text-color),
+    selected-disabled-trailing-icon-color: map.get($tokens, label-text-color),
+    focus-state-layer-color: map.get($tokens, focus-state-layer-color),
+    hover-state-layer-color: map.get($tokens, focus-state-layer-color),
+    selected-focus-state-layer-color: map.get($tokens, focus-state-layer-color),
+    selected-hover-state-layer-color: map.get($tokens, focus-state-layer-color),
+    focus-state-layer-opacity: 0.12,
+    selected-focus-state-layer-opacity: 0.12,
+    hover-state-layer-opacity: 0.04,
+    selected-hover-state-layer-opacity: 0.04,
+  ));
+}
+
 @mixin color($config-or-theme) {
   $config: theming.get-color-config($config-or-theme);
 
@@ -36,25 +66,25 @@
     $default-palette: _get-default-palette($config);
     $default-config: map.merge($config, (primary: $default-palette));
     $default-color-tokens: tokens-mdc-chip.get-color-tokens($default-config);
-    @include mdc-chip-theme.theme($default-color-tokens);
+    @include _color-tokens($default-color-tokens);
 
     &.mat-mdc-chip-selected,
     &.mat-mdc-chip-highlighted {
       &.mat-primary {
         $primary-color-tokens: tokens-mdc-chip.get-color-tokens($config);
-        @include mdc-chip-theme.theme($primary-color-tokens);
+        @include _color-tokens($primary-color-tokens);
       }
 
       &.mat-accent {
         $accent-config: map.merge($config, (primary: map.get($config, accent)));
         $accent-color-tokens: tokens-mdc-chip.get-color-tokens($accent-config);
-        @include mdc-chip-theme.theme($accent-color-tokens);
+        @include _color-tokens($accent-color-tokens);
       }
 
       &.mat-warn {
         $warn-config: map.merge($config, (primary: map.get($config, warn)));
         $warn-color-tokens: tokens-mdc-chip.get-color-tokens($warn-config);
-        @include mdc-chip-theme.theme($warn-color-tokens);
+        @include _color-tokens($warn-color-tokens);
       }
     }
   }
@@ -68,6 +98,7 @@
 
   .mat-mdc-standard-chip {
     @include mdc-chip-theme.theme($typography-tokens);
+    @include mat.chips-overrides($typography-tokens);
   }
 }
 
@@ -76,7 +107,34 @@
   $density-tokens: tokens-mdc-chip.get-density-tokens($density-scale);
   .mat-mdc-chip.mat-mdc-standard-chip {
     @include mdc-chip-theme.theme($density-tokens);
+    @include mat.chips-overrides($density-tokens);
   }
+}
+
+// Fixed Material 16 geometry. The current component falls back to M3 values without these tokens.
+// Emitted only by the historical full theme entry point, like the peer's own M2 base tokens.
+@mixin _current-base() {
+  @include mat.chips-overrides((
+    container-shape-radius: 16px,
+    disabled-container-opacity: 0.4,
+    outline-width: 0,
+    outline-color: transparent,
+    disabled-outline-color: transparent,
+    focus-outline-color: transparent,
+    flat-selected-outline-width: 0,
+    trailing-action-opacity: 0.54,
+    trailing-action-focus-opacity: 1,
+    trailing-action-state-layer-color: transparent,
+    selected-trailing-action-state-layer-color: transparent,
+    trailing-action-hover-state-layer-opacity: 0,
+    trailing-action-focus-state-layer-opacity: 0,
+    with-avatar-avatar-shape-radius: 14px,
+    with-avatar-avatar-size: 28px,
+    with-avatar-disabled-avatar-opacity: 1,
+    with-icon-icon-size: 18px,
+    with-icon-disabled-icon-opacity: 1,
+    with-trailing-icon-disabled-trailing-icon-opacity: 1,
+  ));
 }
 
 @mixin theme($theme-or-color-config) {
@@ -85,6 +143,8 @@
     $color: theming.get-color-config($theme);
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
+
+    @include _current-base();
 
     @if $color != null {
       @include color($color);
