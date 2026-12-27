@@ -68,10 +68,27 @@ PSEUDO_MOTION_OPTION_SPEC = dict(path='projects/ngx-material-legacy/legacy-core/
 PSEUDO_MOTION_SOURCE = dict(path='projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
     sha256='412f19684bf3b3344b5d6a474217c74593c3c09b0e81a0acde76cc76a3fc6a4c', bytes=2417)
 PSEUDO_MOTION_SOURCE_COMMIT = 'd3fe63949083e8ae2b6ccfffd80ce38f3eab9f8f'
+LIFECYCLE_SPEC_INVENTORY_COMMIT = '3b5181d9dfeed26fd6c89494351d33e6d718aaf3'
+LIFECYCLE_SPEC_INVENTORY_PARENT = 'db6ffafa2d6b2da5a770154bf99309e041ede4f7'
+LIFECYCLE_SPEC_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
+    sha256='48284e28f0251c9583e0c4bf97f722d7b3b7962b672f011a77ff3b1a18bd704f', bytes=125655)
+# Each row names the commit that last bound the spec, then every later commit to it, oldest first.
+LIFECYCLE_SPECS = [
+    dict(base='c18c436700bfb6ec95b09aa4a27f6c4e0f7e3e6b',
+         commits=['275afd171500a40212be1dedf7a2b9bb22230fec', 'b187dacc86a45e18ce1cf69bcd3452e2694ef6e0'],
+         ref=dict(path='projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',
+             sha256='90104ff737c23fe6f7e134984b6bbe7592a9eb0c08eaae84670faf12c99712b8', bytes=171032)),
+    dict(base=LAZY_MENU_TIMING_COMMIT, commits=['a8f6c6b080bf79974a00b2320d059882349ff83c'],
+         ref=dict(path=LAZY_MENU_SPEC['path'],
+             sha256='8470b5925bc198bc27bd158bb04cdb2303c6377e59f9e19c208f85389cca6172', bytes=147054)),
+    dict(base='fdb32c2dd48e489c1cfeec297cb791a87169069a', commits=['edbb6d0caa48c78f8c9b3cb0b438dd9e4d7543f4'],
+         ref=dict(path='projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts',
+             sha256='ecad39430a3b09fb4eff16dc708c29dac36368daddc4815c095703d9959eb2bd', bytes=52028)),
+]
 LAZY_MENU_SOURCE_PACKET = dict(path='compatibility/rc/main-lazy-menu-historical-source-v1.json',
     sha256='481617cf80e8d68bc568ec89dbd4cb46c7da9432be666f08812675832267a25b', bytes=4873)
 SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
-    sha256='9269a3633f9273bd713d6c0c192ac5765e0f0b3f326250dc5c629b3a2d41d023', bytes=19797)
+    sha256='6f9f57a359c52db4807b111a9da682067cb8817acfa76a7ef88eb3f8ba7e4c57', bytes=23951)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
@@ -185,7 +202,8 @@ def _lazy_menu_source(root, git, previous, ref):
     _require(git('show', parent + ':' + path) == previous)
     current = git('show', commit + ':' + path)
     _match(current, ref)
-    if path != LAZY_MENU_INVENTORY['path']:
+    # The inventory and the Menu spec have later committed versions, checked by _lifecycle_spec_inventory.
+    if path not in (LAZY_MENU_INVENTORY['path'], LAZY_MENU_SPEC['path']):
         _require(_physical(root, path) == current)
     return current
 
@@ -196,7 +214,7 @@ def _lazy_menu_inventory(root, git, before):
     prior_spec = git('show', LAZY_MENU_TIMING_PARENT + ':' + spec)
     _lazy_menu_source(root, git, prior_spec, LAZY_MENU_SPEC)
     _require(git('log', '--format=%H', LAZY_MENU_TIMING_PARENT + '..HEAD', '--', spec)
-             .decode().splitlines() == [LAZY_MENU_TIMING_COMMIT])
+             .decode().splitlines() == [*LIFECYCLE_SPECS[1]['commits'], LAZY_MENU_TIMING_COMMIT])
     previous, normalized = map(json.loads, (before, current))
     prior = next(row for row in previous['rows'] if row['candidate'] == spec)
     row = next(row for row in normalized['rows'] if row['candidate'] == spec)
@@ -219,7 +237,6 @@ def _pseudo_motion_inventory(root, git, before, frames):
     _require(git('show', parent + ':' + path) == before)
     current = git('show', commit + ':' + path)
     _match(current, PSEUDO_MOTION_INVENTORY)
-    _require(_physical(root, path) == current)
 
     old_spec, new_spec = (git('show', source + ':' + spec) for source in (parent, commit))
     _match(new_spec, PSEUDO_MOTION_OPTION_SPEC)
@@ -253,6 +270,37 @@ def _pseudo_motion_inventory(root, git, before, frames):
     _match(live, PSEUDO_MOTION_SOURCE)
     pseudo_frame.update(prior_last=pseudo_frame['last'], intermediate_refs=[intermediate],
                         last=PSEUDO_MOTION_SOURCE, after=live)
+    return current
+
+
+def _lifecycle_spec_inventory(root, git, before):
+    commit, parent = LIFECYCLE_SPEC_INVENTORY_COMMIT, LIFECYCLE_SPEC_INVENTORY_PARENT
+    path = LIFECYCLE_SPEC_INVENTORY['path']
+    _require(git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
+    _require(git('show', parent + ':' + path) == before)
+    current = git('show', commit + ':' + path)
+    _match(current, LIFECYCLE_SPEC_INVENTORY)
+    _require(_physical(root, path) == current)
+    previous, normalized = map(json.loads, (before, current))
+    for step in LIFECYCLE_SPECS:
+        base, commits, ref = step['base'], step['commits'], step['ref']
+        spec = ref['path']
+        _require(git('log', '--format=%H', '--reverse', base + '..HEAD', '--', spec).decode().split() == commits)
+        old_spec, new_spec = (git('show', source + ':' + spec) for source in (base, commits[-1]))
+        _match(new_spec, ref)
+        _require(git('show', commit + ':' + spec) == new_spec)
+        _require(_physical(root, spec) == new_spec)
+        old_row = next(row for row in previous['rows'] if row['candidate'] == spec)
+        new_row = next(row for row in normalized['rows'] if row['candidate'] == spec)
+        _require(old_row['candidate_sha256'] == _hash(old_spec))
+        _require(new_row['candidate_sha256'] == ref['sha256'])
+        _require(new_row['execution']['bound_to_current_head'] is False and new_row['execution']['receipt'] is None)
+        snapshot = new_row['prior_candidate_snapshots'].pop()
+        _require(snapshot['candidate_sha256'] == old_row['candidate_sha256'])
+        _require(snapshot['adaptation'] == old_row['adaptation'] and snapshot['execution'] == old_row['execution'])
+        _require(snapshot['current_source_binding'] is False and bool(snapshot['reason']))
+        new_row['candidate_sha256'] = old_row['candidate_sha256']
+    _require(normalized == previous)
     return current
 
 
@@ -344,7 +392,10 @@ class CurrentToolMatrixSource:
             and noop['source_only'] is True and noop['line'] == 'main' and noop['g11_claim'] == 'not-passed')
         _require(noop['before'] == auto['after'])
         noop_before, noop_after = exact(dict(noop, path=auto['path']))
-        _require(noop_before == auto_after and _physical(self.root, auto['path']) == noop_after)
+        lifecycle_specs = {step['ref']['path']: step['ref'] for step in LIFECYCLE_SPECS}
+        # _lifecycle_spec_inventory compares the working spec with its later committed version.
+        _require(noop_before == auto_after and _hash(noop_after) == noop['after']['sha256'])
+        _require(hint_git('show', LIFECYCLE_SPECS[0]['base'] + ':' + auto['path']) == noop_after)
         _require(inv['candidate_before_commit']=='768dfecc21b297e9c4d89940283c63c31a03dab2' and inv['candidate_after_commit']=='2c51dc4e31c4dd08d2ec15af0c360bfdddd676ce');inventory=inv['transition'];_require(inventory['path']=='testing/legacy-runner/historical-inventory.json' and inventory['parent']=='cd7830f9f2feeeb639ac0dd99efcd3dc610a22c2' and inventory['commit']=='ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab');hint_git('merge-base','--is-ancestor',inv['candidate_before_commit'],inv['candidate_after_commit']);hint_git('merge-base','--is-ancestor',inv['candidate_after_commit'],inventory['parent']);inventory_before,inventory_after=exact(inventory)
         candidates=['projects/ngx-material-legacy/'+p for p in ['legacy-autocomplete/autocomplete.spec.ts','legacy-core/option/option.spec.ts','legacy-menu/menu.spec.ts','legacy-select/select.spec.ts','legacy-table/table.spec.ts','legacy-tabs/tab-header.spec.ts','legacy-tooltip/tooltip.spec.ts']];_require([r['path'] for r in inv['changed']]==candidates)
         a,b=json.loads(inventory_before),json.loads(inventory_after);_require(len(a['rows'])==len(b['rows'])==57 and len(a['shared_suite_shims'])==21);changed=[]
@@ -404,7 +455,7 @@ class CurrentToolMatrixSource:
         def tooltip_edge(row):
             path, parent, commit = row['path'], row['source_parent'], row['source_commit']
             _require(hint_git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
-            history = ([PSEUDO_MOTION_INVENTORY_COMMIT, LAZY_MENU_TIMING_COMMIT, SELECT_MODAL_INVENTORY_COMMIT, DIALOG_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_COMMIT,
+            history = ([LIFECYCLE_SPEC_INVENTORY_COMMIT, PSEUDO_MOTION_INVENTORY_COMMIT, LAZY_MENU_TIMING_COMMIT, SELECT_MODAL_INVENTORY_COMMIT, DIALOG_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_COMMIT,
                         CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit])
             _require(hint_git('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == history)
             before, after = (hint_git('show', revision + ':' + path) for revision in (parent, commit))
@@ -456,7 +507,7 @@ class CurrentToolMatrixSource:
                      == source_commit)
             source = hint_git('show', source_commit + ':' + path)
             _require(_hash(source) == current['candidate_sha256'])
-            if path != SELECT_MODAL_SPEC['path']:
+            if path != SELECT_MODAL_SPEC['path'] and path not in lifecycle_specs:
                 _require(_physical(self.root, path) == source)
             current_specs.append(dict(path=path, sha256=current['candidate_sha256'], bytes=len(source)))
             saved = current['prior_candidate_snapshots'].pop()
@@ -519,11 +570,12 @@ class CurrentToolMatrixSource:
         select_inventory = _select_modal_inventory(self.root, hint_git, dialog_inventory)
         menu_inventory = _lazy_menu_inventory(self.root, hint_git, select_inventory)
         motion_inventory = _pseudo_motion_inventory(self.root, hint_git, menu_inventory, frames)
-        inventory_frame.update(after=motion_inventory, last=PSEUDO_MOTION_INVENTORY,
-                               intermediate_refs=[SELECT_MODAL_INVENTORY, LAZY_MENU_INVENTORY])
+        lifecycle_inventory = _lifecycle_spec_inventory(self.root, hint_git, motion_inventory)
+        inventory_frame.update(after=lifecycle_inventory, last=LIFECYCLE_SPEC_INVENTORY,
+                               intermediate_refs=[SELECT_MODAL_INVENTORY, LAZY_MENU_INVENTORY, PSEUDO_MOTION_INVENTORY])
         current_specs = [SELECT_MODAL_SPEC if ref['path'] == SELECT_MODAL_SPEC['path'] else ref
-                         for ref in current_specs]
-        current_specs.extend([DIALOG_SPEC, LAZY_MENU_SPEC, PSEUDO_MOTION_OPTION_SPEC])
+                         for ref in current_specs if ref['path'] not in lifecycle_specs]
+        current_specs.extend([DIALOG_SPEC, PSEUDO_MOTION_OPTION_SPEC, *lifecycle_specs.values()])
         matrix_path = LABEL_INPUT_MATRIX['path']
         matrix_frame = frames[matrix_path]
         _require(hint_git('rev-list', '--parents', '-n', '1', LABEL_INPUT_MATRIX_COMMIT).decode().split()
@@ -629,7 +681,7 @@ class CurrentToolMatrixSource:
             if ref['path']==win['path']:
                 _require(ref==win['before']);return frames[win['path']]['last']
             if ref['path']==auto['path']:
-                _require(ref==auto['before']);return noop['after']
+                _require(ref==auto['before']);return lifecycle_specs[auto['path']]
             frame=frames.get(ref['path'])
             if frame:
                 _require(ref in (frame['first'],frame.get('prior_last'),*frame.get('intermediate_refs',()),frame['last']));return frame['last']

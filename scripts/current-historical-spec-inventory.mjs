@@ -77,6 +77,24 @@ const optionSpec = {
   path: 'projects/ngx-material-legacy/legacy-core/option/option.spec.ts',
   sha256: '8fbb9c6a6554ca3f23b041494d32562a2d2516c1c45f22c67f549a25bdbe1426', bytes: 14509,
 };
+export const lifecycleSpecInventoryCommit = '3b5181d9dfeed26fd6c89494351d33e6d718aaf3';
+const lifecycleSpecInventoryParent = 'db6ffafa2d6b2da5a770154bf99309e041ede4f7';
+const lifecycleSpecInventory = {
+  path, sha256: '48284e28f0251c9583e0c4bf97f722d7b3b7962b672f011a77ff3b1a18bd704f', bytes: 125655,
+};
+// Each row names the commit that last bound the spec, then every later commit to it, oldest first.
+const lifecycleSpecs = [
+  {base: 'c18c436700bfb6ec95b09aa4a27f6c4e0f7e3e6b',
+    commits: ['275afd171500a40212be1dedf7a2b9bb22230fec', 'b187dacc86a45e18ce1cf69bcd3452e2694ef6e0'],
+    ref: {path: 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',
+      sha256: '90104ff737c23fe6f7e134984b6bbe7592a9eb0c08eaae84670faf12c99712b8', bytes: 171032}},
+  {base: lazyMenuTimingCommit, commits: ['a8f6c6b080bf79974a00b2320d059882349ff83c'],
+    ref: {path: lazyMenuSpec.path,
+      sha256: '8470b5925bc198bc27bd158bb04cdb2303c6377e59f9e19c208f85389cca6172', bytes: 147054}},
+  {base: 'fdb32c2dd48e489c1cfeec297cb791a87169069a', commits: ['edbb6d0caa48c78f8c9b3cb0b438dd9e4d7543f4'],
+    ref: {path: 'projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts',
+      sha256: 'ecad39430a3b09fb4eff16dc708c29dac36368daddc4815c095703d9959eb2bd', bytes: 52028}},
+];
 
 function match(bytes, ref) {
   assert.equal(hash(bytes), ref.sha256, ref.path);
@@ -89,7 +107,10 @@ function currentLazyMenuSource({physical, git}, previousBytes, after) {
   assert.ok(git(['show', lazyMenuTimingParent + ':' + after.path]).equals(previousBytes));
   const actual = git(['show', lazyMenuTimingCommit + ':' + after.path]);
   match(actual, after);
-  if (after.path !== path) assert.ok(physical(after.path).equals(actual));
+  // The inventory and the Menu spec have later committed versions, checked by currentLifecycleSpecInventory.
+  if (after.path !== path && after.path !== lazyMenuSpec.path) {
+    assert.ok(physical(after.path).equals(actual));
+  }
   return actual;
 }
 
@@ -151,7 +172,7 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   const commit = historicalSpecInventoryCommit;
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   assert.deepEqual(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'),
-    [pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, commit]);
+    [lifecycleSpecInventoryCommit, pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, commit]);
   const previousBytes = git(['show', parent + ':' + path]), currentBytes = git(['show', commit + ':' + path]);
   for (const [bytes, ref] of [[previousBytes, before], [currentBytes, after]]) {
     assert.equal(hash(bytes), ref.sha256, path);
@@ -169,7 +190,8 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
     assert.equal(git(['log', '-1', '--format=%H', parent, '--', row.candidate]).toString().trim(), sourceCommit);
     const source = git(['show', sourceCommit + ':' + row.candidate]);
     assert.equal(hash(source), row.candidate_sha256, row.candidate);
-    if (row.candidate !== selectModalSpec.path) {
+    // Later committed versions of these specs are compared with the working files below.
+    if (row.candidate !== selectModalSpec.path && !lifecycleSpecs.some(({ref}) => ref.path === row.candidate)) {
       assert.ok(physical(row.candidate).equals(source));
     }
     sources.push({path: row.candidate, sha256: row.candidate_sha256, bytes: source.length});
@@ -208,14 +230,22 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   const dialogBytes = currentDialogInventory({physical, git, inputBytes: liveBytes});
   const selectBytes = currentSelectModalInventory({physical, git, dialogBytes});
   const menuBytes = currentLazyMenuInventory({physical, git, selectBytes});
-  const finalBytes = currentPseudoCheckboxInventory({physical, git}, menuBytes);
-  const currentSources = sources.map(ref => ref.path === selectModalSpec.path ? {...selectModalSpec} : ref);
-  return {before: {...before}, after: {...pseudoCheckboxInventory}, previousBytes, currentBytes: finalBytes,
+  const motionBytes = currentPseudoCheckboxInventory({physical, git}, menuBytes);
+  const lifecycleSources = currentLifecycleTestSources({physical, git});
+  const finalBytes = currentLifecycleSpecInventory({physical, git}, motionBytes, lifecycleSources);
+  const currentSources = [...sources, input.after, dialogSpec, lazyMenuSpec, optionSpec].map(ref =>
+    ({...(lifecycleSources.find(row => row.ref.path === ref.path)?.ref ??
+      (ref.path === selectModalSpec.path ? selectModalSpec : ref))}));
+  for (const {ref} of lifecycleSources) {
+    if (!currentSources.some(source => source.path === ref.path)) currentSources.push({...ref});
+  }
+  return {before: {...before}, after: {...lifecycleSpecInventory}, previousBytes, currentBytes: finalBytes,
     intermediate: {ref: {...after}, bytes: currentBytes},
     inputIntermediate: {ref: {...inputInventory}, bytes: liveBytes},
     selectIntermediate: {ref: {...selectModalInventory}, bytes: selectBytes},
     menuIntermediate: {ref: {...lazyMenuInventory}, bytes: menuBytes},
-    sources: [...currentSources, input.after, {...dialogSpec}, {...lazyMenuSpec}, {...optionSpec}],
+    motionIntermediate: {ref: {...pseudoCheckboxInventory}, bytes: motionBytes},
+    sources: currentSources,
     helper: {path: helperPath, sha256: hash(image), bytes: image.length}};
 }
 
@@ -283,8 +313,8 @@ function currentLazyMenuInventory({physical, git, selectBytes}) {
   const currentBytes = currentLazyMenuSource({physical, git}, selectBytes, lazyMenuInventory);
   const priorSpec = git(['show', lazyMenuTimingParent + ':' + lazyMenuSpec.path]);
   currentLazyMenuSource({physical, git}, priorSpec, lazyMenuSpec);
-  assert.equal(git(['log', '--format=%H', lazyMenuTimingParent + '..HEAD', '--', lazyMenuSpec.path])
-    .toString().trim(), lazyMenuTimingCommit);
+  assert.deepEqual(git(['log', '--format=%H', lazyMenuTimingParent + '..HEAD', '--', lazyMenuSpec.path])
+    .toString().trim().split('\n'), [...lifecycleSpecs[1].commits, lazyMenuTimingCommit]);
   const previous = JSON.parse(selectBytes), current = JSON.parse(currentBytes);
   const prior = previous.rows.find(row => row.candidate === lazyMenuSpec.path);
   const row = current.rows.find(row => row.candidate === lazyMenuSpec.path);
@@ -331,7 +361,6 @@ function currentPseudoCheckboxInventory({physical, git}, predecessorBytes) {
   assert.ok(git(['show', parent + ':' + path]).equals(predecessorBytes));
   const inventoryBytes = git(['show', commit + ':' + path]);
   match(inventoryBytes, pseudoCheckboxInventory);
-  assert.ok(physical(path).equals(inventoryBytes));
 
   const {beforeSpec} = currentOptionMotionTestSource({physical, git});
 
@@ -348,6 +377,47 @@ function currentPseudoCheckboxInventory({physical, git}, predecessorBytes) {
   assert.equal(saved.current_source_binding, false);
   assert.ok(saved.reason);
   row.candidate_sha256 = oldRow.candidate_sha256;
+  assert.deepEqual(current, predecessor);
+  return inventoryBytes;
+}
+
+export function currentLifecycleTestSources({physical, git}) {
+  return lifecycleSpecs.map(({base, commits, ref}) => {
+    assert.deepEqual(git(['log', '--format=%H', '--reverse', base + '..HEAD', '--', ref.path])
+      .toString().trim().split('\n'), commits);
+    const beforeSpec = git(['show', base + ':' + ref.path]);
+    const afterSpec = git(['show', commits.at(-1) + ':' + ref.path]);
+    match(afterSpec, ref);
+    assert.ok(physical(ref.path).equals(afterSpec));
+    return {beforeSpec, afterSpec, ref: {...ref}};
+  });
+}
+
+function currentLifecycleSpecInventory({physical, git}, predecessorBytes, specs) {
+  const commit = lifecycleSpecInventoryCommit, parent = lifecycleSpecInventoryParent;
+  assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
+  assert.ok(git(['show', parent + ':' + path]).equals(predecessorBytes));
+  const inventoryBytes = git(['show', commit + ':' + path]);
+  match(inventoryBytes, lifecycleSpecInventory);
+  assert.ok(physical(path).equals(inventoryBytes));
+
+  const predecessor = JSON.parse(predecessorBytes), current = JSON.parse(inventoryBytes);
+  for (const {beforeSpec, afterSpec, ref} of specs) {
+    assert.ok(git(['show', commit + ':' + ref.path]).equals(afterSpec));
+    const oldRow = predecessor.rows.find(row => row.candidate === ref.path);
+    const row = current.rows.find(row => row.candidate === ref.path);
+    assert.equal(oldRow.candidate_sha256, hash(beforeSpec));
+    assert.equal(row.candidate_sha256, ref.sha256);
+    assert.equal(row.execution.bound_to_current_head, false);
+    assert.equal(row.execution.receipt, null);
+    const saved = row.prior_candidate_snapshots.pop();
+    assert.equal(saved.candidate_sha256, oldRow.candidate_sha256);
+    assert.equal(saved.adaptation, oldRow.adaptation);
+    assert.deepEqual(saved.execution, oldRow.execution);
+    assert.equal(saved.current_source_binding, false);
+    assert.ok(saved.reason);
+    row.candidate_sha256 = oldRow.candidate_sha256;
+  }
   assert.deepEqual(current, predecessor);
   return inventoryBytes;
 }
