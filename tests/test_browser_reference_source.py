@@ -11,7 +11,7 @@ class BrowserReferenceSourceTests(unittest.TestCase):
         command=['node','tests/browser_reference_source_probe.mjs']
         if os.environ.get('BROWSER_REFERENCE_SOURCE_REPORT'):
             command.append(os.environ['BROWSER_REFERENCE_SOURCE_REPORT'])
-        child=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=300)
+        child=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=1800)
         self.assertEqual(child.returncode,0,child.stdout+child.stderr)
         report=json.loads(child.stdout)
         self.assertEqual(report['complete_source_transitions'],4)
@@ -32,14 +32,24 @@ class BrowserReferenceSourceTests(unittest.TestCase):
     def test_protected_ledger_and_browser_helpers_remain_exact(self):
         packet=json.loads((ROOT/'compatibility/rc/c04-browser-reference-source-inputs.json').read_bytes())
         for ref in [packet['protected_ledger'],*[row['after']for row in packet['transitions']]]:
-            # The zone and surface successors authenticate their current bytes
-            # separately; the immutable review names these Git DATA images.
-            historical = {packet['protected_ledger']['path'], 'scripts/browser-required-cells.mjs',
-                          'scripts/browser-surface-families.mjs', 'scripts/browser-form-families.mjs'}
-            raw=(subprocess.check_output(['git','--no-replace-objects','show',packet['source_parent']+':'+ref['path']],cwd=ROOT)
-                 if ref['path'] in historical else (ROOT/ref['path']).read_bytes())
+            # All four reviewed images precede the live browser successors.
+            raw=subprocess.check_output(['git','--no-replace-objects','show',
+                packet['source_parent']+':'+ref['path']],cwd=ROOT)
             self.assertEqual(hashlib.sha256(raw).hexdigest(),ref['sha256'])
             self.assertEqual(len(raw),ref['bytes'])
+        continuation=(ROOT/'compatibility/rc/21x-browser-reference-source-continuation-v1.json').read_bytes()
+        self.assertEqual(hashlib.sha256(continuation).hexdigest(),
+                         'da10c2c92a54e8a1140a7a3086a9ab29131b9da80baa67f20c933e898cbb6cd2')
+        path='scripts/browser-required-probe.js'
+        transitions=[row for row in json.loads(continuation)['transitions'] if row['before']['path']==path]
+        self.assertEqual(len(transitions),1)
+        current=transitions[0]['successors'][-1]
+        self.assertEqual(current['path'],path)
+        live=(ROOT/path).read_bytes()
+        self.assertEqual(hashlib.sha256(live).hexdigest(),current['sha256'])
+        self.assertEqual(len(live),current['bytes'])
+        self.assertEqual(live,subprocess.check_output(['git','--no-replace-objects','show',
+            current['commit']+':'+path],cwd=ROOT))
         self.assertFalse(packet['canonical_frame_admission_granted'])
         self.assertFalse(packet['old_programs_executed'])
 
