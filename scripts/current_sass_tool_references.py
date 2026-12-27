@@ -311,6 +311,9 @@ def _current_21x_verification_tools(root, member):
             'scripts/upstream-base-class-removal-admission.cjs',
             'tests/retained_21x_sources_probe.mjs',
             'tests/test_helper_ci.py']),
+        (11, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v11.json',
+            sha256='6221f400623a3e00a10a52c87f1d4ea01206e4828ecdd2cdbbb6b242b35c210b', bytes=1052), [
+            'tests/test_browser_reference_source.py']),
     ]:
         retained = json.loads(member(ref))
         assert retained['schema_version'] == version and retained['line'] == packet['line'] and retained['role'] == packet['role']

@@ -271,6 +271,9 @@ function current21xVerificationTools(root, member) {
     'scripts/upstream-base-class-removal-admission.cjs',
     'tests/retained_21x_sources_probe.mjs',
     'tests/test_helper_ci.py']],
+  [11, {path:'compatibility/rc/21x-verification-tool-reference-continuation-v11.json',
+   sha256:'6221f400623a3e00a10a52c87f1d4ea01206e4828ecdd2cdbbb6b242b35c210b', bytes:1052}, [
+    'tests/test_browser_reference_source.py']],
  ]) {
   const retained = JSON.parse(member(ref));
   assert.equal(retained.schema_version, version);
