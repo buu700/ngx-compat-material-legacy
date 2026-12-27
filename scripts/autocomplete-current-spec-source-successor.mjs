@@ -11,7 +11,12 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {currentLifecycleTestSources} from './current-historical-spec-inventory.mjs';
 const SELF='scripts/autocomplete-current-spec-source-successor.mjs',image=readFileSync(fileURLToPath(import.meta.url));
+const LIFECYCLE_HELPER='scripts/current-historical-spec-inventory.mjs';
+const helperImage=readFileSync(fileURLToPath(new URL('./current-historical-spec-inventory.mjs',import.meta.url)));
+// Exact later spec commits, oldest first, after the no-op animation test change.
+const LIFECYCLE_COMMITS=['275afd171500a40212be1dedf7a2b9bb22230fec','b187dacc86a45e18ce1cf69bcd3452e2694ef6e0'];
 const PACKET={path:'compatibility/rc/main-autocomplete-current-spec-source-successor-v1.json',sha256:'507db85b892cb051ebbaee3214a48b275bae5be1a03234f53692966f47b1607d',bytes:4231};
 const MOTION_PACKET={path:'compatibility/rc/current-inventory-late-support-source-v1.json',
  sha256:'cf19e719030b095b1c4a932ae6f158f7ff9afdb9f6c1ebb88c88562fff12e296',bytes:4879};
@@ -53,8 +58,18 @@ export function verifyAutocompleteNoopTestSource({physical, git, expected}) {
   replay = replay.replace(edit.before, edit.after);
  }
  assert.ok(after.equals(Buffer.from(replay)));
- assert.ok(physical(path).equals(after));
- return {commit: proof.commit, after: proof.after, bytes: after, receipt: {...NOOP_PACKET}};
+ // The spec has later committed versions. The lifecycle reader checks each one and the working file.
+ assert.ok(physical(LIFECYCLE_HELPER).equals(helperImage));
+ const matches = currentLifecycleTestSources({physical, git}).filter(row => row.ref.path === path);
+ assert.equal(matches.length, 1);
+ const [{beforeSpec, afterSpec, ref: current}] = matches;
+ assert.ok(beforeSpec.equals(after));
+ assert.deepEqual(git(['log', '--format=%H', '--reverse', proof.commit + '..HEAD', '--', path])
+  .toString().trim().split('\n'), LIFECYCLE_COMMITS);
+ // commit, after and bytes keep the no-op test identity; current names the working file.
+ return {commit: proof.commit, after: proof.after, bytes: after, receipt: {...NOOP_PACKET},
+  laterCommits: [...LIFECYCLE_COMMITS], current, currentBytes: afterSpec,
+  helper: {path: LIFECYCLE_HELPER, sha256: hash(helperImage), bytes: helperImage.length}};
 }
 
 export function autocompleteCurrentSpecSourceSuccessor({root,read,line}){
@@ -109,11 +124,11 @@ export function autocompleteCurrentSpecSourceSuccessor({root,read,line}){
  check(after,step.after);
  const noop = verifyAutocompleteNoopTestSource({physical, git, expected: step.after});
  assert.deepEqual(git(['log','--format=%H','--reverse',packet.base_head+'..HEAD','--',path]).toString().trim().split('\n'),
-  [MOTION_COMMIT, noop.commit]);
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...MOTION_PACKET},noop.receipt,noop.after];
+  [MOTION_COMMIT, noop.commit, ...noop.laterCommits]);
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...MOTION_PACKET},noop.receipt,noop.helper,noop.current];
  const assertCurrent=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),provided=read(ref.path);assert.ok(Buffer.isBuffer(provided)&&before.equals(provided),'nonphysical current autocomplete source');check(before,ref);assert.ok(before.equals(physical(ref.path)));}
   for(const ref of bound)check(physical(ref.path),ref);
   assert.ok(physical(SELF).equals(image));};
  assertCurrent();return {before:{...packet.before},motion_before:{...expected},motion_after:{...step.after},
-  after:{...noop.after},bound:structuredClone(bound),assertCurrent};
+  noop_after:{...noop.after},after:{...noop.current},bound:structuredClone(bound),assertCurrent};
 }

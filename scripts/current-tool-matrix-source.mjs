@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentHistoricalSpecInventory, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit,
- pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit,
+ lifecycleSpecInventoryCommit, pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit,
  currentLabelInputMatrix, currentLabelInputSource, currentOptionMotionTestSource} from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 import {lazyMenuSourcePacket, lazyMenuSourceTransition} from './main-lazy-menu-historical-source.mjs';
@@ -187,7 +187,7 @@ export function currentToolMatrixSource(options={}){
   const {path, source_parent: parent, source_commit: commit} = row;
   assert.equal(hintGit(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const history = row === tooltipInventory
-   ? [pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
+   ? [lifecycleSpecInventoryCommit, pseudoCheckboxInventoryCommit, lazyMenuTimingCommit, selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit,
       historicalSpecInventoryCommit, commit]
    : [commit];
   assert.deepEqual(hintGit(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'), history);
@@ -323,7 +323,7 @@ export function currentToolMatrixSource(options={}){
  sourceFrames.set(chipPath,{before:beforeChip,after:menuRegistry.current,first:chipBefore,priorLast:chipAfter,
   intermediateRefs:[historyAfter,retainedUpdate.after],last:menuRegistry.after});
  for(const frame of sourceFrames.values())match(readEvidenceMember(root,frame.last.path),frame.last);
- const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){const references=[frame.first,frame.priorLast,...(frame.intermediateRefs??[]),frame.last];assert.deepEqual(ref,references.find(row=>row?.sha256===ref.sha256));return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?currentField:t.after;};
+ const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.current;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){const references=[frame.first,frame.priorLast,...(frame.intermediateRefs??[]),frame.last];assert.deepEqual(ref,references.find(row=>row?.sha256===ref.sha256));return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?currentField:t.after;};
  // Authenticate the complete named frame before any caller-provided callback.
  // The roster omits only this loaded image, itself and the live packet; each is
  // physically bound separately below to avoid a circular hash.
