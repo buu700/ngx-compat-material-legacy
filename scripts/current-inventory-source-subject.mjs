@@ -874,6 +874,14 @@ export function prepareInventoryReaders(root){
  assert.equal(themeReaders.source_scope_only, true);
  assert.equal(themeReaders.artifact_or_audit_admission_granted, false);
  selectReviewPrograms.push(...themeReaders.programs.filter(step => selectedPrograms.has(step.path)));
+ const densityReaderRef = {"path": "compatibility/rc/main-lifecycle-density-readers-v1.json", "sha256": "935c92539c530e60245e7cc478546faed04299897dba5ac34e4e64c27f005ba8", "bytes": 7294};
+ const densityReaderRaw = physical(densityReaderRef.path);
+ check(densityReaderRaw, densityReaderRef);
+ const densityReaders = JSON.parse(densityReaderRaw);
+ assert.equal(densityReaders.line, 'main');
+ assert.equal(densityReaders.source_scope_only, true);
+ assert.equal(densityReaders.artifact_or_audit_admission_granted, false);
+ selectReviewPrograms.push(...densityReaders.programs.filter(step => selectedPrograms.has(step.path)));
  const programBlobs = readHistoricalBlobs(git, selectReviewPrograms.flatMap(step => [
   {commit: step.source_parent, path: step.path},
   {commit: step.source_commit, path: step.path},
