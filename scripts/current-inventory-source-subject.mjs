@@ -1204,6 +1204,9 @@ export function prepareInventoryReaders(root){
   const history = [commit,...(authoredReview?authoredReviewCommits:[]),liveProgram?.source_commit,
    dialogProgramCommit(path),inertProgramCommit(path),modalBidiProgramCommit(path),maintainedFixtureCommit,
    menuProgram?.source_commit,menuProgram||path===motionFixturePath?motionBidiStep.commit:undefined,...(authoredReview?[currentCallerProgram.commit,motionCallerProgram.commit]:[])].filter(Boolean);
+  const controlUpdate = path === 'scripts/prepare-bidi-physical-epoch.mjs' ?
+    lifecycle.programs.find(row => row.path === path) : undefined;
+  if (controlUpdate) history.push(controlUpdate.source_commit);
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -1298,6 +1301,16 @@ export function prepareInventoryReaders(root){
    archived.push(current);
    current={ref:step.after,bytes:next};
   }
+  if (controlUpdate) {
+   const {source_parent:parent, source_commit:commit, before, after} = controlUpdate;
+   assert.deepEqual(before, current.ref);
+   assert.equal(git(['rev-parse', commit + '^']).toString().trim(), parent);
+   assert.ok(equal(git(['show', parent + ':' + path]), current.bytes));
+   const next = git(['show', commit + ':' + path]);
+   check(next, after);
+   archived.push(current);
+   current = {ref:after, bytes:next};
+  }
   assert.ok(equal(physical(path), current.bytes));
   tooltipProgramImages.set(path, {...step, oldBytes, bytes, current, archived});
  }
@@ -1353,6 +1366,7 @@ export function prepareInventoryReaders(root){
        frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path),
        modalBidiProgramCommit(path),path===menuBidiPath?menuBidiProgram.source_commit:undefined,
        path===menuBidiPath||path===motionFixturePath?motionBidiStep.commit:undefined,
+       path===menuBidiPath?lifecycle.programs.find(step=>step.path===path)?.source_commit:undefined,
        ...(path===AUTHORED_REVIEW_HELPER?[currentCallerProgram.commit,motionCallerProgram.commit]:[])].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
