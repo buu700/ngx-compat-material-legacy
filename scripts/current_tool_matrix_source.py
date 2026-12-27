@@ -90,7 +90,7 @@ LIFECYCLE_SPECS = [
 LAZY_MENU_SOURCE_PACKET = dict(path='compatibility/rc/main-lazy-menu-historical-source-v1.json',
     sha256='481617cf80e8d68bc568ec89dbd4cb46c7da9432be666f08812675832267a25b', bytes=4873)
 SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
-    sha256='6f9f57a359c52db4807b111a9da682067cb8817acfa76a7ef88eb3f8ba7e4c57', bytes=23951)
+    sha256='aa4b0dca8d08785bb7f230601ec048f43373130dcc0035d0532f5302227d3161', bytes=24963)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
