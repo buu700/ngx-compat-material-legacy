@@ -496,6 +496,21 @@ export function prepareInventoryReaders(root){
  retainedHelperSteps.push({path:releaseIdentityPath,source_parent:releaseIdentityParent,
   source_commit:releaseIdentityCommit,before:bootstrapBefore,
   after:{path:releaseIdentityPath,sha256:'69e91a94db1d26791a91f88339292a9208df35a432ed7c6a9ff1809ab25cc39b',bytes:77628}});
+ retainedHelperSteps.push({
+  'path': 'scripts/retained-current-context-identity.mjs',
+  'source_parent': 'e452e6385ec16eb81e133dcf7de4f369448dbe6b',
+  'source_commit': 'a7ff310d7c6693b7af06459caabc5695d9689cd7',
+  'before': {
+    'path': 'scripts/retained-current-context-identity.mjs',
+    'sha256': '69e91a94db1d26791a91f88339292a9208df35a432ed7c6a9ff1809ab25cc39b',
+    'bytes': 77628
+  },
+  'after': {
+    'path': 'scripts/retained-current-context-identity.mjs',
+    'sha256': 'a6ef8354a1f74fc29e6a32eb4aa6c1282b0990cee5572c9abd877e8ff6c3280b',
+    'bytes': 78055
+  }
+});
  const pnpmHelperCommit='c9db77fa11f5f13206d1287d7e3c84a77be70330';
  assert.deepEqual(git(['log','--format=%H','--reverse','87ac0205e07bfb55a4faafab1ad198aec3aace52..HEAD',
   '--',pnpmBootstrapHelper.path]).toString().trim().split('\n'),
@@ -882,6 +897,18 @@ export function prepareInventoryReaders(root){
  assert.equal(densityReaders.source_scope_only, true);
  assert.equal(densityReaders.artifact_or_audit_admission_granted, false);
  selectReviewPrograms.push(...densityReaders.programs.filter(step => selectedPrograms.has(step.path)));
+ const roleReadersRef = {
+  'path': 'compatibility/rc/main-ordinary-role-readers-v1.json',
+  'sha256': 'e6b5fb406693756f823c6e15770f08da90c4004d25a95adc06451d90cb69e430',
+  'bytes': 18064
+};
+ const roleReadersRaw = physical(roleReadersRef.path);
+ check(roleReadersRaw,roleReadersRef);
+ const roleReaders = JSON.parse(roleReadersRaw);
+ assert.equal(roleReaders.line,'main');
+ assert.equal(roleReaders.source_scope_only,true);
+ assert.equal(roleReaders.artifact_or_audit_admission_granted,false);
+ selectReviewPrograms.push(...roleReaders.programs.filter(step => selectedPrograms.has(step.path)));
  const programBlobs = readHistoricalBlobs(git, selectReviewPrograms.flatMap(step => [
   {commit: step.source_parent, path: step.path},
   {commit: step.source_commit, path: step.path},
@@ -3197,6 +3224,25 @@ export function prepareInventoryReaders(root){
   const {parent,commit,before,after}=change;
   selectionOutputSteps.push({parent,commit,updates:[{path,before,after}]});
  }
+ selectionOutputSteps.push({
+  'parent': 'e452e6385ec16eb81e133dcf7de4f369448dbe6b',
+  'commit': 'a7ff310d7c6693b7af06459caabc5695d9689cd7',
+  'updates': [
+    {
+      'path': 'scripts/retained-selection-metadata-context.mjs',
+      'before': {
+        'path': 'scripts/retained-selection-metadata-context.mjs',
+        'sha256': '90877dce505d2516a32e907f32598027c6917ede294afcbcab797800e1a6c0ef',
+        'bytes': 19600
+      },
+      'after': {
+        'path': 'scripts/retained-selection-metadata-context.mjs',
+        'sha256': '0265a14166af8b4cbe26af02dba88e99adc80c397412c6acd90e1b653724b310',
+        'bytes': 20048
+      }
+    }
+  ]
+});
  const selectionJudgmentStep={parent:selectionJudgmentParent,commit:selectionJudgmentCommit,updates:[{
   path:selectionJudgmentProbe,
   before:{path:selectionJudgmentProbe,sha256:'d24348001cd94093aa3e975109a7ff1928cc5ee776ddc4cdb3989464303af952',bytes:5800},
