@@ -17,6 +17,7 @@ import {
 } from '../internal/testing/owned-test-events';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   Directive,
   ElementRef,
@@ -25,6 +26,7 @@ import {
   OnDestroy,
   OnInit,
   Provider,
+  provideZonelessChangeDetection,
   QueryList,
   Type,
   ViewChild,
@@ -4306,4 +4308,54 @@ class AutocompleteWithActivatedEvent {
   @ViewChild(MatLegacyAutocompleteTrigger) trigger: MatLegacyAutocompleteTrigger;
   @ViewChild(MatLegacyAutocomplete) autocomplete: MatLegacyAutocomplete;
   @ViewChildren(MatLegacyOption) options: QueryList<MatLegacyOption>;
+}
+
+describe('MatAutocomplete in a zoneless detached view', () => {
+  for (const detached of [false, true]) {
+    for (const action of ['selection', 'escape'] as const) {
+      it(`should close on ${action} when the trigger view is ${detached ? 'detached' : 'attached'}`, async () => {
+        TestBed.configureTestingModule({
+          imports: [ZonelessDetachedAutocomplete],
+          providers: [provideZonelessChangeDetection(), LEGACY_NOOP_ANIMATIONS],
+        });
+        const fixture = TestBed.createComponent(ZonelessDetachedAutocomplete);
+        await fixture.whenStable();
+        const {trigger, changeDetectorRef, selected} = fixture.componentInstance;
+        if (detached) {
+          changeDetectorRef.detach();
+        }
+
+        trigger.openPanel();
+        await fixture.whenStable();
+        expect(trigger.panelOpen).toBe(true);
+
+        const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+        if (action === 'selection') {
+          overlay.querySelector<HTMLElement>('mat-option')!.click();
+        } else {
+          dispatchKeyboardEvent(document.body, 'keydown', ESCAPE);
+        }
+        await fixture.whenStable();
+
+        expect(trigger.panelOpen).toBe(false);
+        expect(selected).toEqual(action === 'selection' ? ['One'] : []);
+      });
+    }
+  }
+});
+
+@Component({
+  standalone: true,
+  imports: [MatLegacyAutocompleteModule],
+  template: `
+    <input [matAutocomplete]="auto">
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected.push($event.option.value)">
+      <mat-option value="One">One</mat-option>
+    </mat-autocomplete>
+  `,
+})
+class ZonelessDetachedAutocomplete {
+  @ViewChild(MatLegacyAutocompleteTrigger) trigger: MatLegacyAutocompleteTrigger;
+  selected: string[] = [];
+  constructor(readonly changeDetectorRef: ChangeDetectorRef) {}
 }

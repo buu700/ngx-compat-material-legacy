@@ -5,7 +5,7 @@
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
-import {afterNextRender, ApplicationRef, type AfterRenderRef, type Injector, type NgZone}
+import {afterNextRender, ApplicationRef, type AfterRenderRef, type Injector, NgZone}
   from '@angular/core';
 import {Observable} from 'rxjs';
 import {take} from 'rxjs/operators';
@@ -18,12 +18,17 @@ export function afterLegacyRender(zone: NgZone, injector: Injector): Observable<
     // A manual injector without an application keeps the original zone-only path.
     let rendered: AfterRenderRef | null = null;
     try {
-      if (injector.get(ApplicationRef, null)) {
+      const app = injector.get(ApplicationRef, null);
+      if (app) {
+        // A view injector binds the hook to its view, so it never runs while the view or an
+        // ancestor is detached. Zone stability covers that case, but a zoneless application
+        // (whose NoopNgZone is not an NgZone) needs the hook bound to the application.
+        const renderInjector = zone instanceof NgZone ? injector : app.injector;
         rendered = afterNextRender(() => {
           if (zone.isStable) {
             subscriber.next();
           }
-        }, {injector});
+        }, {injector: renderInjector});
       }
     } catch (error) {
       stable.unsubscribe();
