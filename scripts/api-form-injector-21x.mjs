@@ -12,7 +12,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
-import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
+import {lifecycleApiEvidence, exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 import {captureTrailingNodeInjector, verifyManualConstructorWithoutInjector, verifyTrailingInjectorScope} from './api-trailing-node-injector.mjs';
 
@@ -46,10 +46,11 @@ const fixtureText = [
 
 function exactRole(symbol, context) {
   if (symbol?.symbol_id !== FORM_INJECTOR_21X || !context?.tarball || !context.packageRoot || !context.referenceRoot) return null;
-  const evidence = readEvidence();
+  let evidence = readEvidence();
   assert.equal(evidence.line, '21.x');
   const artifact = exactApiArtifact(context, evidence.artifact);
   if (!artifact) return null;
+  evidence = lifecycleApiEvidence(artifact, 'form-field', evidence);
   assert.equal(process.versions.node, '24.21.0');
   assert.equal(hash(JSON.stringify(symbol.shape)), evidence.shape);
   assert.ok(exactApiPackage(context, artifact), 'form-field packed image changed');
@@ -132,9 +133,10 @@ export function partitionFormInjector({symbol, Type, core, fixture, captured, re
 export function formInjectorObservationProblems(row, context) {
   if (row?.symbol?.symbol_id !== FORM_INJECTOR_21X || !context?.tarball) return [];
   try {
-    const evidence = readEvidence();
+    let evidence = readEvidence();
     const artifact = exactApiArtifact(context, evidence.artifact);
     if (!artifact) return [];
+    evidence = lifecycleApiEvidence(artifact, 'form-field', evidence);
     assert.equal(row.factory_outcome, 'returned');
     assert.equal(row.factory_returned_owned_instance, true);
     assert.equal(row.factory_node_kind, 'element');

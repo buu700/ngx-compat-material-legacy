@@ -12,7 +12,7 @@ import {join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
-import {exactApiArtifact, exactApiPackage} from './api-exact-package.mjs';
+import {lifecycleTabStack, lifecycleApiEvidence, exactApiArtifact, exactApiPackage} from './api-exact-package.mjs';
 import {verifyTrailingInjectorScope} from './api-trailing-node-injector.mjs';
 
 const require = createRequire(import.meta.url);
@@ -36,7 +36,7 @@ export function tabHeaderRenderInjectorProfile(symbol, context) {
   if (!artifact) return null;
   const row = evidence.rows.find(item => item.id === symbol.symbol_id);
   assert.ok(row && hash(JSON.stringify(symbol.shape)) === row.shape, 'changed original tab header factory shape');
-  return {evidence: {...evidence, artifact}, row};
+  return {evidence: {...lifecycleApiEvidence(artifact, 'tabs', evidence), artifact}, row};
 }
 
 function currentObservation({evidence, row}) {
@@ -84,7 +84,7 @@ export function partitionTabHeaderRenderInjector({profile, Type, core, fixture, 
   const uri = pathToFileURL(file).href;
   const packedFrames = String(request.stack).split('\n').filter(line => line.includes(uri))
     .map(line => line.replace(uri, 'file://<packed tabs>'));
-  assert.deepEqual(packedFrames.slice(0, row.injectorStack.length), row.injectorStack);
+  assert.deepEqual(packedFrames.slice(0, row.injectorStack.length), lifecycleTabStack(evidence.artifact, row.injectorStack));
   const injector = captured.value._renderInjector, node = fixture.element;
   assert.ok(injector && injector.get(core.ElementRef).nativeElement === node.element.nativeElement,
     'tab header render Injector belongs to a different element');

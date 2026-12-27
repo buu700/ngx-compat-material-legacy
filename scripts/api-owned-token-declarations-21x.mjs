@@ -9,7 +9,7 @@ import {readFileSync, realpathSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
+import {lifecycleApiEvidence, exactApiArtifact, exactApiPackage, predecessorApiDeclarationRows} from './api-exact-package.mjs';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
 
 const require = createRequire(import.meta.url);
@@ -53,8 +53,10 @@ export function ownedTokenDeclarationProof(symbol, file, context) {
   try {
     const raw = readFileSync(join(root, 'compatibility/rc/api/owned-token-declarations-21x.json'));
     if (hash(raw) !== evidenceHash) return null;
-    const evidence = JSON.parse(raw), proof = evidence.results[contract.family], ts = require('typescript');
+    const evidence = JSON.parse(raw), ts = require('typescript');
     const artifact = exactApiArtifact(context, evidence.artifact);
+    const previous = evidence.results[contract.family];
+    const proof = contract.family === 'tabs' ? lifecycleApiEvidence(artifact, 'tabs', previous) : previous;
     if (!artifact || evidence.line !== '21.x' || ts.version !== evidence.typescript || process.version !== evidence.node ||
         symbol.kind !== 'primary' || symbol.family !== 'legacy-' + contract.family || symbol.name !== proof.exported ||
         hash(JSON.stringify(symbol.shape)) !== proof.shape || hash(file.text) !== proof.candidate ||

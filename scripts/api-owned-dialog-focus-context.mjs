@@ -15,7 +15,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {originalCompilerFactoryContext} from './api-original-factory-contexts.mjs';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
 import {readDialogApiEvidence} from './api-dialog-signatures-21x.mjs';
-import {exactApiArtifact, exactApiPackage} from './api-exact-package.mjs';
+import {lifecycleApiEvidence, exactApiArtifact, exactApiPackage} from './api-exact-package.mjs';
 import {verifyTrailingInjectorScope} from './api-trailing-node-injector.mjs';
 const require=createRequire(import.meta.url),flags=['optional','self','skipSelf','host'];
 const profiles={
@@ -42,7 +42,7 @@ export function packedDialogFocusProfile(symbol,context){
  const artifact=exactApiArtifact(context,evidence.artifact);
  if(!artifact)return null;
  if(sha(JSON.stringify(symbol.shape))!==evidence.factories[symbol.symbol_id])throw Error('original dialog constructor shape differs');
- return {...evidence,artifact};
+ return {...evidence,artifact,focus:lifecycleApiEvidence(artifact, 'dialog', evidence.focus)};
 }
 
 function verifyPackedFocus(evidence,context,file,Type,Owner,source,captured){
