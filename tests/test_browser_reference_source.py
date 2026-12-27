@@ -11,7 +11,9 @@ class BrowserReferenceSourceTests(unittest.TestCase):
         command=['node','tests/browser_reference_source_probe.mjs']
         if os.environ.get('BROWSER_REFERENCE_SOURCE_REPORT'):
             command.append(os.environ['BROWSER_REFERENCE_SOURCE_REPORT'])
-        child=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=1800)
+        # Replaying both fault lifetimes over all 572 current bindings can
+        # exceed half an hour. Leave time for the other cases in the 2h job.
+        child=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=5400)
         self.assertEqual(child.returncode,0,child.stdout+child.stderr)
         report=json.loads(child.stdout)
         self.assertEqual(report['complete_source_transitions'],4)
