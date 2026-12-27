@@ -401,6 +401,8 @@ export class MatLegacyFormField
 
     if (this._control !== this._previousControl) {
       this._initializeControl(this._previousControl);
+      // The OnPush template also reads the label identity and empty state from the control.
+      this._changeDetectorRef.markForCheck();
 
       if (this._control.ngControl && this._control.ngControl.control) {
         this._previousControlValidatorFn = this._control.ngControl.control.validator;
