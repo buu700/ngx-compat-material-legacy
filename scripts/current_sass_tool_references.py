@@ -323,6 +323,10 @@ def _current_21x_verification_tools(root, member):
         (14, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v14.json',
             sha256='fad76010587c6984dc9f338828e2dde19f54cb26bd635a93b64e4fd80cd28fac', bytes=1034), [
             'scripts/api-exact-package.mjs']),
+        (15, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v15.json',
+            sha256='28b3f88ff5fe02640a124eb012d97a30c2ad2963aa7c315d752e1fe554ced07d', bytes=1540), [
+            'scripts/historical-contract-repair-source.mjs',
+            'tests/retained_21x_sources_probe.mjs']),
     ]:
         retained = json.loads(member(ref))
         assert retained['schema_version'] == version and retained['line'] == packet['line'] and retained['role'] == packet['role']
