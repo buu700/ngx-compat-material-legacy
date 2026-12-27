@@ -8,9 +8,15 @@ historical TypeScript `@angular/material/legacy-*` module specifiers to
 
 ## Run from the packed tarball
 
+After publication, download this exact version with
+`npm pack @ngx-compat/material-legacy-migrate-cli@21.0.0-rc.0`.
+Compare its SHA-256 digest to the release record before extracting it into a
+fresh directory. Use `--dry-run` to preview changes and review all diagnostics.
+The CLI rejects unknown flags and refuses to combine `--dry-run` with `--apply`.
+
 ```bash
 # Verify identity before extracting/executing (use the published sha256)
-sha256sum ngx-material-legacy-migrate-cli-*.tgz
+sha256sum ngx-compat-material-legacy-migrate-cli-21.0.0-rc.0.tgz
 
 mkdir -p /tmp/migrate-cli
 tar -xzf ngx-compat-material-legacy-migrate-cli-21.0.0-rc.0.tgz -C /tmp/migrate-cli

@@ -91,15 +91,16 @@ node scripts/migrate-legacy-cli.mjs /path/to/file.scss --json \
 - Exit `0` when only safe edits / nothing to do; exit `1` when any file has blocking
   diagnostics or unacknowledged risks; exit `2` on bad usage.
 
-## Motion note (`MATERIAL_ANIMATIONS`)
+## Motion on 21.x
 
-Overlay contracts (`legacy-dialog` / `legacy-menu` / `legacy-select` / …) still
-own historical `@angular/animations` trigger metadata. Consumers who need to
-disable Material animations should prefer the public
-`MATERIAL_ANIMATIONS` token from `@angular/material/core` (e.g. provide
-`{animationsDisabled: true}`) rather than deleting legacy animation recipes.
-See `compatibility/motion-overlay-trio.md`. No engine-bound trigger removals in
-this wave.
+Keep the application's existing animation providers during migration. The
+legacy dialog, menu and select implement their own transitions. Review imports
+of historical trigger recipes manually. The shared motion helper respects
+`MATERIAL_ANIMATIONS` with `{animationsDisabled: true}` and Angular's
+`NoopAnimations` mode. Some components, including the legacy button,
+checkbox and progress bar, read the Angular animation mode directly. Test
+these controls and their ripples in the application's actual injector.
+The CLI does not convert those providers on 21.x.
 
 Apply stages all edits before replacing source files. A replacement error restores completed replacements when their bytes and file identities still match this invocation. If recovery encounters a newer edit or cannot restore a file, the CLI exits nonzero and `--json` reports `transaction.recovery_files`, including retained backups and original SHA256 hashes. Inspect those files before restoring a backup manually. Do not retry an unresolved recovery blindly.
 
