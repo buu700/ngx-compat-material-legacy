@@ -149,6 +149,38 @@ def _successors(line,rows):
             if (hashlib.sha256(raw).hexdigest(),len(raw))!=(ref['sha256'],ref['bytes']):
                 raise ValueError('ordered runtime continuation bytes')
         result[path]=after
+    runtime['steps'].append({
+      "parent": "665d4f2b3f907b9a94508c5bdce253afa9a22751",
+      "commit": "32ffb867e5fe2bbac867d6e97b33e3f132122914",
+      "updates": [
+        {
+          "path": "scripts/sass-ordered-aggregate-contract.mjs",
+          "before": {
+            "path": "scripts/sass-ordered-aggregate-contract.mjs",
+            "sha256": "c156444de4c6c8ccc21df588d00d2127a483c592071bc0e5411c0b19b6f8148a",
+            "bytes": 5989
+          },
+          "after": {
+            "path": "scripts/sass-ordered-aggregate-contract.mjs",
+            "sha256": "a172dd4f375a0e1e977f4bda590b1860c6ce64037470b4697c90eaba087f4e5f",
+            "bytes": 5989
+          }
+        },
+        {
+          "path": "scripts/sass_ordered_aggregate_admission.py",
+          "before": {
+            "path": "scripts/sass_ordered_aggregate_admission.py",
+            "sha256": "c3e39f39a63e4a51aaef7a0d0e7feb45a5dabc501b6716c9e3a0f09e35532ecf",
+            "bytes": 18721
+          },
+          "after": {
+            "path": "scripts/sass_ordered_aggregate_admission.py",
+            "sha256": "44e73c60801307fa3db98149191e58b97fdd2b3985f4bcd8ca8b314e57228cd5",
+            "bytes": 18721
+          }
+        }
+      ]
+    })
     for step in runtime['steps']:
         if (git('rev-list','--parents','-n','1',step['commit']).decode().split()!=[step['commit'],step['parent']]
             or [row['path'] for row in step['updates']]!=names[:2]):
@@ -170,6 +202,7 @@ def _successors(line,rows):
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v4.json', '1a2f55f165a3308a249e8773c0e4d6fb4ebc18ba7f638c973db574fc3705de83', 1423),
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v5.json', '68df2c1036e608447a24542aa8651063569554298bb2c0ed18fd0fa684139e1a', 1423),
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v6.json', '91f71694c2c9856a1ee4067216c0fc3aaedba8b0c3de75cee39697e98d35035d', 1423),
+        ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v7.json', '33bbab0480e48ecc4d195395e5d543386046f9b51e35709389bf5308d56376aa', 1423),
     )
     for path,sha256,size in density_continuations:
         location=_ROOT/path
@@ -204,37 +237,6 @@ def _check(line):
     m=json.loads(raw);rows=m['files']
     if m['schema_version']!=1 or type(rows) is not list or len({e['path'] for e in rows})!=len(rows):raise ValueError('invalid manifest')
     updates=_successors(line,rows)
-
-    # Keep the exact original inputs and validate each successor independently.
-    for before, after in [
-  [
-    {
-      "path": "scripts/sass-ordered-aggregate-contract.mjs",
-      "sha256": "c156444de4c6c8ccc21df588d00d2127a483c592071bc0e5411c0b19b6f8148a",
-      "bytes": 5989
-    },
-    {
-      "path": "scripts/sass-ordered-aggregate-contract.mjs",
-      "sha256": "a172dd4f375a0e1e977f4bda590b1860c6ce64037470b4697c90eaba087f4e5f",
-      "bytes": 5989
-    }
-  ],
-  [
-    {
-      "path": "scripts/sass_ordered_aggregate_admission.py",
-      "sha256": "c3e39f39a63e4a51aaef7a0d0e7feb45a5dabc501b6716c9e3a0f09e35532ecf",
-      "bytes": 18721
-    },
-    {
-      "path": "scripts/sass_ordered_aggregate_admission.py",
-      "sha256": "44e73c60801307fa3db98149191e58b97fdd2b3985f4bcd8ca8b314e57228cd5",
-      "bytes": 18721
-    }
-  ]
-]:
-        prior=updates.get(before['path']) or next(entry for entry in rows if entry['path']==before['path'])
-        if prior!=before or before['path']!=after['path']:raise ValueError('aggregate predecessor')
-        updates[after['path']]=after
     for original in rows:
         e=updates.get(original['path'],original)
         p=_ROOT
