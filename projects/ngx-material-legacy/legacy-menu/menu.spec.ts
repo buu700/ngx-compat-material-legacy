@@ -2190,6 +2190,41 @@ describe('MatMenu', () => {
     fixture.destroy();
   }));
 
+  it('releases panel interaction when the enter animation is canceled', fakeAsync(() => {
+    const fixture = createComponent(
+      SimpleMenu,
+      [{provide: LEGACY_ANIMATIONS_TEST_OVERRIDE, useValue: 'enabled'}],
+      [FakeIcon],
+    );
+    fixture.detectChanges();
+    const {trigger} = fixture.componentInstance;
+    trigger.openMenu();
+    fixture.detectChanges();
+    const panel = overlayContainerElement.querySelector('.mat-menu-panel') as HTMLElement;
+    const dispatchMotion = (type: string, target: HTMLElement = panel) => {
+      target.dispatchEvent(
+        new AnimationEvent(type, {animationName: 'mat-legacy-menu-enter', bubbles: true}),
+      );
+      fixture.detectChanges();
+    };
+
+    dispatchMotion('animationstart');
+    expect(panel.classList).toContain('mat-menu-panel-animating');
+    // A canceled descendant animation does not settle the panel.
+    dispatchMotion('animationcancel', panel.querySelector('.mat-menu-item') as HTMLElement);
+    expect(panel.classList).toContain('mat-menu-panel-animating');
+
+    dispatchMotion('animationcancel');
+    expect(panel.classList).not.toContain('mat-menu-panel-animating');
+    expect(trigger.menuOpen).toBeTrue();
+
+    trigger.closeMenu();
+    fixture.detectChanges();
+    tick(500);
+    expect(overlayContainerElement.querySelector('.mat-menu-panel')).toBeFalsy();
+    fixture.destroy();
+  }));
+
   describe('animations', () => {
     it('should enable ripples on items by default', fakeAsync(() => {
       const fixture = createComponent(SimpleMenu, [], [FakeIcon]);
