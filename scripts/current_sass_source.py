@@ -22,6 +22,7 @@ FOCUS_STYLE_PACKET=dict(path='compatibility/rc/current-main-strong-focus-source-
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 INPUTS_SHA = '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9'
 SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='50783ff971ed25511c832c45ffbf5944f0ce3989672aefd9bad1d9ae0af6a283', bytes=34281)
+THEME_SET_AFTER = 'c66222e32b44083341f3dc77aa2678abce3e55ce799b8b3d9970c2c18c20314b'
 SELECT_V8_PRIOR = dict(path='scripts/select_dialog_finite_source_successor_v8.py',
                        sha256='aa88cd92172daa59fc6790675b322047616b2e73c63f50c269b6084751146291', bytes=31013)
 SELECT_V8 = dict(path=SELECT_V8_PRIOR['path'],
@@ -168,6 +169,7 @@ class CurrentSassSource:
             assert _physical(root, path) == actual, 'source changed during read ' + path
             return actual
         focus_style=None;git_style_before=None;tooltip_resource=None;git_tooltip_before=None;form_field=[];protected_transitions=[]
+        themes=[];theme_resources=[]
         toolchain_inputs = {}
         def member(row):
             toolchain = toolchain_inputs.get(row['path'])
@@ -178,10 +180,12 @@ class CurrentSassSource:
             if protected_row is not None: assert row['bytes']==protected_row['before']['bytes']
             ff=next((item for item in form_field if item['path']==row['path'] and item['before']['sha256']==row['sha256']),None)
             if ff is not None: assert row['bytes']==ff['before']['bytes']
+            theme = next((item for item in themes + theme_resources if item['path'] == row['path'] and item['before']['sha256'] == row['sha256']), None)
+            if theme is not None: assert row['bytes'] == theme['before']['bytes']
             projected = next((style for style in (focus_style, tooltip_resource) if style is not None and
                               row['path'] == style['before']['path'] and row['sha256'] == style['before']['sha256']), None)
             if projected is not None: assert row['bytes'] == projected['before']['bytes']
-            row = protected_row['current'] if protected_row is not None else ff['current'] if ff is not None else projected['after'] if projected is not None else sixth.qualify(row) or focus.qualify(row) or product.qualify(row) or (graph_successor.qualify(row) if graph_successor is not None else None) or row
+            row = protected_row['current'] if protected_row is not None else ff['current'] if ff is not None else theme['current'] if theme is not None else projected['after'] if projected is not None else sixth.qualify(row) or focus.qualify(row) or product.qualify(row) or (graph_successor.qualify(row) if graph_successor is not None else None) or row
             raw = current(row['path'])
             assert _hash(raw) == row['sha256'] and len(raw) == row['bytes'], 'changed current Sass source ' + row['path']
             return raw
@@ -214,12 +218,17 @@ class CurrentSassSource:
                    if initial_line=='main' else SelectDialogFiniteSourceV4)
         product = Product(root, read=read, line=initial_line)
         Focus = (_verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v7.py', '2e85e1ed1379da5c89dd0ab356505e38d7225e950566eee839e8395276a0f718', 'DialogFocusFiniteSourceV7') if initial_line=='main' else _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py', '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778', 'DialogFocusFiniteSourceV5'))
-        Sixth = (_verified_helper(root, 'scripts/stepper_current_peer_source_v6.py',
-                                  '3947f31b4fc9c2f129ca3492bb9c8f79ac63316ea475631f9648669014057ed1', 'StepperCurrentPeerSourceV4')
+        Sixth = (_verified_helper(root, 'scripts/stepper_current_peer_source_v7.py',
+                                  '086850f6f4733fc120c47631ec8b776dec395e040739b91c5ca2af99095ce516', 'StepperCurrentPeerSourceV4')
                  if initial_line == 'main' else _verified_helper(root, 'scripts/stepper_sixth_source.py',
                                   '3b6408d97f09d887686952600844c306ad434d1f626cc6a4b74701b536ce79d7', 'StepperSixthSource'))
         focus = Focus(root, read=read, line=initial_line)
         sixth = Sixth(root, read=read)
+        if initial_line == 'main':
+            # The Stepper helper authenticated these eight themes and the Menu template against Git and physical bytes.
+            continuation = sixth.continuation
+            themes, theme_resources = continuation['theme_transitions'], continuation['resource_transitions']
+            assert (len(themes), len(theme_resources)) == (8, 1)
         for owner in (product, focus, sixth):
             for row in owner.bound:
                 if row['path'] in bound:
@@ -265,6 +274,8 @@ class CurrentSassSource:
             helper = 'scripts/stepper-current-peer-source-v6.mjs'
             helper_raw = current(helper)
             assert _hash(helper_raw) == 'efbe775f61a089259dcefb1160991909f57bedefab816b2c43f8c9fc704c6905' and len(helper_raw)==19519
+            theme_js = current('scripts/stepper-current-peer-source-v7.mjs')
+            assert _hash(theme_js) == '2041295254776d7741d0254a53baa2186c790fba837949e5d2282027cf3f648d' and len(theme_js) == 28397
             old_js=current('scripts/stepper-current-peer-source-v4.mjs');assert _hash(old_js)=='9ed4857d9f5235f36d652284a3bf435dc8cf545500f314e3189f5f743c08d6a1' and len(old_js)==14887
         if initial_line=='main':
             packet_raw=current(FOCUS_STYLE_PACKET['path']);assert _ref(FOCUS_STYLE_PACKET['path'],packet_raw)==FOCUS_STYLE_PACKET;focus_style=json.loads(packet_raw)
@@ -314,7 +325,10 @@ class CurrentSassSource:
             js_source = toolchain_git('show', SELECT_V8_COMMIT + ':' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='b46c333982de5ddee93298f9e9232f12e17e2760643800842d82a82e6781c6dc', bytes=36060)
             assert _ref(SOURCE_JS['path'], js_source) == js_ref
+            js_source = toolchain_git('show', 'dbd463dc129ada8406ab39eebd352fe8793a1268:' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='824849b269bdd143104682ba72f445f589f5251284f17d67df786d3e96b9c2d1', bytes=37343)
+            assert _ref(SOURCE_JS['path'], js_source) == js_ref
+            js_ref = dict(path=SOURCE_JS['path'], sha256='7c2790e8caa98e734d8b82fbfc621b9353ebd27638c5a8acb381a78042d1b665', bytes=39600)
         member(js_ref)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA
@@ -360,6 +374,14 @@ class CurrentSassSource:
                 'show', '8baa761eca624c9d71293c3d31750a2b3fdeebf0:' + row['path']], cwd=root, env=env)
             assert _ref(row['path'], before) == row['before']
             historical[row['path']] = before
+        for row in theme_resources:
+            assert row['path'] not in historical
+            env = dict(PATH=os.environ.get('PATH', ''), GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_SYSTEM='/dev/null',
+                       GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0')
+            before = subprocess.check_output(['git', '--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0',
+                'show', source['before_commit'] + ':' + row['path']], cwd=root, env=env)
+            assert _ref(row['path'], before) == row['before']
+            historical[row['path']] = before
         changes = {row['path']: row for row in packet['additional_modules']}
         for row in changes.values():
             before = historical[row['path']]
@@ -385,9 +407,9 @@ class CurrentSassSource:
         member(source['semantic_receipt'])
         for row in source['unchanged_owned_sass_before_inputs']:
             actual = member(changes[row['path']]['current'] if row['path'] in changes else row)
-            if row['path'] not in changes and not any(item['path']==row['path'] for item in form_field):
+            if row['path'] not in changes and not any(item['path']==row['path'] for item in form_field + themes):
                 assert actual == historical[row['path']]
-            for item in form_field:
+            for item in form_field + themes:
                 if item['path']==row['path']: assert _ref(row['path'],historical[row['path']])==item['before']
         for row in protected_packet['branches'][line]['protected_inputs']:
             if graph_successor is None or row['path'] not in graph_successor.removed: member(row)
@@ -398,10 +420,10 @@ class CurrentSassSource:
         assert [row for row in graph['non_target_owned_style_template_graph'] if row['path'] == CARD] == [changes[CARD]['before']]
         for row in graph['non_target_owned_style_template_graph']:
             member(changes[CARD]['current'] if row['path'] == CARD else row)
-        transitions = [dict(path=row['path'], before=row['before'], current=row['current']) for row in source['modules'] + packet['additional_modules']] + [sixth_transition] + ([dict(path=focus_style['before']['path'],before=focus_style['before'],current=focus_style['after'])] if focus_style else []) + form_field
+        transitions = [dict(path=row['path'], before=row['before'], current=row['current']) for row in source['modules'] + packet['additional_modules']] + [sixth_transition] + ([dict(path=focus_style['before']['path'],before=focus_style['before'],current=focus_style['after'])] if focus_style else []) + form_field + themes
         # Component resources do not change the finite theme/source-set contract.
         resource_transitions = ([dict(path=tooltip_resource['before']['path'], before=tooltip_resource['before'],
-                                      current=tooltip_resource['after'])] if tooltip_resource else []) + graph_resource_transitions
+                                      current=tooltip_resource['after'])] if tooltip_resource else []) + graph_resource_transitions + theme_resources
         for row in transitions:
             member(row['current'])
         source_sets, source_set_successors = {}, []
@@ -436,6 +458,20 @@ class CurrentSassSource:
                         next_rows.append(row)
                     assert seen==1;final_rows=next_rows
                 final_hash=_hash(json.dumps(final_rows,separators=(',',':')).encode());assert final_hash=='9e9644112b2451b42b1f91d84fc00c963714e433d5b0c03fe3c1a9f2c6c2b56f'
+            if themes:
+                assert final_hash == continuation['source_set_before']
+                for item in themes:
+                    seen, next_rows = 0, []
+                    for row in final_rows:
+                        if row['root'] == 0 and 'projects/ngx-material-legacy/' + row['path'] == item['path']:
+                            seen += 1
+                            assert row['sha256'] == item['before']['sha256'] and row['bytes'] == item['before']['bytes']
+                            row = dict(row, sha256=item['current']['sha256'], bytes=item['current']['bytes'])
+                        next_rows.append(row)
+                    assert seen == 1
+                    final_rows = next_rows
+                final_hash = _hash(json.dumps(final_rows, separators=(',', ':')).encode())
+                assert final_hash == THEME_SET_AFTER == continuation['source_set_after']
             source_sets[final_hash] = final_rows
             source_set_successors.append(dict(historical_sha256=key, current_sha256=final_hash))
         def assert_current():

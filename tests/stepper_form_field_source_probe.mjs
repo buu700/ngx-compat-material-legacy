@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import {lstatSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
 import {basename,join,resolve} from 'node:path';
-import {createStepperCurrentPeerSourceV4} from '../scripts/stepper-current-peer-source-v6.mjs';
+import {createStepperCurrentPeerSourceV4} from '../scripts/stepper-current-peer-source-v7.mjs';
 const root=resolve(process.argv[2]);
 assert.ok(basename(root).startsWith('ngx-stepper-form-field-source-'));
 assert.notEqual(realpathSync(root),realpathSync(process.cwd()));

@@ -28,7 +28,8 @@ const TOOLTIP_RESOURCE_PACKET = Object.freeze({path: 'compatibility/rc/current-m
 const FOCUS_STYLE_PACKET=Object.freeze({path:'compatibility/rc/current-main-strong-focus-source-v1.json',sha256:'e4f6c47d595edc21f102a756e3a827d077c0f717f1968b8672c691d4fb336ccb',bytes:1030});
 const SIXTH_HELPER = Object.freeze({path: 'scripts/stepper-sixth-source.mjs',
   sha256: 'e14efe828ea074fb1aa61bab093add26e836f238d2f869e49206baf890175657'});
-const MAIN_SIXTH_HELPER = Object.freeze({path:'scripts/stepper-current-peer-source-v6.mjs',sha256:'efbe775f61a089259dcefb1160991909f57bedefab816b2c43f8c9fc704c6905'});
+const MAIN_SIXTH_HELPER = Object.freeze({path:'scripts/stepper-current-peer-source-v7.mjs',sha256:'2041295254776d7741d0254a53baa2186c790fba837949e5d2282027cf3f648d'});
+const THEME_SET_AFTER = 'c66222e32b44083341f3dc77aa2678abce3e55ce799b8b3d9970c2c18c20314b';
 const FOCUS_HELPER = Object.freeze({path: 'scripts/dialog-focus-finite-source-successor.mjs',
   sha256: 'd45ce542f0d8a546d77e1a43fc0385f01ff51f908987871803a3a9fd8cc384d7'});
 const compileVerifiedHelper = Function;
@@ -239,6 +240,9 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     graphResourceTransitions = resources.map(row => ({path: row.path,
       before: metadata(row.before), current: graphSuccessor.qualify(metadata(row.after))}));
   }
+  // The Stepper helper authenticated these eight themes and the Menu template against Git and physical bytes.
+  const themes = sixth.continuation?.theme_transitions ?? [], themeResources = sixth.continuation?.resource_transitions ?? [];
+  assert.deepEqual([themes.length, themeResources.length], initialLine === 'main' ? [8, 1] : [0, 0]);
   let focusStyle=null,gitStyleBefore=null,tooltipResource=null,gitTooltipBefore=null,formField=[],protectedTransitions=[];
   if(initialLine==='main'){const path='compatibility/rc/current-main-form-field-source-successor-v1.json',raw=read(path);assert.equal(hash(raw),'5fc17325433fbc76a15993fa33fa14958d04362eb1e7093bde3466b709996e1c');assert.equal(raw.length,3868);formField=JSON.parse(raw).transitions.map(row=>({path:row.path,before:metadata(row.before),current:metadata(row.after)}));assert.equal(formField.length,2);}
   if(initialLine==='main'){
@@ -278,6 +282,8 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     const protectedRow=protectedTransitions.find(item=>item.path===row.path && item.before.sha256===row.sha256);if(protectedRow)assert.equal(row.bytes,protectedRow.before.bytes);
     const ff = formField.find(item => item.path===row.path && item.before.sha256===row.sha256);
     if(ff)assert.equal(row.bytes,ff.before.bytes);
+    const theme = [...themes, ...themeResources].find(item => item.path===row.path && item.before.sha256===row.sha256);
+    if(theme)assert.equal(row.bytes,theme.before.bytes);
     const projected = [focusStyle, tooltipResource].find(style => style &&
       row.path === style.before.path && row.sha256 === style.before.sha256);
     if(projected)assert.equal(row.bytes,projected.before.bytes);
@@ -286,7 +292,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
       assert.equal(row.bytes,toolchain.before.bytes);
       row = toolchain.after;
     }
-    const expected = protectedRow ? protectedRow.current : ff ? ff.current : projected ? projected.after : sixth.qualify(row) ?? focus.qualify(row) ?? product.qualify(row) ?? graphSuccessor?.qualify(row) ?? row;
+    const expected = protectedRow ? protectedRow.current : ff ? ff.current : theme ? theme.current : projected ? projected.after : sixth.qualify(row) ?? focus.qualify(row) ?? product.qualify(row) ?? graphSuccessor?.qualify(row) ?? row;
     const bytes = read(row.path);
     assert.equal(hash(bytes), expected.sha256, 'changed current Sass source ' + row.path);
     assert.equal(bytes.length, expected.bytes);
@@ -295,7 +301,9 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   if(initialLine==='main'){
     member({path:'scripts/select_dialog_finite_source_successor_v6.py',sha256:'f93437e3315e03f8ae60944625f4ad46f60874f345d72b7f70afc3b195d85b31',bytes:18527});
     member({path:'scripts/select_dialog_finite_source_successor_v4.py',sha256:'ddaaada77d28cdcfe7482770adf8eec3f1e47413de70b08ee8d98201768d6855',bytes:13849});
-    member({path:MAIN_SIXTH_HELPER.path,sha256:MAIN_SIXTH_HELPER.sha256,bytes:19519});
+    member({path:MAIN_SIXTH_HELPER.path,sha256:MAIN_SIXTH_HELPER.sha256,bytes:28397});
+    member({path:'scripts/stepper_current_peer_source_v7.py',sha256:'086850f6f4733fc120c47631ec8b776dec395e040739b91c5ca2af99095ce516',bytes:29580});
+    member({path:'scripts/stepper-current-peer-source-v6.mjs',sha256:'efbe775f61a089259dcefb1160991909f57bedefab816b2c43f8c9fc704c6905',bytes:19519});
     member({path:'scripts/stepper_current_peer_source_v6.py',sha256:'3947f31b4fc9c2f129ca3492bb9c8f79ac63316ea475631f9648669014057ed1',bytes:20149});
     member({path:'scripts/stepper_current_peer_source_v4.py',sha256:'e94a50ceae847413bb80538bd19dd5afcd3f2fa212cd8c1c4e296236f625b1fa',bytes:15375});
   }
@@ -388,6 +396,15 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     assert.deepEqual(reference(row.path, before), row.before);
     historical.set(row.path, Buffer.from(before));
   }
+  for (const row of themeResources) {
+    assert.equal(historical.has(row.path), false);
+    const env = {PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
+      GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0'};
+    const before = execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0',
+      'show', source.before_commit + ':' + row.path], {cwd: root, env});
+    assert.deepEqual(reference(row.path, before), row.before);
+    historical.set(row.path, Buffer.from(before));
+  }
   const changes = new Map(packet.additional_modules.map(row => [row.path, row]));
   for (const row of changes.values()) {
     const before = historical.get(row.path);
@@ -413,8 +430,9 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   member(source.semantic_receipt);
   for (const row of source.unchanged_owned_sass_before_inputs) {
     const actual = member(changes.get(row.path)?.current ?? row);
-    if (!changes.has(row.path) && !formField.some(item=>item.path===row.path)) assert.ok(equalBytes(actual, historical.get(row.path)));
-    if(formField.some(item=>item.path===row.path)) assert.deepEqual(reference(row.path,historical.get(row.path)),formField.find(item=>item.path===row.path).before);
+    const successor = [...formField, ...themes].find(item => item.path === row.path);
+    if (!changes.has(row.path) && !successor) assert.ok(equalBytes(actual, historical.get(row.path)));
+    if (successor) assert.deepEqual(reference(row.path, historical.get(row.path)), successor.before);
   }
   for (const row of protectedPacket.branches[line].protected_inputs) if(!graphSuccessor?.removed.includes(row.path)) member(row);
   const graph = census.lines.find(row => row.line === line);
@@ -425,10 +443,10 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   assert.deepEqual(graph.non_target_owned_style_template_graph.filter(row => row.path === CARD), [changes.get(CARD).before]);
   for (const row of graph.non_target_owned_style_template_graph) member(row.path === CARD ? changes.get(CARD).current : row);
   const transitions = [...source.modules.map(row => ({path: row.path, before: row.before, current: row.current})),
-    ...packet.additional_modules.map(row => ({path: row.path, before: row.before, current: row.current})), sixth.transition,...(focusStyle?[{path:focusStyle.before.path,before:focusStyle.before,current:focusStyle.after}]:[]),...formField];
+    ...packet.additional_modules.map(row => ({path: row.path, before: row.before, current: row.current})), sixth.transition,...(focusStyle?[{path:focusStyle.before.path,before:focusStyle.before,current:focusStyle.after}]:[]),...formField, ...themes];
   // Component resources are outside the finite theme module/source-set contract.
   const resourceTransitions = [...(tooltipResource ? [{path: tooltipResource.before.path,
-    before: tooltipResource.before, current: tooltipResource.after}] : []), ...graphResourceTransitions];
+    before: tooltipResource.before, current: tooltipResource.after}] : []), ...graphResourceTransitions, ...themeResources];
   const allTransitions = [...transitions, ...resourceTransitions];
   for (const row of transitions) member(row.current);
   const sourceSets = {}, sourceSetSuccessors = [];
@@ -448,6 +466,21 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     let finalRows=current,finalHash=currentHash;
     if(focusStyle){assert.equal(currentHash,focusStyle.source_set_before);let seen=0;finalRows=current.map(row=>{if(row.root===0&&'projects/ngx-material-legacy/'+row.path===focusStyle.before.path){seen++;assert.equal(row.sha256,focusStyle.before.sha256);assert.equal(row.bytes,focusStyle.before.bytes);return {...row,sha256:focusStyle.after.sha256,bytes:focusStyle.after.bytes};}return row;});assert.equal(seen,1);finalHash=hash(JSON.stringify(finalRows));assert.equal(finalHash,focusStyle.source_set_after);}
     if(formField.length){assert.equal(finalHash,'107fbea0ce4c8529c98cd243232ba833787e18cfc99b22300083d5a9f6b62eb0');for(const t of formField){let seen=0;finalRows=finalRows.map(row=>{if(row.root===0&&'projects/ngx-material-legacy/'+row.path===t.path){seen++;assert.equal(row.sha256,t.before.sha256);assert.equal(row.bytes,t.before.bytes);return {...row,sha256:t.current.sha256,bytes:t.current.bytes};}return row;});assert.equal(seen,1);}finalHash=hash(JSON.stringify(finalRows));assert.equal(finalHash,'9e9644112b2451b42b1f91d84fc00c963714e433d5b0c03fe3c1a9f2c6c2b56f');}
+    if (themes.length) {
+      assert.equal(finalHash, sixth.continuation.source_set_before);
+      for (const theme of themes) {
+        let seen = 0;
+        finalRows = finalRows.map(row => {
+          if (row.root !== 0 || 'projects/ngx-material-legacy/' + row.path !== theme.path) return row;
+          seen++;
+          assert.equal(row.sha256, theme.before.sha256); assert.equal(row.bytes, theme.before.bytes);
+          return {...row, sha256: theme.current.sha256, bytes: theme.current.bytes};
+        });
+        assert.equal(seen, 1);
+      }
+      finalHash = hash(JSON.stringify(finalRows));
+      assert.equal(finalHash, THEME_SET_AFTER); assert.equal(finalHash, sixth.continuation.source_set_after);
+    }
     sourceSets[finalHash] = finalRows;
     sourceSetSuccessors.push({historical_sha256: historicalHash, current_sha256: finalHash});
   }

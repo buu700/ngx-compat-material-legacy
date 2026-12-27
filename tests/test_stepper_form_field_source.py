@@ -11,13 +11,13 @@ import tempfile
 import unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from stepper_current_peer_source_v6 import StepperCurrentPeerSourceV4
+from stepper_current_peer_source_v7 import StepperCurrentPeerSourceV4
 
 
 def fixture(destination):
     """Copy the union of the actual paired bound populations, never hard-link files."""
     assert destination.is_dir() and not destination.is_symlink() and destination.resolve()!=ROOT.resolve()
-    js="import {createStepperCurrentPeerSourceV4} from './scripts/stepper-current-peer-source-v6.mjs';console.log(JSON.stringify(createStepperCurrentPeerSourceV4({root:process.cwd()}).bound));"
+    js="import {createStepperCurrentPeerSourceV4} from './scripts/stepper-current-peer-source-v7.mjs';console.log(JSON.stringify(createStepperCurrentPeerSourceV4({root:process.cwd()}).bound));"
     js_rows=json.loads(subprocess.check_output(['node','--input-type=module','-e',js],cwd=ROOT,text=True,timeout=30))
     rows=StepperCurrentPeerSourceV4(ROOT).bound+js_rows
     expected={}
