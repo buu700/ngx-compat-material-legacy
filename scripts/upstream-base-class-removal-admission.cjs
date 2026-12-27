@@ -58,7 +58,7 @@ const producerFunctions = [
   [validateBaseClassRemovalReview, '7ba2e397b673ed63a07f00a58a5cfdfcfd89238f8d4d574d6cdb992ae6527734'],
   [historicalContractRepairSourceSubject, '3763f9d3deb2c062fe2aebcd584a28d4444e7a31c1d126ad282310b2f5c4d1bb'],
   [readHistoricalContractRepairMember, '7230efd6f26c3bb1f0cc46a3d7f81579eecd03afd7b9df494089cd1105fdd7a7'],
-  [tabsFiniteSourceSuccessor, 'e90e768aac01e8b9a9c65032a5724d3dc2c3a2539a402d80ea880ef30fc08007'],
+  [tabsFiniteSourceSuccessor, '722a35d4182475dcff7c95f9d53bc92c9e283ccee52a6495328acdcd9879f254'],
   [selectDialogFiniteSuccessor, '06fd3f4e3781f5f913dd7174893ef31072204283699dc2a6498856a1e29653ce'],
 ];
 const loadedProducerFunctionSha256 = Object.freeze(producerFunctions.map(([fn]) =>

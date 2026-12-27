@@ -243,6 +243,13 @@ function admissionTransitionPhysical(root) {
     assert.ok(equalBuffers(updated, original(root, '8d40cd67bad9752c97b396ff4cb5943b7593bb1f', {path, ...next})));
     const latest = packageUpdates.get(path);
     const current = original(root, '2be255621ac9bac9c1bf1a8e487bc5aeb43bc5a4', {path, ...latest});
+    if (path === 'scripts/upstream-base-class-removal-admission.cjs') {
+      const oldFunction = 'e90e768aac01e8b9a9c65032a5724d3dc2c3a2539a402d80ea880ef30fc08007';
+      assert.equal(current.toString().split(oldFunction).length, 2);
+      const successor = Buffer.from(current.toString().replace(oldFunction, '722a35d4182475dcff7c95f9d53bc92c9e283ccee52a6495328acdcd9879f254'));
+      assert.ok(equalBuffers(successor, physical(root, path)), 'changed tabs inspector');
+      return {path, sha256: hash(successor), bytes: successor.length};
+    }
     assert.ok(equalBuffers(current, physical(root, path)), 'changed retained source ' + path);
     return {path, sha256: latest.sha256, bytes: latest.bytes};
   }
@@ -307,6 +314,7 @@ function admissionTransitionPhysical(root) {
   });
   selectedRefs.push({path, sha256, bytes});
   const currentFunctions = new Map([
+    ['tabsFiniteSourceSuccessor', '722a35d4182475dcff7c95f9d53bc92c9e283ccee52a6495328acdcd9879f254'],
     ['historicalContractRepairSourceSubject', '3763f9d3deb2c062fe2aebcd584a28d4444e7a31c1d126ad282310b2f5c4d1bb'],
     ['readHistoricalContractRepairMember', '7230efd6f26c3bb1f0cc46a3d7f81579eecd03afd7b9df494089cd1105fdd7a7'],
   ]);
@@ -336,7 +344,18 @@ function admissionTransitionPhysical(root) {
   assert.deepEqual(successor.transitions.map(row=>row.path), ['scripts/upstream-base-class-removal-admission.cjs','scripts/historical-contract-repair-source.mjs']);
   const advanced=new Map(successor.transitions.map(row=>[row.path,row]));
   assert.deepEqual(successor.additional_members.map(ref=>ref.path), ['scripts/tabs-finite-source-successor.mjs','compatibility/rc/parent-tabs-finite-source-successor-v1.json']);
-  for(const ref of successor.additional_members){const actual=physical(root,ref.path);assert.equal(hash(actual),ref.sha256,'changed tabs admission member '+ref.path);assert.equal(actual.length,ref.bytes);}
+  const [tabsOrigin, tabsProof] = successor.additional_members;
+  assert.equal(tabsOrigin.sha256, '849391de899541de13e0307673f0164f35439e16accde0718bd61bd51c9669f7');
+  assert.equal(tabsOrigin.bytes, 5951);
+  const tabsReader = {path: tabsOrigin.path, sha256: '8ab875c8e6dc0da6e20ea145bb282e50c5d95db3f245bbf65652e50b5809ceec', bytes: 7024};
+  const tabsMembers = [tabsReader, tabsProof];
+  const tabIndex = selectedRefs.findIndex(ref => ref.path === tabsReader.path);
+  assert.deepEqual(selectedRefs[tabIndex], tabsOrigin);
+  original(root, 'd883a0a5c8d5b6aa6c8a0a1a676e0b2a0aa41d08', {...tabsOrigin, git_blob: '9df60f17a0da8b8532d9204bdba3a36c1777e840'});
+  const tabSource = original(root, '1e10308a59b565671f95f857ae9a2cf57b20a2b9', {...tabsReader, git_blob: '2b97864a16a8532a62ec272d9ad35d8a0dccf012'});
+  assert.ok(equalBuffers(physical(root, tabsReader.path), tabSource));
+  selectedRefs[tabIndex] = tabsReader;
+  for(const ref of tabsMembers){const actual=physical(root,ref.path);assert.equal(hash(actual),ref.sha256,'changed tabs admission member '+ref.path);assert.equal(actual.length,ref.bytes);}
   // These captured references describe actual module-load images and function
   // text. Restoring disk after import cannot reattribute an older executable.
   for (const [name, captured, expected] of [
@@ -428,7 +447,7 @@ function admissionTransitionPhysical(root) {
   const focusGuard=dialogFocusFiniteSourceSuccessor({root,line:'21.x',read:path=>physical(root,path)});
   return {...transition, inspect_source_function_sha256: {before: transition.inspect_source_function_sha256.before, after: CURRENT_INSPECTOR},
     loaded_source_references: selectedRefs,
-    additional_members: [FOCUS_TRANSITION,focusOrigin,activeFocusHelper,FINAL_TRANSITION,reviewedHelper,PRODUCT_TRANSITION,previousProduct,olderProduct,ADMISSION_INSPECTOR_TRANSITION,...successor.additional_members,...tabs.bound,...productGuard.bound,...focusGuard.bound]};
+    additional_members: [FOCUS_TRANSITION,focusOrigin,activeFocusHelper,FINAL_TRANSITION,reviewedHelper,PRODUCT_TRANSITION,previousProduct,olderProduct,ADMISSION_INSPECTOR_TRANSITION,...tabsMembers,...tabs.bound,...productGuard.bound,...focusGuard.bound]};
 }
 
 /** Only actual physical callbacks are accepted. No historical-reader fallback. */
