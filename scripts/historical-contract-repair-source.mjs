@@ -101,7 +101,8 @@ const retainedRevisions = new Map([
  ['projects/ngx-material-legacy/legacy-table/table.spec.ts', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'],
  ['projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'],
  ['projects/ngx-material-legacy/schematics/migrate-legacy/index.js', 'fb00131ced9d612557f3b64b1e8d0d93e17bd442'],
- ['projects/ngx-material-legacy/schematics/migrate-legacy/sass-rewrite.js', 'fb00131ced9d612557f3b64b1e8d0d93e17bd442'],
+ ['projects/ngx-material-legacy/ng-package.json', 'bb64881dadb90f1d9f047ac61129fad5ccfba54b'],
+ ['projects/ngx-material-legacy/schematics/migrate-legacy/sass-rewrite.js', '2be36a436414e2aec17bae7ea79d5f52f154f5bb'],
  ['projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js', 'fb00131ced9d612557f3b64b1e8d0d93e17bd442'],
 ]);
 function retainedSourceSuccessors(root, line, read) {
@@ -109,15 +110,24 @@ function retainedSourceSuccessors(root, line, read) {
  if (line === '21.x') {
   for (const [path, commit] of retainedRevisions) {
    const before = reference(path, original(root, 'c44772b4e5419262170ab35dec2951949291ee96', path));
-   if (path.startsWith('projects/ngx-material-legacy/schematics/migrate-legacy/')) {
+   if (path === 'projects/ngx-material-legacy/ng-package.json' ||
+       path.startsWith('projects/ngx-material-legacy/schematics/migrate-legacy/')) {
     const history = execFileSync('git', ['--no-replace-objects', 'log', '--reverse', '--format=%H',
       'c44772b4e5419262170ab35dec2951949291ee96..HEAD', '--', path], {cwd:root, encoding:'utf8'});
-    const prior = path.endsWith('/ts-rewrite.js') ? ['712009b441b9d4782440f61bf6de42eab0932b8d'] : [];
+    const prior = path.endsWith('/ts-rewrite.js') ? ['712009b441b9d4782440f61bf6de42eab0932b8d']
+      : path.endsWith('/sass-rewrite.js') ? ['fb00131ced9d612557f3b64b1e8d0d93e17bd442'] : [];
     assert.deepEqual(history.trim().split('\n'), [...prior, commit]);
    }
    const bytes = original(root, commit, path);
    const after = reference(path, bytes);
    assert.notEqual(before.sha256, after.sha256);
+   if (path === 'projects/ngx-material-legacy/ng-package.json') {
+    const config = JSON.parse(bytes);
+    assert.deepEqual(config.assets.splice(2, 3), [
+     './styles/vendor/mdc/**/LICENSE', './styles/vendor/mdc/LICENSE-APACHE-2.0', './styles/vendor/mdc/README.md',
+    ]);
+    assert.deepEqual(config, JSON.parse(original(root, 'c44772b4e5419262170ab35dec2951949291ee96', path)));
+   }
    if (path === SOURCE_PATHS[4]) {
     const current = JSON.parse(bytes);
     const added = current.differences.shift();
