@@ -335,6 +335,10 @@ def _current_21x_verification_tools(root, member):
         (17, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v17.json',
             sha256='273a978f0db55870f87d8c7a70ad62cd93d4782ea1ddd8d56b6c6161ed37fe8d', bytes=1052), [
             'tests/test_historical_source_replay.py']),
+        (18, dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v18.json',
+            sha256='8b56c664af2fa8ede85f477b68176952d9663ec2d224e787768c0cad8e720622', bytes=1538), [
+            'tests/browser_pointer_input_probe.mjs',
+            'tests/ripple_delegation_fixture_subject.mjs']),
     ]:
         retained = json.loads(member(ref))
         assert retained['schema_version'] == version and retained['line'] == packet['line'] and retained['role'] == packet['role']
