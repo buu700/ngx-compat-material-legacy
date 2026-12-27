@@ -22,6 +22,12 @@ FOCUS_STYLE_PACKET=dict(path='compatibility/rc/current-main-strong-focus-source-
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 INPUTS_SHA = '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9'
 SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='50783ff971ed25511c832c45ffbf5944f0ce3989672aefd9bad1d9ae0af6a283', bytes=34281)
+SELECT_V8_PRIOR = dict(path='scripts/select_dialog_finite_source_successor_v8.py',
+                       sha256='aa88cd92172daa59fc6790675b322047616b2e73c63f50c269b6084751146291', bytes=31013)
+SELECT_V8 = dict(path=SELECT_V8_PRIOR['path'],
+                 sha256='cc1e62a103d6355d79cb8f0c0ae23df069234562a804c4ff3923600d6e484322', bytes=32590)
+SELECT_V8_PARENT = '2ad38ba1a89a869649eec6c6b993dc896f1fde25'
+SELECT_V8_COMMIT = 'e85cda5dc049d1ffc20ed1d7d18ae40729e68d77'
 ADDITIONAL = ['projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss',
               'projects/ngx-material-legacy/styles/button/_button-theme.scss',
               'projects/ngx-material-legacy/styles/card/_card-theme.scss']
@@ -100,6 +106,23 @@ def _historical_blobs(root, source, profile):
         cursor = end + 2 + size
     assert cursor == len(raw)
     return result
+
+
+def _assert_select_v8_history(root):
+    # The current Select V8 helper is exactly one recorded commit after its retained predecessor.
+    env = dict(PATH=os.environ.get('PATH', ''), LANG='C', LC_ALL='C', GIT_CONFIG_GLOBAL='/dev/null',
+               GIT_CONFIG_SYSTEM='/dev/null', GIT_TERMINAL_PROMPT='0', GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1')
+    def git(*args):
+        return subprocess.check_output(['git', '--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0', *args],
+                                       cwd=root, env=env)
+    path = SELECT_V8['path']
+    assert git('rev-list', '--parents', '-n', '1', SELECT_V8_COMMIT).decode().split() == [SELECT_V8_COMMIT, SELECT_V8_PARENT]
+    git('merge-base', '--is-ancestor', SELECT_V8_COMMIT, 'HEAD')
+    assert git('log', '--format=%H', SELECT_V8_PARENT + '..HEAD', '--', path).decode().split() == [SELECT_V8_COMMIT], \
+        'unrecorded select source successor'
+    for revision, expected in ((SELECT_V8_PARENT, SELECT_V8_PRIOR), (SELECT_V8_COMMIT, SELECT_V8)):
+        assert _ref(path, git('show', revision + ':' + path)) == expected
+    assert _ref(path, _physical(root, path)) == SELECT_V8, 'changed source executable ' + path
 
 
 def _verified_helper(root, path, digest, name):
@@ -184,8 +207,10 @@ class CurrentSassSource:
                     assert _ref(expected['path'], toolchain_git('show', revision + ':' + expected['path'])) == expected
                 assert _ref(after['path'], current(after['path'])) == after
                 toolchain_inputs[before['path']] = row
+        if initial_line == 'main':
+            _assert_select_v8_history(root)
         Product = (_verified_helper(root,'scripts/select_dialog_finite_source_successor_v8.py',
-                    'aa88cd92172daa59fc6790675b322047616b2e73c63f50c269b6084751146291','SelectDialogFiniteSourceV8')
+                    SELECT_V8['sha256'],'SelectDialogFiniteSourceV8')
                    if initial_line=='main' else SelectDialogFiniteSourceV4)
         product = Product(root, read=read, line=initial_line)
         Focus = (_verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v7.py', '2e85e1ed1379da5c89dd0ab356505e38d7225e950566eee839e8395276a0f718', 'DialogFocusFiniteSourceV7') if initial_line=='main' else _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py', '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778', 'DialogFocusFiniteSourceV5'))
@@ -286,7 +311,10 @@ class CurrentSassSource:
             js_source = toolchain_git('show', 'cc545f21d32707e73452ee66c0625b53b9b73515:' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', bytes=36060)
             assert _ref(SOURCE_JS['path'], js_source) == js_ref
+            js_source = toolchain_git('show', SELECT_V8_COMMIT + ':' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='b46c333982de5ddee93298f9e9232f12e17e2760643800842d82a82e6781c6dc', bytes=36060)
+            assert _ref(SOURCE_JS['path'], js_source) == js_ref
+            js_ref = dict(path=SOURCE_JS['path'], sha256='824849b269bdd143104682ba72f445f589f5251284f17d67df786d3e96b9c2d1', bytes=37343)
         member(js_ref)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA

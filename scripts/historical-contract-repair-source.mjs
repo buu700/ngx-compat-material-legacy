@@ -103,6 +103,18 @@ export function historicalRepairTableSourceProof({root=process.cwd(),live=histor
   return Object.freeze({before:Object.freeze({...packet.before}),after:Object.freeze({...live.signatureAfter}),review:Object.freeze({...packet.review}),qualify,assertImage});
 }
 
+/** The current Select V8 helper is exactly one recorded commit after its retained predecessor. */
+function assertSelectV8History(root,current){
+ const prior={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'eaf2b742506853c96dd2b54377b100a000b2bf0b4dd023d33d38a619e9b8f396',bytes:24205};
+ const commit='e85cda5dc049d1ffc20ed1d7d18ae40729e68d77',parent='2ad38ba1a89a869649eec6c6b993dc896f1fde25';
+ const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
+ const git=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:2*1024*1024});
+ assert.equal(git('rev-list','--parents','-n','1',commit).toString().trim(),commit+' '+parent);
+ git('merge-base','--is-ancestor',commit,'HEAD');
+ assert.equal(git('log','--format=%H',parent+'..HEAD','--',prior.path).toString().trim(),commit,'unrecorded select source successor');
+ for(const [revision,expected] of [[parent,prior],[commit,current]]){const raw=git('show',revision+':'+expected.path);assert.deepEqual({path:expected.path,sha256:hash(raw),bytes:raw.length},expected);}
+}
+
 /** Select the already reviewed source owner for this physical package line. */
 export function historicalRepairSelectSourceOwner({root=process.cwd(),read,line}={}){
  root=resolve(root);assert.ok(line==='21.x'||line==='main');const physical=path=>readEvidenceMember(root,path);if(read===undefined)read=physical;assert.equal(typeof read,'function');let select;
@@ -113,10 +125,11 @@ export function historicalRepairSelectSourceOwner({root=process.cwd(),read,line}
   const raw=physical(source.path);exact(raw,source);const module=requireLocal('./select-dialog-finite-source-v7.mjs');
   assert.ok(Object.isFrozen(module.selectDialogFiniteLoadedImage));assert.deepEqual(module.selectDialogFiniteLoadedImage,source);
   assert.equal(hash(functionToString.call(module.selectDialogFiniteSuccessor)),'e6ab419874774e5d1878257c001d4bc24ea298d28072de22134ad0831895eef1','unauthenticated current select source successor');
-  const current={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'eaf2b742506853c96dd2b54377b100a000b2bf0b4dd023d33d38a619e9b8f396',bytes:24205};
+  const current={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'e597e8f6b939a3c8ee0c8230561c42cbde84d5497471726f8b75075e096ff1f9',bytes:25935};
   const currentRaw=physical(current.path);exact(currentRaw,current);const next=requireLocal('./select-dialog-finite-source-v8.mjs');
   assert.ok(Object.isFrozen(next.selectDialogFiniteLoadedImage));assert.deepEqual(next.selectDialogFiniteLoadedImage,current);
-  assert.equal(hash(functionToString.call(next.selectDialogFiniteSuccessor)),'76fb6cbdb42e8ba92cf3a1c3baeef26954088e64e838820dbcc492226c89e7b9','unauthenticated current select source successor');
+  assert.equal(hash(functionToString.call(next.selectDialogFiniteSuccessor)),'e20335d806df5516e3faac54f134208836b010b9989583e45e3acecca913afd6','unauthenticated current select source successor');
+  assertSelectV8History(root,current);
   const sweepV7=()=>exact(physical(source.path),source);
   const guardedRead=path=>{sweepV7();const value=read(path);sweepV7();return value;};
   const selected=next.selectDialogFiniteSuccessor({root,read:guardedRead,line});

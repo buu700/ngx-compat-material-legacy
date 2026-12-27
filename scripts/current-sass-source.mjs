@@ -168,6 +168,18 @@ function historicalBlobs(root, source, profile) {
   return out;
 }
 
+/** The current Select V8 helper is exactly one recorded commit after its retained predecessor. */
+function assertSelectV8History(root,current){
+ const prior={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'eaf2b742506853c96dd2b54377b100a000b2bf0b4dd023d33d38a619e9b8f396',bytes:24205};
+ const commit='e85cda5dc049d1ffc20ed1d7d18ae40729e68d77',parent='2ad38ba1a89a869649eec6c6b993dc896f1fde25';
+ const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
+ const git=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:2*1024*1024});
+ assert.equal(git('rev-list','--parents','-n','1',commit).toString().trim(),commit+' '+parent);
+ git('merge-base','--is-ancestor',commit,'HEAD');
+ assert.equal(git('log','--format=%H',parent+'..HEAD','--',prior.path).toString().trim(),commit,'unrecorded select source successor');
+ for(const [revision,expected] of [[parent,prior],[commit,current]]){const raw=git('show',revision+':'+expected.path);assert.deepEqual({path:expected.path,sha256:hash(raw),bytes:raw.length},expected);}
+}
+
 export function createCurrentSassSource({root = process.cwd(), read: providedRead} = {}) {
   root = resolve(root);
   assert.ok(lstatSync(root).isDirectory() && !lstatSync(root).isSymbolicLink());
@@ -203,8 +215,9 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   const productRead=providedRead ?? (path => physical(root,path));
   let product;
   if(initialLine==='main'){
-    assert.deepEqual(selectV8Image,{path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'eaf2b742506853c96dd2b54377b100a000b2bf0b4dd023d33d38a619e9b8f396',bytes:24205});
+    assert.deepEqual(selectV8Image,{path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'e597e8f6b939a3c8ee0c8230561c42cbde84d5497471726f8b75075e096ff1f9',bytes:25935});
     assert.deepEqual(reference(selectV8Image.path,physical(root,selectV8Image.path)),selectV8Image);
+    assertSelectV8History(root,selectV8Image);
     product=selectDialogV8({root,read:productRead,line:initialLine});
   }else product=selectDialogFiniteSuccessor({root,read:productRead,line:initialLine});
   assert.equal(hash(physical(root, FOCUS_HELPER.path)), FOCUS_HELPER.sha256);

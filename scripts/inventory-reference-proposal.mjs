@@ -61,6 +61,17 @@ function oldBytes(root,parent,path){
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
  return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+path],{cwd:root,env,maxBuffer:16*1024*1024});
 }
+/** The current Select V8 helper is exactly one recorded commit after its retained predecessor. */
+function assertSelectV8History(root,current){
+ const prior={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'eaf2b742506853c96dd2b54377b100a000b2bf0b4dd023d33d38a619e9b8f396',bytes:24205};
+ const commit='e85cda5dc049d1ffc20ed1d7d18ae40729e68d77',parent='2ad38ba1a89a869649eec6c6b993dc896f1fde25';
+ const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
+ const git=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:2*1024*1024});
+ assert.equal(git('rev-list','--parents','-n','1',commit).toString().trim(),commit+' '+parent);
+ git('merge-base','--is-ancestor',commit,'HEAD');
+ assert.equal(git('log','--format=%H',parent+'..HEAD','--',prior.path).toString().trim(),commit,'unrecorded select source successor');
+ for(const [revision,expected] of [[parent,prior],[commit,current]]){const raw=git('show',revision+':'+expected.path);assert.deepEqual({path:expected.path,sha256:hash(raw),bytes:raw.length},expected);}
+}
 function inventoryReferences(ledger){
  const refs=[];
  function walk(value,pointer,entry){
@@ -196,9 +207,10 @@ function buildInventoryReferenceSourceMetadata({root,read:suppliedRead=path=>rea
   const owner={path:'scripts/select-dialog-finite-source-v7.mjs',sha256:'87155482dbaa488a0e72ae0ba75c3edfe370bc11fcfc2ddd1ce3f0190a5609a6',bytes:17719};
   const physicalOwner=readEvidenceMember(root,owner.path),loadedPath=readFileSync(fileURLToPath(new URL('./select-dialog-finite-source-v7.mjs',import.meta.url)));assert.equal(hash(physicalOwner),owner.sha256);assert.equal(physicalOwner.length,owner.bytes);assert.equal(hash(loadedPath),owner.sha256);assert.equal(loadedPath.length,owner.bytes);
   const loaded=require('./select-dialog-finite-source-v7.mjs');assert.ok(Object.isFrozen(loaded.selectDialogFiniteLoadedImage));assert.deepEqual(loaded.selectDialogFiniteLoadedImage,owner);assert.equal(hash(apply(functionToString,loaded.selectDialogFiniteSuccessor,[])),'e6ab419874774e5d1878257c001d4bc24ea298d28072de22134ad0831895eef1');
-  const current={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'eaf2b742506853c96dd2b54377b100a000b2bf0b4dd023d33d38a619e9b8f396',bytes:24205};
+  const current={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'e597e8f6b939a3c8ee0c8230561c42cbde84d5497471726f8b75075e096ff1f9',bytes:25935};
   const currentPhysical=physical(current.path),currentLoaded=readFileSync(fileURLToPath(new URL('./select-dialog-finite-source-v8.mjs',import.meta.url)));assert.equal(hash(currentPhysical),current.sha256);assert.equal(currentPhysical.length,current.bytes);assert.equal(hash(currentLoaded),current.sha256);assert.equal(currentLoaded.length,current.bytes);
-  const next=require('./select-dialog-finite-source-v8.mjs');assert.ok(Object.isFrozen(next.selectDialogFiniteLoadedImage));assert.deepEqual(next.selectDialogFiniteLoadedImage,current);assert.equal(hash(apply(functionToString,next.selectDialogFiniteSuccessor,[])),'76fb6cbdb42e8ba92cf3a1c3baeef26954088e64e838820dbcc492226c89e7b9');
+  const next=require('./select-dialog-finite-source-v8.mjs');assert.ok(Object.isFrozen(next.selectDialogFiniteLoadedImage));assert.deepEqual(next.selectDialogFiniteLoadedImage,current);assert.equal(hash(apply(functionToString,next.selectDialogFiniteSuccessor,[])),'e20335d806df5516e3faac54f134208836b010b9989583e45e3acecca913afd6');
+  assertSelectV8History(root,current);
   const sweepV7=()=>{const raw=physical(owner.path);assert.equal(hash(raw),owner.sha256);assert.equal(raw.length,owner.bytes);};
   const guardedRead=path=>{sweepV7();const raw=physical(path);sweepV7();return raw;};
   const selected=next.selectDialogFiniteSuccessor({root,line,read:guardedRead});
