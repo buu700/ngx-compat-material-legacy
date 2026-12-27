@@ -25,6 +25,11 @@ const motion = {
 };
 const peerStateCommit = 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a';
 const labelLifetimeCommit = 'ddc0f75cf2fcd47845529cb29b39e7b6d9225177';
+const controlRefresh = {
+ parent: '656409dc465f24ab15d09149ddf6480b78b25254',
+ commit: '21fc54a5bad48d416edd8bfbbae4f1c92088ee77',
+ sha256: 'baf35eff18c74ab8e66b5ee19ef446394b24093d248db5888d042e8ce4dc6687',
+};
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const parent='d0b99b5b6975859ca4eff8aa55dd97e4dfeb4749',commit='a798ff9c58cdd539f115eda00b7cdd898d035353';
@@ -53,7 +58,7 @@ function qualify({root,current,readMember}){
  let peerState;
  let source = currentAfter;
  if (later.length) {
-  const epochs = [motion.commit, peerStateCommit, labelLifetimeCommit];
+  const epochs = [motion.commit, peerStateCommit, labelLifetimeCommit, controlRefresh.commit];
   assert.deepEqual(later, epochs.slice(0, later.length), 'unqualified form-field retirement source epoch');
   assert.equal(git('rev-parse', motion.commit + '^').toString().trim(), motion.parent);
   assert.ok(equal(git('show', motion.parent + ':' + path), currentAfter));
@@ -69,6 +74,12 @@ function qualify({root,current,readMember}){
    assert.deepEqual(transition.after, {path, sha256: hash(source), bytes: source.length});
    if (later.includes(labelLifetimeCommit)) {
     source = git('show', labelLifetimeCommit + ':' + path);
+    if (later.includes(controlRefresh.commit)) {
+     assert.equal(git('rev-parse', controlRefresh.commit + '^').toString().trim(), controlRefresh.parent);
+     assert.ok(equal(git('show', controlRefresh.parent + ':' + path), source));
+     source = git('show', controlRefresh.commit + ':' + path);
+     assert.equal(hash(source), controlRefresh.sha256);
+    }
     assert.deepEqual(peerState.getCurrent(path), {path, sha256: hash(source), bytes: source.length});
    }
   }

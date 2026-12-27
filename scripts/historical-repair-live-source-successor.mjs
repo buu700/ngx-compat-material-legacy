@@ -189,6 +189,12 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const labelFieldStep = {path: field.path, parent: label.parent, commit: label.commit,
   before: identity(label.transition.before), after: identity(label.transition.after), edits: label.transition.edits};
  assert.deepEqual(labelFieldStep.before, fieldStep.after);
+ const controlFieldStep = {path: field.path, parent: '656409dc465f24ab15d09149ddf6480b78b25254',
+  commit: '21fc54a5bad48d416edd8bfbbae4f1c92088ee77', before: labelFieldStep.after,
+  after: {path: field.path, sha256: 'baf35eff18c74ab8e66b5ee19ef446394b24093d248db5888d042e8ce4dc6687', bytes: 30233},
+  edits: [{offset: 15877, before: '',
+   after: '      // The OnPush template also reads the label identity and empty state from the control.\n' +
+    '      this._changeDetectorRef.markForCheck();\n'}]};
  const labelRetiredRef = {path: 'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json', sha256: '2cf100015b49a1698a274aa5ea7e1b577aa8206baf733c6d75058c2281032e3b', bytes: 1752};
  const labelRetired = packet(labelRetiredRef);
  assert.equal(labelRetired.schema_version, 1);
@@ -202,7 +208,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
  assert.deepEqual(labelRetiredStep.before, retiredField.steps.at(-1).after);
  const retirementSteps = [...retiredField.steps, labelRetiredStep];
  for (const {path,parent,commits} of [
-  {path:field.path,parent:fieldStep.parent,commits:[fieldStep.commit,labelFieldStep.commit]},
+  {path:field.path,parent:fieldStep.parent,commits:[fieldStep.commit,labelFieldStep.commit,controlFieldStep.commit]},
   {path:retiredPath,parent:retiredField.steps[0].parent,commits:retirementSteps.map(step=>step.commit)},
  ]) assert.deepEqual(git(['log','--format=%H','--reverse',parent+'..HEAD','--',path]).toString().trim().split('\n'),commits);
  const templateBefore=git(['show',peerState.parent+':'+fieldTemplate.path]);
@@ -222,7 +228,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
    assert.deepEqual(inertBaseline.before,retirement.after);
    steps.push(retirement,inertBaseline);
   }
-  if (group.path===field.path) steps.push(fieldStep,labelFieldStep);
+  if (group.path===field.path) steps.push(fieldStep,labelFieldStep,controlFieldStep);
   if (group.path===retiredPath) steps.push(...retirementSteps);
   return {...group, steps};
  });

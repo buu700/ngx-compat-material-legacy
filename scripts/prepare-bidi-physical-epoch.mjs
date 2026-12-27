@@ -108,6 +108,7 @@ export function bidiProductSuccessors() {
  const formPath='projects/ngx-material-legacy/legacy-form-field/form-field.ts';
  const formCommit='fb4395c867538ab9bbe01c4b7eaf00b77008d49a';
  const labelCommit='ddc0f75cf2fcd47845529cb29b39e7b6d9225177';
+ const controlCommit='21fc54a5bad48d416edd8bfbbae4f1c92088ee77';
  const form=currentMainFormFieldPeerStateSource(root);
  const controlReceiptPath='compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json';
  const controlReceiptBytes=physical(controlReceiptPath);
@@ -118,7 +119,7 @@ export function bidiProductSuccessors() {
  assert.equal(control.source_after.path,controlPath);
  const changes=[
   {
-   path:formPath,commits:[formCommit,labelCommit],
+   path:formPath,commits:[formCommit,labelCommit,controlCommit],
    before:form.getTransition(formPath).before,after:form.getCurrent(formPath),
   },
   {before:control.source_before,after:control.source_after,path:controlPath,commits:[control.source_commit]},
