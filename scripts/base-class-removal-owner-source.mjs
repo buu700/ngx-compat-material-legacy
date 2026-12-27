@@ -50,7 +50,7 @@ const functionToString = Function.prototype.toString;
 const loadedComposeCanonicalSourceGuards = composeCanonicalSourceGuards;
 const bufferIsBuffer = Buffer.isBuffer, bufferEquals = Buffer.prototype.equals;
 const apply = Reflect.apply;
-const CURRENT_INSPECTOR = '0b7a36e6982f4638e5122e68430ae219c66748b914e194007830e4163a9f9490';
+const CURRENT_INSPECTOR = '348a496a183b60e78450461945a80a7d83f5e5ee64213c24a2249bb8d0a7b584';
 const loadedInspectSource = ownValue(admission, 'inspectSource');
 const loadedMetadataOk = ownValue(admission, 'metadataOk');
 const loadedSourceReferences = ownValue(admission, 'loadedSourceReferences');
@@ -249,7 +249,10 @@ function admissionTransitionPhysical(root) {
       const previousReader = "sha256: 'ca98d7f5655068201201d3d9bbfa961afe8b7e2811e47624e9a8b7967b217e4c', bytes: 28442";
       const activeReader = "sha256: '7d016ec0296e7dd711cf324af18b0a8422533d93b91eaa9893d342e778dc9e2d', bytes: 29981";
       assert.equal(current.toString().split(previousReader).length, 2);
-      const successor = Buffer.from(current.toString().replace(previousReader, activeReader).replace(oldFunction, '722a35d4182475dcff7c95f9d53bc92c9e283ccee52a6495328acdcd9879f254'));
+      const selector = '  const laterPaths = [\n';
+      const addedInputs = "    'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts',\n    'projects/ngx-material-legacy/legacy-autocomplete/internal/after-legacy-render.ts',\n    'projects/ngx-material-legacy/legacy-form-field/form-field.ts',\n    'projects/ngx-material-legacy/legacy-menu/menu.html',\n";
+      assert.equal(current.toString().split(selector).length, 2);
+      const successor = Buffer.from(current.toString().replace(selector, selector + addedInputs).replace(previousReader, activeReader).replace(oldFunction, '722a35d4182475dcff7c95f9d53bc92c9e283ccee52a6495328acdcd9879f254'));
       assert.ok(equalBuffers(successor, physical(root, path)), 'changed tabs inspector');
       return {path, sha256: hash(successor), bytes: successor.length};
     }

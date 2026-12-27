@@ -162,6 +162,10 @@ function inspectSource(request = {}) {
     member(tabs.qualify(prior) || prior);
   }
   const laterPaths = [
+    'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts',
+    'projects/ngx-material-legacy/legacy-autocomplete/internal/after-legacy-render.ts',
+    'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+    'projects/ngx-material-legacy/legacy-menu/menu.html',
     'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts',
     'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
     'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
