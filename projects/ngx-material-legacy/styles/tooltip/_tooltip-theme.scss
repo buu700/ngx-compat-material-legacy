@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../vendor/mdc/tooltip/plain-tooltip-theme' as mdc-plain-tooltip-theme;
 @use '../core/theming/theming';
 @use '../core/typography/typography';
@@ -10,6 +11,7 @@
   // Add values for MDC tooltip tokens.
   .mat-mdc-tooltip {
     @include mdc-plain-tooltip-theme.theme($mdc-tooltip-color-tokens);
+    @include mat.tooltip-overrides($mdc-tooltip-color-tokens);
   }
 }
 
@@ -21,6 +23,7 @@
   // Add values for MDC tooltip tokens.
   .mat-mdc-tooltip {
     @include mdc-plain-tooltip-theme.theme($mdc-tooltip-typography-tokens);
+    @include mat.tooltip-overrides($mdc-tooltip-typography-tokens);
   }
 }
 
@@ -34,6 +37,14 @@
   }
 }
 
+// Fixed Material 16 geometry. Emitted only by the historical full theme entry point.
+@mixin _current-base() {
+  @include mat.tooltip-overrides((
+    container-shape: 4px,
+    supporting-text-line-height: 16px,
+  ));
+}
+
 @mixin theme($theme-or-color-config) {
   $theme: theming.private-legacy-get-theme($theme-or-color-config);
   @include theming.private-check-duplicate-theme-styles($theme, 'mat-tooltip') {
@@ -41,6 +52,7 @@
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
 
+    @include _current-base();
     @if $color != null {
       @include color($color);
     }

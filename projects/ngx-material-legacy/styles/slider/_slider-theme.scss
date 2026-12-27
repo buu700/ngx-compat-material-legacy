@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@angular/material' as mat;
 
 @use '../vendor/mdc/slider/slider-theme' as mdc-slider-theme;
 @use '../vendor/mdc/theme/theme-color' as mdc-theme-color;
@@ -17,19 +18,22 @@
       $is-dark: map.get($config, is-dark);
       $on-surface: mdc-theme-color.prop-value(on-surface);
 
-      @include mdc-slider-theme.theme((
+      $tokens: (
         label-container-color: if($is-dark, white, black),
         label-label-text-color: if($is-dark, black, white),
         disabled-handle-color: $on-surface,
         disabled-active-track-color: $on-surface,
         disabled-inactive-track-color: $on-surface,
         with-tick-marks-disabled-container-color: $on-surface,
-      ));
+      );
+      @include mdc-slider-theme.theme($tokens);
+      @include mat.slider-overrides($tokens);
 
       // Note that technically we can control this using an `rgba` color in `label-container-color`.
       // We don't do it, because the shapes MDC uses to construct the indicator overlap which causes
       // their color opacities to stack with an `rgba` color.
       --mat-mdc-slider-value-indicator-opacity: #{if($is-dark, 0.9, 0.6)};
+      @include mat.slider-overrides((value-indicator-opacity: if($is-dark, 0.9, 0.6)));
 
       &.mat-primary {
         @include _slider-color(primary, on-primary);
@@ -51,18 +55,48 @@
       theming.get-typography-config($config-or-theme));
   @include mdc-helpers.using-mdc-typography($config) {
     .mat-mdc-slider {
-      @include mdc-slider-theme.theme((
+      $tokens: (
         label-label-text-font: mdc-typography.get-font(subtitle2),
         label-label-text-size: mdc-typography.get-size(subtitle2),
         label-label-text-line-height: mdc-typography.get-line-height(subtitle2),
         label-label-text-tracking: mdc-typography.get-tracking(subtitle2),
         label-label-text-weight: mdc-typography.get-weight(subtitle2),
-      ));
+      );
+      @include mdc-slider-theme.theme($tokens);
+      @include mat.slider-overrides($tokens);
     }
   }
 }
 
 @mixin density($config-or-theme) {}
+
+// Fixed Material 16 geometry. Emitted only by the historical full theme entry point.
+@mixin _current-base() {
+  @include mat.slider-overrides((
+    active-track-height: 6px,
+    active-track-shape: 9999px,
+    inactive-track-height: 4px,
+    inactive-track-shape: 9999px,
+    handle-height: 20px,
+    handle-width: 20px,
+    handle-shape: 50%,
+    handle-elevation: #{0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12)},
+    with-overlap-handle-outline-color: #fff,
+    with-overlap-handle-outline-width: 1px,
+    with-tick-marks-container-shape: 50%,
+    with-tick-marks-container-size: 2px,
+    with-tick-marks-active-container-opacity: 0.6,
+    with-tick-marks-inactive-container-opacity: 0.6,
+    value-indicator-border-radius: 4px,
+    value-indicator-caret-display: block,
+    value-indicator-container-transform: translateX(-50%),
+    value-indicator-height: 32px,
+    value-indicator-padding: 0 12px,
+    value-indicator-text-transform: none,
+    value-indicator-transform-origin: bottom,
+    value-indicator-width: auto,
+  ));
+}
 
 @mixin theme($theme-or-color-config) {
   $theme: theming.private-legacy-get-theme($theme-or-color-config);
@@ -71,6 +105,7 @@
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
 
+    @include _current-base();
     @if $color != null {
       @include color($color);
     }
@@ -88,7 +123,7 @@
   $resolved-color: mdc-theme-color.prop-value($color);
   $resolved-on-color: mdc-theme-color.prop-value($on-color);
 
-  @include mdc-slider-theme.theme((
+  $tokens: (
     handle-color: $resolved-color,
     focus-handle-color: $resolved-color,
     hover-handle-color: $resolved-color,
@@ -96,6 +131,13 @@
     inactive-track-color: $resolved-color,
     with-tick-marks-active-container-color: $resolved-on-color,
     with-tick-marks-inactive-container-color: $resolved-color,
+  );
+  @include mdc-slider-theme.theme($tokens);
+  @include mat.slider-overrides($tokens);
+  @include mat.slider-overrides((
+    ripple-color: $ripple-color,
+    hover-state-layer-color: rgba($ripple-color, 0.05),
+    focus-state-layer-color: rgba($ripple-color, 0.2),
   ));
 
   --mat-mdc-slider-ripple-color: #{$ripple-color};

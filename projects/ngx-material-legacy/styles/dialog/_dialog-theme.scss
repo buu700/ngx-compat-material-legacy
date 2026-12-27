@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../vendor/mdc/dialog/dialog-theme' as mdc-dialog-theme;
 @use '../core/tokens/m2/mdc/dialog' as tokens-mdc-dialog;
 @use '../core/theming/theming';
@@ -7,7 +8,9 @@
   $config: theming.get-color-config($config-or-theme);
 
   .mat-mdc-dialog-container {
-    @include mdc-dialog-theme.theme(tokens-mdc-dialog.get-color-tokens($config));
+    $tokens: tokens-mdc-dialog.get-color-tokens($config);
+    @include mdc-dialog-theme.theme($tokens);
+    @include mat.dialog-overrides($tokens);
   }
 }
 
@@ -16,12 +19,31 @@
       theming.get-typography-config($config-or-theme));
 
   .mat-mdc-dialog-container {
-    @include mdc-dialog-theme.theme(tokens-mdc-dialog.get-typography-tokens($config));
+    $tokens: tokens-mdc-dialog.get-typography-tokens($config);
+    @include mdc-dialog-theme.theme($tokens);
+    @include mat.dialog-overrides($tokens);
   }
 }
 
 @mixin density($config-or-theme) {
   $density-scale: theming.get-density-config($config-or-theme);
+}
+
+// Fixed Material 16 geometry. The current component falls back to M3 values without these tokens.
+// Emitted only by the historical full theme entry point, like the peer's own M2 base tokens.
+@mixin _current-base() {
+  @include mat.dialog-overrides((
+    container-shape: 4px,
+    container-elevation-shadow: (0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12)),
+    container-max-width: 80vw,
+    container-small-max-width: 80vw,
+    container-min-width: 0,
+    actions-alignment: start,
+    actions-padding: 8px,
+    content-padding: 20px 24px,
+    with-actions-content-padding: 20px 24px,
+    headline-padding: 0 24px 9px,
+  ));
 }
 
 @mixin theme($theme-or-color-config) {
@@ -30,6 +52,8 @@
     $color: theming.get-color-config($theme);
     $density: theming.get-density-config($theme);
     $typography: theming.get-typography-config($theme);
+
+    @include _current-base();
 
     @if $color != null {
       @include color($color);
