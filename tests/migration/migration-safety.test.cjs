@@ -42,6 +42,37 @@ for (const [name, path] of [['schematic', schematic], ['CLI', cli]]) {
     assert.equal(rewrite(use + "@use '@angular/material' as other\n", ack).ok, false);
     assert.equal(rewrite("@use '@angular/material'; $x: material.$azure-palette;", ack).ok, false);
   });
+  test(name + ' refuses unsupported imports and interpolation before editing', () => {
+    for (const [suffix,reason] of [
+      ['@import "reset", /* comment */ "@angular/material";', 'old-import'],
+      ['@include meta.load-css("@angular/material");', 'load-css'],
+      ['@include m.load_css($url: "@angular/material/core");', 'load-css'],
+      ['.a { content: "#{mat.future()}"; }', 'quoted-interpolation'],
+      ["$x: '#{mat.$future}';", 'quoted-interpolation'],
+      ['@include mat.private-future();', 'private-member'],
+    ]) {
+      const input = use + suffix;
+      const result = rewrite(input, ack);
+      assert.equal(result.ok, false, input);
+      assert.equal(result.changed, false);
+      assert.equal(result.content, input);
+      assert.ok(result.diagnostics.some(d => d.startsWith(reason + ':')), input);
+    }
+    const allowed = use + '// @import "reset", "@angular/material";\n' +
+      '$example: "mat.future()"; $x: "#{other.future()}"; $y: "\\#{mat.future()}";';
+    assert.equal(rewrite(allowed).ok, true);
+  });
+  test(name + ' requires acknowledgement of date range colors', () => {
+    const input = use + '@include mat.datepicker-date-range-colors($theme);';
+    const denied = rewrite(input);
+    assert.equal(denied.ok, false);
+    assert.equal(denied.content, input);
+    assert.match(denied.diagnostics.join(' '), /companion-bridge/);
+    const accepted = rewrite(input, {acknowledgeCompanionBridges:true});
+    assert.equal(accepted.ok, true);
+    assert.equal(accepted.content, input.replace('@angular/material', '@ngx-compat/material-legacy'));
+    assert.deepEqual(accepted.acknowledgements, ['companion-bridges']);
+  });
   test(name + ' requests the relevant bridge acknowledgements', () => {
     for (const family of ['badge','bottom-sheet','button-toggle','datepicker','divider','expansion',
       'grid-list','icon','sidenav','stepper','sort','toolbar','tree']) {

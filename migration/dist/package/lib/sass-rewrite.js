@@ -113,11 +113,16 @@ const companion = /^(badge|bottom-sheet|button-toggle|datepicker|divider|expansi
 
 // Keep offsets in UTF-16 units so edits can be spliced into the original text.
 // Ignore quoted examples and comments, retaining module URLs in directives.
-function codeOnly(source) {
+function codeOnly(source, interpolations) {
   return source.replace(/\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\r\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g,
-    (part, start) => {
-      if (part[0] !== '/' && /^(?:~?@angular\/material)(?:\/|$)/.test(part.slice(1, -1)) &&
-          /@(use|forward|import)\s+$/.test(source.slice(0, start))) return part;
+    part => {
+      if (part[0] !== '/') {
+        // Keep literal Material URLs so the caller can inspect the complete
+        // import list and load-css calls, including after masked comments.
+        if (/^~?@angular\/material(?:\/|$)/.test(part.slice(1, -1))) return part;
+        const text = part.replace(/\\[\s\S]/g, '  ');
+        for (const match of text.matchAll(/#\{([^}]*)/g)) interpolations.push(match[1]);
+      }
       return part.replace(/[^\r\n]/g, ' ');
     });
 }
@@ -135,12 +140,19 @@ function rewriteSassModuleSource(content, options) {
   // An indented Sass comment ends at a dedent, unlike a SCSS block
   // comment. Do not guess indentation or silently overlook an import.
   if (options && options.syntax === 'indented') {
-    if (/@(?:use|import|forward)\b[^\r\n]*@angular\/material\b/.test(content)) {
+    if (/(?:@(?:use|import|forward)\b|\bload[-_]css\s*\()[^\r\n]*@angular\/material\b/.test(content)) {
       return block('indented-sass: convert this Material stylesheet to SCSS before migration.');
     }
     return {...unchanged, ok: true};
   }
-  const code = codeOnly(content);
+  const interpolations = [];
+  const code = codeOnly(content, interpolations);
+  if (/@import\b[^;{}]*['"]~?@angular\/material(?=\/|['"])/.test(code)) {
+    return block('old-import: migrate deprecated Material imports manually.');
+  }
+  if (/\bload[-_]css\s*\(\s*(?:\$url\s*:\s*)?['"]~?@angular\/material(?=\/|['"])/.test(code)) {
+    return block('load-css: review dynamically loaded Material styles manually.');
+  }
   const directives = [...code.matchAll(/@(use|forward|import)\s+(['"])(~?@angular\/material(?:\/[^'"]*)?)\2/g)];
   if (!directives.length) return {...unchanged, ok: true};
   const edits = [];
@@ -159,6 +171,15 @@ function rewriteSassModuleSource(content, options) {
     edits.push({start: end - FROM.length - 1, end, alias: match[1]});
   }
 
+  // An interpolated expression runs even inside a quoted CSS value.
+  // Leave its syntax to Sass instead of treating it as a literal example.
+  for (const expression of interpolations) {
+    for (const match of expression.matchAll(/(?<![\w-])([\w-]+)\s*\./g)) {
+      if (namespaces.has(match[1].replace(/_/g, '-'))) {
+        return block('quoted-interpolation: review interpolated Material expressions manually.');
+      }
+    }
+  }
   const used = new Set();
   for (const match of code.matchAll(/(?<![\w$.-])([\w-]+)\s*\.\s*(\$?[\w-]+)(?![\w-])/g)) {
     const [expression, namespace, member] = match;
@@ -169,11 +190,15 @@ function rewriteSassModuleSource(content, options) {
   }
   for (const member of used) {
     if (facade.has(member)) continue;
+    if (/^\$?private-/.test(member)) {
+      return block('private-member: review private Material API ' + member + ' manually.');
+    }
     const reason = member.startsWith('m2-') || member.startsWith('$m2-') ? 'mixed-generation' :
       ['theme', 'define-theme', '$azure-palette'].includes(member) ? 'current-m3' : 'unsupported-member';
     return block(reason + ': the legacy facade does not export ' + member + '. Review this stylesheet manually.');
   }
-  const bridges = [...used].filter(name => companion.test(name) || name === 'all-current-companion-bridges');
+  const bridges = [...used].filter(name => companion.test(name) ||
+    name === 'datepicker-date-range-colors' || name === 'all-current-companion-bridges');
   if (bridges.length) {
     const names = bridges.join(', ');
     if (!opts.acknowledgeCompanionBridges) {
