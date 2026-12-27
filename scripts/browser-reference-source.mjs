@@ -25,6 +25,11 @@ const VERIFICATION_CONTINUATION = Object.freeze({
  sha256: 'da10c2c92a54e8a1140a7a3086a9ab29131b9da80baa67f20c933e898cbb6cd2',
  bytes: 6286,
 });
+const HOSTED_CHROMIUM_SUCCESSOR = Object.freeze({
+ path: 'compatibility/rc/21x-hosted-chromium-source-successor-v1.json',
+ sha256: '2447fcc85ab14bdfab8f8afc4d66e88419abd8a12aca5b2ab711db2817d30eed',
+ bytes: 1306,
+});
 function sourceGit(root, ...args){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
@@ -72,6 +77,38 @@ function verificationContinuation(root, reviewed, member) {
   return [path, {path, sha256, bytes}];
  }));
 }
+function registerHostedChromiumSuccessor(root, continued, member) {
+ const packet = JSON.parse(member(HOSTED_CHROMIUM_SUCCESSOR));
+ assert.equal(packet.schema_version, 1);
+ assert.equal(packet.line, '21.x');
+ assert.equal(packet.role, '21x-hosted-chromium-source-successor');
+ assert.equal(packet.historical_programs_executed, false);
+ assert.equal(packet.artifact_or_audit_admission_granted, false);
+ assert.deepEqual(packet.previous, VERIFICATION_CONTINUATION);
+
+ const {source_parent: parent, source_commit: commit, transitions} = packet;
+ assert.equal(sourceGit(root, 'rev-list', '--parents', '-n', '1', commit).toString().trim(),
+  `${commit} ${parent}`);
+ assert.equal(sourceGit(root, 'rev-parse', `${commit}^{tree}`).toString().trim(), packet.source_tree);
+ sourceGit(root, 'merge-base', '--is-ancestor', commit, 'HEAD');
+
+ const workflow = '.github/workflows/ci.yml';
+ const paths = [workflow, 'flake.nix'];
+ assert.deepEqual(transitions.map(row => row.before.path), paths);
+ assert.deepEqual(sourceGit(root, 'diff', '--name-status', '--no-renames', parent, commit)
+  .toString().trimEnd().split('\n'), paths.map(path => `M\t${path}`));
+ assert.deepEqual(transitions[0].before, continued.get(workflow));
+ for (const {before, after} of transitions) {
+  assert.equal(before.path, after.path);
+  for (const [revision, ref] of [[parent, before], [commit, after]]) {
+   const raw = original(root, revision, ref.path);
+   assert.equal(hash(raw), ref.sha256);
+   assert.equal(raw.length, ref.bytes);
+  }
+  if (after.path === workflow) continued.set(workflow, after);
+  else member(after);
+ }
+}
 export function inspectBrowserReferenceSource({root,read=path=>readCheckerOwnerMember(root,path)}={}){
  const packagePath='projects/ngx-material-legacy/package.json',physicalPackage=readCheckerOwnerMember(root,packagePath);
  const version=JSON.parse(physicalPackage).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
@@ -93,6 +130,7 @@ export function inspectBrowserReferenceSource({root,read=path=>readCheckerOwnerM
  assert.equal(packet.old_programs_executed,false);assert.equal(packet.actual_native_packed_browser_floor_or_full_audit_qualified,false);assert.equal(packet.g11_claim,'not-passed');
  member({path:SELF,sha256:hash(image),bytes:image.length});
  const continued = line === '21.x' ? verificationContinuation(root, packet, member) : new Map();
+ if (line === '21.x') registerHostedChromiumSuccessor(root, continued, member);
  for(const ref of packet.source_members)member(continued.get(ref.path) ?? ref);
  const authority=JSON.parse(original(root,packet.worksheet_authority.commit,packet.worksheet_authority.path));
  assert.deepEqual(packet.worksheet,authority.next_browser_reference_source_review);

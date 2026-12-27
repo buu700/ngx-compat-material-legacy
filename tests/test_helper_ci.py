@@ -219,8 +219,22 @@ class HelperCiTests(unittest.TestCase):
             '\n'
         )
         self.assertEqual(current.count(source_regressions), 1)
-        self.assertEqual(current.split('  packed-consumer-aot:\n')[1].replace(source_regressions, ''),
-                         original.split('  packed-consumer-aot:\n')[1])
+        browser_commit = '7c573b2c7392ee2e245dcc54583b8942356ebef1'
+        pinned = subprocess.check_output(['git', '--no-replace-objects', 'show',
+                                          browser_commit + ':.github/workflows/ci.yml'], cwd=ROOT, text=True)
+
+        def full_acceptance_browser_setup(workflow):
+            install = '      - name: Install Chromium, Firefox, and WebKitGTK\n'
+            verify = '      - name: Run the full verifier\n'
+            job = workflow.split('  full-acceptance:\n', 1)[1]
+            return install + job.split(install, 1)[1].split(verify, 1)[0]
+
+        current_setup = full_acceptance_browser_setup(current)
+        self.assertEqual(current_setup, full_acceptance_browser_setup(pinned))
+        current_product_jobs = current.split('  packed-consumer-aot:\n')[1]
+        self.assertEqual(current_product_jobs.count(current_setup), 1)
+        self.assertEqual(current_product_jobs.replace(current_setup, full_acceptance_browser_setup(original), 1)
+                         .replace(source_regressions, ''), original.split('  packed-consumer-aot:\n')[1])
         helper = current.split('  packed-consumer-aot:\n')[0]
         old_required = original.split('  helper-checks:\n')[1].split('    name: ')[1].splitlines()[0]
         gate = helper.split('  helper-checks:\n')[1]
