@@ -19,7 +19,9 @@ const corePredecessor = 'ee5320afb5ce045fa5d8891569d705695c2a12f832a7695cd12ab70
 // The RC packaging refresh changed only README.md and the package description
 // relative to 678634ee7. All declarations and executable files are identical.
 // The subsequent import fix changed only schematics/migrate-legacy/ts-rewrite.js.
-const coreContinuation = 'eedc1ce155e6c5015046c120b49cd113abd9cf7ea5264fa2a0727936a5f9cff8';
+// Compared with eedc1ce15, only the three migration schematic files
+// (index.js, sass-rewrite.js and ts-rewrite.js) changed among 556 members.
+const coreContinuation = '9b1032e759b8d87d663c1f7051d91d489fc93587c80aea410c198a9dad7cb75b';
 
 export function exactApiArtifact({tarball}, digest) {
   if (!tarball) return null;
