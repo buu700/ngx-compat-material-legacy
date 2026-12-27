@@ -177,7 +177,7 @@ export function mainRequiredSources(root) {
   assert.equal(before.path,path);
   assert.equal(after.path,path);
   image(startup.parent,before);
-  assert.ok(equal(physical(path),image(startup.commit,after)));
+  image(startup.commit,after);
   if(terminal.has(path)){
    assert.deepEqual(terminal.get(path),before);
    terminal.set(path,after);
@@ -207,6 +207,39 @@ export function mainRequiredSources(root) {
  terminal.set(cellsPath,deadlineAfter);
  identities.get(cellsPath).push(deadlineAfter);
  collaborators.push({path:VERIFICATION_STABILITY,sha256:VERIFICATION_STABILITY_HASH,bytes:stabilityRaw.length});
+ // The press/release fixture retains the original transition assertions.
+ const pointerCommit='152933131bee03f84830a420c47b05bc455378f1';
+ const pointerParent='42a2f2b0afd8e3f525d3f0d04b09b96a3cd0bb04';
+ const pointerPaths=[
+  'scripts/browser-pointer-input.mjs',
+  'scripts/browser-required-cells.mjs',
+  'scripts/browser-required-probe.js',
+  'scripts/browser-webkit-session.py',
+  'scripts/ripple-delegation-lifetime-fixture.mjs',
+  'tests/browser_pointer_input_probe.mjs',
+  'tests/ripple_delegation_fixture_subject.mjs',
+ ];
+ assert.equal(gitText('rev-list','--parents','-n','1',pointerCommit),pointerCommit+' '+pointerParent);
+ gitText('merge-base','--is-ancestor',deadlineCommit,pointerParent);
+ gitText('merge-base','--is-ancestor',pointerCommit,'HEAD');
+ assert.deepEqual(gitText('diff','--name-only','--no-renames',pointerParent,pointerCommit).split('\n'),pointerPaths);
+ for(const path of pointerPaths){
+  const raw=git(root,pointerCommit,path);
+  assert.ok(equal(physical(path),raw),path);
+  const next={path,sha256:hash(raw),bytes:raw.length};
+  if(terminal.has(path)){
+   image(pointerParent,terminal.get(path));
+   terminal.set(path,next);
+   identities.get(path).push(next);
+  }else{
+   const index=collaborators.findIndex(ref=>ref.path===path);
+   if(index<0)collaborators.push(next);
+   else{
+    image(pointerParent,collaborators[index]);
+    collaborators[index]=next;
+   }
+  }
+ }
  const qualify=ref=>{
   const candidates=identities.get(ref?.path);
   if(!candidates)return null;

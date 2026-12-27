@@ -167,7 +167,7 @@ def _verify_main_terminal(root,row):
         path,before,after=(change[key] for key in ('path','before','after'))
         assert before['path']==after['path']==path
         prior=show(before,startup_parent)
-        assert (root/path).read_bytes()==show(after,startup_commit)
+        show(after,startup_commit)
         if path in current:
             assert current[path]==before and prior==show(before,commit)
             current[path]=after
@@ -185,9 +185,28 @@ def _verify_main_terminal(root,row):
     git('merge-base','--is-ancestor',deadline_commit,'HEAD')
     assert git('diff','--name-only','--no-renames',deadline_parent,deadline_commit).decode().splitlines()==[ZONE_PATH]
     assert show(update['before'],deadline_parent)==session_bytes
-    assert (root/ZONE_PATH).read_bytes()==show(update['after'],deadline_commit)
+    pointer='152933131bee03f84830a420c47b05bc455378f1'
+    pointer_parent='42a2f2b0afd8e3f525d3f0d04b09b96a3cd0bb04'
+    pointer_paths=[
+        'scripts/browser-pointer-input.mjs',
+        'scripts/browser-required-cells.mjs',
+        'scripts/browser-required-probe.js',
+        'scripts/browser-webkit-session.py',
+        'scripts/ripple-delegation-lifetime-fixture.mjs',
+        'tests/browser_pointer_input_probe.mjs',
+        'tests/ripple_delegation_fixture_subject.mjs',
+    ]
+    assert git('rev-list','--parents','-n','1',pointer).decode().split()==[pointer,pointer_parent]
+    git('merge-base','--is-ancestor',deadline_commit,pointer_parent)
+    git('merge-base','--is-ancestor',pointer,'HEAD')
+    assert git('diff','--name-only','--no-renames',pointer_parent,pointer).decode().splitlines()==pointer_paths
+    assert show(update['after'],deadline_commit)==show(update['after'],pointer_parent)
+    for change in startup['updates']:
+        show(change['after'],pointer_parent)
+    for path in pointer_paths:
+        assert (root/path).read_bytes()==git_data(root,pointer,path)
     for ref in current.values():
-        if ref['path'] not in (ZONE_PATH,SURFACE_PATH):
+        if ref['path'] not in (ZONE_PATH,SURFACE_PATH) and ref['path'] not in pointer_paths:
             assert (root/ref['path']).read_bytes()==show(ref,startup_commit)
     for collaborator in packet['collaborators']:
         ref=collaborator['reference']
