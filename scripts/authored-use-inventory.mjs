@@ -31,7 +31,7 @@ export function authoredUseReviewEvidence(candidate, line, readMember, sha256) {
 
 const compareEvidenceBytes = Buffer.compare;
 
-function evaluateAuthoredUseReview(candidate, line, readMember, sha256, physicalRetirement, physicalGuard, historicalEvidence) {
+function evaluateAuthoredUseReview(candidate, line, readMember, sha256, physicalSuccessor, physicalGuard, historicalEvidence) {
   const rows=Array.isArray(candidate?.symbol_uses)?candidate.symbol_uses:[];
   const insufficient=[];
   const parsedReviews = physicalGuard ? new Map() : null;
@@ -73,7 +73,7 @@ function evaluateAuthoredUseReview(candidate, line, readMember, sha256, physical
       if (physicalGuard && !physicalGuard(row,review,ref,source)) throw Error('physical retired-use guard');
       if (!source || !source.length || !/^[0-9a-f]{64}$/.test(review.candidate_source_sha256 || '')
           || sha256(source)!==review.candidate_source_sha256) {
-        if (!physicalRetirement || !physicalRetirement(row, review, ref, source)) throw Error('stale source');
+        if (!physicalSuccessor || !physicalSuccessor(row, review, ref, source)) throw Error('stale source');
       }
       if (review.conclusion==='test-only' && !/(?:^|\/)testing\/|\.spec\.ts$/.test(row.file)) throw Error('production use');
       for (const evidence of review.independent_evidence) {
@@ -147,6 +147,55 @@ function bidiGit(...args) {
   return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:bidiOwnerRoot,env,maxBuffer:16*1024*1024});
 }
 function need(value,message) {if(!value) throw Error(message);}
+
+// The original roster is immutable. Only the reviewed use identities may
+// consume the two later motion bodies or cite the old provider as evidence.
+function motionUseSuccessors(rosterBytes) {
+  const packetPath='compatibility/rc/main-motion-current-use-review-v1.json';
+  const images=new Map();
+  function bind(path,digest) {
+    const bytes=physicalMember(path);
+    need(bidiHash(bytes)===digest,'motion source drift '+path);
+    images.set(path,bytes);
+    return bytes;
+  }
+  const packet=JSON.parse(bind(packetPath,'9bd1952ab5a74ca4e55004ff5d1f4cb8f06552041538416201d2cfbc9b875090'));
+  need(packet.roster_sha256===bidiHash(rosterBytes),'motion roster changed');
+  const uses=new Map(packet.entries.map(row=>[bidiKey(row),row]));
+  need(uses.size===38 && packet.entries.length===38,'motion review population');
+  const transitions=JSON.parse(bind('compatibility/rc/a11y-caller-current-source-continuation-main-v5.json',
+    'c638899b112ab4d2da5756ca87f8383671ce00e9377ad41fee3c3fd1131c2beb')).transitions;
+  const archived=new Map();
+  for(const {before,after,commits} of transitions){
+    const path=before.path;
+    const old=bidiGit('show',bidiEpochCommit+':'+path);
+    need(bidiHash(old)===before.sha256 && before.path===after.path,'unexpected motion predecessor');
+    const history=bidiGit('log','--reverse','--format=%H',bidiEpochCommit+'..HEAD','--',path);
+    need(history.toString().trim()===commits.join('\n'),'unexpected motion history');
+    const current=bind(path,after.sha256);
+    need(current.equals(bidiGit('show',commits.at(-1)+':'+path)),'unexpected motion source');
+    archived.set(path,old);
+  }
+  function match(row,ref,role){
+    const entry=uses.get(bidiKey(row));
+    return entry?.role===role && isDeepStrictEqual(ref,entry.review) ? entry : null;
+  }
+  return {
+    source(row,review,ref,source){
+      const entry=match(row,ref,'changed_source');
+      if(!entry||entry.conclusion!==review.conclusion||!source)return false;
+      const path='projects/ngx-material-legacy/'+row.file;
+      return images.get(path).equals(source) && bidiHash(archived.get(path))===review.candidate_source_sha256;
+    },
+    comparison(row,ref,evidence){
+      if(!match(row,ref,'changed_support')||evidence.path!==transitions[0].before.path)return null;
+      return Buffer.from(archived.get(evidence.path));
+    },
+    assertCurrent(){
+      for(const [path,bytes] of images)need(bytes.equals(physicalMember(path)),'late motion source drift '+path);
+    },
+  };
+}
 
 /** The seven Tabs reviews cite the producer that preceded Tooltip restoration. */
 function tabsSevenHistoricalEvidence() {
@@ -480,13 +529,16 @@ export function authoredUseReviewEvidencePhysical() {
     const protectedKeys=new Set(seed.symbol_uses.filter(r=>retiredFiles.has(r.file)&&((r.module==='@angular/cdk/bidi'&&r.symbol==='BidiModule')||(r.module==='@angular/core'&&r.symbol==='NgModule'))).map(bidiKey));
     need(protectedKeys.size===46,'physical retired key population');
     const guard=(row,review,ref,source)=>!protectedKeys.has(bidiKey(row))||source===null;
+    let motion;
+    try { motion=motionUseSuccessors(rosterBytes); } catch { /* Only unmodified evidence may qualify. */ }
     let tabsEvidence;
     try {tabsEvidence=tabsSevenHistoricalEvidence();} catch { /* Keep unproved Tabs rows insufficient. */ }
     const retainedEvidence = new Map();
     for (const scope of ['form-field', 'a11y']) {
       try { retainedEvidence.set(scope,retainedHistoricalEvidence(scope)); } catch { /* Keep unproved rows insufficient. */ }
     }
-    const historical=(row,ref,evidence)=>tabsEvidence?.comparison(row,ref,evidence)
+    const historical=(row,ref,evidence)=>motion?.comparison(row,ref,evidence)
+      ?? tabsEvidence?.comparison(row,ref,evidence)
       ?? retainedEvidence.get(row.module === '@angular/cdk/a11y' ? 'a11y' : 'form-field')?.comparison(row,ref,evidence);
     const ordinary=()=>evaluateAuthoredUseReview(roster,'main',read,bidiHash,null,guard,historical);
     let bidiKeys=null,ngKeys=null;
@@ -509,8 +561,9 @@ export function authoredUseReviewEvidencePhysical() {
       const retiredNgModule = (row, ref) => ngSet.has(bidiKey(row))
         && ref.path === ngRetiredPath && ref.sha256 === ngRetiredHash;
       return evaluateAuthoredUseReview(roster, 'main', read, bidiHash,
-        (row, review, ref, source) => source === null && review.conclusion === 'removed-use'
-          && (retiredBidi(row, ref) || retiredNgModule(row, ref)),
+        (row, review, ref, source) => source === null
+          ? review.conclusion === 'removed-use' && (retiredBidi(row, ref) || retiredNgModule(row, ref))
+          : motion?.source(row,review,ref,source),
         guard,
         (row, ref, evidence) => retiredBidi(row, ref)
           ? bidiHistoricalEvidence.get(evidence.path) : historical(row,ref,evidence));
@@ -536,6 +589,7 @@ export function authoredUseReviewEvidencePhysical() {
     for (const [scope, retained] of retainedEvidence) {
       try { retained.assertCurrent(); } catch { retainedEvidence.delete(scope);lostRetainedEvidence=true; }
     }
+    try { motion?.assertCurrent(); } catch { motion=null;lostRetainedEvidence=true; }
     if (lostRetainedEvidence) evidence=evaluate();
     need(realpathSync(bidiOwnerRoot)===bidiOwnerRoot&&lstatSync(bidiOwnerRoot).dev===anchor.dev&&lstatSync(bidiOwnerRoot).ino===anchor.ino,'physical owner root changed');
     need(bidiHash(physicalMember(bidiRoster))===bidiHash(rosterBytes),'roster changed during read');

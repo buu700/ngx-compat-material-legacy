@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "scope": "motion source compatibility only",
+  "artifact_or_audit_admission_granted": false,
+  "roster_sha256": "ef5a10963f8e8448bcd886158b54dcf68287a38db841fad4e4a3b8a471651572",
+  "support_decision": "The 28 unchanged caller sources still use the same public APIs. Their cited provider defaults includeModeToken to true and forwards the argument unchanged. The mode check remains after Material configuration and before the unchanged media query. Only pseudo-checkbox explicitly opts out and reads the mutable constructor mode separately.",
+  "entries": [
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "MediaMatcher",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/legacy-motion-three-public-source-v1.json",
+        "sha256": "ad69bda91caad16810d0d693c387075502641f6c03dfeb0c67dab11ad0115209",
+        "bytes": 8807
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "The same reduced-motion query and enabled fallback follow the optional mode lookup. Skipping that lookup for the pseudo-checkbox leaves this query active."
+    },
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/core",
+      "symbol": "ANIMATION_MODULE_TYPE",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/authored-animation-mode-direct-removals-v1.json",
+        "sha256": "f698f16ccb1cb4c20cc4dd1922e9a9b064e61a277c31b18fcc2cd42f7c6fe219"
+      },
+      "conclusion": "removed-use",
+      "role": "changed_source",
+      "decision": "The updated provider checks the owned LEGACY_ANIMATION_MODE token conditionally. It still has no direct dependency on the former Angular animation hint."
+    },
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/core",
+      "symbol": "InjectionToken",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/injection-token-current-3962-successor.json",
+        "sha256": "afe704c12c16dd773236eb111349a2f1c70d7615d654aa26f56a7831e53eaa28"
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "The owned mode and test override identities remain unchanged. The optional parameter changes when a token is read and leaves both token declarations intact."
+    },
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/core",
+      "symbol": "inject",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/legacy-motion-three-public-source-v1.json",
+        "sha256": "ad69bda91caad16810d0d693c387075502641f6c03dfeb0c67dab11ad0115209",
+        "bytes": 8807
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "The override and Material configuration still have priority. The owned mode lookup short-circuits only for includeModeToken=false. The default still performs the lookup before MediaMatcher."
+    },
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/material/core",
+      "symbol": "MATERIAL_ANIMATIONS",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/legacy-motion-three-public-source-v1.json",
+        "sha256": "ad69bda91caad16810d0d693c387075502641f6c03dfeb0c67dab11ad0115209",
+        "bytes": 8807
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "The public configuration is still consulted before the owned token. A disabled configuration applies even when pseudo-checkbox reads its mode separately."
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "ChangeDetectionStrategy",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/pseudo-property-f9-successor.json",
+        "sha256": "37ee274214826a906c16520248d382f9e4a29104833a7aee14f8509bd87fbea3",
+        "bytes": 46209
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "The host still uses OnPush. A change detection pass reads the current mutable mode in the host getter alongside the captured ambient motion setting."
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "Component",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/pseudo-property-f9-successor.json",
+        "sha256": "37ee274214826a906c16520248d382f9e4a29104833a7aee14f8509bd87fbea3",
+        "bytes": 46209
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "Standalone component metadata still directs the noop class to the getter. The getter now combines the current mutable constructor mode with ambient settings captured without that mode."
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "Input",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/pseudo-property-f9-successor.json",
+        "sha256": "37ee274214826a906c16520248d382f9e4a29104833a7aee14f8509bd87fbea3",
+        "bytes": 46209
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "State, appearance and disabled retain their input declarations and defaults. The constructor mode is separate and no input transform was introduced."
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "ViewEncapsulation",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/pseudo-property-f9-successor.json",
+        "sha256": "37ee274214826a906c16520248d382f9e4a29104833a7aee14f8509bd87fbea3",
+        "bytes": 46209
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_source",
+      "decision": "The component still uses ViewEncapsulation.None. This provider change leaves the stylesheet, selector and class bindings intact."
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "booleanAttribute",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/pseudo-boolean-retirement-9a.json",
+        "sha256": "bd6e2474dfec0db4f3c13e47398d266923b4f8af45ce5237fe0572da88903e81",
+        "bytes": 4316
+      },
+      "conclusion": "removed-use",
+      "role": "changed_source",
+      "decision": "The disabled input remains a plain boolean with a false default and no transform. The motion getter and constructor changes do not restore the removed coercion."
+    },
+    {
+      "file": "legacy-dialog/dialog.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "Overlay",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-dialog/dialog.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "OverlayContainer",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-dialog/dialog.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "ScrollStrategy",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-dialog/dialog.ts",
+      "module": "@angular/common",
+      "symbol": "Location",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-chips/chip.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-radio/radio.ts",
+      "module": "@angular/cdk/collections",
+      "symbol": "UniqueSelectionDispatcher",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-checkbox/checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/ng-zone-forwarding-current-5628-refresh.json",
+        "sha256": "7496c6d90f30920b074a589f60c17cb17de6cf264c0aa849bf9fe13429e1edaa"
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/tab-header.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/tab-header.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/ng-zone-forwarding-current-5628-refresh.json",
+        "sha256": "7496c6d90f30920b074a589f60c17cb17de6cf264c0aa849bf9fe13429e1edaa"
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-slider/slider.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-slider/slider.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-progress-spinner/progress-spinner.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "BreakpointObserver",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "Breakpoints",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "BreakpointState",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "Overlay",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ScrollDispatcher",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Direction",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/cdk/a11y",
+      "symbol": "FocusKeyManager",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/cdk/a11y",
+      "symbol": "FocusableOption",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/cdk/platform",
+      "symbol": "Platform",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/cdk/platform",
+      "symbol": "normalizePassiveListenerOptions",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-unchanged-roles-v1.json",
+        "sha256": "d63f8e36410b7b200bf12468b6907e2d9424867c5775bcaa06fc04c12c95c25b",
+        "bytes": 55852
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/tab-header-base.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/ng-zone-forwarding-current-5628-refresh.json",
+        "sha256": "7496c6d90f30920b074a589f60c17cb17de6cf264c0aa849bf9fe13429e1edaa"
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    },
+    {
+      "file": "legacy-tabs/internal/tab-header-base.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "review": {
+        "path": "compatibility/f10/authored-use-reviews/motion72-extension-source-v2.json",
+        "sha256": "a3797b48d923ff2883b749f5b1caf8cddf4a5fb8674fda0d5edfde81150459a3",
+        "bytes": 105709
+      },
+      "conclusion": "stable-public-peer",
+      "role": "changed_support"
+    }
+  ]
+}
