@@ -8,8 +8,8 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
 const motionArchiveSha = '6e9348dbcf822c62bb821549617bd0e966853616bbe5013c3389cf9f9c3a6469';
 const motionArchiveBytes = 1169087;
-export const MOTION_API_ARCHIVE_SHA = 'd083df97480eee367e5414ec8eeb854925c9791557cdbee14e97d0cacff8c369';
-export const MOTION_API_ARCHIVE_BYTES = 1171644;
+export const MOTION_API_ARCHIVE_SHA = '86f80665b92624dc20996d6a40e27994013ff54f13ade35db7851b21719ef0e4';
+export const MOTION_API_ARCHIVE_BYTES = 1175942;
 export const MOTION_API_PREDECESSOR_SHA = '05239404107a9ed83656386bd1949272f625e2d1862b389a23febe0d1d993452';
 export const MOTION_CORE_BUNDLE_SHA = '9976b2c6fc3c42e30e6b69a5a4228fe29c540e32e9e2063a98eede2adb962f47';
 export const MOTION_CORE_DECLARATION = Object.freeze({
@@ -42,6 +42,63 @@ export function pseudoCheckboxMotionDeclaration(before) {
   return Buffer.from(output);
 }
 
+
+// Recover the complete earlier package before following the motion and migration
+// history. Only maps, four implementation bundles and eight ordinary styles changed.
+function lifecyclePredecessor(files, git) {
+  const prior = '656409dc465f24ab15d09149ddf6480b78b25254';
+  const current = '665d4f2b3f907b9a94508c5bdce253afa9a22751';
+  const base = 'compatibility/rc/qualification/api-main-lifecycle-v1/';
+  const bytes = read(base + 'members.json');
+  assert.deepEqual(identity(bytes), {sha256: '6eae8d6eac6b0e1a763f7ec45a4f6081db61890cf244a85d4ec5cadc6e9ce56a', bytes: 8474});
+  const update = JSON.parse(bytes);
+  assert.equal(update.line, 'main');
+  assert.equal(update.previous, 'd083df97480eee367e5414ec8eeb854925c9791557cdbee14e97d0cacff8c369');
+  assert.equal(update.current, MOTION_API_ARCHIVE_SHA);
+  assert.equal(update.changes.length, 18);
+  assert.equal(new Set(update.changes.map(row => row.path)).size, 18);
+  const before = new Map(files);
+  const symbols = {
+    autocomplete: 'legacy-autocomplete/internal/after-legacy-render.ts',
+    'form-field': 'legacy-form-field/form-field.ts',
+    menu: 'legacy-menu/menu.html',
+    tabs: 'legacy-tabs/internal/tab-body-base.ts',
+  };
+  for (const row of update.changes) {
+    const next = files.get(row.path);
+    assert.deepEqual(identity(next), row.after);
+    let original;
+    if (row.path.endsWith('.scss')) {
+      const path = 'projects/ngx-material-legacy/' + row.path;
+      original = git('show', prior + ':' + path);
+      assert.ok(next.equals(git('show', current + ':' + path)) && next.equals(read(path)));
+    } else {
+      assert.ok(row.path.endsWith('.mjs') || row.path.endsWith('.map'));
+      const compressed = read(base + row.image.path);
+      assert.deepEqual(identity(compressed), {bytes: row.image.bytes, sha256: row.image.sha256});
+      original = gunzipSync(compressed, {maxOutputLength: 1024 * 1024});
+    }
+    assert.deepEqual(identity(original), row.before);
+    before.set(row.path, original);
+  }
+  for (const [family, path] of Object.entries(symbols)) {
+    const name = 'fesm2022/ngx-compat-material-legacy-legacy-' + family + '.mjs.map';
+    const oldMap = JSON.parse(before.get(name));
+    const nextMap = JSON.parse(files.get(name));
+    const sourcePath = 'projects/ngx-material-legacy/' + path;
+    const source = '../../../' + sourcePath;
+    assert.deepEqual(nextMap.sources, oldMap.sources);
+    const index = nextMap.sources.indexOf(source);
+    assert.ok(index >= 0 && nextMap.sources.lastIndexOf(source) === index);
+    const content = Buffer.from(nextMap.sourcesContent[index]);
+    assert.ok(content.equals(git('show', current + ':' + sourcePath)) && content.equals(read(sourcePath)));
+    assert.ok(Buffer.from(oldMap.sourcesContent[index]).equals(git('show', prior + ':' + sourcePath)));
+    nextMap.sourcesContent[index] = oldMap.sourcesContent[index];
+    assert.deepEqual(nextMap.sourcesContent, oldMap.sourcesContent);
+  }
+  return before;
+}
+
 export function pseudoCheckboxMotionPredecessor(files) {
   const raw = read(directory + '/transition.json');
   assert.deepEqual(identity(raw), {sha256: 'a418e99c44f72ba09804a3a01d5f47f1471ed94cfa9f739901ca7ccb77111c07', bytes: 3607});
@@ -69,7 +126,7 @@ export function pseudoCheckboxMotionPredecessor(files) {
   });
   assert.equal(git('rev-list', '--parents', '-n', '1', importFix).toString().trim(), importFix + ' ' + original);
   git('merge-base', '--is-ancestor', migration, 'HEAD');
-  const predecessor = new Map(files);
+  const predecessor = lifecyclePredecessor(files, git);
   for (const [name, history] of [
     ['ts-rewrite.js', [importFix, migration]],
     ['sass-rewrite.js', [migration, sassReview]],

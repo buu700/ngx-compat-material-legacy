@@ -5,6 +5,7 @@
  *
  * Exact three-row, artifact-bound API qualification; new images require review.
  */
+import {lifecycleImage} from './api-main-lifecycle-image.mjs';
 import {normalizePseudoCoreRows} from './api-pseudo-core-continuation.mjs';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {createRequire} from 'node:module';
@@ -86,16 +87,19 @@ export function paginatorTabBodyProof(symbol,file,context){
   const dts=join(context.packageRoot,`types/ngx-compat-material-legacy-${p.family}.d.ts`),bundle=join(context.packageRoot,`fesm2022/ngx-compat-material-legacy-${p.family}.mjs`),mapfile=bundle+'.map',dtsHash=combined&&p.family==='legacy-tabs'?'0b2cc570aba5b6f7ee39f0f7c14748741f8ea048f0f3941a5b870b43764b64ca':p.dts;if(realpathSync(file.fileName)!==realpathSync(dts)||hash(file.text)!==dtsHash||hash(readFileSync(dts))!==dtsHash||!combined&&(hash(readFileSync(bundle))!==(v7Profile&&p.family==='legacy-tabs'?'ab6891ffa20dfd036d6f5ff7d81925df754bed95fc0ca3953a04fec0e3c098ac':p.bundle)||hash(readFileSync(mapfile))!==(v7Profile&&p.family==='legacy-tabs'?tabMap:p.map)))return null;
   for(const [path,sha] of Object.entries(refs))if(hash(readFileSync(join(context.referenceRoot,path)))!==sha)return null;
   for(const [path,sha] of Object.entries(owned))if(hash(readFileSync(join(ROOT,'projects/ngx-material-legacy',path)))!==sha)return null;
-  const source=readFileSync(join(ROOT,'projects/ngx-material-legacy',p.source));if(hash(source)!==p.sourceHash)return null;
-  const map=JSON.parse(readFileSync(mapfile)),indexes=map.sources.flatMap((x,i)=>x.endsWith('/'+p.source)?[i]:[]);if(indexes.length!==1||hash(map.sourcesContent[indexes[0]])!==p.sourceHash)return null;
+  const tabs=combined && p.family==='legacy-tabs' && lifecycleImage(image,'tabs');
+  if(tabs && p.sourceHash!==tabs.before)return null;
+  const sourceHash=tabs ? tabs.source : p.sourceHash;
+  const source=readFileSync(join(ROOT,'projects/ngx-material-legacy',p.source));if(hash(source)!==sourceHash)return null;
+  const map=JSON.parse(readFileSync(mapfile)),indexes=map.sources.flatMap((x,i)=>x.endsWith('/'+p.source)?[i]:[]);if(indexes.length!==1||hash(map.sourcesContent[indexes[0]])!==sourceHash)return null;
   const sf=ts.createSourceFile(bundle,readFileSync(bundle,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),classes=sf.statements.filter(n=>ts.isClassDeclaration(n)&&n.name?.text===p.cls);if(sf.parseDiagnostics.length||classes.length!==1)return null;const cls=classes[0];
-  if(combined&&hash(cls.getText(sf))!==(p.family==='legacy-tabs'?'5eedd6151512a05505b1a15836354bd748942660541201e5c3c361d01df0671d':'fb913cba0b9d00bb2ac778cd314df51627c4b8a423f118f64fd88ac5b2094e1e'))return null;
+  if(combined&&hash(cls.getText(sf))!==(tabs?'89434dea696beafde97c50f470eddbbdfc5aa1ba36267dd1cc7b8a56b3b6599a':p.family==='legacy-tabs'?'5eedd6151512a05505b1a15836354bd748942660541201e5c3c361d01df0671d':'fb913cba0b9d00bb2ac778cd314df51627c4b8a423f118f64fd88ac5b2094e1e'))return null;
   if(p.members.some(name=>cls.members.filter(m=>m.name?.getText(sf)===name).length!==1))return null;
   const exports=sf.statements.flatMap(n=>ts.isExportDeclaration(n)&&!n.moduleSpecifier&&n.exportClause&&ts.isNamedExports(n.exportClause)?[...n.exportClause.elements]:[]).filter(e=>e.name.text===p.name&&(e.propertyName||e.name).text===p.cls);if(exports.length!==1)return null;
   if(p.family==='legacy-paginator'&&!cls.members.find(m=>m.name?.getText(sf)==='ɵcmp')?.getText(sf).includes('"click": "_handlePageSizeTargetClick($event)"'))return null;
   const req=createRequire(bundle);for(const [name,expected] of Object.entries(peers))if(peerImage(req,name)!==expected)return null;
   const declaration=strictDeclaration(ts,file,p,image,combined,context);if(!declaration)return null;
-  return {artifact_sha256:image,source_sha256:p.sourceHash,bundle_sha256:hash(readFileSync(bundle)),declaration,dts_sha256:dtsHash,shape_sha256:p.shape,proof:'exact image, tagged source, minimum-peer images and direct FESM AST export',evidence_sha256:'f674dd6a96e055c7c1b0e74b8450faa781c62a67700fbc668174fdd8590b3ebc'};
+  return {artifact_sha256:image,source_sha256:sourceHash,bundle_sha256:hash(readFileSync(bundle)),declaration,dts_sha256:dtsHash,shape_sha256:p.shape,proof:'exact image, tagged source, minimum-peer images and direct FESM AST export',evidence_sha256:'f674dd6a96e055c7c1b0e74b8450faa781c62a67700fbc668174fdd8590b3ebc'};
  }catch{return null;}
 }
 export function settlePaginatorTabBody(symbol,file,signature,context){
