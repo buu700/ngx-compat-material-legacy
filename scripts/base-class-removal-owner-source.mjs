@@ -246,9 +246,19 @@ function admissionTransitionPhysical(root) {
     if (path === 'scripts/upstream-base-class-removal-admission.cjs') {
       const oldFunction = 'e90e768aac01e8b9a9c65032a5724d3dc2c3a2539a402d80ea880ef30fc08007';
       assert.equal(current.toString().split(oldFunction).length, 2);
-      const successor = Buffer.from(current.toString().replace(oldFunction, '722a35d4182475dcff7c95f9d53bc92c9e283ccee52a6495328acdcd9879f254'));
+      const previousReader = "sha256: 'ca98d7f5655068201201d3d9bbfa961afe8b7e2811e47624e9a8b7967b217e4c', bytes: 28442";
+      const activeReader = "sha256: '7d016ec0296e7dd711cf324af18b0a8422533d93b91eaa9893d342e778dc9e2d', bytes: 29981";
+      assert.equal(current.toString().split(previousReader).length, 2);
+      const successor = Buffer.from(current.toString().replace(previousReader, activeReader).replace(oldFunction, '722a35d4182475dcff7c95f9d53bc92c9e283ccee52a6495328acdcd9879f254'));
       assert.ok(equalBuffers(successor, physical(root, path)), 'changed tabs inspector');
       return {path, sha256: hash(successor), bytes: successor.length};
+    }
+    if (path === 'scripts/historical-contract-repair-source.mjs') {
+      const revision = {path, sha256: '7d016ec0296e7dd711cf324af18b0a8422533d93b91eaa9893d342e778dc9e2d', bytes: 29981,
+        git_blob: '60ee4e035689ad8f14ffb1bef6cff27bf308c120'};
+      const restored = original(root, 'febe76a760b4d8a660b93f66d473d91d3253f3b9', revision);
+      assert.ok(equalBuffers(restored, physical(root, path)), 'changed current repair reader');
+      return {path, sha256: revision.sha256, bytes: revision.bytes};
     }
     assert.ok(equalBuffers(current, physical(root, path)), 'changed retained source ' + path);
     return {path, sha256: latest.sha256, bytes: latest.bytes};
