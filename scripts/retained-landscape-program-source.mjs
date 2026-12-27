@@ -24,8 +24,9 @@ const metadataSteps=[
   'd979d09d3dbe96c6ec673130d7ca66fe5941ab68',
   '1c065f9bacc8d86530662dd32645b31deb4cc148',
   '0a973189c8308b417d8a65b95d4024efc4bd3da3',
+  '2062ef31535531f303efac8ccb2ccf555d275523',
 ];
-const metadataCurrent={path:metadataPath,sha256:'fecde87f9e16de304616e3181545af33c2fbea03b4d4d91abfb814677deada51',bytes:18637};
+const metadataCurrent={path:metadataPath,sha256:'90877dce505d2516a32e907f32598027c6917ede294afcbcab797800e1a6c0ef',bytes:19600};
 const judgmentSteps=['71a9e6ff0f215d8093423071c11d68f891b60ccf','5728a8a4495fff4ce7347ddc4477dd8388a7407d'];
 const judgmentCurrent={path:paths[0],sha256:'be5f69cea4011b0eee61be911f222699cc35e8cf168fda7821d448206fb0fceb',bytes:15047};
 const prototypeCurrent={path:'compatibility/rc/main-retained-landscape-current-prototype-v2.json.gz',
