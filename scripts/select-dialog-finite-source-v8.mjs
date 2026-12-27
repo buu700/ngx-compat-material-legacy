@@ -212,10 +212,19 @@ export function selectDialogFiniteSuccessor({root, read, line}) {
     previous.after = {...ref(dialogPath, after), git_blob: blob(after)};
     rendered.set(dialogPath, after);
   }
-  if (git('log','-1','--format=%H','HEAD','--',menu.path).toString().trim() === lazyMenuTimingCommit) {
+  const menuCancelCommit = 'a8f6c6b080bf79974a00b2320d059882349ff83c';
+  const menuCancelParent = 'edbb6d0caa48c78f8c9b3cb0b438dd9e4d7543f4';
+  const menuTip = git('log','-1','--format=%H','HEAD','--',menu.path).toString().trim();
+  if (menuTip === lazyMenuTimingCommit || menuTip === menuCancelCommit) {
     const menuPaths = ['projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts', menu.path];
     for (const path of menuPaths) {
-      const transition = lazyMenuSourceTransition({physical,git:args=>git(...args)},path);
+      // Once the cancellation change follows it, the lazy spec step is checked at that change's parent.
+      const superseded = path === menu.path && menuTip === menuCancelCommit;
+      const context = superseded ? {
+        physical: name => name === path ? historical(root,menuCancelParent,name) : physical(name),
+        git: args => git(...args.map(arg => arg.replace(/(^|\.\.)HEAD$/, '$1' + menuCancelParent))),
+      } : {physical,git:args=>git(...args)};
+      const transition = lazyMenuSourceTransition(context,path);
       assert.equal(transition.source_commit,lazyMenuTimingCommit);
       assert.ok(same(rendered.get(path),transition.old));
       const previous = effective.find(row=>row.path===path);
@@ -225,6 +234,21 @@ export function selectDialogFiniteSuccessor({root, read, line}) {
       rendered.set(path,transition.current);
     }
     bound.push({...lazyMenuSourcePacket});
+  }
+  if (menuTip === menuCancelCommit) {
+    assert.equal(git('rev-list','--parents','-n','1',menuCancelCommit).toString().trim(),
+      menuCancelCommit + ' ' + menuCancelParent);
+    assert.equal(git('log','--format=%H',lazyMenuTimingCommit + '..HEAD','--',menu.path).toString().trim(), menuCancelCommit);
+    assert.deepEqual(git('diff','--name-only','--no-renames',menuCancelParent,menuCancelCommit).toString().trim().split('\n'),
+      ['projects/ngx-material-legacy/legacy-menu/menu.html',menu.path]);
+    const before = historical(root,menuCancelParent,menu.path), after = historical(root,menuCancelCommit,menu.path);
+    assert.ok(same(rendered.get(menu.path),before),'menu cancellation Git predecessor mismatch');
+    assert.deepEqual(ref(menu.path,after),{path:menu.path,
+      sha256:'8470b5925bc198bc27bd158bb04cdb2303c6377e59f9e19c208f85389cca6172',bytes:147054});
+    const previous = effective.find(row => row.path === menu.path);
+    intermediates.push(previous.after);
+    previous.after = {...ref(menu.path,after),git_blob:blob(after)};
+    rendered.set(menu.path,after);
   }
   bound.push(...effective.map(row => ({path: row.path, sha256: row.after.sha256, bytes: row.after.bytes})));
   assert.equal(new Set(bound.map(row => row.path)).size, bound.length);

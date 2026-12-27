@@ -324,7 +324,10 @@ class SelectDialogFiniteSourceV8:
             rendered[dialog_path] = after
         menu_spec = 'projects/ngx-material-legacy/legacy-menu/menu.spec.ts'
         menu_commit = 'e0105ebbbad1aac51dffc5cea264afc4bce972df'
-        if git('log', '-1', '--format=%H', 'HEAD', '--', menu_spec).decode().strip() == menu_commit:
+        cancel_commit = 'a8f6c6b080bf79974a00b2320d059882349ff83c'
+        cancel_parent = 'edbb6d0caa48c78f8c9b3cb0b438dd9e4d7543f4'
+        menu_tip = git('log', '-1', '--format=%H', 'HEAD', '--', menu_spec).decode().strip()
+        if menu_tip in (menu_commit, cancel_commit):
             packet_path = 'compatibility/rc/main-lazy-menu-historical-source-v1.json'
             packet_bytes = _physical(root, packet_path)
             assert (_hash(packet_bytes), len(packet_bytes)) == (
@@ -340,7 +343,9 @@ class SelectDialogFiniteSourceV8:
             menu_paths = ['projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts', menu_spec]
             for path in menu_paths:
                 update, = [row for row in step['updates'] if row['path'] == path]
-                assert git('log','--format=%H',parent+'..HEAD','--',path).decode().splitlines() == [commit]
+                # Once the cancellation change follows it, the lazy spec step is checked at that change's parent.
+                end = cancel_parent if path == menu_spec and menu_tip == cancel_commit else 'HEAD'
+                assert git('log','--format=%H',parent+'..'+end,'--',path).decode().splitlines() == [commit]
                 previous_bytes, current_bytes = (_historical(root, revision, path) for revision in (parent, commit))
                 assert previous_bytes == rendered[path]
                 assert _ref(path, previous_bytes) == update['before']
@@ -350,6 +355,22 @@ class SelectDialogFiniteSourceV8:
                 previous['after'] = dict(update['after'], git_blob=_blob(current_bytes))
                 rendered[path] = current_bytes
             bound.append(_ref(packet_path, packet_bytes))
+        if menu_tip == cancel_commit:
+            assert git('rev-list', '--parents', '-n', '1', cancel_commit).decode().split() == [
+                cancel_commit, cancel_parent]
+            assert git('log', '--format=%H', menu_commit + '..HEAD', '--', menu_spec).decode().splitlines() == [
+                cancel_commit]
+            assert git('diff', '--name-only', '--no-renames', cancel_parent, cancel_commit).decode().splitlines() == [
+                'projects/ngx-material-legacy/legacy-menu/menu.html', menu_spec]
+            before, after = (_historical(root, revision, menu_spec) for revision in (cancel_parent, cancel_commit))
+            assert before == rendered[menu_spec], 'menu cancellation Git predecessor mismatch'
+            after_ref = dict(path=menu_spec,
+                sha256='8470b5925bc198bc27bd158bb04cdb2303c6377e59f9e19c208f85389cca6172', bytes=147054)
+            assert _ref(menu_spec, after) == after_ref
+            previous = next(row for row in effective if row['path'] == menu_spec)
+            intermediates.append(previous['after'])
+            previous['after'] = dict(after_ref, git_blob=_blob(after))
+            rendered[menu_spec] = after
         for row in effective:
             ref = {key: row['after'][key] for key in ('path', 'sha256', 'bytes')}
             assert _ref(row['path'], _physical(root, row['path'])) == ref, 'changed current product ' + row['path']
