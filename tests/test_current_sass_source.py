@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -14,11 +15,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
-from current_sass_source import CurrentSassSource
+from current_sass_source import CurrentSassSource, SOURCE_JS, _verified_helper
 from select_dialog_finite_source_successor_v4 import PACKETS, PATHS, LATEST, SELF as PRODUCT_SUCCESSOR, SelectDialogFiniteSourceV4
 
 NODE = '/nix/store/w8jijs92barihdb0z54dsgq5szj2wd47-nodejs-24.21.0/bin/node'
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
+FOCUS_JS = 'scripts/dialog-focus-finite-source-successor.mjs'
+FOCUS_PY = 'scripts/dialog_focus_finite_source_successor_v5.py'
 
 
 def candidate_fixture(destination):
@@ -61,6 +64,43 @@ def candidate_fixture(destination):
     for row in packet['additional_modules']:
         (destination / row['path']).write_bytes((ROOT / row['afterimage']['path']).read_bytes())
     return line
+
+
+class CurrentSassSourceHelperPinTests(unittest.TestCase):
+    """Direct helper bindings; these name a stale pin without building the whole fixture."""
+
+    def python_focus_pin(self):
+        text = (ROOT / 'scripts/current_sass_source.py').read_text()
+        pins = re.findall(r"_verified_helper\(root, '" + re.escape(FOCUS_PY) + r"',\s*'([0-9a-f]{64})', 'DialogFocusFiniteSourceV5'\)", text)
+        self.assertEqual(len(pins), 1)
+        return pins[0]
+
+    def test_pins_name_the_exact_physical_helpers(self):
+        source = (ROOT / SOURCE_JS['path']).read_bytes()
+        self.assertEqual(SOURCE_JS, dict(path='scripts/current-sass-source.mjs', sha256=hashlib.sha256(source).hexdigest(), bytes=len(source)))
+        pins = re.findall(r"const FOCUS_HELPER = Object\.freeze\(\{path: '" + re.escape(FOCUS_JS) + r"',\s*sha256: '([0-9a-f]{64})'\}\);", source.decode())
+        self.assertEqual(pins, [hashlib.sha256((ROOT / FOCUS_JS).read_bytes()).hexdigest()])
+        self.assertEqual(self.python_focus_pin(), hashlib.sha256((ROOT / FOCUS_PY).read_bytes()).hexdigest())
+
+    def test_pinned_focus_helper_qualifies_every_committed_image(self):
+        version = json.loads((ROOT / 'projects/ngx-material-legacy/package.json').read_bytes())['version']
+        line = '21.x' if version.startswith('21.') else 'main'
+        focus = _verified_helper(ROOT, FOCUS_PY, self.python_focus_pin(), 'DialogFocusFiniteSourceV5')(ROOT, line=line)
+        rows = focus.transitions + focus.continuations
+        self.assertEqual(len(focus.continuations), 1 if line == '21.x' else 0)
+        for row in rows:
+            raw = (ROOT / row['path']).read_bytes()
+            current = dict(path=row['path'], sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+            for side in ('before', 'after'):
+                with self.subTest(path=row['path'], commit=row['source_commit'], side=side):
+                    self.assertEqual(focus.qualify({key: row[side][key] for key in ('path', 'sha256', 'bytes')}), current)
+            with self.assertRaises(AssertionError):
+                focus.qualify(dict(path=row['path'], sha256='0' * 64))
+
+    def test_focus_helper_before_the_container_continuation_is_not_accepted(self):
+        previous = '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778'
+        with self.assertRaisesRegex(AssertionError, 'changed source executable ' + re.escape(FOCUS_PY)):
+            _verified_helper(ROOT, FOCUS_PY, previous, 'DialogFocusFiniteSourceV5')
 
 
 class CurrentSassSourceTests(unittest.TestCase):

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SELF = 'scripts/current_sass_source.py'
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 INPUTS_SHA = '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9'
-SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='5422358f5dfda6cbcd6826fc1d3e887a294d9d5e34ea7093623d71dcb1087d15', bytes=19266)
+SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='89d16db6e68c0b7b003475224c9be082577e92fb183fd15237a8818d8314d84d', bytes=19266)
 ADDITIONAL = ['projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss',
               'projects/ngx-material-legacy/styles/button/_button-theme.scss',
               'projects/ngx-material-legacy/styles/card/_card-theme.scss']
@@ -145,7 +145,7 @@ class CurrentSassSource:
         initial_line = '21.x' if initial_version.startswith('21.') else 'main' if initial_version.startswith('22.') else None
         product = SelectDialogFiniteSourceV4(root, read=read, line=initial_line)
         Focus = _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py',
-                                 '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778', 'DialogFocusFiniteSourceV5')
+                                 'd2a99c3669dfa712c09ad42f19b8248a61cf959969872a4951384510c9e4b39b', 'DialogFocusFiniteSourceV5')
         Sixth = _verified_helper(root, 'scripts/stepper_sixth_source.py',
                                  '3b6408d97f09d887686952600844c306ad434d1f626cc6a4b74701b536ce79d7', 'StepperSixthSource')
         focus = Focus(root, read=read, line=initial_line)

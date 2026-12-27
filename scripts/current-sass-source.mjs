@@ -20,7 +20,7 @@ const SELF = 'scripts/current-sass-source.mjs';
 const SIXTH_HELPER = Object.freeze({path: 'scripts/stepper-sixth-source.mjs',
   sha256: 'e14efe828ea074fb1aa61bab093add26e836f238d2f869e49206baf890175657'});
 const FOCUS_HELPER = Object.freeze({path: 'scripts/dialog-focus-finite-source-successor.mjs',
-  sha256: 'd45ce542f0d8a546d77e1a43fc0385f01ff51f908987871803a3a9fd8cc384d7'});
+  sha256: '643b82d33ad1f6884e716602ce0ecfa083860b59a6e77f9628bd0447bb8d8b42'});
 const compileVerifiedHelper = Function;
 // Load this exact builtins-only helper image synchronously, without an ESM cache entry.
 // Synchronous loading preserves the existing CommonJS callers of this source authority.
