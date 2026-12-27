@@ -68,6 +68,7 @@ const paths = [
     'legacy-core/pseudo-checkbox/pseudo-checkbox.ts', 'legacy-input/input.spec.ts',
     'legacy-radio/internal/radio-base.ts', 'legacy-table/table.spec.ts',
     'legacy-tabs/tab-group.spec.ts', 'schematics/migrate-legacy/ts-rewrite.js',
+    'schematics/migrate-legacy/index.js', 'schematics/migrate-legacy/sass-rewrite.js',
   ].map(path => 'projects/ngx-material-legacy/' + path),
 ];
 const external = [
@@ -101,7 +102,7 @@ for (const path of paths) {
 const originalBoundary = JSON.parse(readFileSync('compatibility/rc/21x-legacy-removal-source-boundary-reviewed.json'));
 const projected = structuredClone(originalBoundary);
 projected.current_members = projected.current_members.map(row => subject.qualify(row) ?? row);
-assert.equal(subject.compareSourceReport(projected, originalBoundary).changed_source_references, 14 + 13);
+assert.equal(subject.compareSourceReport(projected, originalBoundary).changed_source_references, 14 + 15);
 const unrelated = structuredClone(projected);
 unrelated.current_members[0].sha256 = '0'.repeat(64);
 assert.throws(() => subject.compareSourceReport(unrelated, originalBoundary));

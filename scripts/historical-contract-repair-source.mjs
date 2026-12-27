@@ -100,13 +100,21 @@ const retainedRevisions = new Map([
  ['projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts', 'd4259d5ba00639637592ebb190769922862ae6ea'],
  ['projects/ngx-material-legacy/legacy-table/table.spec.ts', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'],
  ['projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'],
- ['projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js', '712009b441b9d4782440f61bf6de42eab0932b8d'],
+ ['projects/ngx-material-legacy/schematics/migrate-legacy/index.js', 'fb00131ced9d612557f3b64b1e8d0d93e17bd442'],
+ ['projects/ngx-material-legacy/schematics/migrate-legacy/sass-rewrite.js', 'fb00131ced9d612557f3b64b1e8d0d93e17bd442'],
+ ['projects/ngx-material-legacy/schematics/migrate-legacy/ts-rewrite.js', 'fb00131ced9d612557f3b64b1e8d0d93e17bd442'],
 ]);
 function retainedSourceSuccessors(root, line, read) {
  const revisions = new Map();
  if (line === '21.x') {
   for (const [path, commit] of retainedRevisions) {
    const before = reference(path, original(root, 'c44772b4e5419262170ab35dec2951949291ee96', path));
+   if (path.startsWith('projects/ngx-material-legacy/schematics/migrate-legacy/')) {
+    const history = execFileSync('git', ['--no-replace-objects', 'log', '--reverse', '--format=%H',
+      'c44772b4e5419262170ab35dec2951949291ee96..HEAD', '--', path], {cwd:root, encoding:'utf8'});
+    const prior = path.endsWith('/ts-rewrite.js') ? ['712009b441b9d4782440f61bf6de42eab0932b8d'] : [];
+    assert.deepEqual(history.trim().split('\n'), [...prior, commit]);
+   }
    const bytes = original(root, commit, path);
    const after = reference(path, bytes);
    assert.notEqual(before.sha256, after.sha256);

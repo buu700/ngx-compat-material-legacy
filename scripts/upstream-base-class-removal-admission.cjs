@@ -34,7 +34,7 @@ function currentSourceReference(ref) {
   const row = producerTransitions.find(row => row.before.path === ref.path);
   if (!row) return ref;
   assert.deepEqual(ref, row.before, 'unknown base-class producer predecessor');
-  if (ref.path === 'scripts/historical-contract-repair-source.mjs') return {path: ref.path, sha256: '4fe14a21bd986df4444531cd215ee678f555fcbeac07f6623c2b09b7f0c885e5', bytes: 27105};
+  if (ref.path === 'scripts/historical-contract-repair-source.mjs') return {path: ref.path, sha256: 'e77e519827f43d27603f1d419cea95dba1feeca60c9bfd0483f9c86f9ce21580', bytes: 27802};
   return row.after;
 }
 // Capture each producer before loading it. Current-file checks alone would not
