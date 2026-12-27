@@ -32,7 +32,7 @@ def _isolated_expected_computation(root,line,operation,value):
 def _isolated_aggregate_matches(line,sources,peers,actual_css):
     if line == 'main':
         helper=ROOT/'scripts/sass-aggregate-source-successor-v2.mjs';raw_helper=helper.read_bytes()
-        if hashlib.sha256(raw_helper).hexdigest()!='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981':return False
+        if hashlib.sha256(raw_helper).hexdigest()!='6fc8011a7f644ee93a597f9e71c0387784e3148d20c779aabf6630986fb693e0':return False
         code=raw_helper.decode()+"\nconst __root=process.argv[1],__input=JSON.parse(readFileSync(0,'utf8'));process.stdout.write(JSON.stringify({result:aggregateExpectedSuccessor(__root,'main',__input),sources:aggregateProjectedSources(__root)}));"
         node=_NODE
         if not node:return False

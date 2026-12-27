@@ -94,6 +94,7 @@ function successors(line,manifest){
   ['fixtures/sass/main-ordered-aggregate-density-reader-continuation-v3.json', '9fc90da80e46ae63bef3b7aa284c97db5a2e9558d67409370f610a6772bdf5bd', 1423],
   ['fixtures/sass/main-ordered-aggregate-density-reader-continuation-v4.json', '1a2f55f165a3308a249e8773c0e4d6fb4ebc18ba7f638c973db574fc3705de83', 1423],
   ['fixtures/sass/main-ordered-aggregate-density-reader-continuation-v5.json', '68df2c1036e608447a24542aa8651063569554298bb2c0ed18fd0fa684139e1a', 1423],
+  ['fixtures/sass/main-ordered-aggregate-density-reader-continuation-v6.json', '91f71694c2c9856a1ee4067216c0fc3aaedba8b0c3de75cee39697e98d35035d', 1423],
  ];
  for(const [path,sha256,bytes] of densityContinuations){
   const location=join(root,path);
@@ -119,9 +120,41 @@ function successors(line,manifest){
    applyRuntimeStep(path,step,step);
   }
  }
- for(const p of [join(root,'scripts'),join(root,'scripts/sass-aggregate-source-successor-v2.mjs')])if(lstatSync(p).isSymbolicLink())throw Error('linked successor helper');if(sha(readFileSync(join(root,'scripts/sass-aggregate-source-successor-v2.mjs')))!=='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981')throw Error('successor helper changed');return result;
+ for(const p of [join(root,'scripts'),join(root,'scripts/sass-aggregate-source-successor-v2.mjs')])if(lstatSync(p).isSymbolicLink())throw Error('linked successor helper');if(sha(readFileSync(join(root,'scripts/sass-aggregate-source-successor-v2.mjs')))!=='6fc8011a7f644ee93a597f9e71c0387784e3148d20c779aabf6630986fb693e0')throw Error('successor helper changed');return result;
 }
-function check(line){if(!readFileSync(new URL(import.meta.url)).equals(self))throw Error('guard changed');const raw=readFileSync(join(root,'fixtures/sass/ordered-button-proof-inputs.json'));if(sha(raw)!==hashes[line])throw Error('manifest changed');const m=JSON.parse(raw);if(m.schema_version!==1||!Array.isArray(m.files)||new Set(m.files.map(x=>x.path)).size!==m.files.length)throw Error('manifest invalid');const updates=successors(line,m);for(const original of m.files){const e=updates.get(original.path)||original;let p=root;for(const part of e.path.split('/')){if(!part||part==='.'||part==='..')throw Error('invalid path');p=join(p,part);if(lstatSync(p).isSymbolicLink())throw Error('linked input')}const b=readFileSync(p);if(b.length!==e.bytes||sha(b)!==e.sha256)throw Error('input changed');}}
+function check(line){if(!readFileSync(new URL(import.meta.url)).equals(self))throw Error('guard changed');const raw=readFileSync(join(root,'fixtures/sass/ordered-button-proof-inputs.json'));if(sha(raw)!==hashes[line])throw Error('manifest changed');const m=JSON.parse(raw);if(m.schema_version!==1||!Array.isArray(m.files)||new Set(m.files.map(x=>x.path)).size!==m.files.length)throw Error('manifest invalid');const updates=successors(line,m);
+ // Require the exact prior consumers and density readers before applying this transition.
+ for (const [before,after] of [
+  [
+    {
+      "path": "scripts/sass-ordered-aggregate-contract.mjs",
+      "sha256": "c156444de4c6c8ccc21df588d00d2127a483c592071bc0e5411c0b19b6f8148a",
+      "bytes": 5989
+    },
+    {
+      "path": "scripts/sass-ordered-aggregate-contract.mjs",
+      "sha256": "a172dd4f375a0e1e977f4bda590b1860c6ce64037470b4697c90eaba087f4e5f",
+      "bytes": 5989
+    }
+  ],
+  [
+    {
+      "path": "scripts/sass_ordered_aggregate_admission.py",
+      "sha256": "c3e39f39a63e4a51aaef7a0d0e7feb45a5dabc501b6716c9e3a0f09e35532ecf",
+      "bytes": 18721
+    },
+    {
+      "path": "scripts/sass_ordered_aggregate_admission.py",
+      "sha256": "44e73c60801307fa3db98149191e58b97fdd2b3985f4bcd8ca8b314e57228cd5",
+      "bytes": 18721
+    }
+  ]
+]) {
+   const prior = updates.get(before.path) || m.files.find(entry => entry.path === before.path);
+   if (!isDeepStrictEqual(prior,before) || after.path !== before.path) throw Error('aggregate predecessor');
+   updates.set(after.path,after);
+ }
+ for(const original of m.files){const e=updates.get(original.path)||original;let p=root;for(const part of e.path.split('/')){if(!part||part==='.'||part==='..')throw Error('invalid path');p=join(p,part);if(lstatSync(p).isSymbolicLink())throw Error('linked input')}const b=readFileSync(p);if(b.length!==e.bytes||sha(b)!==e.sha256)throw Error('input changed');}}
 const toolPath=process.env.PATH||'';
 const expectedSha=b=>createHash('sha256').update(b).digest('hex'),expectedEngineHash='f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d';
 function expectedPlain(v){
@@ -134,7 +167,7 @@ function expectedPlain(v){
  if(a&&out.length!==ds.length.value)throw Error('sparse array');return out;
 }
 function isolatedExpectedComputation(root,line,operation,input){
- if(line==='main'&&operation==='ordered-aggregate-06'){const path=join(root,'scripts/sass-aggregate-source-successor-v2.mjs'),raw=readFileSync(path),digest='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981';if(expectedSha(raw)!==digest)throw Error('successor helper');const suffix="\nconst __root=process.argv[1],__input=JSON.parse(readFileSync(0,'utf8'));process.stdout.write(JSON.stringify(aggregateExpectedSuccessor(__root,'main',__input.peers)));";const result=spawnSync(process.execPath,['--input-type=module','--eval',raw.toString('utf8')+suffix,root],{cwd:root,env:{PATH:toolPath,LANG:'C.UTF-8',LC_ALL:'C.UTF-8',TZ:'UTC'},input:JSON.stringify(expectedPlain(input)),encoding:'utf8',timeout:150000,maxBuffer:20*1024*1024});if(result.error||result.status!==0||result.signal||expectedSha(readFileSync(path))!==digest)throw Error('successor expected failed');return expectedPlain(JSON.parse(result.stdout));}
+ if(line==='main'&&operation==='ordered-aggregate-06'){const path=join(root,'scripts/sass-aggregate-source-successor-v2.mjs'),raw=readFileSync(path),digest='6fc8011a7f644ee93a597f9e71c0387784e3148d20c779aabf6630986fb693e0';if(expectedSha(raw)!==digest)throw Error('successor helper');const suffix="\nconst __root=process.argv[1],__input=JSON.parse(readFileSync(0,'utf8'));process.stdout.write(JSON.stringify(aggregateExpectedSuccessor(__root,'main',__input.peers)));";const result=spawnSync(process.execPath,['--input-type=module','--eval',raw.toString('utf8')+suffix,root],{cwd:root,env:{PATH:toolPath,LANG:'C.UTF-8',LC_ALL:'C.UTF-8',TZ:'UTC'},input:JSON.stringify(expectedPlain(input)),encoding:'utf8',timeout:150000,maxBuffer:20*1024*1024});if(result.error||result.status!==0||result.signal||expectedSha(readFileSync(path))!==digest)throw Error('successor expected failed');return expectedPlain(JSON.parse(result.stdout));}
 
  const payload=expectedPlain(input),raw=readFileSync(join(root,'scripts/sass-expected-snapshot-engine.mjs'));
  if(expectedSha(raw)!==expectedEngineHash)throw Error('trusted expected bootstrap changed');

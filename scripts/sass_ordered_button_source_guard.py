@@ -169,6 +169,7 @@ def _successors(line,rows):
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v3.json', '9fc90da80e46ae63bef3b7aa284c97db5a2e9558d67409370f610a6772bdf5bd', 1423),
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v4.json', '1a2f55f165a3308a249e8773c0e4d6fb4ebc18ba7f638c973db574fc3705de83', 1423),
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v5.json', '68df2c1036e608447a24542aa8651063569554298bb2c0ed18fd0fa684139e1a', 1423),
+        ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v6.json', '91f71694c2c9856a1ee4067216c0fc3aaedba8b0c3de75cee39697e98d35035d', 1423),
     )
     for path,sha256,size in density_continuations:
         location=_ROOT/path
@@ -194,7 +195,7 @@ def _successors(line,rows):
                 raise ValueError('ordered runtime dependency parent')
             apply_runtime_step(path,step,step['before'],step['after'])
     if (_ROOT/'scripts').is_symlink() or (_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').is_symlink():raise ValueError('linked successor helper')
-    if hashlib.sha256((_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').read_bytes()).hexdigest()!='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981':raise ValueError('successor helper changed')
+    if hashlib.sha256((_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').read_bytes()).hexdigest()!='6fc8011a7f644ee93a597f9e71c0387784e3148d20c779aabf6630986fb693e0':raise ValueError('successor helper changed')
     return result
 def _check(line):
     if Path(__file__).read_bytes()!=_SELF: raise ValueError('guard changed')
@@ -203,6 +204,37 @@ def _check(line):
     m=json.loads(raw);rows=m['files']
     if m['schema_version']!=1 or type(rows) is not list or len({e['path'] for e in rows})!=len(rows):raise ValueError('invalid manifest')
     updates=_successors(line,rows)
+
+    # Keep the exact original inputs and validate each successor independently.
+    for before, after in [
+  [
+    {
+      "path": "scripts/sass-ordered-aggregate-contract.mjs",
+      "sha256": "c156444de4c6c8ccc21df588d00d2127a483c592071bc0e5411c0b19b6f8148a",
+      "bytes": 5989
+    },
+    {
+      "path": "scripts/sass-ordered-aggregate-contract.mjs",
+      "sha256": "a172dd4f375a0e1e977f4bda590b1860c6ce64037470b4697c90eaba087f4e5f",
+      "bytes": 5989
+    }
+  ],
+  [
+    {
+      "path": "scripts/sass_ordered_aggregate_admission.py",
+      "sha256": "c3e39f39a63e4a51aaef7a0d0e7feb45a5dabc501b6716c9e3a0f09e35532ecf",
+      "bytes": 18721
+    },
+    {
+      "path": "scripts/sass_ordered_aggregate_admission.py",
+      "sha256": "44e73c60801307fa3db98149191e58b97fdd2b3985f4bcd8ca8b314e57228cd5",
+      "bytes": 18721
+    }
+  ]
+]:
+        prior=updates.get(before['path']) or next(entry for entry in rows if entry['path']==before['path'])
+        if prior!=before or before['path']!=after['path']:raise ValueError('aggregate predecessor')
+        updates[after['path']]=after
     for original in rows:
         e=updates.get(original['path'],original)
         p=_ROOT
@@ -223,7 +255,7 @@ def _isolated_expected_computation(root,line,operation,value):
     if not __debug__:raise ValueError('assertions required')
     payload=_expected_plain(value)
     if line=='main' and operation=='ordered-aggregate-06':
-        path=Path(root)/'scripts/sass-aggregate-source-successor-v2.mjs';raw=path.read_bytes();digest='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981'
+        path=Path(root)/'scripts/sass-aggregate-source-successor-v2.mjs';raw=path.read_bytes();digest='6fc8011a7f644ee93a597f9e71c0387784e3148d20c779aabf6630986fb693e0'
         if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError('successor helper changed')
         node=_NODE
         if not node:raise ValueError('pinned Node unavailable')
