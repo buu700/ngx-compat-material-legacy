@@ -5,6 +5,7 @@
  *
  * Complete image identity for the finite reviewed menu artifact.
  */
+import {lifecycleImage} from './api-main-lifecycle-image.mjs';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
@@ -23,7 +24,7 @@ export const MENU_V7_TAR_SHA='66449e62f2fe13232107cba6a7cdf744a67d941fe529872535
 export function menuBundleShaForArtifact(context) {
   if (context?.tarball && hasMenuLazyExitImage(sha(readFileSync(context.tarball)))) {
     if (!exactMenuArtifact(context,context.packageRoot)) throw Error('unbound lazy Menu archive');
-    return MENU_LAZY_EXIT_BUNDLE_SHA;
+    return lifecycleImage(sha(readFileSync(context.tarball)), 'menu')?.bundle ?? MENU_LAZY_EXIT_BUNDLE_SHA;
   }
   return '214c9acfb791619edd0c61c78bf95848a936b2c5f1d9cb707b27112c2bcec926';
 }

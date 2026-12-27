@@ -1,5 +1,6 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 /** Exact packed direct-constructor motion successor; no historical identity alias. */
+import {lifecycleTabs} from './api-main-lifecycle-image.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -30,6 +31,12 @@ for(const p of Object.values(profiles)){Object.freeze(p[5]);Object.freeze(p);}Ob
 export const directOwnedModeProfile=id=>profiles[id]||null;
 function imageProfile(id,context){
  const prior=profiles[id];if(!prior)return null;
+ if(id.startsWith('legacy-tabs/')&&lifecycleTabs(context)){
+  const subject=qualifyCombinedArtifactSubject(readFileSync(context.tarball),context.packageRoot);
+  if(!subject)return null;
+  const profile=[...prior];profile[4]=lifecycleTabs(context).bundle;
+  return {profile,subject};
+ }
  if(!['legacy-progress-bar/primary/MatLegacyProgressBar','legacy-tooltip/primary/LegacyTooltipComponent','legacy-core/primary/MatLegacyPseudoCheckbox'].includes(id)||!context?.tarball||!context?.packageRoot)return {profile:prior,subject:null};
  try{const subject=qualifyCombinedArtifactSubject(readFileSync(context.tarball),context.packageRoot);if(!['combined-d70','combined-input-firstcheck','combined-pseudo-disabled'].includes(subject?.profile))return {profile:prior,subject:null};
  if(id==='legacy-tooltip/primary/LegacyTooltipComponent'&&subject.tooltip_routing_predecessor_sha256)return {profile:prior,subject};

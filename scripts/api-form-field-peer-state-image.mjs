@@ -1,4 +1,5 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
+import {lifecycleImage} from './api-main-lifecycle-image.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -91,6 +92,8 @@ export function isFormFieldPeerStateArtifact(sha256) {
 }
 
 export function formFieldPeerArtifactImage(sha256) {
+  const image = lifecycleImage(sha256, 'form-field');
+  if (image) return image;
   if (sha256 === API_FORM_FIELD_LABEL_LIFETIME_SHA || sha256 === API_DIALOG_CLOSE_ARIA_SHA ||
       hasDialogInertFocusImage(sha256)) {
     return {bundle: LABEL_LIFETIME_BUNDLE_SHA, sourceMap: LABEL_LIFETIME_MAP_SHA,

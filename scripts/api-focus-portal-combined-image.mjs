@@ -1,5 +1,6 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 /** Finite packed successor: preserve predecessor observation checks and source closure. */
+import {lifecycleImage} from './api-main-lifecycle-image.mjs';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {API_DIALOG_CLOSE_ARIA_SHA,DIALOG_CLOSE_ARIA_IMAGE} from './api-dialog-close-aria-image.mjs';
 import {
@@ -23,7 +24,8 @@ export function qualifyFocusPortalCombinedImage(context,family,observedBundle){t
  const data=JSON.parse(gunzipSync(bytes))[family],path=join(root,'fesm2022/ngx-compat-material-legacy-legacy-'+family+'.mjs'),bundle=readFileSync(path),mapBytes=readFileSync(path+'.map'),map=JSON.parse(mapBytes);
  const dialogInert=family==='dialog'&&hasDialogInertFocusImage(subject.artifact_sha256);
  const dialogClose=family==='dialog'&&(dialogInert||subject.artifact_sha256===API_DIALOG_CLOSE_ARIA_SHA);
- const image=dialogInert?DIALOG_INERT_FOCUS_IMAGE:dialogClose?DIALOG_CLOSE_ARIA_IMAGE:null;
+ const tabImage=family==='tabs' && lifecycleImage(subject.artifact_sha256, 'tabs');
+ const image=tabImage || (dialogInert?DIALOG_INERT_FOCUS_IMAGE:dialogClose?DIALOG_CLOSE_ARIA_IMAGE:null);
  const expectedBundle=image?.bundle??bundles[family];
  const expectedMap=image?.sourceMap??data.new_map_sha256;
  if(data.new_bundle_sha256!==bundles[family]||sha(bundle)!==expectedBundle||sha(mapBytes)!==expectedMap
@@ -35,7 +37,9 @@ export function qualifyFocusPortalCombinedImage(context,family,observedBundle){t
   result+=prior.slice(offset);
   const current=map.sourcesContent[i];
   const inertSource=dialogInert&&DIALOG_INERT_FOCUS_SOURCES[data.sources[i].split('/legacy-dialog/')[1]];
-  if(dialogClose&&data.sources[i].endsWith('/legacy-dialog/dialog-content-directives.ts')){
+  if(tabImage&&data.sources[i].endsWith('/legacy-tabs/internal/tab-body-base.ts')){
+   if(sha(result)!==tabImage.before || sha(current)!==tabImage.source)return false;
+  }else if(dialogClose&&data.sources[i].endsWith('/legacy-dialog/dialog-content-directives.ts')){
    if(sha(result)!==DIALOG_CLOSE_ARIA_IMAGE.sourceBefore||sha(current)!==DIALOG_CLOSE_ARIA_IMAGE.sourceAfter)return false;
   }else if(inertSource){
    if(sha(result)!==inertSource.before||sha(current)!==inertSource.after)return false;
