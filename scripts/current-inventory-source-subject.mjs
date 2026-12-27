@@ -2990,7 +2990,7 @@ export function prepareInventoryReaders(root){
  assert.deepEqual(git(['diff','--name-only','--no-renames',auditReportParent,auditReportCommit])
   .toString().trim().split('\n'),[auditReportVerifierRef.path,auditReportFixtureRef.path]);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', browserCapture.base + '..HEAD', '--', browserCapture.path])
-  .toString().trim().split('\n'), [...browserCapture.commits,confinedOutput.commit,sassVerifierCommit,auditReportCommit]);
+  .toString().trim().split('\n'), [...browserCapture.commits,confinedOutput.commit,sassVerifierCommit,auditReportCommit,'2ad778d0b3f6b5a2330f959f86074e34ce6b2142']);
  const browserCaptureCommit = browserCapture.commits.at(-1);
  assert.equal(git(['rev-list', '--parents', '-n', '1', browserCaptureCommit]).toString().trim(),
   browserCaptureCommit + ' ' + browserCapture.source_parent);
@@ -3008,7 +3008,11 @@ export function prepareInventoryReaders(root){
  assert.ok(equal(sassVerifier,git(['show',auditReportParent+':'+browserCapture.path])));
  const auditReportVerifier=git(['show',auditReportCommit+':'+browserCapture.path]);
  check(auditReportVerifier,auditReportVerifierRef);
- assert.ok(equal(auditReportVerifier,physical(browserCapture.path)));
+ const roleVerifierRef={'path': 'scripts/rc-verify.py', 'sha256': '1ea81f255cc2571bd403eba57504cc46da631e323cde2df2d7bba854cce4ced6', 'bytes': 108241};
+ check(git(['show','2ad778d0b3f6b5a2330f959f86074e34ce6b2142^:'+browserCapture.path]),auditReportVerifierRef);
+ const roleVerifier=git(['show','2ad778d0b3f6b5a2330f959f86074e34ce6b2142:'+browserCapture.path]);
+ check(roleVerifier,roleVerifierRef);
+ assert.ok(equal(roleVerifier,physical(browserCapture.path)));
  assert.deepEqual(browserCapture.support.map(ref => ref.path), [
   'compatibility/rc/fixed-report-catalog.json', 'scripts/browser-matrix-acceptance.mjs',
   'tests/test_rc_verify_evidence_integration.py',
@@ -3057,9 +3061,9 @@ export function prepareInventoryReaders(root){
  });
  assert.ok(!lateImages.has(browserCapture.path));
  lateImages.set(browserCapture.path,{
-  update:{...browserCapture,after:auditReportVerifierRef},before:browserCaptureBefore,after:auditReportVerifier,
+  update:{...browserCapture,after:roleVerifierRef},before:browserCaptureBefore,after:roleVerifier,
   intermediates:[{ref:browserCapture.after,bytes:browserCaptureAfter},{ref:confinedOutput.verifier,bytes:confinedVerifier},
-   {ref:sassVerifierRef,bytes:sassVerifier}],
+   {ref:sassVerifierRef,bytes:sassVerifier},{ref:auditReportVerifierRef,bytes:auditReportVerifier}],
  });
  check(git(['show',confinedOutput.commit+':'+confinedOutput.helper.path]),confinedOutput.helper);
  check(physical(confinedOutput.helper.path),confinedOutput.helper);

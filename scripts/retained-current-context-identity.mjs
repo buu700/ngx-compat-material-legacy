@@ -868,7 +868,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const evidenceCommit = 'e436c7afc61446dd3016818304631a641aeef887';
  const sassVerifierCommit = '50734c3ae64a0a1a5945d7e74bc93fef65ffc0eb';
  assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut + '..HEAD', '--', verifierPath])
-  .toString().trim().split('\n'), [...verifierChanges, confinedOutputCommit, sassVerifierCommit, evidenceCommit]);
+  .toString().trim().split('\n'), [...verifierChanges, confinedOutputCommit, sassVerifierCommit, evidenceCommit, '2ad778d0b3f6b5a2330f959f86074e34ce6b2142']);
  const verifierCommit = verifierChanges.at(-1);
  const verifierBefore = git(['show', verifierCommit + '^:' + verifierPath]);
  exact(verifierBefore, readLatest(verifierPath));
@@ -893,7 +893,11 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  exact(git(['show', evidenceCommit + '^:' + verifierPath]), sassVerifierRef);
  exact(git(['show', evidenceCommit + ':' + verifierPath]), evidenceVerifierRef);
  identity(sassVerifierRef);
- member(evidenceVerifierRef);
+ identity(evidenceVerifierRef);
+ const roleVerifierRef = {'path': 'scripts/rc-verify.py', 'sha256': '1ea81f255cc2571bd403eba57504cc46da631e323cde2df2d7bba854cce4ced6', 'bytes': 108241};
+ exact(git(['show', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142^:' + verifierPath]), evidenceVerifierRef);
+ exact(git(['show', '2ad778d0b3f6b5a2330f959f86074e34ce6b2142:' + verifierPath]), roleVerifierRef);
+ member(roleVerifierRef);
  const repositionedTests = selectPositioning ? [selectPositioning.transition.path] : [];
  const inputLabel = currentLabelInputSource({physical, git});
  assert.deepEqual(readLatest(inputLabel.before.path), inputLabel.before);
@@ -1339,7 +1343,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  identity(readLatest(autocompletePath));
  identity(readLatest(verifierPath));
  latestRefs.set(autocompletePath, autocomplete.after);
- latestRefs.set(verifierPath, evidenceVerifierRef);
+ latestRefs.set(verifierPath, roleVerifierRef);
  add(autocomplete.receipt);
  add(inputLabel.receipt);
  for (const ref of fieldProof.bound) add(ref);

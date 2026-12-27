@@ -65,6 +65,15 @@ const clean=ref=>({path:ref.path,sha256:ref.sha256,bytes:ref.bytes});
 const check=(raw,ref)=>{assert.ok(Buffer.isBuffer(raw));assert.equal(hash(raw),ref.sha256,ref.path);assert.equal(raw.length,ref.bytes,ref.path);};
 const safe=path=>{assert.equal(typeof path,'string');assert.ok(!path.startsWith('/')&&!path.includes('\\')&&path.split('/').every(part=>part&&part!=='.'&&part!=='..'));return path;};
 
+const ORDINARY_ROLES_STAGE={
+  source_commit:'2ad778d0b3f6b5a2330f959f86074e34ce6b2142',
+  source_tree:'1063ea336775b2e40dd7b11e4fb7b46a3bd4d667',
+  transitions:[{
+    before:AUDIT_AND_FIXTURE_STAGE.transitions[0].after,
+    after:{'path': 'scripts/rc-verify.py', 'sha256': '1ea81f255cc2571bd403eba57504cc46da631e323cde2df2d7bba854cce4ced6', 'bytes': 108241},
+    commits:['2ad778d0b3f6b5a2330f959f86074e34ce6b2142'],
+  }],
+};
 export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   root=resolve(root);read??=path=>readEvidenceMember(root,path);assert.equal(typeof read,'function');
   const physical=path=>readEvidenceMember(root,safe(path));
@@ -151,7 +160,7 @@ export function retainedSelectionMetadataContext({root=process.cwd(),read}={}){
   const priorMembers=new Map([...packet.current_source_members,...packet.support].map(ref=>[ref.path,clean(ref)]));
   const pathHistories=new Map(),transitionalIdentities=[];
   let start=BASE;
-  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage,PACKAGE_OUTPUT_STAGE,SASS_ASSERTION_STAGE,AUDIT_AND_FIXTURE_STAGE]){
+  for(const stage of [successor,readers,admissionTest,registryIdentity,matrixStage,PACKAGE_OUTPUT_STAGE,SASS_ASSERTION_STAGE,AUDIT_AND_FIXTURE_STAGE,ORDINARY_ROLES_STAGE]){
     const terminal=stage.source_commit;
     assert.match(terminal,/^[a-f0-9]{40}$/);
     git(['merge-base','--is-ancestor',start,terminal]);git(['merge-base','--is-ancestor',terminal,'HEAD']);
