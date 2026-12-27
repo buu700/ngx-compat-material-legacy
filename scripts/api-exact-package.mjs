@@ -21,7 +21,9 @@ const corePredecessor = 'ee5320afb5ce045fa5d8891569d705695c2a12f832a7695cd12ab70
 // The subsequent import fix changed only schematics/migrate-legacy/ts-rewrite.js.
 // Compared with eedc1ce15, only the three migration schematic files
 // (index.js, sass-rewrite.js and ts-rewrite.js) changed among 556 members.
-const coreContinuation = '9b1032e759b8d87d663c1f7051d91d489fc93587c80aea410c198a9dad7cb75b';
+// The other 38 members are the vendored MDC notices and license texts,
+// now included byte for byte from the same sources as Main.
+const coreContinuation = '53428595cc5cf522a9a0a2883fa3d89a8bb62fa61e78fd1c157b77092a5dc040';
 
 export function exactApiArtifact({tarball}, digest) {
   if (!tarball) return null;
