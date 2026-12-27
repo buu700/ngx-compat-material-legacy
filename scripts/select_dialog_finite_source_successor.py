@@ -44,6 +44,12 @@ FIXTURE_REPAIRS_21 = (
     ('projects/ngx-material-legacy/legacy-select/select.spec.ts',
         '743d9d463b7578eb96bc386533c9ea5d9bc4e89f', '4241e91b93f25c7627c322917338bd24173856ad',
     ),
+    ('projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
+        '35bc4bfd11e41076e3bee55dcfb8c105a5c68b2b', '8c6da91f59cb5f90c006536e1fed669dece3ab8b',
+    ),
+    ('projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
+        'aaaddf3f182b920edaddc3f9ccd4e519e8714fdd', '95f6d9d27e0663cc540f237e0c0241904ca7b83f',
+    ),
 )
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()

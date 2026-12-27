@@ -41,6 +41,10 @@ TEST_REPAIRS_21 = {
     ),
     'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts': (
         ('2cf94d1943f854b25dfeb3ee387bf523a17342a4', 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e'),
+        ('35bc4bfd11e41076e3bee55dcfb8c105a5c68b2b', '8c6da91f59cb5f90c006536e1fed669dece3ab8b'),
+    ),
+    'projects/ngx-material-legacy/legacy-menu/menu.spec.ts': (
+        ('aaaddf3f182b920edaddc3f9ccd4e519e8714fdd', '95f6d9d27e0663cc540f237e0c0241904ca7b83f'),
     ),
 }
 _IMAGE = (Path(__file__).resolve().parents[1] / SELF).read_bytes()

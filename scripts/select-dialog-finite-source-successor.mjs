@@ -37,6 +37,16 @@ const testRepairs21 = [
     parent: '743d9d463b7578eb96bc386533c9ea5d9bc4e89f',
     commit: '4241e91b93f25c7627c322917338bd24173856ad',
   },
+  {
+    path: 'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
+    parent: '35bc4bfd11e41076e3bee55dcfb8c105a5c68b2b',
+    commit: '8c6da91f59cb5f90c006536e1fed669dece3ab8b',
+  },
+  {
+    path: 'projects/ngx-material-legacy/legacy-menu/menu.spec.ts',
+    parent: 'aaaddf3f182b920edaddc3f9ccd4e519e8714fdd',
+    commit: '95f6d9d27e0663cc540f237e0c0241904ca7b83f',
+  },
 ];
 function historical(root,commit,path){
  assert.match(commit,/^[0-9a-f]{40}$/);const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
