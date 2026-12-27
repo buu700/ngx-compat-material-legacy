@@ -19,6 +19,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
+  ElementRef,
   Input,
   NgZone,
   OnChanges,
@@ -4222,17 +4223,25 @@ class DynamicHost {
 @Directive({selector: 'input[openDuringChanges]', standalone: false})
 class OpenDuringChangesDirective implements OnChanges {
   @Input() openDuringChanges!: MatLegacyAutocomplete;
+  @Input() openOnFocus = false;
   optionsUndefinedAtChanges: boolean | null = null;
   triggerAutocompleteUndefinedAtChanges: boolean | null = null;
   openError: string | null = null;
 
-  constructor(@Self() private trigger: MatLegacyAutocompleteTrigger) {}
+  constructor(
+    @Self() private trigger: MatLegacyAutocompleteTrigger,
+    private input: ElementRef<HTMLInputElement>,
+  ) {}
 
   ngOnChanges(): void {
     this.optionsUndefinedAtChanges = this.openDuringChanges.options === undefined;
     this.triggerAutocompleteUndefinedAtChanges = this.trigger.autocomplete === undefined;
     try {
-      this.trigger.openPanel();
+      if (this.openOnFocus) {
+        dispatchFakeEvent(this.input.nativeElement, 'focusin');
+      } else {
+        this.trigger.openPanel();
+      }
     } catch (error) {
       this.openError = String(error);
     }
@@ -4253,7 +4262,7 @@ class OpenDuringChangesHost {
 @Component({
   standalone: false,
   template: `
-    <input [matAutocomplete]="auto" [openDuringChanges]="auto">
+    <input [matAutocomplete]="auto" [openDuringChanges]="auto" [openOnFocus]="openOnFocus">
     <mat-autocomplete #auto="matAutocomplete" (opened)="recordOpened()" (closed)="recordClosed()">
       <mat-option *ngFor="let label of labels" [value]="label">{{label}}</mat-option>
     </mat-autocomplete>
@@ -4261,6 +4270,7 @@ class OpenDuringChangesHost {
 })
 class EarlyOpenOptionsHost {
   labels: string[] = [];
+  openOnFocus = false;
   openedCount = 0;
   closedCount = 0;
   @ViewChild(MatLegacyAutocomplete, {static: true}) autocomplete!: MatLegacyAutocomplete;
@@ -4306,6 +4316,25 @@ describe('autocomplete content-query lifecycle', () => {
     expect(fixture.debugElement.query(By.directive(MatLegacyAutocomplete))
       ?.componentInstance.options?.length).toBe(0);
     fixture.destroy();
+  });
+
+  it('observes options when focused before the initial content query', async () => {
+    const fixture = TestBed.createComponent(EarlyOpenOptionsHost);
+    const host = fixture.componentInstance;
+    host.openOnFocus = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    expect(host.trigger.panelOpen).toBe(false);
+    expect(overlay.querySelector('.mat-autocomplete-hidden')).not.toBeNull();
+    expect(overlay.querySelector('.cdk-overlay-backdrop')).toBeNull();
+
+    host.labels = ['first'];
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.trigger.panelOpen).toBe(true);
+    expect(host.openedCount).toBe(1);
   });
 
   it('continues observing options after opening before the initial content query', async () => {
