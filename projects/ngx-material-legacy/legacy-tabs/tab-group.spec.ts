@@ -1,6 +1,17 @@
 import {LEFT_ARROW, RIGHT_ARROW} from '@angular/cdk/keycodes';
 import {dispatchFakeEvent, dispatchKeyboardEvent} from '../../cdk/testing/private';
-import {Component, DebugElement, OnInit, QueryList, ViewChild, ViewChildren} from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  DebugElement,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  provideZonelessChangeDetection,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import {
   waitForAsync,
   ComponentFixture,
@@ -1029,6 +1040,154 @@ describe('MatTabNavBar with a default config', () => {
   });
 });
 
+describe('MatTabGroup lazy content outside the Angular zone', () => {
+  const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+  let fixture: ComponentFixture<LazyZoneTabsTestApp>;
+  let app: LazyZoneTabsTestApp;
+  let zone: NgZone;
+
+  function configure(providers: any[]) {
+    TestBed.configureTestingModule({
+      imports: [MatLegacyTabsModule, CommonModule],
+      declarations: [LazyZoneTabsTestApp, LazyZoneChild],
+      providers,
+    });
+  }
+
+  /** Renders the group in or out of the zone. TestBed always creates the fixture itself inside. */
+  async function create(renderedOutside: boolean) {
+    fixture = TestBed.createComponent(LazyZoneTabsTestApp);
+    app = fixture.componentInstance;
+    zone = TestBed.inject(NgZone);
+    lazyZoneLog.length = 0;
+    fixture.changeDetectorRef.detectChanges();
+    const show = () => {
+      app.shown = true;
+      fixture.changeDetectorRef.detectChanges();
+    };
+    renderedOutside ? zone.runOutsideAngular(show) : zone.run(show);
+    await wait(150);
+    lazyZoneLog.length = 0;
+  }
+
+  function selectOutside(index: number) {
+    zone.runOutsideAngular(() => {
+      app.index = index;
+      fixture.changeDetectorRef.detectChanges();
+    });
+  }
+
+  for (const [mode, provider] of [
+    ['enabled', LEGACY_ENABLED_ANIMATIONS],
+    ['disabled', LEGACY_NOOP_ANIMATIONS],
+  ] as const) {
+    for (const renderedOutside of [false, true]) {
+      it(`should run lazy content and events in the zone (animations ${mode}, ` +
+        `group rendered outside: ${renderedOutside})`, async () => {
+        configure([provider]);
+        await create(renderedOutside);
+        selectOutside(1);
+        await wait(250);
+        expect(lazyZoneLog).toEqual(['create:true', 'init:true', 'timer:true', 'done:true']);
+        lazyZoneLog.length = 0;
+        selectOutside(0);
+        await wait(250);
+        expect(lazyZoneLog).toEqual(['destroy:true', 'done:true']);
+      });
+    }
+  }
+
+  it('should initialize lazy content once when it is selected inside the zone', async () => {
+    configure([LEGACY_ENABLED_ANIMATIONS]);
+    await create(false);
+    zone.run(() => {
+      app.index = 1;
+      fixture.changeDetectorRef.detectChanges();
+    });
+    await wait(250);
+    expect(lazyZoneLog).toEqual(['create:true', 'init:true', 'timer:true', 'done:true']);
+  });
+
+  it('should not start a recursive application tick', async () => {
+    configure([LEGACY_ENABLED_ANIMATIONS]);
+    await create(false);
+    fixture.autoDetectChanges();
+    const appRef = TestBed.inject(ApplicationRef);
+    const tickSpy = spyOn(appRef, 'tick').and.callThrough();
+    let ticksDuringPass = 0;
+    zone.runOutsideAngular(() => {
+      app.index = 1;
+      fixture.changeDetectorRef.markForCheck();
+      appRef.tick();
+      ticksDuringPass = tickSpy.calls.count();
+    });
+    expect(ticksDuringPass).toBe(1);
+    await wait(250);
+    expect(lazyZoneLog).toEqual(['create:true', 'init:true', 'timer:true', 'done:true']);
+    // The timer changes a plain field, so only an in-zone timer refreshes the text.
+    expect(fixture.nativeElement.querySelector('.lazy-zone-child').textContent).toBe('ready');
+  });
+
+  it('should keep lazy content when a departure is reversed', async () => {
+    configure([LEGACY_ENABLED_ANIMATIONS]);
+    await create(true);
+    selectOutside(1);
+    await wait(250);
+    const child = fixture.nativeElement.querySelector('.lazy-zone-child');
+    lazyZoneLog.length = 0;
+    selectOutside(0);
+    await wait(10);
+    selectOutside(1);
+    await wait(250);
+    expect(fixture.nativeElement.querySelector('.lazy-zone-child')).toBe(child);
+    expect(lazyZoneLog.filter(entry => !entry.startsWith('done'))).toEqual([]);
+    expect(lazyZoneLog.every(entry => entry.endsWith(':true'))).toBe(true);
+    expect(getComputedStyle(child).visibility).toBe('visible');
+  });
+
+  it('should preserve lazy content without initializing it again', async () => {
+    configure([LEGACY_ENABLED_ANIMATIONS]);
+    await create(false);
+    app.preserveContent = true;
+    selectOutside(1);
+    await wait(250);
+    const child = fixture.nativeElement.querySelector('.lazy-zone-child');
+    selectOutside(0);
+    await wait(250);
+    expect(child.isConnected).toBe(true);
+    selectOutside(1);
+    await wait(250);
+    expect(fixture.nativeElement.querySelector('.lazy-zone-child')).toBe(child);
+    expect(lazyZoneLog).toEqual([
+      'create:true', 'init:true', 'timer:true', 'done:true', 'done:true', 'done:true',
+    ]);
+  });
+
+  it('should attach lazy content in the zone when the user activates a tab', async () => {
+    configure([LEGACY_ENABLED_ANIMATIONS]);
+    await create(true);
+    zone.runOutsideAngular(() => {
+      fixture.nativeElement.querySelectorAll('.mat-tab-label')[1].click();
+      fixture.changeDetectorRef.detectChanges();
+    });
+    await wait(250);
+    expect(app.index).toBe(1);
+    expect(lazyZoneLog).toEqual(['create:true', 'init:true', 'timer:true', 'done:true']);
+  });
+
+  it('should attach and detach lazy content in a zoneless application', async () => {
+    configure([provideZonelessChangeDetection(), LEGACY_ENABLED_ANIMATIONS]);
+    await create(false);
+    selectOutside(1);
+    await wait(250);
+    selectOutside(0);
+    await wait(250);
+    expect(lazyZoneLog).toEqual([
+      'create:false', 'init:false', 'timer:false', 'done:false', 'destroy:false', 'done:false',
+    ]);
+  });
+});
+
 describe('nested MatTabGroup with enabled animations', () => {
   beforeEach(fakeAsync(() => {
     TestBed.configureTestingModule({
@@ -1360,4 +1519,55 @@ class NestedTabGroupWithLabel {}
 class TabsWithClassesTestApp {
   labelClassList?: string | string[];
   bodyClassList?: string | string[];
+}
+
+const lazyZoneLog: string[] = [];
+
+function logLazyZone(name: string) {
+  lazyZoneLog.push(`${name}:${NgZone.isInAngularZone()}`);
+}
+
+@Component({
+  selector: 'lazy-zone-child',
+  template: `<span class="lazy-zone-child">{{state}}</span>`,
+})
+class LazyZoneChild implements OnInit, OnDestroy {
+  state = 'initial';
+
+  constructor() {
+    logLazyZone('create');
+  }
+
+  ngOnInit() {
+    logLazyZone('init');
+    setTimeout(() => {
+      logLazyZone('timer');
+      this.state = 'ready';
+    });
+  }
+
+  ngOnDestroy() {
+    logLazyZone('destroy');
+  }
+}
+
+@Component({
+  template: `
+    <mat-tab-group *ngIf="shown" [(selectedIndex)]="index" [preserveContent]="preserveContent"
+                   animationDuration="50ms" (animationDone)="done()">
+      <mat-tab label="One"><ng-template matTabContent>One</ng-template></mat-tab>
+      <mat-tab label="Two">
+        <ng-template matTabContent><lazy-zone-child></lazy-zone-child></ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  `,
+})
+class LazyZoneTabsTestApp {
+  shown = false;
+  index = 0;
+  preserveContent = false;
+
+  done() {
+    logLazyZone('done');
+  }
 }

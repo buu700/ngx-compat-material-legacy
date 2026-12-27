@@ -41,6 +41,23 @@ function tabBodyNgZone(): NgZone | null {
   return inject(NgZone, {optional: true});
 }
 
+/**
+ * Runs an action in the Angular zone, as the historical animation callbacks did.
+ * Zoneless applications and bodies constructed outside DI run it directly.
+ */
+function runInTabBodyZone(zone: NgZone | null, action: () => void): void {
+  if (!(zone instanceof NgZone) || NgZone.isInAngularZone()) {
+    action();
+    return;
+  }
+  zone.run(() => {
+    // A position can change during change detection. A pending microtask defers the
+    // application tick until that pass returns, instead of starting it recursively.
+    Promise.resolve().then(() => {});
+    action();
+  });
+}
+
 // Capture the rendered transform before the group's active classes change layout.
 // Keys are pane elements, so nested groups and removed panes remain independent.
 const pendingRenderedTransforms = new WeakMap<Element, string>();
@@ -303,7 +320,10 @@ export abstract class _MatTabBodyBase implements OnInit, OnDestroy {
     // while its transform changes; completion removes this class.
     this._elementRef.nativeElement.classList.add('mat-tab-body-animating');
     const isCentering = this._isCenterPosition(transition.toState);
-    this._beforeCentering.emit(isCentering);
+    // The portal host is not available for the initial content, which attaches in its own ngOnInit.
+    const attachesOutsideZone = isCentering && this._ngZone instanceof NgZone &&
+      !NgZone.isInAngularZone() && !!this._portalHost && !this._portalHost.hasAttached();
+    runInTabBodyZone(this._ngZone, () => this._beforeCentering.emit(isCentering));
     if (this._pendingTransition !== transition || this._destroyed) {
       return;
     }
@@ -328,6 +348,13 @@ export abstract class _MatTabBodyBase implements OnInit, OnDestroy {
     if (this._pendingTransition === transition && !this._destroyed) {
       this._scheduleTransitionDone(transition);
     }
+    if (attachesOutsideZone && !this._destroyed) {
+      // Run the first check of new lazy content in the zone too. The surrounding pass
+      // would otherwise initialize it, and start its timers, outside the zone.
+      const attached = this._portalHost.attachedRef;
+      const view = attached && ('changeDetectorRef' in attached ? attached.changeDetectorRef : attached);
+      runInTabBodyZone(this._ngZone, () => view?.detectChanges());
+    }
   }
 
   private _finishTransition(transition: LegacyTabTransitionEvent | undefined): void {
@@ -349,7 +376,7 @@ export abstract class _MatTabBodyBase implements OnInit, OnDestroy {
     }
     this._elementRef.nativeElement.classList.remove('mat-tab-body-animating');
     this._changeDetectorRef.markForCheck();
-    this._translateTabComplete.next(transition);
+    runInTabBodyZone(this._ngZone, () => this._translateTabComplete.next(transition));
   }
 
   private _scheduleTransitionDone(transition: LegacyTabTransitionEvent): void {
