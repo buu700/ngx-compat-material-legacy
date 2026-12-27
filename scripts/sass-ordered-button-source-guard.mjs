@@ -49,8 +49,8 @@ function check(line){if(!readFileSync(new URL(import.meta.url)).equals(self))thr
     },
     {
       "path": "scripts/sass-ordinary-density-gate.mjs",
-      "sha256": "df39aace16f1f9d48d5f433afc8e0ab1c7c1d166b0af17b1958acf2944c66fab",
-      "bytes": 8529
+      "sha256": "7e0462e9d45dd4629c2661fdd692843145eaef1049e6731c8b1b576ae175a977",
+      "bytes": 8622
     }
   ],
   [
@@ -61,8 +61,8 @@ function check(line){if(!readFileSync(new URL(import.meta.url)).equals(self))thr
     },
     {
       "path": "scripts/sass_ordinary_density_gate.py",
-      "sha256": "5e3a2ea6d7fb1fa4cb3d76d5e4fcf164df076d0587f24f4d023fa701c53e2103",
-      "bytes": 7618
+      "sha256": "1605b196193b7c7c149e7eabd9be20f633c3a5be30b61224717dabf5060fb42d",
+      "bytes": 7684
     }
   ]
 ]) {
