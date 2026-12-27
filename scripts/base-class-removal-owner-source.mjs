@@ -195,14 +195,27 @@ function admissionTransitionPhysical(root) {
       git_blob: 'f33422675e8358cc9e702d863b6f38fe35fbec34',
     }],
   ]);
+  const schematicUpdates = new Map([
+    ['scripts/historical-contract-repair-source.mjs', {
+      sha256: 'e77e519827f43d27603f1d419cea95dba1feeca60c9bfd0483f9c86f9ce21580', bytes: 27802,
+      git_blob: '9c838f378fefc782a4c87c9163eba074500bea65',
+    }],
+    ['scripts/upstream-base-class-removal-admission.cjs', {
+      sha256: '1109054308bafccaa6a0602396a0be99a5d5510621de3e24ea257327fb11c714', bytes: 19948,
+      git_blob: 'd5471dc77277c23a82a0bf60bfadab8a71a3a7d8',
+    }],
+  ]);
   function updatedSource(path, previous) {
     const ref = {path, sha256: hash(previous), bytes: previous.length, git_blob: blob(previous)};
     assert.ok(equalBuffers(previous, original(root, 'ff0ce6c915b9b3efda84b91a50c9e8bc726c0448', ref)));
     const revision = sourceUpdates.get(path);
     assert.ok(revision, 'unexpected retained source path');
     const bytes = original(root, '7c47fc1f2d5040a40ed7b078e8cccc9249613d3a', {path, ...revision});
-    assert.ok(equalBuffers(bytes, physical(root, path)), 'changed retained source ' + path);
-    return {path, sha256: revision.sha256, bytes: revision.bytes};
+    assert.ok(equalBuffers(bytes, original(root, 'fb00131ced9d612557f3b64b1e8d0d93e17bd442', {path, ...revision})));
+    const next = schematicUpdates.get(path);
+    const updated = original(root, '79bb770704ce1f19b9e58d3561493d15e1e816bf', {path, ...next});
+    assert.ok(equalBuffers(updated, physical(root, path)), 'changed retained source ' + path);
+    return {path, sha256: next.sha256, bytes: next.bytes};
   }
   let activeInspector, activeRepair;
   for (const row of focusTransition.transitions) {
